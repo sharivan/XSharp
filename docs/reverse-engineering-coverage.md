@@ -1,5 +1,38 @@
 # Reverse engineering coverage
 
+## Enemy controllers and linked objects, December 25
+
+The [routine index](parity/native-code/README.md) now links 401 reviews with
+109,343 distinct instruction addresses. This pass follows the entry points,
+state tables, object fields and child allocation paths behind all 104
+actor reports in the [earlier review set](enemies/native/review/index.md).
+Four pairs share one analysis each. These are the mounted pilot and armor,
+Slide Cannon and base, Snow Rider and pilot, and Ganseki carrier and mine.
+Placement semantics remain a separate subject.
+
+### Differences to reproduce in the engine
+
+- [Wild Tank](parity/native-code/x3/x3-actor-wild-tank.md) sets the
+  charge speed before the timer expires. On the nonzero path the branch
+  at `07:D28D` skips integration. Test motion separately from the stored
+  velocity on both sides of the 69-update wait.
+- [Atareeter](parity/native-code/x3/x3-actor-atareeter.md) links its
+  recovery to a helper allocation and a carry. Check the terminal
+  update and the no-free-slot path.
+- [Pararoid S-38](parity/native-code/x2/x2-actor-pararoid-s38.md)
+  takes a world condition from a stage event. Include the event state
+  before comparing launch and fall trajectories.
+
+These are static comparisons. Read the linked limitations before changing
+timing tests. Source code alone cannot establish full replay parity.
+
+| Game | Documentation | Local at `cf9bd230` | All local now | Gain | Share |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| X1 | 112,206 | 126,948 | 130,399 | 3,451 | 8.291% |
+| X2 | 132,162 | 149,454 | 170,305 | 20,851 | 10.828% |
+| X3 | 129,926 | 125,440 | 154,640 | 29,200 | 7.374% |
+| Total | 374,294 | 401,842 | 455,344 | 53,502 | 8.685% |
+
 ## Event dispatch, shared routines and camera records, December 25
 
 The [301 annotated reviews](parity/native-code/README.md) now cover 66,710

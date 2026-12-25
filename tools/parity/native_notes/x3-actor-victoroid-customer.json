@@ -1,0 +1,1615 @@
+{
+  "id": "x3-actor-victoroid-customer",
+  "game": "X3",
+  "title": "Victoroid Customer armor link and grenade cycle",
+  "summary": "X3 USA SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. The two roster names share type 3 ID $1E. The Customer name corresponds to subtype $01 in the six placements of decimal stage 11. The two subtype $00 records are confined to stage 4. No other subtype for this ID occurred in the 15 bank-$3C streams, including alternate stage 14. The body tests zero versus nonzero and creates a distinct projectile $0E subtype $04 as its armor receiver. Grenades use that projectile ID with subtype $00. The body and receiver hold reciprocal low WRAM addresses at +$3E. The two objects use separate dispatch and lifetime fields. The six Customer records match the default 11.xlevel stream and original_object subtype values at (736,1680), (832,1456), (1008,1136), (1152,1184), (3392,1648) and (3552,1968). The bank-$3C directory at $CE4B leads to normal records at $3C:DCA0 and $3C:DCA8 and Customer records at $3C:F5DC, $3C:F5EC, $3C:F628, $3C:F630, $3C:F731 and $3C:F758. On the ordinary path the projectile pass precedes the actor pass. Provided both slots are reached, a surviving receiver hit can affect the body within that cycle and the final destruction tick permits immediate normal initialization.",
+  "sources": [
+    "docs/enemies/native/review/X3-VictoroidCustomer.md",
+    "docs/enemies/native/review/X3-Victoroid.md",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/VictoroidCustomer.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/Victoroid.cs",
+    "XSharp.Tests/X3VictoroidCustomerReviewTests.cs",
+    "XSharp.Tests/X3CarrierVictoroidSlotTests.cs",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "XSharp.LevelSandbox/Assets/Levels/X3/04.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/11.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "07D41D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shared Victoroid actor entry. The outer phase is a byte offset into a same-bank word table.",
+      "notes": {
+        "07D41D": "Select a phase from the byte at +$01, independently of the roster subtype.",
+        "07D41F": "Offset zero reaches common setup. Offset two reaches the body controller.",
+        "07D422": "Return to the type 3 veneer after the selected routine returns."
+      }
+    },
+    {
+      "at": "07D614",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "A zero result waits. The exact marker one attempts a release, and all other nonzero values enter recovery.",
+      "notes": {
+        "07D614": "Read the complete marker byte.",
+        "07D616": "A zero marker leaves the counters alone.",
+        "07D61A": "Only the exact value one releases a grenade. Any other nonzero value takes the recovery branch.",
+        "07D61C": "Try one grenade. Successful allocation restores byte indexes and failure leaves word indexes."
+      }
+    },
+    {
+      "at": "07D635",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery begins on a nonzero marker other than one.",
+      "notes": {
+        "07D637": "Request idle before decrementing the countdown.",
+        "07D63B": "Consume one recovery count on this visit.",
+        "07D63D": "A nonzero remainder may allow the extra horizontal shot.",
+        "07D641": "Reload 16 only at zero.",
+        "07D643": "Clear the upper-shot latch for the next release interval.",
+        "07D647": "Select the next grenade state.",
+        "07D64B": "This reset visit does not try an upper shot."
+      }
+    },
+    {
+      "at": "07D64D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Optional upper shot. The test uses the player byte itself and a separate body latch.",
+      "notes": {
+        "07D64D": "Read player +$2F at absolute $0A07.",
+        "07D650": "Zero suppresses the attempt.",
+        "07D654": "A nonzero +$3A means an attempt was already made.",
+        "07D658": "Save the previous horizontal port index.",
+        "07D65B": "Force index two for the auxiliary shot.",
+        "07D65D": "Try the shared horizontal-shot allocator."
+      }
+    },
+    {
+      "at": "07D6DC",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "On expiry, the Customer selects grenades only after starting its ordinary volley.",
+      "notes": {
+        "07D6DC": "Decrement the wait timer.",
+        "07D6DE": "A remaining count checks the normal-only interruption route.",
+        "07D6E2": "Subtype zero always resumes the ordinary sequence.",
+        "07D6E6": "Normal attacks come first while +$39 is clear. The first arm windup sets this latch before any projectile succeeds.",
+        "07D6EA": "Schedule four attempts, independent of the earlier projectile allocation results.",
+        "07D6EE": "Initialize a 16-count recovery interval.",
+        "07D6F0": "Reset +$37. The upper-shot latch at +$3A is a separate byte.",
+        "07D6F4": "Request the grenade selector.",
+        "07D6FA": "Select action offset two.",
+        "07D6FC": "Return before evaluating a release marker."
+      }
+    },
+    {
+      "at": "07D6FD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Shared initial or post-grenade selection.",
+      "notes": {
+        "07D6FF": "Prepare three normal shots.",
+        "07D703": "Set the first countdown to one.",
+        "07D705": "Select the normal arm action.",
+        "07D707": "Clear its substate."
+      }
+    },
+    {
+      "at": "07D723",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Grenade allocation receives the body direct page and a byte accumulator.",
+      "notes": {
+        "07D723": "Request a projectile before changing any child record. The allocator leaves word X and byte A."
+      }
+    },
+    {
+      "at": "07D729",
+      "count": 41,
+      "m": 8,
+      "x": 16,
+      "role": "Create projectile $0E subtype zero and compute an alternating muzzle and an independent body-relative speed.",
+      "notes": {
+        "07D729": "Ensure word indexes for the slot address and port index.",
+        "07D72B": "Activate the selected slot.",
+        "07D730": "Set its projectile ID to $0E.",
+        "07D735": "Copy body field +$18.",
+        "07D73A": "Copy body field +$16.",
+        "07D73F": "Copy the facing and attribute byte.",
+        "07D742": "Subtype zero selects the grenade initializer.",
+        "07D745": "Take parity from the remaining attempts before the caller decrements it.",
+        "07D74B": "Transfer the offset to word Y. The successful allocator loaded a zero status and phase word, leaving the hidden accumulator high byte zero through the intervening byte operations. The result is zero or four.",
+        "07D750": "With facing bit 6 clear, keep the negative-X half.",
+        "07D754": "The opposite facing adds eight to the offset.",
+        "07D757": "Widen A for signed offsets and integer coordinates.",
+        "07D75C": "Add signed X displacement from the first word at $06:C133 plus Y.",
+        "07D75F": "Write the integer muzzle X without changing the existing fractional byte.",
+        "07D765": "Add the paired Y displacement of minus 26.",
+        "07D768": "Write the integer muzzle Y.",
+        "07D76B": "Reload body X, independently of the just-written muzzle.",
+        "07D76E": "Subtract player X in word arithmetic.",
+        "07D774": "Complement then increment, giving player X minus body X modulo 65536.",
+        "07D777": "Three left shifts scale the difference by eight.",
+        "07D778": "Store signed 16-bit horizontal speed in subpixels per update, with wraparound.",
+        "07D756": "Transfer the adjusted byte to word Y. The complete offset is now eight or twelve."
+      }
+    },
+    {
+      "at": "07D7DA",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Request a second, linked record for the armor. Word-sized links are written on success only.",
+      "notes": {
+        "07D7DA": "Widen the indexes before requesting a projectile slot.",
+        "07D7DC": "Use the same allocator as projectiles.",
+        "07D7E0": "On failure, jump directly to the width restore. Neither link is initialized by this attempt.",
+        "07D7E2": "Activate the record.",
+        "07D7E7": "Use projectile type $0E.",
+        "07D7EC": "Copy the owner's +$18.",
+        "07D7F1": "Copy the owner's +$16.",
+        "07D7F6": "Write subtype four, selecting the auxiliary armor initializer.",
+        "07D7FB": "Copy the owner attribute byte.",
+        "07D7FE": "Switch to word A for coordinates and links.",
+        "07D802": "Copy the integer body X.",
+        "07D807": "Copy the integer body Y.",
+        "07D80A": "Get the owner's direct-page base.",
+        "07D80B": "Store the body address in receiver +$3E.",
+        "07D80E": "Store the receiver address in body +$3E.",
+        "07D810": "Restore byte A on the success path. Failure already has byte A. Either exit leaves word indexes.",
+        "07D812": "Return to the body initializer."
+      }
+    },
+    {
+      "at": "04FCDE",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown and release after receiver depletion. The body subtype changes only after the last count.",
+      "notes": {
+        "04FCDE": "Use words for the four effect parameters.",
+        "04FCE3": "Use horizontal offset minus eight.",
+        "04FCE9": "Use vertical offset minus sixteen.",
+        "04FCEF": "Supply mask $0011 for the first displacement.",
+        "04FCF2": "Use that mask for the other axis too.",
+        "04FCF5": "Restore byte A before writing the cadence mask.",
+        "04FCF9": "Pass mask seven to the common destruction helper.",
+        "04FCFC": "Run the burst helper before checking the receiver timer.",
+        "04FD00": "Sample the remaining count before decrementing.",
+        "04FD06": "The fragment request is made only when the low five bits equal 16, at counts 80, 48 and 16.",
+        "04FD0A": "Set the first request parameter to two.",
+        "04FD0F": "Set the second parameter to $2B.",
+        "04FD14": "Ask for fragment $1B with parameters two and $2B.",
+        "04FD18": "Consume one destruction update.",
+        "04FD1A": "Return until the count reaches zero.",
+        "04FD1E": "Set the receiver's outer phase to four.",
+        "04FD20": "Set the receiver's action to four as well.",
+        "04FD22": "Select word X while keeping A byte-sized.",
+        "04FD24": "Read the reciprocal link as the body address.",
+        "04FD26": "Clear the body subtype through the receiver link, without modifying the event source row.",
+        "04FD29": "Clear only body +$01, causing its next dispatch to initialize as the normal variant.",
+        "04FD2C": "Restore byte indexes.",
+        "04FD2E": "Return to receiver dispatch. The stores through X cleared only two nonadjacent owner bytes."
+      }
+    },
+    {
+      "at": "00FB9D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared type 3 event $1E veneer for the two roster entries.",
+      "notes": {
+        "00FB9D": "Long-call the common actor entry. Direct page identifies the enemy slot.",
+        "00FBA1": "Return in the dispatcher's program bank."
+      }
+    },
+    {
+      "at": "07D42F",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the body. The branch tests the entire subtype byte before asking for a receiver.",
+      "notes": {
+        "07D42F": "The common initializer indexes five-byte records by ID minus one. $06:E28E + 5 * ($1E - 1) = $06:E31F supplies contact eight, HP 30 and receiver two.",
+        "07D435": "Set the body control byte to six.",
+        "07D439": "Select active outer phase two.",
+        "07D43D": "Start with action offset six, the wait controller.",
+        "07D43F": "Clear the arm-sequence latch used by the later wait decision.",
+        "07D441": "Clear the arm sequence step.",
+        "07D443": "Reset the normal port index. No corresponding local clear of +$3A or +$3E appears here.",
+        "07D445": "Determine the starting facing from the player's X.",
+        "07D44B": "Save the initial attributes in +$10.",
+        "07D44F": "Set 48 wait counts.",
+        "07D451": "Use a word for the descriptor address.",
+        "07D456": "Install the body box at $06:C129.",
+        "07D458": "Restore byte A before the subtype test.",
+        "07D45C": "Zero skips the receiver request. Every nonzero value reaches it, with no comparison to one.",
+        "07D45E": "Use word X and Y for the resource request.",
+        "07D462": "Keep attribute bits one through three.",
+        "07D469": "Retain the low byte after multiplying by eight.",
+        "07D46D": "Select resource $01D0.",
+        "07D472": "Run the setup request using the computed index.",
+        "07D476": "Switch to byte indexes for the local call.",
+        "07D478": "Request the linked armor receiver, returning with word indexes."
+      }
+    },
+    {
+      "at": "07D47B",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the starting selector after setup. The Customer path arrives with word indexes and the normal path with byte indexes.",
+      "notes": {
+        "07D47B": "Request base selector zero.",
+        "07D47D": "Apply the nonzero-subtype bias.",
+        "07D480": "Initialize the selected state. The helper uses PHP and PLP to preserve caller widths.",
+        "07D484": "Return without running the wait timer."
+      }
+    },
+    {
+      "at": "07D813",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Select the normal or Customer pose family without requiring a specific index width.",
+      "notes": {
+        "07D813": "Save the incoming byte in the hidden high accumulator byte.",
+        "07D816": "Subtype zero bypasses the increment.",
+        "07D818": "Recover the requested selector.",
+        "07D81A": "Add fifteen to the base for nonzero subtype.",
+        "07D81D": "Return the original or adjusted selector as byte A."
+      }
+    },
+    {
+      "at": "07D4A9",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The active body locks its facing and tests camera retention before selecting the action.",
+      "notes": {
+        "07D4AB": "Restore saved attribute bits before facing.",
+        "07D4AD": "Update facing from player X.",
+        "07D4B3": "Save the result.",
+        "07D4B5": "Run the submission check before the action.",
+        "07D4B9": "Test the wider camera retention window.",
+        "07D4BD": "Outside it, queue body exit before following any receiver link.",
+        "07D4BF": "Use the even action byte as a direct index.",
+        "07D4C1": "The action table at $07:D4FC includes the Customer grenade controller at offset two."
+      }
+    },
+    {
+      "at": "07D4D5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary weapon scan and shared contact tail.",
+      "notes": {
+        "07D4D5": "Weapon checks occur here only for the unarmored branch.",
+        "07D4D9": "A negative result transfers to body defeat setup.",
+        "07D4DB": "A zero result skips the attribute clear.",
+        "07D4DF": "Clear mask $0E in +$11 on a positive ordinary hit or a nonzero receiver marker.",
+        "07D4E1": "Run the player or vehicle contact pass for either variant.",
+        "07D4E5": "Advance animation after the action and contact checks."
+      }
+    },
+    {
+      "at": "07D4EA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Body leaves the active camera window.",
+      "notes": {
+        "07D4EC": "Queue outer phase four.",
+        "07D4EE": "Set action four. The linked receiver checks the owner's phase on its own pass."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile allocator. Either byte or word indexes may enter. Both return paths leave word X and byte A.",
+      "notes": {
+        "02D8DE": "Set both widths to sixteen before testing the slot words.",
+        "02D8E0": "Start at the first of eight projectile records.",
+        "02D8E3": "A slot is free only when its first word is zero.",
+        "02D8E6": "Choose the lowest free address.",
+        "02D8EA": "Advance by 64 bytes.",
+        "02D8EE": "Stop before $1518.",
+        "02D8F1": "Repeat while X is lower than the exclusive bound.",
+        "02D8F3": "Narrow only A.",
+        "02D8F5": "Return one with Z clear and X at the exclusive bound."
+      }
+    },
+    {
+      "at": "00F97F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Common projectile $0E veneer.",
+      "notes": {
+        "00F97F": "The same projectile controller owns the grenade, horizontal shot and linked armor.",
+        "00F983": "Return to the projectile dispatcher."
+      }
+    },
+    {
+      "at": "04FB24",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile outer phase dispatch.",
+      "notes": {
+        "04FB24": "Read the projectile's own +$01.",
+        "04FB26": "Use the even selector to index a program-bank word table.",
+        "04FB29": "Return after the selected local phase."
+      }
+    },
+    {
+      "at": "04FB36",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile initialization dispatches on an even subtype after resetting the local state.",
+      "notes": {
+        "04FB38": "Initialize +$12 before variant setup.",
+        "04FB3C": "Install active phase two.",
+        "04FB3E": "Start action zero.",
+        "04FB40": "Start substate zero.",
+        "04FB42": "Clear the first acceleration byte.",
+        "04FB44": "Clear the second acceleration byte.",
+        "04FB48": "Cache attributes for later motion.",
+        "04FB4A": "Use subtype as an existing byte offset, without doubling it.",
+        "04FB4C": "Offsets zero, two and four select grenade, horizontal shot and armor respectively."
+      }
+    },
+    {
+      "at": "04FBE4",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Armor setup uses a distinct receiver, record flag and bounds.",
+      "notes": {
+        "04FBE6": "Set receiver HP to ten.",
+        "04FBE8": "The native record also stores ten at +$26. Its active receiver path does not call the player contact helper.",
+        "04FBEA": "Clear receiver +$30.",
+        "04FBEC": "Clear receiver +$2F.",
+        "04FBF0": "Set status bit 6, retaining the active byte.",
+        "04FBF2": "Clear the receiver hit marker.",
+        "04FBF6": "Select damage row two.",
+        "04FBFA": "Write $0C to the receiver control byte.",
+        "04FBFC": "Widen A for the bounds pointer.",
+        "04FC01": "Use $06:D2A9, two identical five-byte rectangles centered nine pixels up with radii 19 and 25.",
+        "04FC03": "Restore byte A.",
+        "04FC07": "Choose action four for owner and receiver handling."
+      }
+    },
+    {
+      "at": "04FC22",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Active projectile dispatch. Armor and grenade both use the camera gate before their distinct controllers.",
+      "notes": {
+        "04FC26": "Only the horizontal shot bypasses these two checks.",
+        "04FC28": "Check the current position for display submission.",
+        "04FC2C": "Test the wider retention window.",
+        "04FC30": "Outside the window, retire before checking the receiver's owner or countdown.",
+        "04FC32": "Read the projectile action offset.",
+        "04FC34": "Dispatch through three program-bank words."
+      }
+    },
+    {
+      "at": "04FC38",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Queue a silent projectile release.",
+      "notes": {
+        "04FC3A": "Set outer phase four.",
+        "04FC3C": "Keep action nonzero so the release path skips the impact effect."
+      }
+    },
+    {
+      "at": "04FCA1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Receiver active update. Validate owner status and phase before consuming the next substate.",
+      "notes": {
+        "04FCA1": "Reset receiver +$3A before any owner or hit check.",
+        "04FCA3": "Enable word X for the owner link.",
+        "04FCA5": "Load owner address from receiver +$3E.",
+        "04FCAA": "A zero owner status retires the receiver.",
+        "04FCAF": "Compare owner phase with four.",
+        "04FCB1": "Retire on an exiting body before continuing the destruction timer.",
+        "04FCB3": "Restore byte indexes for substate dispatch.",
+        "04FCB7": "Offset zero checks weapons. Offset two runs destruction."
+      }
+    },
+    {
+      "at": "04FCBB",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Abandon the receiver after owner loss or exit.",
+      "notes": {
+        "04FCBB": "Return indexes to byte width.",
+        "04FCBF": "Set outer phase four.",
+        "04FCC1": "Set action four to select silent release."
+      }
+    },
+    {
+      "at": "04FCC8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Interpret the weapon service result using zero and sign flags.",
+      "notes": {
+        "04FCC8": "Call the shared weapon pass on the receiver alone.",
+        "04FCCC": "Zero preserves the cleared hit marker.",
+        "04FCCE": "A negative result starts destruction without setting a positive hit marker.",
+        "04FCD2": "A positive result writes one for the body's later attribute check."
+      }
+    },
+    {
+      "at": "04FCD5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the destruction state without consuming its first tick here.",
+      "notes": {
+        "04FCD7": "Load $60, or 96 scheduled receiver updates.",
+        "04FCDB": "Use substate offset two on the next admitted pass."
+      }
+    },
+    {
+      "at": "07D727",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "The allocator returns byte A, word X and a zero flag indicating success.",
+      "notes": {
+        "07D727": "Nonzero return skips the record writes. The caller will still consume one release."
+      }
+    },
+    {
+      "at": "07D61F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the attempt regardless of the allocator result. A failed release can leave word indexes, unused by the following instructions.",
+      "notes": {
+        "07D61F": "Consume one release unconditionally, including a failed allocation.",
+        "07D621": "With another release pending, return immediately.",
+        "07D623": "Clear the arm-sequence latch after the fourth attempt.",
+        "07D627": "Return to the wait action at offset six.",
+        "07D62B": "Load 48 wait counts.",
+        "07D62F": "Select the Customer idle state directly.",
+        "07D633": "Skip recovery and the upper shot on the final release."
+      }
+    },
+    {
+      "at": "07D660",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The post-attempt latch is independent of the horizontal slot result. The failure path can leave word indexes, unused here.",
+      "notes": {
+        "07D660": "Restore the saved byte from the stack.",
+        "07D661": "Restore the normal port selection.",
+        "07D665": "Latch the attempt without testing for allocation success.",
+        "07D667": "Common return also used by non-release updates."
+      }
+    },
+    {
+      "at": "07D4C4",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "After the action, a nonzero body subtype skips the body weapon check. A failed projectile request can leave word indexes. REP normalizes that width before reading the link.",
+      "notes": {
+        "07D4C6": "Only subtype zero executes the body's own weapon scan.",
+        "07D4C8": "Force word X before following the body link.",
+        "07D4CA": "Read the receiver address from body +$3E. There is no local check for zero or allocation failure.",
+        "07D4CC": "Read receiver +$3A, distinct from the body's own upper-shot latch at the same offset.",
+        "07D4CF": "Restore byte indexes, retaining Z from the receiver read.",
+        "07D4D1": "A nonzero receiver marker clears the body's attribute bits.",
+        "07D4D3": "A zero marker goes straight to body contact. It never falls back to the body weapon scan.",
+        "07D4C4": "Check the subtype again after the selected action."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Shared projectile allocation success. The caller still owns activation.",
+      "notes": {
+        "02D8F8": "Restore byte A while retaining word X.",
+        "02D8FC": "Initialize receiver byte +$28 to three before the variant overwrites it.",
+        "02D8FF": "Force Z set, independently of the nonzero value in A.",
+        "02D901": "Return the free address in X."
+      }
+    },
+    {
+      "at": "07D77B",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Only a successful grenade allocation reaches the feedback call.",
+      "notes": {
+        "07D77B": "Narrow both widths before the external request.",
+        "07D77F": "Submit the shared feedback request only after the child is populated."
+      }
+    },
+    {
+      "at": "07D783",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common grenade return. A failure arrives with word indexes, while success has byte indexes.",
+      "notes": {
+        "07D783": "Return without reporting a separate success value to the release counter."
+      }
+    },
+    {
+      "at": "07D70A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "A waiting Customer bypasses the normal jump interrupt.",
+      "notes": {
+        "07D70C": "All nonzero subtypes return before the player ownership test.",
+        "07D711": "Subtype zero can enter the jump only if $0A55 is nonzero.",
+        "07D715": "Select the normal jump action.",
+        "07D719": "Request its initial state.",
+        "07D71D": "Run the local motion reset.",
+        "07D720": "Reset the sequence step."
+      }
+    },
+    {
+      "at": "07D592",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "The latch enabling the later special attack is set when beginning an arm sequence, before weapon allocation.",
+      "notes": {
+        "07D594": "Hold the first base selector in the hidden byte.",
+        "07D597": "Use that selector if the port is zero.",
+        "07D599": "Use base selector five for the alternate port.",
+        "07D59D": "Apply the subtype bias.",
+        "07D5A0": "Install the prepared state.",
+        "07D5A6": "Mark the arm sequence started, independent of any projectile allocation.",
+        "07D5AA": "Enter the arm-update substate.",
+        "07D5AC": "Clear the arm step."
+      }
+    },
+    {
+      "at": "07D5C7",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Complete one arm cycle and choose a subtype-dependent wait.",
+      "notes": {
+        "07D5C7": "Debit a normal shot at recovery.",
+        "07D5CD": "Toggle the saved port between zero and one.",
+        "07D5D1": "Default to sixteen updates.",
+        "07D5D5": "Any nonzero subtype keeps sixteen.",
+        "07D5D9": "Subtype zero replaces it with 64.",
+        "07D5DD": "Adjust the idle selector for the current variant.",
+        "07D5E0": "Request idle.",
+        "07D5E4": "Return to the arm countdown."
+      }
+    },
+    {
+      "at": "04FB56",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Grenade setup. The launch supplies horizontal velocity separately.",
+      "notes": {
+        "04FB58": "Write contact damage six.",
+        "04FB5C": "Set the HP byte to nine.",
+        "04FB5E": "Clear +$30.",
+        "04FB62": "Select receiver $0D.",
+        "04FB64": "Use word A for velocity and the bounds address.",
+        "04FB69": "Native vertical velocity is +$0400, with positive upward motion.",
+        "04FB6E": "Use $06:D295 for two centered boxes of radii five.",
+        "04FB70": "Return to byte A.",
+        "04FB74": "Gravity byte $40 is subtracted before moving.",
+        "04FB78": "Set projectile +$2F to one.",
+        "04FB7C": "Initialize the grenade state."
+      }
+    },
+    {
+      "at": "04FC67",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Grenade movement and ordered collision tests.",
+      "notes": {
+        "04FC69": "Restore the saved attribute bits.",
+        "04FC6B": "Apply acceleration before integrating. The first upward displacement is $03C0 subpixels.",
+        "04FC6F": "Resolve terrain at the moved position.",
+        "04FC75": "Any nonzero contact byte queues impact.",
+        "04FC77": "Test player or vehicle only after terrain was clear.",
+        "04FC7B": "Nonzero contact also queues impact.",
+        "04FC7D": "Only then run the weapon handler.",
+        "04FC81": "Zero leaves the projectile active.",
+        "04FC83": "A negative result queues impact. A positive result changes attributes only.",
+        "04FC87": "Clear bits $0E in +$11."
+      }
+    },
+    {
+      "at": "04FC8A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Defer the impact response to a later projectile dispatch.",
+      "notes": {
+        "04FC8C": "Select outer phase four.",
+        "04FC8E": "Zero action distinguishes impact from silent release."
+      }
+    },
+    {
+      "at": "04FC45",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Outer phase four checks the projectile action before subtype. This can also enter armor destruction through an alternate route.",
+      "notes": {
+        "04FC47": "A nonzero action goes straight to record cleanup.",
+        "04FC4D": "For zero action, a subtype other than four requests the impact effect.",
+        "04FC51": "A subtype-four record with action zero returns to active outer phase two.",
+        "04FC53": "Set receiver substate two.",
+        "04FC57": "Restore the linked receiver action.",
+        "04FC5B": "Start a new 96-count destruction timer on this route."
+      }
+    },
+    {
+      "at": "04FC5E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile impact and shared cleanup.",
+      "notes": {
+        "04FC5E": "Request the impact effect before clearing the record.",
+        "04FC62": "Release the record, also the destination for silent exits.",
+        "04FC66": "Return after cleanup."
+      }
+    },
+    {
+      "at": "00DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "The actor dispatcher snapshots coordinates, then dispatches on twice the type 3 ID.",
+      "notes": {
+        "00DD10": "Use words for the two integer coordinates.",
+        "00DD14": "Save X to +$22.",
+        "00DD18": "Save Y to +$24.",
+        "00DD1A": "Restore byte A.",
+        "00DD1E": "Clear bit 7 of +$0E.",
+        "00DD20": "Read event ID $1E for either Victoroid subtype.",
+        "00DD22": "Double it to obtain byte offset $3C.",
+        "00DD24": "Read $00:FA6B from the program-bank directory and jump to the actor veneer."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile release clears only four words and preserves the old coordinates and links.",
+      "notes": {
+        "02D933": "Use word A for the clears.",
+        "02D935": "Vacate the status and phase word.",
+        "02D937": "Reset action and substate.",
+        "02D939": "Reset the word at +$0E.",
+        "02D93B": "Clear +$2C and +$2D. Fractional coordinates and the links at +$3E are untouched.",
+        "02D93D": "Return to byte A."
+      }
+    },
+    {
+      "at": "00D9B1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile scheduling gate.",
+      "notes": {
+        "00D9B1": "Test the mode for the projectile pass.",
+        "00D9B4": "Zero takes the ordinary scan.",
+        "00D9B6": "The alternate mode has its own entry.",
+        "00D9B9": "Rejoin the intervening slot pass."
+      }
+    },
+    {
+      "at": "00D9BB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectiles run before the intervening slot pass.",
+      "notes": {
+        "00D9BB": "The armor can update its marker or clear its owner phase on this call.",
+        "00D9BE": "Select the intervening pass.",
+        "00D9C6": "Both routes rejoin before selecting the enemy pass."
+      }
+    },
+    {
+      "at": "00D9C8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Both intervening routes continue to the enemy scheduling gate.",
+      "notes": {
+        "00D9C8": "Run the ordinary intervening pass.",
+        "00D9CB": "Read the enemy pass mode.",
+        "00D9CE": "Zero reaches the ordinary actor scan.",
+        "00D9D0": "Alternate mode runs a distinct scan."
+      }
+    },
+    {
+      "at": "00D9D5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary body scan follows ordinary projectile scan when both modes are zero.",
+      "notes": {
+        "00D9D5": "If both slots are visited, the body can already see this pass's receiver writes."
+      }
+    },
+    {
+      "at": "00DC59",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Eight projectile records, including receivers, use the same 64-byte stride.",
+      "notes": {
+        "00DC5B": "Start at $1318.",
+        "00DC5E": "Use this record as direct page.",
+        "00DC61": "Test the status byte for dispatch, distinct from the allocator's word test.",
+        "00DC65": "Dispatch active projectiles.",
+        "00DC6B": "A change in mode branches out of the ordinary loop.",
+        "00DC6D": "Widen A and clear carry.",
+        "00DC70": "Advance by $40.",
+        "00DC73": "Stop before $1518.",
+        "00DC76": "Continue on an unsigned lower address."
+      }
+    },
+    {
+      "at": "00DCA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile directory lookup first snapshots both integer coordinates.",
+      "notes": {
+        "00DCA9": "Use words for the snapshot.",
+        "00DCAD": "Save X.",
+        "00DCB1": "Save Y.",
+        "00DCB3": "Restore byte A.",
+        "00DCB7": "Clear bit 7 of +$0E.",
+        "00DCB9": "Read the projectile ID.",
+        "00DCBB": "Double it to select a word.",
+        "00DCBD": "Type $0E reaches $00:F8F4 in the program-bank table."
+      }
+    },
+    {
+      "at": "00DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Fifteen ordinary actor slots also use $40 bytes each.",
+      "notes": {
+        "00DCC2": "Start at $0D18.",
+        "00DCC5": "Install the slot as direct page.",
+        "00DCC8": "Dispatch only on a nonzero status byte.",
+        "00DCCC": "Run the event dispatcher for this slot.",
+        "00DCD2": "Leave this ordinary loop if its mode has changed.",
+        "00DCD4": "Use word A and clear carry.",
+        "00DCD7": "Advance by one record.",
+        "00DCDA": "The exclusive upper address is $10D8.",
+        "00DCDD": "Repeat using an unsigned comparison."
+      }
+    },
+    {
+      "at": "07D784",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The optional upper shot shares the ordinary horizontal allocator.",
+      "notes": {
+        "07D784": "Request the same eight-record pool used by the receiver and the grenade. Return with word indexes."
+      }
+    },
+    {
+      "at": "07D788",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Horizontal projectile header preserves the firing variant separately from its own subtype.",
+      "notes": {
+        "07D788": "Failure bypasses all child writes, while the caller still latches the attempt.",
+        "07D78C": "Increment the free status byte to activate the shot.",
+        "07D791": "Store projectile ID $0E.",
+        "07D7A0": "Subtype two selects the horizontal projectile initializer.",
+        "07D7A5": "Copy the body's attribute byte.",
+        "07D7A8": "Read the current body subtype after writing the child's subtype.",
+        "07D7AA": "Preserve the body subtype in child +$37. A Customer shot therefore retains value one here even though the projectile's own subtype is two."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body slot",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Low WRAM address of the armor receiver. Only a successful request writes this link.",
+      "refs": [
+        "07D80E",
+        "07D4CA"
+      ]
+    },
+    {
+      "base": "Receiver slot",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Low WRAM address of the body. The receiver checks status and phase, with no ID or reciprocal-link check here.",
+      "refs": [
+        "07D80B",
+        "04FCA5",
+        "04FD24"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status. The linked receiver retires when the status is zero.",
+      "refs": [
+        "00DCC8",
+        "04FCA7"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer phase index. The receiver checks for four and can restore zero after its own destruction.",
+      "refs": [
+        "07D41D",
+        "07D439",
+        "07D4EC",
+        "04FCAC",
+        "04FD29"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset. Zero selects regular shots, two selects grenades, four selects the jump and six selects waiting.",
+      "refs": [
+        "07D43D",
+        "07D4BF",
+        "07D6FA",
+        "07D627",
+        "07D705",
+        "07D715"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 actor ID. Both roster names resolve through $1E.",
+      "refs": [
+        "00DD20"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Variant byte. Every nonzero value takes the Customer path. Receiver completion writes zero.",
+      "refs": [
+        "07D45A",
+        "07D4C4",
+        "07D6E0",
+        "07D70A",
+        "04FD26",
+        "07D7A8"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker. During grenades exactly one means release and other nonzero values advance recovery.",
+      "refs": [
+        "07D614"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes including bit 6 for the muzzle side. A receiver hit clears bits one through three.",
+      "refs": [
+        "07D4AB",
+        "07D4DF",
+        "07D74C"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Body bounds address $C129 in the ordinary actor data bank.",
+      "refs": [
+        "07D456"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Regular port selector. The optional upper shot temporarily substitutes value two.",
+      "refs": [
+        "07D443",
+        "07D5CD",
+        "07D65B",
+        "07D661"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Countdown reused by wait, the arm cycle and the grenade recovery.",
+      "refs": [
+        "07D44F",
+        "07D5D1",
+        "07D5D9",
+        "07D63B",
+        "07D641",
+        "07D6DC",
+        "07D6EE"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Remaining attempts, three for the normal sequence and four for grenades. Pre-decrement parity selects a muzzle.",
+      "refs": [
+        "07D5C7",
+        "07D61F",
+        "07D6EA",
+        "07D6FF",
+        "07D745"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Arm-sequence latch. Windup sets it. The fourth grenade attempt and body initialization clear it.",
+      "refs": [
+        "07D43F",
+        "07D5A6",
+        "07D623",
+        "07D6E4"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Upper-shot attempt latch, consumed even on failed allocation. This is a separate record from the receiver hit marker.",
+      "refs": [
+        "07D643",
+        "07D652",
+        "07D665"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status. Activation increments the byte and armor setup sets bit 6. Allocation requires the whole status and phase word to be zero.",
+      "refs": [
+        "02D8E3",
+        "07D72B",
+        "07D7E2",
+        "04FBF0",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Projectile outer phase. Four queues impact or release, distinguished by action.",
+      "refs": [
+        "04FB24",
+        "04FB3C",
+        "04FC3A",
+        "04FC8C",
+        "04FD1E"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action index. Four selects active receiver processing or silent cleanup, depending on phase.",
+      "refs": [
+        "04FB3E",
+        "04FC07",
+        "04FC32",
+        "04FC45",
+        "04FD20"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Receiver substate. Offset zero invokes weapons, two runs destruction.",
+      "refs": [
+        "04FB40",
+        "04FCB5",
+        "04FCDB",
+        "04FC53"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "The receiver and grenade both use projectile ID $0E.",
+      "refs": [
+        "07D730",
+        "07D7E7",
+        "00DCB9",
+        "07D791"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Even subtype offset into the initializer table. Zero selects grenade, two selects horizontal shot and four selects receiver.",
+      "refs": [
+        "07D742",
+        "07D7F6",
+        "04FB4A",
+        "04FC49",
+        "07D7A0"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed grenade horizontal speed. The difference from body X to player X is multiplied by eight in word arithmetic.",
+      "refs": [
+        "07D778"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed native vertical speed. The grenade starts at positive $0400, upward.",
+      "refs": [
+        "04FB69"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity magnitude $40, subtracted from upward speed before displacement.",
+      "refs": [
+        "04FB74",
+        "04FC6B"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Ordinary-bank bounds pointer. Grenade $D295 and armor $D2A9.",
+      "refs": [
+        "04FC01",
+        "04FB6E"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact byte. Six on the grenade and ten on the armor, whose active handler has no direct player contact call.",
+      "refs": [
+        "04FBE8",
+        "04FB58"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP. Ten on the armor and nine on the grenade.",
+      "refs": [
+        "04FBE6",
+        "04FB5C"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage row. The allocation default of three is overwritten by two on armor or $0D on grenades.",
+      "refs": [
+        "02D8FC",
+        "04FBF6",
+        "04FB62"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Armor destruction countdown, initialized to 96. Fragments are tested before decrementing.",
+      "refs": [
+        "04FCD7",
+        "04FC5B",
+        "04FD00",
+        "04FD18"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Armor hit marker, reset before each admitted receiver update. Set only on a nonzero, nonnegative weapon result.",
+      "refs": [
+        "04FBF2",
+        "04FCA1",
+        "04FCD2",
+        "07D4CC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A07",
+      "size": 1,
+      "meaning": "Player byte used directly as the nonzero upper-shot condition.",
+      "refs": [
+        "07D64D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Projectile scheduling mode. Zero selects the ordinary eight-slot scan.",
+      "refs": [
+        "00D9B1",
+        "00DC68"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F27",
+      "size": 1,
+      "meaning": "Actor scheduling mode. Zero selects the ordinary fifteen-slot scan.",
+      "refs": [
+        "00D9CB",
+        "00DCCF"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$C133",
+      "size": 16,
+      "meaning": "Four signed X,Y word pairs. Offsets zero, four, eight and twelve encode (-2,-26), (-14,-26), (2,-26) and (14,-26).",
+      "refs": [
+        "07D75C",
+        "07D765"
+      ]
+    },
+    {
+      "base": "Horizontal projectile slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Copy of the firing body subtype, independent of the shot's subtype two.",
+      "refs": [
+        "07D7AA"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied to the receiver and used as the origin for both grenade muzzle and launch speed calculations.",
+      "refs": [
+        "07D800",
+        "07D759",
+        "07D76B"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied to the receiver and added to the grenade muzzle displacement.",
+      "refs": [
+        "07D805",
+        "07D762"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X. Subtraction and two's-complement negation precede three shifts in word A.",
+      "refs": [
+        "07D76E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FA6B",
+      "width": 2,
+      "bank": "00",
+      "target": "00FB9D",
+      "use": "00DD24",
+      "meaning": "Both body variants use the entry at $FA2F + 2 * $1E."
+    },
+    {
+      "at": "00FB9E",
+      "width": 3,
+      "target": "07D41D",
+      "use": "00FB9D",
+      "meaning": "The event veneer calls the shared body handler across banks."
+    },
+    {
+      "at": "00F8F4",
+      "target": "00F97F",
+      "use": "00DCBD",
+      "meaning": "Projectile directory at $F8D8 plus twice $0E.",
+      "width": 2,
+      "bank": "00"
+    },
+    {
+      "at": "07D423",
+      "target": "07D42F",
+      "use": "07D41F",
+      "meaning": "Shared body initialization at phase zero.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07D425",
+      "target": "07D4A9",
+      "use": "07D41F",
+      "meaning": "Active body phase two.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07D4FC",
+      "target": "07D576",
+      "use": "07D4C1",
+      "meaning": "Ordinary arm sequence.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07D4FE",
+      "target": "07D614",
+      "use": "07D4C1",
+      "meaning": "Grenade action for the armored body.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07D500",
+      "target": "07D668",
+      "use": "07D4C1",
+      "meaning": "Jump action, gated off by a nonzero subtype while waiting.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07D502",
+      "target": "07D6DC",
+      "use": "07D4C1",
+      "meaning": "Wait and choose the next action.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "04FB2A",
+      "target": "04FB36",
+      "use": "04FB26",
+      "meaning": "Projectile phase zero initializes the subtype.",
+      "width": 2,
+      "bank": "04"
+    },
+    {
+      "at": "04FB2C",
+      "target": "04FC22",
+      "use": "04FB26",
+      "meaning": "Projectile phase two runs the active gate.",
+      "width": 2,
+      "bank": "04"
+    },
+    {
+      "at": "04FB2E",
+      "target": "04FC45",
+      "use": "04FB26",
+      "meaning": "Projectile phase four distinguishes silent release, impact and alternate armor destruction.",
+      "width": 2,
+      "bank": "04"
+    },
+    {
+      "at": "04FB50",
+      "target": "04FB56",
+      "use": "04FB4C",
+      "meaning": "Subtype zero initializes a grenade.",
+      "width": 2,
+      "bank": "04"
+    },
+    {
+      "at": "04FB52",
+      "target": "04FB81",
+      "use": "04FB4C",
+      "meaning": "Subtype two initializes a horizontal shot.",
+      "width": 2,
+      "bank": "04"
+    },
+    {
+      "at": "04FB54",
+      "target": "04FBE4",
+      "use": "04FB4C",
+      "meaning": "Subtype four initializes the armor.",
+      "width": 2,
+      "bank": "04"
+    },
+    {
+      "at": "04FC3F",
+      "target": "04FC67",
+      "use": "04FC34",
+      "meaning": "Grenade movement and ordered collisions.",
+      "width": 2,
+      "bank": "04"
+    },
+    {
+      "at": "04FC41",
+      "target": "04FC91",
+      "use": "04FC34",
+      "meaning": "Horizontal shot update.",
+      "width": 2,
+      "bank": "04"
+    },
+    {
+      "at": "04FC43",
+      "target": "04FCA1",
+      "use": "04FC34",
+      "meaning": "Armor ownership and substate dispatch.",
+      "width": 2,
+      "bank": "04"
+    },
+    {
+      "at": "04FCC4",
+      "target": "04FCC8",
+      "use": "04FCB7",
+      "meaning": "Armor weapon checks.",
+      "width": 2,
+      "bank": "04"
+    },
+    {
+      "at": "04FCC6",
+      "target": "04FCDE",
+      "use": "04FCB7",
+      "meaning": "Armor destruction countdown and handover.",
+      "width": 2,
+      "bank": "04"
+    },
+    {
+      "at": "00F980",
+      "target": "04FB24",
+      "use": "00F97F",
+      "meaning": "The projectile veneer calls the controller shared by three subtypes.",
+      "width": 3
+    },
+    {
+      "at": "07D7DD",
+      "target": "02D8DE",
+      "use": "07D7DC",
+      "meaning": "Request a receiver slot.",
+      "width": 3
+    },
+    {
+      "at": "07D724",
+      "target": "02D8DE",
+      "use": "07D723",
+      "meaning": "Request a grenade slot.",
+      "width": 3
+    },
+    {
+      "at": "04FCC9",
+      "target": "04CB74",
+      "use": "04FCC8",
+      "meaning": "Weapon check against the armor.",
+      "width": 3
+    },
+    {
+      "at": "04FC63",
+      "target": "02D933",
+      "use": "04FC62",
+      "meaning": "Release the projectile record.",
+      "width": 3
+    },
+    {
+      "at": "04FC6C",
+      "target": "02D7C2",
+      "use": "04FC6B",
+      "meaning": "Apply acceleration and integrate velocity.",
+      "width": 3
+    },
+    {
+      "at": "07D4E2",
+      "target": "04CB31",
+      "use": "07D4E1",
+      "meaning": "Shared body player and vehicle contact route.",
+      "width": 3
+    },
+    {
+      "at": "07D4D6",
+      "target": "04CB74",
+      "use": "07D4D5",
+      "meaning": "Body weapon check when subtype is zero.",
+      "width": 3
+    },
+    {
+      "at": "07D430",
+      "target": "02E15C",
+      "use": "07D42F",
+      "meaning": "Common enemy descriptor setup.",
+      "width": 3
+    },
+    {
+      "at": "04FCFD",
+      "target": "04D6FB",
+      "use": "04FCFC",
+      "meaning": "Destruction effect service before countdown.",
+      "width": 3
+    },
+    {
+      "at": "07D479",
+      "target": "07D7DA",
+      "use": "07D478",
+      "meaning": "Only nonzero subtypes request a linked receiver.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07D61D",
+      "target": "07D723",
+      "use": "07D61C",
+      "meaning": "Release a grenade on marker one.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07D65E",
+      "target": "07D784",
+      "use": "07D65D",
+      "meaning": "Horizontal shot with port two temporarily selected.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07D47E",
+      "target": "07D813",
+      "use": "07D47D",
+      "meaning": "Variant selector adjustment.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "00DCCD",
+      "target": "00DD10",
+      "use": "00DCCC",
+      "meaning": "Per-slot enemy dispatch.",
+      "width": 2,
+      "bank": "00"
+    },
+    {
+      "at": "00DC66",
+      "target": "00DCA9",
+      "use": "00DC65",
+      "meaning": "Per-slot projectile dispatch.",
+      "width": 2,
+      "bank": "00"
+    },
+    {
+      "at": "00D9BC",
+      "target": "00DC59",
+      "use": "00D9BB",
+      "meaning": "Ordinary projectile scan.",
+      "width": 2,
+      "bank": "00"
+    },
+    {
+      "at": "00D9D6",
+      "target": "00DCC0",
+      "use": "00D9D5",
+      "meaning": "Ordinary enemy scan later in the same path.",
+      "width": 2,
+      "bank": "00"
+    },
+    {
+      "at": "07D454",
+      "target": "06C129",
+      "use": "07D453",
+      "meaning": "Immediate body bounds pointer for +$20.",
+      "width": 2,
+      "bank": "06"
+    },
+    {
+      "at": "04FBFF",
+      "target": "06D2A9",
+      "use": "04FBFE",
+      "meaning": "Immediate armor bounds pointer for +$20.",
+      "width": 2,
+      "bank": "06"
+    },
+    {
+      "at": "04FB6C",
+      "target": "06D295",
+      "use": "04FB6B",
+      "meaning": "Immediate grenade bounds pointer for +$20.",
+      "width": 2,
+      "bank": "06"
+    },
+    {
+      "at": "07D785",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "07D784",
+      "meaning": "The horizontal shot request competes with armor and grenades for projectile records."
+    },
+    {
+      "at": "04FD15",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "04FD14",
+      "meaning": "Fragment request using index $1B before the receiver decrements its timer."
+    }
+  ],
+  "gaps": [
+    "The X3 roster picks VictoroidCustomer only for subtype one. The ROM takes the armor branch for any nonzero subtype. All eight original placements use zero or one, so this predicate difference concerns other inputs only.",
+    "On failed receiver allocation, $07:D7E0 bypasses both link stores. The body still takes the nonzero-subtype path at $07:D4C6 and reads +$3A through whatever word remains in +$3E. This read controls an attribute mask, never the body weapon scan. VictoroidCustomer.OnSpawn sets IgnoreShots only after successful allocation. The original fallback value, slot history and other damage routes remain unverified.",
+    "C# sets the armor's ContactDamage to zero. Native receiver +$26 is ten, but its active path calls only the weapon helper. The body retains the player contact call. The different stored byte alone does not establish different contact damage.",
+    "The ROM's $0A07 gate is a player byte. The C# predicate approximates it from player motion and hurt states. The upper-shot attempt latch at body +$3A is independent of receiver +$3A. It resets at $07:D643, with no explicit local reset in the body initializer or when selecting the first grenade. External slot clearing and rare player states need observation.",
+    "The ROM gates active armor on the wider camera window before checking the owner or countdown. VictoroidArmor.UpdateController checks X3ProjectileSlots.InDrawWindow for weapon handling and handles owner exit. Whether another host pass reproduces the independent retention check before destruction updates is unresolved.",
+    "Static source and ROM review only. Complete frame timing, effective activity during freezes, circumstances entering the alternate armor destruction branch and behavior of recycled links have not been checked in an emulator. The $06 data bank is the ordinary actor convention, consistent with the checked descriptors and signed muzzle tables."
+  ]
+}

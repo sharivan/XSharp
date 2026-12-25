@@ -1,0 +1,1866 @@
+{
+  "id": "x3-actor-hell-crusher",
+  "game": "X3",
+  "title": "Hell Crusher arm links, drill extension and slot pressure",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC, stage 07 type 3 ID $30. The ordinary path dispatches projectile $2F at $00:D9BB, the intervening 48-byte stage-object pool at $00:D9C8 and enemy $30 at $00:D9D5. This corrects the enemy pool attribution in X3-HellCrusher.md while retaining projectile-before-body ordering. The horizontal drill also allocates $35 effects as individual links. An exhausted effect pool ends extension early and enters the same 60-tick hold as reaching 88 pixels from the body. A stationary owner, a launch 17 pixels to its left and zero initial fraction yield five link requests on moves 1, 7, 13, 19 and 26, then the distance stop on move 29. This is a static calculation. The first failed link can start the hold on move 1. Dispatch widths are M8/X8 from the slot loops or local SEP. REP widens X for owner addresses and A for coordinates. Absolute tables use the X3 data-bank $06 convention, with low WRAM mirrors for slot accesses and explicit $7F long addresses for signals.",
+  "sources": [
+    "docs/enemies/native/review/X3-HellCrusher.md",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusher.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusherPart.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HellCrusherDrill.cs",
+    "XSharp/Engine/Entities/CameraEventSpawner.cs",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs",
+    "XSharp.Tests/X3HellCrusherTests.cs"
+  ],
+  "fields": [
+    {
+      "base": "WRAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Resource gate ten, replaced with nine after the original is saved.",
+      "refs": [
+        "3CA026",
+        "3CA056",
+        "3CA05C"
+      ]
+    },
+    {
+      "base": "Enemy $30",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode offsets zero for setup, two for active, four for defeat.",
+      "refs": [
+        "3CA002",
+        "3CA095",
+        "3CA13D"
+      ]
+    },
+    {
+      "base": "Enemy $30",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Setup offsets eight and ten produce the arm and tracks. Active offsets zero, two and four choose body, arm and tracks.",
+      "refs": [
+        "3CA014",
+        "3CA688",
+        "3CA141",
+        "3CA1E3"
+      ]
+    },
+    {
+      "base": "Enemy $30",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Body action six waits for clear. Arm step zero follows and two attacks.",
+      "refs": [
+        "3CA1FF",
+        "3CA7B1",
+        "3CA2D3",
+        "3CA414",
+        "3CA44A"
+      ]
+    },
+    {
+      "base": "Enemy $30",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Direct-page address of the body. Initialized to self, copied into each successful child.",
+      "refs": [
+        "3CA082",
+        "3CA68E",
+        "3CA156",
+        "3CA3EF"
+      ]
+    },
+    {
+      "base": "Arm $30",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Arm attack substeps zero, two and four.",
+      "refs": [
+        "3CA145",
+        "3CA44D",
+        "3CA471",
+        "3CA48A",
+        "3CA4AD"
+      ]
+    },
+    {
+      "base": "Arm $30",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Zero waits, a positive byte permits launch, bit seven selects the wait substep.",
+      "refs": [
+        "3CA45D",
+        "3CA45F",
+        "3CA461",
+        "3CA493"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$C4BC + Y",
+      "size": 4,
+      "meaning": "Signed integer X,Y word offsets at Y zero for the arm (-2,0) and four for tracks (0,32).",
+      "refs": [
+        "3CA15C",
+        "3CA165",
+        "3CA52E"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$C4C4 + Y",
+      "size": 4,
+      "meaning": "Signed integer muzzle words at byte offsets zero (-15,+11 from arm) and four (-19,-50 from launcher).",
+      "refs": [
+        "3CA90A",
+        "3CA910",
+        "3CA919"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CD91",
+      "size": 1,
+      "meaning": "Horizontal cycle signals one on request, two on drill return, five on acknowledgment by attached tracks and zero on completed arm reset. Three also starts a raised cycle.",
+      "refs": [
+        "3CA7A5",
+        "3CA41E",
+        "39B48C",
+        "3CA54B",
+        "3CA4A7",
+        "3CA2CD"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CDC0",
+      "size": 2,
+      "meaning": "Horizontal slot address, cleared on normal return. The adjacent word is the vertical slot.",
+      "refs": [
+        "3CA087",
+        "3CA928",
+        "39B49A",
+        "39B49E",
+        "3CA92F"
+      ]
+    },
+    {
+      "base": "Drill $2F",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Body DP address inherited through the arm. Used for the stop distance and owner lifetime checks.",
+      "refs": [
+        "3CA921",
+        "39B3FB",
+        "39B586"
+      ]
+    },
+    {
+      "base": "Drill $2F",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Axis initializer offset. Twice the input selector, zero for horizontal.",
+      "refs": [
+        "3CA906",
+        "39B381"
+      ]
+    },
+    {
+      "base": "Drill $2F",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Horizontal step offsets zero for extension, two for hold and four for return.",
+      "refs": [
+        "39B38E",
+        "39B42E",
+        "39B449",
+        "39B475",
+        "39B496"
+      ]
+    },
+    {
+      "base": "Drill $2F",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Initial assignment does not copy the fraction at +$04.",
+      "refs": [
+        "3CA913",
+        "39B3B1",
+        "39B455",
+        "39B47E"
+      ]
+    },
+    {
+      "base": "Drill $2F",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X speed in subpixels per update. -640 outward and +256 returning.",
+      "refs": [
+        "39B3B8",
+        "39B46F"
+      ]
+    },
+    {
+      "base": "Drill $2F",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Launch integer X, independent of the later body position.",
+      "refs": [
+        "39B3B3",
+        "39B452",
+        "39B480",
+        "39B603"
+      ]
+    },
+    {
+      "base": "Drill $2F",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Hold time reloaded to 60 by either extension stop.",
+      "refs": [
+        "39B445",
+        "39B466"
+      ]
+    },
+    {
+      "base": "Drill $2F",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Next threshold index, incremented only on successful link allocation and decremented after release.",
+      "refs": [
+        "39B3C3",
+        "39B44C",
+        "39B463",
+        "39B4B6",
+        "39B4C2"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$F381 + 2*i",
+      "size": 2,
+      "meaning": "Distance thresholds in integer pixels. The illustrated trace reads 1, 16, 32, 48, 64 and 80 at indexes zero through five. No larger range is needed for that trace.",
+      "refs": [
+        "39B457",
+        "39B4AF",
+        "39B606"
+      ]
+    },
+    {
+      "base": "Link $35",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Horizontal command index is $10 plus the current drill threshold index.",
+      "refs": [
+        "39B5F2",
+        "02FF4F",
+        "02FF51"
+      ]
+    },
+    {
+      "base": "Link $35",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Script selector $0B for the horizontal link.",
+      "refs": [
+        "39B5EA",
+        "02FF3C"
+      ]
+    },
+    {
+      "base": "Link $35",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X placed at launch X minus the selected threshold plus five.",
+      "refs": [
+        "39B63C",
+        "39B60D"
+      ]
+    },
+    {
+      "base": "Link $35",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Drill DP address stored on creation. The reviewed active handler observes the command array.",
+      "refs": [
+        "39B644",
+        "39B645",
+        "02FF55"
+      ]
+    },
+    {
+      "base": "Link $35",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Local copy of +$12 used when the shared command is zero.",
+      "refs": [
+        "02FF44",
+        "02FF69",
+        "02FF6B"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CDA0 + X",
+      "size": 1,
+      "meaning": "Command byte with X equal to the link selector. Zero restores the cached setting, one clears the record, others force $0C.",
+      "refs": [
+        "39B61A",
+        "39B4BE",
+        "02FF55",
+        "02FF59",
+        "02FF62",
+        "3CA61D"
+      ]
+    },
+    {
+      "base": "Tracks $30",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Platform input $80 before the support call. Bit zero determines whether the rider is moved.",
+      "refs": [
+        "3CA4DB",
+        "3CA4E9",
+        "3CA4EB"
+      ]
+    },
+    {
+      "base": "Tracks $30",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor offsets $C48C and $C4A0 for the two ends, then $C496 for support.",
+      "refs": [
+        "3CA4F8",
+        "3CA509",
+        "3CA51A"
+      ]
+    },
+    {
+      "base": "Enemy $30",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Defeat stage sampled by all three dependents. Tracks also check owner mode, whereas the arm and projectile test this byte and the current owner step directly.",
+      "refs": [
+        "3CA3F6",
+        "3CA4C0",
+        "39B402"
+      ]
+    }
+  ],
+  "gaps": [
+    "HellCrusherDrill.OnThink moves horizontally until separation reaches 88 and has no per-link allocation check. A useful regression would allow the projectile but exhaust only the $1818 effect pool. The first extension should enter hold after one move. HellCrusherCanRetractWhenTheProjectilePoolIsFull exercises a different allocation failure.",
+    "On projectile allocation failure $3C:A8E7 skips creation and the arm caller does not issue a completion signal. HellCrusher.Launch explicitly signals on that failure. This is an existing host safeguard. No permanent original-game stall is inferred.",
+    "The numeric example assumes a stationary body and arm and a fresh zero projectile fraction. The factory copies integer coordinates alone. Slot reuse, a moving owner, alternate scan flags and actual stage pressure need a runtime trace. There is no independent bounds test on the threshold index in the reviewed handlers.",
+    "The room placement comes from the existing encounter review. Actual spawning still requires the resource gate and available slots. This static pass focuses on the horizontal path, with the attached tracks acknowledgment and defeat cleanup. Vertical motion, moving-track combat, rendering and whole-encounter playback are not verified.",
+    "Reading $7F:CD91 as a single shared byte matters for a slot-order test. If an attached track runs before the waiting arm, it may promote two to five before the arm checks for two. The normal factory requests the arm first. No reversed order or resulting stall is claimed."
+  ],
+  "blocks": [
+    {
+      "at": "00D9B1",
+      "count": 4,
+      "role": "Select the projectile scan.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D9B4": "Zero $1F26 selects the ordinary loop.",
+        "00D9B6": "Otherwise use the alternate scan.",
+        "00D9B9": "Join the next pool."
+      }
+    },
+    {
+      "at": "00D9BB",
+      "count": 5,
+      "role": "Process projectiles before stage objects.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D9BB": "Call the $1318 loop.",
+        "00D9C1": "Zero $1F28 selects the ordinary stage-object loop.",
+        "00D9C3": "Use the alternative when set.",
+        "00D9C6": "Rejoin before the enemy test."
+      }
+    },
+    {
+      "at": "00D9C8",
+      "count": 5,
+      "role": "Test the distinct enemy flag after the stage-object pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D9C8": "Call the $1518 loop.",
+        "00D9CE": "Zero $1F27 selects the ordinary enemy loop.",
+        "00D9D0": "Otherwise run the alternate enemy pass.",
+        "00D9D3": "Skip the ordinary call."
+      }
+    },
+    {
+      "at": "00D9D5",
+      "count": 1,
+      "role": "Process the body and parts.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D9D5": "Call the $0D18 loop after projectile dispatch."
+      }
+    },
+    {
+      "at": "00DC59",
+      "count": 16,
+      "role": "Scan eight projectile records.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DC5E": "Set DP to the current slot.",
+        "00DC5F": "Force byte widths.",
+        "00DC63": "Skip empty slots.",
+        "00DC65": "Save position and dispatch.",
+        "00DC6B": "A changed flag diverts the remaining scan.",
+        "00DC70": "Advance $40 bytes with carry cleared by REP.",
+        "00DC76": "Stop before $1518."
+      }
+    },
+    {
+      "at": "00DAA0",
+      "count": 16,
+      "role": "Identify the intervening 16-record pool.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DAA2": "Start at $1518.",
+        "00DAAA": "Skip empty slots.",
+        "00DAAC": "Dispatch through $00:DAF0.",
+        "00DAB2": "A changed flag diverts the scan.",
+        "00DAB7": "Step $30 bytes.",
+        "00DABD": "Stop below $1818."
+      }
+    },
+    {
+      "at": "00DCC0",
+      "count": 16,
+      "role": "Scan fifteen ordinary enemy slots.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DCC5": "Install DP at the current record.",
+        "00DCCA": "Skip empty slots.",
+        "00DCCC": "Use the enemy dispatcher.",
+        "00DCD2": "Follow the alternate path if $1F27 changes.",
+        "00DCD7": "Step $40 bytes.",
+        "00DCDD": "Stop below $10D8."
+      }
+    },
+    {
+      "at": "00DCA9",
+      "count": 12,
+      "role": "Dispatch projectile ID $2F.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DCAD": "Save integer X.",
+        "00DCB1": "Save integer Y.",
+        "00DCB7": "Clear bit 7 of +$0E.",
+        "00DCBB": "Double the byte ID.",
+        "00DCBD": "Offset $5E selects $00:F936."
+      }
+    },
+    {
+      "at": "00FA24",
+      "count": 2,
+      "role": "Bridge to the drill handler.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00FA24": "Call the bank $39 controller with projectile DP."
+      }
+    },
+    {
+      "at": "00DD10",
+      "count": 12,
+      "role": "Dispatch ID $30 through the enemy table.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DD14": "Save integer X.",
+        "00DD18": "Save integer Y.",
+        "00DD1E": "Clear bit 7 of +$0E.",
+        "00DD22": "Double the byte ID.",
+        "00DD24": "Offset $60 selects $00:FA8F."
+      }
+    },
+    {
+      "at": "00FBF7",
+      "count": 2,
+      "role": "Bridge to the shared body and part controller.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00FBF7": "Call bank $3C with enemy DP."
+      }
+    },
+    {
+      "at": "3CA000",
+      "count": 4,
+      "role": "Select the mode of each $30 record.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA000": "Force byte widths.",
+        "3CA004": "Bank $3C words use even offsets zero through $0A."
+      }
+    },
+    {
+      "at": "3CA014",
+      "count": 3,
+      "role": "Select initialization by role or entry step.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA014": "Read +$02.",
+        "3CA016": "Six words cover offsets zero through ten."
+      }
+    },
+    {
+      "at": "3CA026",
+      "count": 22,
+      "role": "Require set ten before requesting the encounter set.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA02B": "Return unless $1F18 equals ten.",
+        "3CA02F": "Select setup step two.",
+        "3CA031": "Request player wait.",
+        "3CA037": "Reset the shared drill signal.",
+        "3CA040": "Save one scroll limit.",
+        "3CA047": "Save its pair.",
+        "3CA04E": "Use current camera X as a bound.",
+        "3CA056": "Save the current set.",
+        "3CA05C": "Select set nine.",
+        "3CA05F": "Submit the load."
+      }
+    },
+    {
+      "at": "3CA064",
+      "count": 34,
+      "role": "Wait for loading and request two independent children.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA067": "Return while the load flag is set.",
+        "3CA071": "Store integer camera X plus 384.",
+        "3CA07A": "Store integer camera Y plus 144.",
+        "3CA07F": "Set the body descriptor.",
+        "3CA082": "Preserve the body direct-page address.",
+        "3CA087": "Clear the horizontal projectile pointer.",
+        "3CA08B": "Clear the vertical pointer.",
+        "3CA091": "Initialize the record.",
+        "3CA095": "Keep initialization mode.",
+        "3CA099": "Advance to step four.",
+        "3CA09D": "Seed the impact index at five.",
+        "3CA0A1": "Set local attributes.",
+        "3CA0A3": "Clear the response timer.",
+        "3CA0A7": "Set ten ticks.",
+        "3CA0AB": "Request the arm with Y equal to eight.",
+        "3CA0B0": "Request tracks with Y equal to ten even if the arm failed."
+      }
+    },
+    {
+      "at": "3CA674",
+      "count": 14,
+      "role": "Create an independent enemy linked to this body.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA676": "Allocate with 16-bit X.",
+        "3CA67A": "On failure skip every child write.",
+        "3CA67C": "Activate the slot.",
+        "3CA681": "Copy object ID $30.",
+        "3CA684": "Start in mode zero.",
+        "3CA688": "Store Y as initialization role.",
+        "3CA68D": "Recover the current DP in wide A.",
+        "3CA68E": "Store the body address at child +$3E.",
+        "3CA691": "Restore byte widths."
+      }
+    },
+    {
+      "at": "02D8A7",
+      "count": 13,
+      "role": "Search the fifteen $40-byte enemy slots.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "02D8A7": "Widen both register groups.",
+        "02D8AF": "A zero status and mode word is free.",
+        "02D8B3": "Step by $40.",
+        "02D8BA": "Stop at $10D8 exclusive.",
+        "02D8BE": "Return A equal to one with Z clear."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "role": "Return an available enemy or effect index.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "02D8C1": "SEP sets M and Z, retaining 16-bit X."
+      }
+    },
+    {
+      "at": "3CA129",
+      "count": 31,
+      "role": "Initialize the arm and its body-relative offset.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA129": "Call common initialization.",
+        "3CA12F": "Initialize +$30.",
+        "3CA133": "Set attributes.",
+        "3CA135": "Preserve the mask.",
+        "3CA139": "Set local +$12.",
+        "3CA13D": "Activate mode two.",
+        "3CA141": "Change +$02 to active role two.",
+        "3CA143": "Reset step.",
+        "3CA145": "Reset substep.",
+        "3CA149": "Seed the cached body state.",
+        "3CA14D": "Select script nine.",
+        "3CA156": "Resolve the body base.",
+        "3CA15C": "The signed word at $06:C4BC is -2.",
+        "3CA15F": "Store integer X.",
+        "3CA165": "The adjacent Y word is zero.",
+        "3CA168": "Store body integer Y.",
+        "3CA16A": "Return to byte widths."
+      }
+    },
+    {
+      "at": "3CA1DB",
+      "count": 6,
+      "role": "Select the active role.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA1DB": "Refresh visibility.",
+        "3CA1E1": "Merge the saved flags.",
+        "3CA1E5": "Even offsets zero, two and four select body, arm and tracks."
+      }
+    },
+    {
+      "at": "3CA1EF",
+      "count": 14,
+      "role": "Run the body action before collision services.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA1EF": "Clear the low bound byte.",
+        "3CA1F4": "Set the upper byte for $1000.",
+        "3CA1F7": "Update the hit counter.",
+        "3CA1FB": "Run the shared pre-action helper.",
+        "3CA201": "Use +$03 as an offset into six words.",
+        "3CA204": "Scan weapons.",
+        "3CA208": "Negative result takes defeat.",
+        "3CA20A": "Positive result takes the hit branch.",
+        "3CA20C": "Check player on zero.",
+        "3CA210": "Check impact wait.",
+        "3CA213": "Propagate body flags to live drills."
+      }
+    },
+    {
+      "at": "3CA24C",
+      "count": 4,
+      "role": "Select an attack at timer expiry.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA24E": "Return until the countdown reaches zero.",
+        "3CA250": "Evaluate position."
+      }
+    },
+    {
+      "at": "3CA780",
+      "count": 12,
+      "role": "Test player side before the two range checks.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA784": "Compare integer body and player X.",
+        "3CA789": "A negative subtraction selects retreat.",
+        "3CA78D": "Test vertical displacement against 54.",
+        "3CA791": "Carry set selects vertical attack.",
+        "3CA795": "Test horizontal displacement against 96.",
+        "3CA799": "Carry clear chooses the side arm.",
+        "3CA79B": "Otherwise take the rush path."
+      }
+    },
+    {
+      "at": "3CA79D",
+      "count": 10,
+      "role": "Request the horizontal arm.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA79F": "Stop horizontal motion.",
+        "3CA7A5": "Publish signal one.",
+        "3CA7AB": "Select body script zero.",
+        "3CA7B1": "Enter action six."
+      }
+    },
+    {
+      "at": "3CA2CD",
+      "count": 6,
+      "role": "Hold action six until the shared byte is zero.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA2D1": "Return on any nonzero signal.",
+        "3CA2D3": "Select action zero.",
+        "3CA2D7": "Wait one tick before choosing again."
+      }
+    },
+    {
+      "at": "3CA3ED",
+      "count": 13,
+      "role": "Check the owner before dispatching the arm.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA3EF": "Load the owner link with wide X.",
+        "3CA3F4": "Zero owner status retires the arm.",
+        "3CA3FB": "Continue if owner +$3B differs from two.",
+        "3CA402": "Continue if owner +$03 differs from four.",
+        "3CA406": "Clear the arm when both defeat tests match or status was zero."
+      }
+    },
+    {
+      "at": "3CA40B",
+      "count": 7,
+      "role": "Run the arm with inherited flags.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "3CA410": "Merge owner flags with $30.",
+        "3CA412": "Narrow X.",
+        "3CA416": "Offset zero follows the body, two handles the drill."
+      }
+    },
+    {
+      "at": "3CA41E",
+      "count": 12,
+      "role": "Either follow the body or start an arm cycle.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA424": "Signal one starts a horizontal cycle.",
+        "3CA428": "Signal three starts one during lift.",
+        "3CA42C": "Follow integer body X with offset -2.",
+        "3CA431": "Follow body Y.",
+        "3CA434": "Update the cached owner-dependent script.",
+        "3CA437": "Clock the arm."
+      }
+    },
+    {
+      "at": "3CA43C",
+      "count": 7,
+      "role": "Enter the attacking arm step.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA43E": "Select script six.",
+        "3CA444": "Submit a command.",
+        "3CA44A": "Set step two."
+      }
+    },
+    {
+      "at": "3CA44D",
+      "count": 4,
+      "role": "Dispatch arm substeps before animation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA44F": "Use offsets zero, two and four.",
+        "3CA452": "Advance the selected script after the handler."
+      }
+    },
+    {
+      "at": "3CA45D",
+      "count": 8,
+      "role": "Use marker sign and zero independently.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA45F": "Zero waits.",
+        "3CA461": "Bit seven selects the next substep.",
+        "3CA463": "Y zero selects a horizontal launch.",
+        "3CA465": "Try to allocate. No result branch follows.",
+        "3CA46A": "The next command is unconditional."
+      }
+    },
+    {
+      "at": "3CA46F",
+      "count": 5,
+      "role": "Switch to arm wait on the negative marker.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA471": "Select substep two.",
+        "3CA475": "Select script seven."
+      }
+    },
+    {
+      "at": "3CA47A",
+      "count": 10,
+      "role": "Begin retracting on signal two.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA480": "Other signals leave this substep unchanged.",
+        "3CA484": "Submit the transition command.",
+        "3CA48A": "Change substep to four.",
+        "3CA48E": "Select script eight."
+      }
+    },
+    {
+      "at": "3CA493",
+      "count": 12,
+      "role": "Clear the command only after the second acknowledgment.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA495": "A zero marker returns immediately.",
+        "3CA499": "Select script five.",
+        "3CA4A3": "Signal five is required to reset the arm.",
+        "3CA4A7": "Clear the byte observed by the body.",
+        "3CA4AB": "Reset step.",
+        "3CA4AD": "Reset substep."
+      }
+    },
+    {
+      "at": "3CA4B0",
+      "count": 17,
+      "role": "Distinguish paused tracks from retired tracks.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA4B2": "Use the body link as a word index.",
+        "3CA4B7": "Retire if the body is inactive.",
+        "3CA4BE": "A mode other than four runs the platform.",
+        "3CA4C5": "During defeat, pause unless body +$3B equals two.",
+        "3CA4CC": "Pause unless +$03 also equals four.",
+        "3CA4D0": "Matching both conditions clears the track slot.",
+        "3CA4D4": "All stopped paths restore byte indexes."
+      }
+    },
+    {
+      "at": "3CA4D7",
+      "count": 29,
+      "role": "Dispatch attached or detached tracks between contact passes.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "3CA4D7": "Restore the byte index.",
+        "3CA4DB": "Set the platform flag before motion.",
+        "3CA4DD": "Resolve support at the old position.",
+        "3CA4E3": "Six bank $3C words select the track step.",
+        "3CA4E6": "Update the displacement accumulator.",
+        "3CA4ED": "Skip carry for a nonrider.",
+        "3CA4EF": "Carry a rider by integer displacement.",
+        "3CA4F8": "Install the first end descriptor.",
+        "3CA4FC": "Test player.",
+        "3CA500": "Scan weapons.",
+        "3CA509": "Install the other end.",
+        "3CA50D": "Test player again.",
+        "3CA511": "Run a separate weapon scan.",
+        "3CA51A": "Restore the central descriptor.",
+        "3CA51E": "Run the final track helper."
+      }
+    },
+    {
+      "at": "3CA52E",
+      "count": 10,
+      "role": "Let attached tracks sample the signal.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA530": "Follow the body using offset four.",
+        "3CA539": "Values other than three take the acknowledgment test.",
+        "3CA53D": "Signal three starts the detached-track sequence.",
+        "3CA541": "Set the 96-tick windup.",
+        "3CA543": "Skip the attached acknowledgment."
+      }
+    },
+    {
+      "at": "3CA545",
+      "count": 5,
+      "role": "Promote signal two to five from attached tracks.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA547": "Leave other values alone.",
+        "3CA54B": "Publish five. An arm waiting for two and an attached track can observe different values in one enemy scan."
+      }
+    },
+    {
+      "at": "3CA8E1",
+      "count": 35,
+      "role": "Allocate the projectile and compute a four-byte offset record.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA8E3": "Request a free projectile.",
+        "3CA8E7": "Failure bypasses all writes, including the shared pointer.",
+        "3CA8E9": "Mark active.",
+        "3CA8EE": "Store ID $2F.",
+        "3CA8F3": "Copy caller +$18.",
+        "3CA8F8": "Copy +$16.",
+        "3CA901": "Combine attributes.",
+        "3CA906": "Store twice Y as the two-byte dispatch offset.",
+        "3CA90A": "Use four times Y for two signed coordinate words.",
+        "3CA910": "Horizontal X adds -15 to the arm, already two left of the body.",
+        "3CA913": "Write only integer X.",
+        "3CA919": "Horizontal Y adds 11.",
+        "3CA91C": "Write only integer Y.",
+        "3CA921": "Copy the body link from the arm.",
+        "3CA925": "Nonzero coordinate offset selects the vertical pointer.",
+        "3CA928": "Store the horizontal slot address.",
+        "3CA92C": "Join the success exit."
+      }
+    },
+    {
+      "at": "3CA92E",
+      "count": 2,
+      "role": "Record the vertical slot on the other branch.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "3CA92F": "Write the word at $7F:CDC2."
+      }
+    },
+    {
+      "at": "3CA933",
+      "count": 2,
+      "role": "Return zero on successful allocation.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "3CA933": "Restore both widths.",
+        "3CA935": "Set Z by returning zero."
+      }
+    },
+    {
+      "at": "3CA937",
+      "count": 2,
+      "role": "Converge on the factory return.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "3CA937": "Force byte indexes. Failed allocation reaches this point directly with M8/X16, success with M8/X8."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "role": "Scan projectile slots by word.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "02D8E0": "Start at $1318.",
+        "02D8E6": "Use the first slot with its initial word zero.",
+        "02D8EA": "Step $40 bytes.",
+        "02D8F1": "Stop before $1518.",
+        "02D8F5": "Return nonzero on exhaustion."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "role": "Return with a free projectile slot.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "02D8FC": "Initialize the receiver to three.",
+        "02D8FF": "Set Z explicitly and retain the word index."
+      }
+    },
+    {
+      "at": "39B353",
+      "count": 3,
+      "role": "Dispatch the drill mode.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39B355": "Use even offsets in the six-word bank $39 table."
+      }
+    },
+    {
+      "at": "39B381",
+      "count": 17,
+      "role": "Install the selected drill controller.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39B383": "Index the two-word table by +$0B.",
+        "39B386": "Refresh visibility.",
+        "39B38C": "Select active mode.",
+        "39B38E": "Reset the motion step.",
+        "39B392": "Save initial flags.",
+        "39B396": "Damage three.",
+        "39B39A": "Health one.",
+        "39B39E": "Set status bit six.",
+        "39B3A2": "Use receiver $0D."
+      }
+    },
+    {
+      "at": "39B3A9",
+      "count": 16,
+      "role": "Capture the integer launch point.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39B3AB": "Set +$12 to zero.",
+        "39B3AD": "Select axis zero.",
+        "39B3B3": "Save launch X as a word.",
+        "39B3B8": "Set stored X velocity to -640 subpixels.",
+        "39B3BA": "Clear vertical velocity.",
+        "39B3BF": "Select descriptor $F357.",
+        "39B3C3": "Reset the next link index.",
+        "39B3C7": "Select script twelve."
+      }
+    },
+    {
+      "at": "39B3F1",
+      "count": 17,
+      "role": "Check the body link after refreshing visibility.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39B3F3": "Merge saved flags.",
+        "39B3F5": "Visibility precedes movement.",
+        "39B3FB": "Resolve body DP.",
+        "39B400": "An empty body retires the drill.",
+        "39B407": "Owner +$3B other than two permits motion.",
+        "39B40E": "With +$3B equal to two, a different +$03 suppresses motion and contacts.",
+        "39B412": "Queue cleanup on owner step four or empty status.",
+        "39B414": "Mirror four into the axis byte.",
+        "39B416": "Skip contact passes."
+      }
+    },
+    {
+      "at": "39B418",
+      "count": 5,
+      "role": "Run the chosen axis and both collision calls.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "39B418": "Narrow the index.",
+        "39B41C": "Use +$02 as an even axis offset.",
+        "39B41F": "Scan weapons after movement.",
+        "39B423": "Test player next, even on a normal return acknowledgment."
+      }
+    },
+    {
+      "at": "39B427",
+      "count": 2,
+      "role": "Restore the caller index width.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39B427": "Both suppressed and active paths leave with byte indexes. The active path arrives with X8, suppression with X16."
+      }
+    },
+    {
+      "at": "39B42E",
+      "count": 3,
+      "role": "Dispatch extension, hold or return.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39B430": "Select by offsets zero, two and four."
+      }
+    },
+    {
+      "at": "39B43A",
+      "count": 8,
+      "role": "Test distance before requesting another link.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39B43A": "Integrate X.",
+        "39B43E": "Compare integer separation with 88.",
+        "39B441": "A nonzero result means still below the stop distance.",
+        "39B445": "Load 60 on reaching distance or on a failed link allocation.",
+        "39B449": "Select the hold step."
+      }
+    },
+    {
+      "at": "39B584",
+      "count": 11,
+      "role": "Compare unsigned 16-bit body X minus drill X.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39B586": "Resolve owner.",
+        "39B588": "Read integer body X.",
+        "39B58E": "Subtract integer drill X.",
+        "39B590": "Compare against $0058.",
+        "39B595": "BCS selects the stop result. A negative mathematical difference wraps as an unsigned word.",
+        "39B597": "Return one below the threshold."
+      }
+    },
+    {
+      "at": "39B59A",
+      "count": 2,
+      "role": "Indicate the stop threshold.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39B59A": "Zero falls into the hold setup."
+      }
+    },
+    {
+      "at": "39B44C",
+      "count": 14,
+      "role": "Try one new segment at the next threshold.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39B44E": "Double the link index for a word offset.",
+        "39B455": "Compute launch X minus current X, distinct from the stop distance.",
+        "39B457": "Compare to $06:F381 + 2*i.",
+        "39B45C": "Negative comparison result skips creation.",
+        "39B45E": "Request an independent effect slot.",
+        "39B461": "A failed effect request branches to the same hold setup at $39:B443.",
+        "39B463": "Increment the index only after success."
+      }
+    },
+    {
+      "at": "39B466",
+      "count": 9,
+      "role": "Count down the stationary hold.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39B466": "Decrement once per hold call.",
+        "39B468": "Stay still until zero.",
+        "39B46F": "Set velocity to +256 subpixels.",
+        "39B475": "Select return. No integration on this call."
+      }
+    },
+    {
+      "at": "39B478",
+      "count": 18,
+      "role": "Retract to the saved integer X and signal the arm.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39B478": "Move one pixel to the right.",
+        "39B480": "Compare integer X against launch.",
+        "39B484": "While below launch, check the segment threshold.",
+        "39B488": "Only the low integer byte is written after SEP.",
+        "39B48C": "Publish two before retiring.",
+        "39B492": "Queue cleanup mode four.",
+        "39B494": "Store four in +$02.",
+        "39B496": "Reset step.",
+        "39B49A": "Clear the low horizontal pointer byte.",
+        "39B49E": "Clear the high byte.",
+        "39B4A2": "Run the release code once even at the endpoint."
+      }
+    },
+    {
+      "at": "39B4A4",
+      "count": 10,
+      "role": "Compare return distance at the current link index.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39B4A6": "Convert the current index to a byte offset.",
+        "39B4AD": "Compute remaining separation from the launch point.",
+        "39B4AF": "Compare at the current index before decrementing it.",
+        "39B4B4": "If the result is nonnegative, keep the link state."
+      }
+    },
+    {
+      "at": "39B4B6",
+      "count": 8,
+      "role": "Request removal of one indexed link.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39B4B9": "Add $10 to select the horizontal group.",
+        "39B4BE": "Write command one at $7F:CDB0 + index.",
+        "39B4C2": "Decrement after publication. The first release may address the next unused index and the terminal one can wrap zero to $FF."
+      }
+    },
+    {
+      "at": "39B57F",
+      "count": 2,
+      "role": "Retire the projectile.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39B57F": "Clear the projectile record through the shared service."
+      }
+    },
+    {
+      "at": "39B5D8",
+      "count": 33,
+      "role": "Allocate one link and arm its independent command byte.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "39B5DA": "Request a 32-byte effect slot.",
+        "39B5DE": "Skip directly to return on exhaustion, retaining Z clear.",
+        "39B5E0": "Configure ID $35 and the owner word.",
+        "39B5E5": "Set local +$12 to two.",
+        "39B5EA": "Set script selector $0B.",
+        "39B5F2": "Save the link index plus $10 at effect +$02.",
+        "39B5F7": "Set attributes.",
+        "39B5FC": "Double the index for the threshold word.",
+        "39B606": "Subtract the threshold from launch X.",
+        "39B60A": "Bias placement five pixels right.",
+        "39B60D": "Replace the initial integer effect X.",
+        "39B610": "Restore byte widths.",
+        "39B615": "Select the horizontal command range.",
+        "39B61A": "Arm the command byte at zero.",
+        "39B61E": "Return zero to indicate success."
+      }
+    },
+    {
+      "at": "39B620",
+      "count": 2,
+      "role": "Preserve allocation status on return.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "39B620": "SEP changes X width without modifying Z. The failure path arrives with X16 and the success path with X8."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "role": "Scan forty effect slots, independently of the projectile pool.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "02D85B": "Start at $1818.",
+        "02D861": "A free initial word branches to the common success exit at $02:D8C1.",
+        "02D865": "Step $20 bytes.",
+        "02D86C": "The upper bound is $1D18 exclusive.",
+        "02D870": "A equal to one clears Z on exhaustion."
+      }
+    },
+    {
+      "at": "39B623",
+      "count": 18,
+      "role": "Initialize a link effect from the current drill.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "39B623": "Save M8/X16.",
+        "39B624": "Activate the chosen slot.",
+        "39B629": "Set object ID $35.",
+        "39B62E": "Copy +$18.",
+        "39B633": "Copy +$16.",
+        "39B636": "This unindexed store clears drill +$1E.",
+        "39B63C": "Copy integer X before the placement override.",
+        "39B641": "Copy integer Y.",
+        "39B645": "Store the drill DP at effect +$1A.",
+        "39B64A": "Restore M8/X16."
+      }
+    },
+    {
+      "at": "39B64B",
+      "count": 1,
+      "role": "Return the populated effect index.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "39B64B": "Resume with X still pointing to the effect."
+      }
+    },
+    {
+      "at": "00DA16",
+      "count": 4,
+      "role": "Select the later effect pass.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DA19": "Zero $1F29 selects the ordinary pass.",
+        "00DA1B": "Otherwise call the alternate pass.",
+        "00DA1E": "Rejoin after the ordinary call."
+      }
+    },
+    {
+      "at": "00DA20",
+      "count": 1,
+      "role": "Process active effects.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DA20": "The ordinary effect loop follows both projectile and enemy dispatch."
+      }
+    },
+    {
+      "at": "00DB07",
+      "count": 19,
+      "role": "Find ID $35 in the separate effect table.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DB09": "Install the first $1818 slot.",
+        "00DB11": "Skip empty status.",
+        "00DB15": "Clear visibility bit seven.",
+        "00DB19": "Double object ID.",
+        "00DB1B": "Index the bank $00 table at $F527.",
+        "00DB21": "Step $20 bytes.",
+        "00DB27": "Stop before $1D18."
+      }
+    },
+    {
+      "at": "00F6AE",
+      "count": 2,
+      "role": "Bridge to the link effect.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00F6AE": "Run the controller on this effect DP."
+      }
+    },
+    {
+      "at": "02FF2A",
+      "count": 3,
+      "role": "Choose a link lifecycle phase.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02FF2C": "Dispatch offsets zero, two and four."
+      }
+    },
+    {
+      "at": "02FF36",
+      "count": 8,
+      "role": "Cache the initial local setting.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02FF3A": "Enter active mode.",
+        "02FF3E": "Pass +$03 to the script selector.",
+        "02FF44": "Save +$12 in +$1E."
+      }
+    },
+    {
+      "at": "02FF47",
+      "count": 15,
+      "role": "Poll the shared command without following the stored drill pointer.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02FF49": "Refresh visibility.",
+        "02FF51": "Limit the slot selector to the low byte of the loaded word.",
+        "02FF55": "Read a word at $7F:CDA0 + selector.",
+        "02FF59": "Test only the low command byte.",
+        "02FF5E": "Zero restores the saved setting.",
+        "02FF62": "One retires the link immediately.",
+        "02FF66": "Other values force +$12 to $0C."
+      }
+    },
+    {
+      "at": "02FF69",
+      "count": 3,
+      "role": "Restore the saved setting on zero.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02FF6B": "Copy +$1E back to +$12."
+      }
+    },
+    {
+      "at": "02FF6E",
+      "count": 2,
+      "role": "Retire a link.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02FF6E": "Clear through the ordinary record service."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "role": "Free the ordinary record or effect.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D928": "Widen stores.",
+        "02D92A": "Clear status and mode.",
+        "02D92C": "Clear the adjacent selector bytes.",
+        "02D92E": "Clear +$0E and +$0F.",
+        "02D930": "Restore byte A."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "role": "Free the projectile.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D933": "Widen stores.",
+        "02D935": "Clear the allocation word.",
+        "02D937": "Reset axis and step.",
+        "02D939": "Reset the visibility and marker word.",
+        "02D93B": "Also clear +$2C and +$2D.",
+        "02D93D": "Restore byte A."
+      }
+    },
+    {
+      "at": "3CA607",
+      "count": 12,
+      "role": "Release link commands during defeat.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "3CA607": "Call the shared defeat service.",
+        "3CA60F": "Only step four reaches the bulk write.",
+        "3CA613": "Clear mask two.",
+        "3CA616": "Run the room helper.",
+        "3CA619": "Start at index $20.",
+        "3CA61D": "Write one at $7F:CDA0 + X.",
+        "3CA622": "Descend through zero. The inclusive 33-byte range reaches $7F:CDC0, also the low horizontal pointer byte."
+      }
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00D9BC",
+      "width": 2,
+      "bank": "00",
+      "target": "00DC59",
+      "use": "00D9BB",
+      "meaning": "Projectile scan."
+    },
+    {
+      "at": "00D9C9",
+      "width": 2,
+      "bank": "00",
+      "target": "00DAA0",
+      "use": "00D9C8",
+      "meaning": "Stage-object scan."
+    },
+    {
+      "at": "00D9D6",
+      "width": 2,
+      "bank": "00",
+      "target": "00DCC0",
+      "use": "00D9D5",
+      "meaning": "Enemy scan used by ID $30."
+    },
+    {
+      "at": "00DC66",
+      "width": 2,
+      "bank": "00",
+      "target": "00DCA9",
+      "use": "00DC65",
+      "meaning": "Projectile dispatcher."
+    },
+    {
+      "at": "00DCCD",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD10",
+      "use": "00DCCC",
+      "meaning": "Enemy dispatcher."
+    },
+    {
+      "at": "00F936",
+      "width": 2,
+      "bank": "00",
+      "target": "00FA24",
+      "use": "00DCBD",
+      "meaning": "Projectile $2F word at $F8D8 + 2*$2F."
+    },
+    {
+      "at": "00FA25",
+      "width": 3,
+      "bank": "39",
+      "target": "39B353",
+      "use": "00FA24",
+      "meaning": "Projectile $2F controller."
+    },
+    {
+      "at": "00FA8F",
+      "width": 2,
+      "bank": "00",
+      "target": "00FBF7",
+      "use": "00DD24",
+      "meaning": "Enemy $30 word at $FA2F + 2*$30."
+    },
+    {
+      "at": "00FBF8",
+      "width": 3,
+      "bank": "3C",
+      "target": "3CA000",
+      "use": "00FBF7",
+      "meaning": "Hell Crusher ID $30."
+    },
+    {
+      "at": "3CA008",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA014",
+      "use": "3CA004",
+      "meaning": "Initialization."
+    },
+    {
+      "at": "3CA00A",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA1DB",
+      "use": "3CA004",
+      "meaning": "Active mode."
+    },
+    {
+      "at": "3CA00C",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA5BD",
+      "use": "3CA004",
+      "meaning": "Defeat mode."
+    },
+    {
+      "at": "3CA01A",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA026",
+      "use": "3CA016",
+      "meaning": "Initial room gate."
+    },
+    {
+      "at": "3CA01C",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA064",
+      "use": "3CA016",
+      "meaning": "Await loading."
+    },
+    {
+      "at": "3CA022",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA129",
+      "use": "3CA016",
+      "meaning": "Initialize the arm at offset eight."
+    },
+    {
+      "at": "3CA024",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA16D",
+      "use": "3CA016",
+      "meaning": "Initialize tracks at offset ten."
+    },
+    {
+      "at": "3CA0AC",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA674",
+      "use": "3CA0AB",
+      "meaning": "Arm allocation."
+    },
+    {
+      "at": "3CA0B1",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA674",
+      "use": "3CA0B0",
+      "meaning": "Tracks allocation."
+    },
+    {
+      "at": "3CA677",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "3CA676",
+      "meaning": "Search ordinary enemy slots."
+    },
+    {
+      "at": "3CA1E9",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA1EF",
+      "use": "3CA1E5",
+      "meaning": "Body."
+    },
+    {
+      "at": "3CA1EB",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA3ED",
+      "use": "3CA1E5",
+      "meaning": "Arm."
+    },
+    {
+      "at": "3CA1ED",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA4B0",
+      "use": "3CA1E5",
+      "meaning": "Tracks."
+    },
+    {
+      "at": "3CA240",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA24C",
+      "use": "3CA201",
+      "meaning": "Wait before choosing."
+    },
+    {
+      "at": "3CA246",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA2CD",
+      "use": "3CA201",
+      "meaning": "Horizontal command wait."
+    },
+    {
+      "at": "3CA251",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA780",
+      "use": "3CA250",
+      "meaning": "Attack choice."
+    },
+    {
+      "at": "3CA407",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "3CA406",
+      "meaning": "Clear an ordinary record."
+    },
+    {
+      "at": "3CA41A",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA41E",
+      "use": "3CA416",
+      "meaning": "Follow or begin the attack."
+    },
+    {
+      "at": "3CA41C",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA44D",
+      "use": "3CA416",
+      "meaning": "Active drill substeps."
+    },
+    {
+      "at": "3CA457",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA45D",
+      "use": "3CA44F",
+      "meaning": "Marker-controlled launch."
+    },
+    {
+      "at": "3CA459",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA47A",
+      "use": "3CA44F",
+      "meaning": "Wait for signal two."
+    },
+    {
+      "at": "3CA45B",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA493",
+      "use": "3CA44F",
+      "meaning": "Wait for a marker and signal five."
+    },
+    {
+      "at": "3CA466",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA8E1",
+      "use": "3CA465",
+      "meaning": "Horizontal launch with Y zero."
+    },
+    {
+      "at": "3CA8E4",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "3CA8E3",
+      "meaning": "Eight-slot projectile allocator."
+    },
+    {
+      "at": "39B359",
+      "width": 2,
+      "bank": "39",
+      "target": "39B381",
+      "use": "39B355",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "39B35B",
+      "width": 2,
+      "bank": "39",
+      "target": "39B3F1",
+      "use": "39B355",
+      "meaning": "Active update."
+    },
+    {
+      "at": "39B35D",
+      "width": 2,
+      "bank": "39",
+      "target": "39B57F",
+      "use": "39B355",
+      "meaning": "Retire."
+    },
+    {
+      "at": "39B3A5",
+      "width": 2,
+      "bank": "39",
+      "target": "39B3A9",
+      "use": "39B383",
+      "meaning": "Horizontal initialization."
+    },
+    {
+      "at": "39B42A",
+      "width": 2,
+      "bank": "39",
+      "target": "39B42E",
+      "use": "39B41C",
+      "meaning": "Horizontal motion."
+    },
+    {
+      "at": "39B434",
+      "width": 2,
+      "bank": "39",
+      "target": "39B43A",
+      "use": "39B430",
+      "meaning": "Extend the drill."
+    },
+    {
+      "at": "39B436",
+      "width": 2,
+      "bank": "39",
+      "target": "39B466",
+      "use": "39B430",
+      "meaning": "Hold still."
+    },
+    {
+      "at": "39B438",
+      "width": 2,
+      "bank": "39",
+      "target": "39B478",
+      "use": "39B430",
+      "meaning": "Retract."
+    },
+    {
+      "at": "39B43F",
+      "width": 2,
+      "bank": "39",
+      "target": "39B584",
+      "use": "39B43E",
+      "meaning": "Return zero when the distance stop is reached."
+    },
+    {
+      "at": "39B45F",
+      "width": 2,
+      "bank": "39",
+      "target": "39B5D8",
+      "use": "39B45E",
+      "meaning": "Segment allocation can shorten the stroke."
+    },
+    {
+      "at": "39B580",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "39B57F",
+      "meaning": "Projectile slot clear."
+    },
+    {
+      "at": "39B5DB",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "39B5DA",
+      "meaning": "Search the separate effect pool."
+    },
+    {
+      "at": "39B5E1",
+      "width": 2,
+      "bank": "39",
+      "target": "39B623",
+      "use": "39B5E0",
+      "meaning": "Initialize an effect from the drill DP."
+    },
+    {
+      "at": "00DA21",
+      "width": 2,
+      "bank": "00",
+      "target": "00DB07",
+      "use": "00DA20",
+      "meaning": "Effect loop."
+    },
+    {
+      "at": "00F591",
+      "width": 2,
+      "bank": "00",
+      "target": "00F6AE",
+      "use": "00DB1B",
+      "meaning": "ID $35 word at $F527 + $6A."
+    },
+    {
+      "at": "00F6AF",
+      "width": 3,
+      "bank": "02",
+      "target": "02FF2A",
+      "use": "00F6AE",
+      "meaning": "Effect $35 controller."
+    },
+    {
+      "at": "02FF30",
+      "width": 2,
+      "bank": "02",
+      "target": "02FF36",
+      "use": "02FF2C",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "02FF32",
+      "width": 2,
+      "bank": "02",
+      "target": "02FF47",
+      "use": "02FF2C",
+      "meaning": "Read the shared command."
+    },
+    {
+      "at": "02FF34",
+      "width": 2,
+      "bank": "02",
+      "target": "02FF6E",
+      "use": "02FF2C",
+      "meaning": "Clear the effect."
+    },
+    {
+      "at": "02FF6F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "02FF6E",
+      "meaning": "Release an effect on command one."
+    },
+    {
+      "at": "3CA522",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CA52E",
+      "use": "3CA4E3",
+      "meaning": "Track step zero can acknowledge the drill signal."
+    }
+  ]
+}

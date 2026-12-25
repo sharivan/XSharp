@@ -1,0 +1,1248 @@
+{
+  "id": "x2-actor-weather-seed",
+  "game": "X2",
+  "title": "WeatherSeed release, failed hatches and debris allocation",
+  "summary": "Static X2 USA review, SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The 13 primary X2 package streams contain seven type 3 Sky Farmers, all in stage 02, and no direct $24, $27 or $28 placements. WeatherSeed is the $24 child. Applied weather 2 rejects the carrier before allocation. Weather 3 selects subtype zero, and other admitted values select one. An impact attempts five effect allocations before testing whether $1F5D equals four. Only successful effect allocations consume a random draw here. The controller reserves a hatchling count before scanning the enemy pool and rolls it back on exhaustion. Both rejection paths attempt a separate effect. Success and failure set routine four but leave the common contact checks reachable on the same call. A later dispatch clears the record.",
+  "sources": [
+    "docs/enemies/native/review/X2-WeatherSeed.md",
+    "docs/enemies/native/review/X2-SkyFarmer.md",
+    "docs/enemies/native/review/X2-Rightod.md",
+    "docs/enemies/native/review/X2-Sabottein.md",
+    "XSharp.Enemies.X2/Enemies/Functional/WeatherSeed.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/SkyFarmer.cs",
+    "XSharp.Enemies.Common/ContentEnemy.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.Gameplay.X2/X2WeatherSelection.cs",
+    "XSharp.Tests/X2WeatherSeedReviewTests.cs",
+    "XSharp.Tests/X2EnemySlotPoolTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel"
+  ],
+  "gaps": [
+    "SkyFarmer.OnSpawn immediately requests a child at integer origin plus 16 pixels in Y. The native allocation helper writes flags and identity, and a later carrier update writes the held coordinates. The managed Rainy input does not express the native weather-2 rejection here. Applied weather selection and actual spawn timing require a trace.",
+    "WeatherSeed.UpdateController counts living or spawning children that are not marked for removal and tests count < 4. Native code tests equality to four, reserves before the pool call and decrements at each child's cleanup. Behavior for a count above four is a static distinction, with no proof that the native count reaches it.",
+    "The managed impact branch has no corresponding five debris requests, random draws or fallback effect. ContentEnemy.SpawnChild also has separate entity and local child limits. X2ActorDispatcher provides camera admission, which alone does not establish slot reuse for these dynamically spawned children.",
+    "Only the normal enemy scan and the relevant carrier and hatchling branches are included. The restricted scan, later effect logic, special tile responses and exact weapon reaction result codes remain open. No emulator session or full-scene equivalence is claimed."
+  ],
+  "blocks": [
+    {
+      "at": "00D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary enemy scan selected by $00:CEEE. D identifies the current record.",
+      "notes": {
+        "00D1C3": "First enemy slot.",
+        "00D1C7": "Reset both widths before each activity test.",
+        "00D1CB": "Skip an inactive byte.",
+        "00D1CD": "Save coordinates and dispatch this record.",
+        "00D1D3": "A mode change can switch the continuation to the alternate loop.",
+        "00D1D8": "Advance one 64-byte record.",
+        "00D1DE": "Stop at $10D8 exclusive. A newly populated later record can still be visited on this pass."
+      }
+    },
+    {
+      "at": "00D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Call the enemy controller through a bank-$00 word table.",
+      "notes": {
+        "00D215": "Save current integer X in the slot.",
+        "00D219": "Save current integer Y.",
+        "00D21B": "Narrow A. X already holds byte indexes from the scheduler.",
+        "00D21F": "Clear bit 7 of the draw flag.",
+        "00D221": "Read the actor ID.",
+        "00D223": "Each directory word occupies two bytes.",
+        "00D225": "ID $24 selects $FB8E + $48. Each trampoline below returns to the scan."
+      }
+    },
+    {
+      "at": "00FD03",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Carrier veneer.",
+      "notes": {
+        "00FD03": "ID $21 enters the Sky Farmer controller."
+      }
+    },
+    {
+      "at": "00FD12",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Seed veneer.",
+      "notes": {
+        "00FD12": "ID $24 enters the capsule controller."
+      }
+    },
+    {
+      "at": "00FD1D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rain hatchling veneer.",
+      "notes": {
+        "00FD1D": "ID $27 enters Rightod."
+      }
+    },
+    {
+      "at": "00FD22",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Other hatchling veneer.",
+      "notes": {
+        "00FD22": "ID $28 enters Sabottein."
+      }
+    },
+    {
+      "at": "02BCBD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Carrier main state dispatcher.",
+      "notes": {
+        "02BCBD": "Load the even routine byte.",
+        "02BCBF": "The first entry tests weather before any child allocation."
+      }
+    },
+    {
+      "at": "02BCCA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "A weather gate precedes the carrier and its child.",
+      "notes": {
+        "02BCCD": "Compare applied weather against two.",
+        "02BCCF": "Only unequal values continue to initialization.",
+        "02BCD1": "Tail-call the placement rearm and release helper. No seed attempt occurs."
+      }
+    },
+    {
+      "at": "02BCD5",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Carrier setup requires a separate rotor allocation.",
+      "notes": {
+        "02BCD5": "Initialize the parent. $00:DA4E returns with byte A.",
+        "02BCDB": "Save the initial flags for the carrier.",
+        "02BCDF": "Set parent health.",
+        "02BCE1": "Mirror parent health.",
+        "02BCE5": "Set parent contact damage.",
+        "02BCE9": "Set the parent resistance row.",
+        "02BCED": "Set the parent attribute byte.",
+        "02BCEF": "Apply the parent probe override.",
+        "02BCF1": "Try the 32-byte effect pool first. The allocator returns a 16-bit X."
+      }
+    },
+    {
+      "at": "02BCF5",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "A missing rotor blocks the seed request.",
+      "notes": {
+        "02BCF5": "Z set means the allocator found a record.",
+        "02BCF7": "On exhaustion request parent retirement through $BDA4."
+      }
+    },
+    {
+      "at": "02BCFA",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "One optional seed reservation after successful rotor allocation.",
+      "notes": {
+        "02BCFA": "Retain the rotor address.",
+        "02BCFE": "Set rotor ID $1E.",
+        "02BD01": "Mark that record active and copy shared metadata.",
+        "02BD04": "Start with no attached seed.",
+        "02BD06": "Find a free 64-byte enemy record independently of the rotor.",
+        "02BD0A": "Failure skips the capsule but keeps the carrier setup.",
+        "02BD0C": "Save the seed slot as a word.",
+        "02BD0E": "Set the attachment latch.",
+        "02BD12": "Assign ID $24.",
+        "02BD15": "Default the new subtype to zero.",
+        "02BD1D": "Applied weather three keeps zero.",
+        "02BD1F": "All other admitted settings increment the subtype to one.",
+        "02BD22": "Activate and copy metadata. This helper writes no coordinates.",
+        "02BD25": "X is still wide. The following immediate is a 300-count word.",
+        "02BD28": "Store the parent patrol countdown.",
+        "02BD2A": "Return indexes to byte width.",
+        "02BD2C": "Reset the parent flight phase.",
+        "02BD2E": "Reset its entry latch."
+      }
+    },
+    {
+      "at": "02BF4A",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a linked record at the address in X.",
+      "notes": {
+        "02BF4A": "Increment the free record's activity byte.",
+        "02BF4F": "Copy parent +$18.",
+        "02BF54": "Copy the selector family at +$16.",
+        "02BF59": "Copy flags including facing."
+      }
+    },
+    {
+      "at": "02BD31",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check the link before running the carrier phase.",
+      "notes": {
+        "02BD31": "Check the carrier against the camera.",
+        "02BD35": "Outside the window select parent retirement.",
+        "02BD39": "Merge the saved flags.",
+        "02BD3B": "Check slot activity and actor ID."
+      }
+    },
+    {
+      "at": "02BFC0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Carrier validates the handle by slot activity and ID.",
+      "notes": {
+        "02BFC2": "Skip the check without an attachment.",
+        "02BFC6": "Load the full linked slot address.",
+        "02BFCB": "An empty slot drops the link.",
+        "02BFD2": "Keep it only for ID $24. This check has no generation comparison.",
+        "02BFD4": "Clear the attachment latch.",
+        "02BFD6": "Return byte indexes."
+      }
+    },
+    {
+      "at": "02BD4A",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Run the flight phase before updating the seed anchor.",
+      "notes": {
+        "02BD4C": "Phase two can detach the seed before either coordinate store.",
+        "02BD4F": "Run carrier contact handling.",
+        "02BD53": "Run the carrier weapon check.",
+        "02BD57": "Zero continues to attachment.",
+        "02BD59": "A negative result releases through $BD97.",
+        "02BD5D": "Clear the selected flag bits on other nonzero results.",
+        "02BD5F": "Read the latch after the phase call.",
+        "02BD61": "Widen A and indexes without modifying the prior Z flag.",
+        "02BD63": "A released seed skips both position writes.",
+        "02BD65": "Use the 16-bit linked address.",
+        "02BD69": "Copy integer X only.",
+        "02BD6E": "Use the low flag nibble as a byte offset.",
+        "02BD72": "Read the carrier's attachment offsets in data bank $06.",
+        "02BD75": "Consume only the low byte of the word read.",
+        "02BD79": "Add this unsigned offset to parent integer Y.",
+        "02BD7B": "Copy the resulting integer Y without replacing the slot fraction."
+      }
+    },
+    {
+      "at": "02BE18",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "On the drop phase the end marker has priority.",
+      "notes": {
+        "02BE18": "Advance the carrier script.",
+        "02BE1E": "Bit 7 clear allows the release test.",
+        "02BE22": "Bit 7 set selects phase six before looking at bit 6.",
+        "02BE24": "Reset the carrier entry latch."
+      }
+    },
+    {
+      "at": "02BE27",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Release marker on a continuing drop.",
+      "notes": {
+        "02BE29": "Without flag $40 return directly.",
+        "02BE2B": "Tail-jump to the shared detach routine."
+      }
+    },
+    {
+      "at": "02BD97",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate detach on a negative carrier hit result.",
+      "notes": {
+        "02BD97": "Call the same detach routine before the parent failure sequence."
+      }
+    },
+    {
+      "at": "02BFAB",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Detach without changing any seed coordinate or main routine.",
+      "notes": {
+        "02BFAD": "No attached record means no write.",
+        "02BFAF": "Use 16-bit indexes for the child pointer.",
+        "02BFB5": "Set the seed phase to two.",
+        "02BFB8": "Clear the release step so falling starts by reloading speed.",
+        "02BFBB": "Narrow indexes again.",
+        "02BFBD": "Clear the carrier latch before its anchor pass."
+      }
+    },
+    {
+      "at": "02C024",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "WeatherSeed main dispatcher.",
+      "notes": {
+        "02C024": "Read the even main routine byte.",
+        "02C026": "Three bank-$02 words select initialization, activity or cleanup."
+      }
+    },
+    {
+      "at": "02C02F",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Set combat fields, the fixed selector and the terrain descriptor.",
+      "notes": {
+        "02C031": "Select resistance row three.",
+        "02C033": "Clear the contact inhibit.",
+        "02C037": "Save the inherited flags.",
+        "02C03B": "Set three HP.",
+        "02C03F": "Set one contact damage.",
+        "02C043": "Set +$12 to four.",
+        "02C045": "Set the nonzero collision override that suppresses floor lookahead.",
+        "02C04A": "Add eight to the saved subtype, selecting eight or nine.",
+        "02C04C": "Select once. The active seed loop does not call the animation advance service.",
+        "02C050": "Widen A for the descriptor word.",
+        "02C055": "Bind DB:$C9E6. Half-extents are 7 for damage and 1 by 9 for terrain.",
+        "02C05B": "Set main routine two.",
+        "02C05D": "Start in the held phase.",
+        "02C05F": "Clear the step. The falling code never increments it."
+      }
+    },
+    {
+      "at": "02C062",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Active processing still reaches contacts after an impact sets routine four.",
+      "notes": {
+        "02C062": "Check integer camera bounds before either phase.",
+        "02C066": "Carry set skips movement and requests cleanup.",
+        "02C06A": "Merge saved flags.",
+        "02C06C": "Load the held or falling offset.",
+        "02C06E": "Call the local phase handler. Even after a hatch it returns to $C071.",
+        "02C071": "Run the contact service.",
+        "02C075": "Run the weapon check.",
+        "02C079": "Zero reaches the common draw tail.",
+        "02C07B": "A negative return selects the additional failure effect.",
+        "02C07F": "A positive result clears bits 1 through 3.",
+        "02C081": "Tail-call the draw service. No new main-state dispatch occurs here."
+      }
+    },
+    {
+      "at": "02C085",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative weapon result or camera rejection.",
+      "notes": {
+        "02C085": "Request the same effect used on denied hatches.",
+        "02C089": "Camera rejection joins here without the effect.",
+        "02C08B": "Set main routine four and leave actual slot clearing to its next dispatch."
+      }
+    },
+    {
+      "at": "02C092",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Held seed phase.",
+      "notes": {
+        "02C092": "Return to the common contact checks without integrating motion."
+      }
+    },
+    {
+      "at": "02C093",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Released seed reloads speed, checks the floor and attempts debris before reserving a hatchling.",
+      "notes": {
+        "02C095": "Only a nonzero step skips the reload. The reviewed release path writes zero.",
+        "02C099": "Reset both bytes of X speed.",
+        "02C09E": "Set upward-positive Y speed to -$0400, or four pixels downward.",
+        "02C0A2": "Clear the adjacent high byte.",
+        "02C0A6": "Use gravity $40 in units of 1/256 pixel per update.",
+        "02C0A8": "Subtract gravity and integrate, producing a repeated downward step of $0440.",
+        "02C0AC": "Resolve native terrain with the seed descriptor.",
+        "02C0B2": "Test bit 2 of the contact result.",
+        "02C0B4": "Without a floor, return to $C071 without reserving a child.",
+        "02C0B8": "Request impact feedback before checking either pool.",
+        "02C0BF": "First effect argument is $42 or $43.",
+        "02C0C1": "Attempt the subtype-specific effect.",
+        "02C0C7": "First common effect request, argument $41.",
+        "02C0CD": "Second common request. A prior allocation miss does not abort the sequence.",
+        "02C0D3": "Third common request.",
+        "02C0D9": "Fourth common request. Five attempts precede the quota check.",
+        "02C0E0": "Compare the shared count to four as a byte.",
+        "02C0E2": "Equality alone rejects the hatch without changing the count.",
+        "02C0E5": "Reserve one count before trying the enemy pool.",
+        "02C0E8": "Find a free 64-byte enemy slot. A returns narrow and X wide."
+      }
+    },
+    {
+      "at": "02C0EC",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "A successful hatch populates only selected fields of the free enemy slot.",
+      "notes": {
+        "02C0EC": "Failure branches to rollback before touching the returned X.",
+        "02C0EE": "Activate the reserved child byte.",
+        "02C0F4": "Add $27 to the saved seed subtype.",
+        "02C0F6": "Write $27 for Rightod or $28 for Sabottein.",
+        "02C0F9": "Use word A for integer coordinates.",
+        "02C0FD": "Copy resolved integer X to the child, leaving its fraction intact.",
+        "02C102": "Copy resolved integer Y, leaving its fraction intact.",
+        "02C105": "Restore both widths to bytes.",
+        "02C107": "Both denied paths jump here after the failure effect.",
+        "02C109": "Select cleanup. This is a state write, not an immediate release."
+      }
+    },
+    {
+      "at": "02C10B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the active wrapper.",
+      "notes": {
+        "02C10B": "Both a floor miss and a completed impact resume at $02:C071."
+      }
+    },
+    {
+      "at": "02C10C",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Enemy allocation failed after the counter increment.",
+      "notes": {
+        "02C10C": "Narrow indexes before entering the shared failure code.",
+        "02C10E": "Undo precisely the reservation made at $C0E5."
+      }
+    },
+    {
+      "at": "02C111",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "One fallback for a full quota or an exhausted enemy pool.",
+      "notes": {
+        "02C111": "Try the independent effect allocation even when the enemy scan failed.",
+        "02C115": "Join the cleanup request regardless of effect success."
+      }
+    },
+    {
+      "at": "02C117",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "WeatherSeed cleanup dispatcher entry.",
+      "notes": {
+        "02C117": "Jump directly to slot clear. This entry bypasses the placement-link clear at $00:DB4B."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The seed's actual slot release.",
+      "notes": {
+        "00DB5C": "Use word stores.",
+        "00DB5E": "Clear activity and the main state, allowing a later allocation.",
+        "00DB60": "Clear phase and step.",
+        "00DB62": "Clear the trailing status pair. Coordinate fractions are outside the cleared bytes.",
+        "00DB64": "Return to byte A."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First-free enemy probe. The carrier can enter with X already wide.",
+      "notes": {
+        "00DAE5": "Force both widths to 16 bits.",
+        "00DAE7": "Begin at the first of fifteen records.",
+        "00DAEA": "Require a zero word covering activity and the main routine.",
+        "00DAED": "A vacancy branches to the common success exit with X still pointing at it.",
+        "00DAF1": "Advance by $40 bytes.",
+        "00DAF8": "Stop at $10D8 exclusive.",
+        "00DAFC": "Return one with Z clear. X is past the last slot."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Independent effect allocation used by the rotor, impact burst and fallback.",
+      "notes": {
+        "00DA97": "Force word registers at entry.",
+        "00DA99": "Start at $1818.",
+        "00DA9C": "Read the first word of each slot.",
+        "00DA9F": "Branch to the same successful return as the enemy scan.",
+        "00DAA3": "Advance by 32 bytes.",
+        "00DAAA": "Scan through $1CF8 inclusive, forty slots total.",
+        "00DAAE": "Return one with Z clear if full."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared allocator success exit.",
+      "notes": {
+        "00DAFF": "Set Z and narrow A while preserving a 16-bit slot address in X."
+      }
+    },
+    {
+      "at": "02C161",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Check the rain hatchling's counter-release route.",
+      "notes": {
+        "02C163": "Routine four selects the terminal entry at table offset four."
+      }
+    },
+    {
+      "at": "02C58A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Rightod balances the counter on its terminal path.",
+      "notes": {
+        "02C58C": "The local flag gates two extra clears. It does not gate the decrement.",
+        "02C58E": "Clear the local flag.",
+        "02C590": "Clear the associated global byte.",
+        "02C593": "Release one count even when the preceding flag was zero.",
+        "02C596": "Clear the enemy slot after releasing the count."
+      }
+    },
+    {
+      "at": "02C665",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Check the alternate hatchling's counter-release route.",
+      "notes": {
+        "02C667": "Routine four selects the word at $02:C66E."
+      }
+    },
+    {
+      "at": "02C848",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Sabottein uses the same counter and ordering.",
+      "notes": {
+        "02C848": "Decrement the same byte as Rightod.",
+        "02C84B": "Release the slot after the decrement."
+      }
+    },
+    {
+      "at": "02C125",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Each of the five calls stages a parameter and requests an effect independently.",
+      "notes": {
+        "02C125": "Save the caller's effect argument.",
+        "02C12A": "Stage actor ID $2B.",
+        "02C12D": "Scan the 40-slot effect pool. X returns wide."
+      }
+    },
+    {
+      "at": "02C131",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Only a successful effect allocation advances the random state.",
+      "notes": {
+        "02C131": "On failure skip all slot writes and the random call.",
+        "02C133": "Activate the free record.",
+        "02C139": "Write ID $2B.",
+        "02C13F": "Set parameter bit 7, giving $C2 or $C3 first and $C1 thereafter.",
+        "02C141": "Store the encoded parameter.",
+        "02C144": "Consume one random draw while preserving the word-sized X address.",
+        "02C148": "Keep only bit 6.",
+        "02C14A": "XOR that bit with the seed flags.",
+        "02C14C": "Copy the resulting flags to the effect.",
+        "02C14F": "Widen A for word writes.",
+        "02C151": "Clear the effect's placement link.",
+        "02C156": "Copy integer impact X.",
+        "02C15B": "Copy integer impact Y."
+      }
+    },
+    {
+      "at": "02C15E",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return from one debris request.",
+      "notes": {
+        "02C15E": "Both widths become eight. The failure branch reaches the same SEP with byte A."
+      }
+    },
+    {
+      "at": "08CB42",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Random-byte update as called by the linked effect helper.",
+      "notes": {
+        "08CB42": "Preserve the caller's widths.",
+        "08CB43": "Widen A while leaving the slot index untouched.",
+        "08CB48": "Double the state modulo 65536.",
+        "08CB4A": "Add the original word after clearing carry, producing three times the old state modulo 65536.",
+        "08CB4D": "Move the product's high byte to the low half of A.",
+        "08CB50": "Store that byte as the next state high byte.",
+        "08CB54": "Add the previous low byte with carry cleared.",
+        "08CB57": "The result modulo 256 is both the new low byte and the returned draw.",
+        "08CB5A": "Restore byte A and wide indexes for this caller."
+      }
+    },
+    {
+      "at": "08CB5B",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Resume effect initialization.",
+      "notes": {
+        "08CB5B": "Return with X still pointing at the reserved effect slot."
+      }
+    },
+    {
+      "at": "08E0F0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Stage the additional effect used after a denied hatch or negative weapon return.",
+      "notes": {
+        "08E0F0": "Preserve status for the common continuation.",
+        "08E0F3": "Request feedback before the independent effect allocation.",
+        "08E0FB": "Save integer X.",
+        "08E100": "Save integer Y.",
+        "08E106": "Store $08 and $05 as adjacent parameter bytes.",
+        "08E109": "Continue through the common effect allocator."
+      }
+    },
+    {
+      "at": "08E0BF",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Select the same effect pool after the five debris requests.",
+      "notes": {
+        "08E0BF": "Use word indexes for the slot address.",
+        "08E0C3": "Another allocation attempt cannot reclaim any earlier successful debris slot."
+      }
+    },
+    {
+      "at": "08E0C7",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "If capacity remains, initialize one fallback effect.",
+      "notes": {
+        "08E0C7": "Pool full skips directly to PLP with byte A.",
+        "08E0C9": "Activate the record.",
+        "08E0CE": "Use effect ID two.",
+        "08E0D4": "Copy scratch $04 to effect +$16.",
+        "08E0DA": "Copy scratch $05 to effect +$0B.",
+        "08E0DD": "Clear +$18.",
+        "08E0E5": "Copy saved integer X.",
+        "08E0EB": "Copy saved integer Y.",
+        "08E0EE": "Restore the saved status, including the original index width."
+      }
+    },
+    {
+      "at": "08E0EF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after either fallback outcome.",
+      "notes": {
+        "08E0EF": "The denied hatch resumes at $02:C115 with byte registers."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Sky Farmer direct page",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Address in the enemy pool, valid while the attachment latch is set.",
+      "refs": [
+        "02BD0C",
+        "02BFC6",
+        "02BD65",
+        "02BFB1"
+      ]
+    },
+    {
+      "base": "Sky Farmer direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Nonzero while the seed is held. Allocation failure, link loss and release clear or leave it clear.",
+      "refs": [
+        "02BD04",
+        "02BD0E",
+        "02BFD4",
+        "02BD5F",
+        "02BFBD"
+      ]
+    },
+    {
+      "base": "Global low RAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Applied weather sampled by the carrier. Two rejects initialization, three selects subtype zero.",
+      "refs": [
+        "02BCCA",
+        "02BCCD",
+        "02BD18",
+        "02BD1B"
+      ]
+    },
+    {
+      "base": "Seed record",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte initialized on reservation. It is checked again during carrier updates.",
+      "refs": [
+        "02BF4A",
+        "02BFC8",
+        "00D1C9"
+      ]
+    },
+    {
+      "base": "Seed record",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $24, selected from the same bank-$00 enemy directory as the carrier and hatchlings.",
+      "refs": [
+        "02BD12",
+        "02BFCD",
+        "00D221"
+      ]
+    },
+    {
+      "base": "Seed record",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype zero for Rightod and one for Sabottein. It also selects the fixed pose and first effect parameter.",
+      "refs": [
+        "02BD15",
+        "02BD1F",
+        "02C047",
+        "02C0BC",
+        "02C0F1"
+      ]
+    },
+    {
+      "base": "Seed direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even main byte offset. Zero initializes, two runs contacts and movement, four clears the record on dispatch.",
+      "refs": [
+        "02C024",
+        "02C05B",
+        "02C08B",
+        "02C109",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Seed direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even substate offset. Zero is held, two runs the released phase.",
+      "refs": [
+        "02C05D",
+        "02BFB5",
+        "02C06C",
+        "02C06E"
+      ]
+    },
+    {
+      "base": "Seed direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Zero selects a fresh velocity and gravity load on every released update.",
+      "refs": [
+        "02C05F",
+        "02BFB8",
+        "02C093",
+        "02C095"
+      ]
+    },
+    {
+      "base": "Seed direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. The carrier writes it while held. Impact copies it into hatchling and effect slots.",
+      "refs": [
+        "02BD69",
+        "02C0FB",
+        "02C0FD",
+        "02C154"
+      ]
+    },
+    {
+      "base": "Seed direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels after attachment offset or terrain resolution. Word stores preserve adjacent fractional bytes.",
+      "refs": [
+        "02BD7B",
+        "02C100",
+        "02C102",
+        "02C159"
+      ]
+    },
+    {
+      "base": "Seed direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed with eight fractional bits. Reloaded to -1024 before gravity.",
+      "refs": [
+        "02C09E",
+        "02C0A8"
+      ]
+    },
+    {
+      "base": "Seed direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity applied before movement, 64 units per update.",
+      "refs": [
+        "02C0A6",
+        "02C0A8"
+      ]
+    },
+    {
+      "base": "Seed direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor pointer in data bank $06. Bytes +2 and +3 are seven. Bytes +7 and +8 are one and nine.",
+      "refs": [
+        "02C052",
+        "02C055",
+        "02C0AC"
+      ]
+    },
+    {
+      "base": "Seed direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact mask. Bit 2 gates the impact sequence.",
+      "refs": [
+        "02C0B0",
+        "02C0B2",
+        "02C0B4"
+      ]
+    },
+    {
+      "base": "Seed direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Nonzero mode suppressing the normal floor search extension.",
+      "refs": [
+        "02C045",
+        "02C0AC"
+      ]
+    },
+    {
+      "base": "Seed direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Copy of the initial flag byte, merged back into +$11 before processing contacts.",
+      "refs": [
+        "02C037",
+        "02C068",
+        "02C06A"
+      ]
+    },
+    {
+      "base": "Global low RAM",
+      "offset": "$1F5D",
+      "size": 1,
+      "meaning": "Shared byte count on this family path. A new hatch reserves first. Allocation failure rolls it back. Both child cleanup paths decrement it before clearing their slot.",
+      "refs": [
+        "02C0DD",
+        "02C0E0",
+        "02C0E5",
+        "02C10E",
+        "02C593",
+        "02C848"
+      ]
+    },
+    {
+      "base": "Effect slot indexed by X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Encoded debris argument or separate failure parameter. Debris always sets bit 7.",
+      "refs": [
+        "02C13C",
+        "02C13F",
+        "02C141",
+        "08E0DA"
+      ]
+    },
+    {
+      "base": "Effect slot indexed by X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Seed flags with bit 6 toggled according to one random draw on successful debris allocation.",
+      "refs": [
+        "02C144",
+        "02C148",
+        "02C14A",
+        "02C14C"
+      ]
+    },
+    {
+      "base": "Global low RAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Little-endian random state. The returned byte is the new low byte. Only the five debris calls are counted here.",
+      "refs": [
+        "08CB45",
+        "08CB4A",
+        "08CB50",
+        "08CB54",
+        "08CB57"
+      ]
+    },
+    {
+      "base": "Global low RAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Debris argument and actor ID while allocating. The alternate effect producer reuses the word for integer X.",
+      "refs": [
+        "02C125",
+        "02C12A",
+        "02C136",
+        "02C13C",
+        "08E0FB",
+        "08E0E2"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FBD0",
+      "width": 2,
+      "bank": "00",
+      "target": "00FD03",
+      "use": "00D225",
+      "meaning": "Enemy ID $21, doubled offset $42."
+    },
+    {
+      "at": "00FBD6",
+      "width": 2,
+      "bank": "00",
+      "target": "00FD12",
+      "use": "00D225",
+      "meaning": "Enemy ID $24, doubled offset $48."
+    },
+    {
+      "at": "00FBDC",
+      "width": 2,
+      "bank": "00",
+      "target": "00FD1D",
+      "use": "00D225",
+      "meaning": "Enemy ID $27, doubled offset $4E."
+    },
+    {
+      "at": "00FBDE",
+      "width": 2,
+      "bank": "00",
+      "target": "00FD22",
+      "use": "00D225",
+      "meaning": "Enemy ID $28, doubled offset $50."
+    },
+    {
+      "at": "00FD04",
+      "width": 3,
+      "bank": "02",
+      "target": "02BCBD",
+      "use": "00FD03",
+      "meaning": "Carrier controller."
+    },
+    {
+      "at": "00FD13",
+      "width": 3,
+      "bank": "02",
+      "target": "02C024",
+      "use": "00FD12",
+      "meaning": "WeatherSeed controller."
+    },
+    {
+      "at": "00FD1E",
+      "width": 3,
+      "bank": "02",
+      "target": "02C161",
+      "use": "00FD1D",
+      "meaning": "Rightod controller."
+    },
+    {
+      "at": "00FD23",
+      "width": 3,
+      "bank": "02",
+      "target": "02C665",
+      "use": "00FD22",
+      "meaning": "Sabottein controller."
+    },
+    {
+      "at": "02BCC2",
+      "width": 2,
+      "bank": "02",
+      "target": "02BCCA",
+      "use": "02BCBF",
+      "meaning": "Parent initialization."
+    },
+    {
+      "at": "02BCC4",
+      "width": 2,
+      "bank": "02",
+      "target": "02BD31",
+      "use": "02BCBF",
+      "meaning": "Parent active phase."
+    },
+    {
+      "at": "02BDAD",
+      "width": 2,
+      "bank": "02",
+      "target": "02BE18",
+      "use": "02BD4C",
+      "meaning": "Carrier drop phase, byte offset two."
+    },
+    {
+      "at": "02BE2C",
+      "width": 2,
+      "bank": "02",
+      "target": "02BFAB",
+      "use": "02BE2B",
+      "meaning": "Jump on release marker."
+    },
+    {
+      "at": "02BD98",
+      "width": 2,
+      "bank": "02",
+      "target": "02BFAB",
+      "use": "02BD97",
+      "meaning": "Release on carrier hit."
+    },
+    {
+      "at": "02BD07",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "02BD06",
+      "meaning": "Enemy-pool reservation for the seed."
+    },
+    {
+      "at": "02BD23",
+      "width": 2,
+      "bank": "02",
+      "target": "02BF4A",
+      "use": "02BD22",
+      "meaning": "Linked object initialization."
+    },
+    {
+      "at": "02BD73",
+      "width": 2,
+      "bank": "06",
+      "target": "06C922",
+      "use": "02BD72",
+      "meaning": "Indexed absolute offset in the normal data bank. The low nibble is the index, with no inferred table length."
+    },
+    {
+      "at": "02C029",
+      "width": 2,
+      "bank": "02",
+      "target": "02C02F",
+      "use": "02C026",
+      "meaning": "Main offset zero, initialize."
+    },
+    {
+      "at": "02C02B",
+      "width": 2,
+      "bank": "02",
+      "target": "02C062",
+      "use": "02C026",
+      "meaning": "Main offset two, active."
+    },
+    {
+      "at": "02C02D",
+      "width": 2,
+      "bank": "02",
+      "target": "02C117",
+      "use": "02C026",
+      "meaning": "Main offset four, cleanup."
+    },
+    {
+      "at": "02C08E",
+      "width": 2,
+      "bank": "02",
+      "target": "02C092",
+      "use": "02C06E",
+      "meaning": "Substate zero, return directly."
+    },
+    {
+      "at": "02C090",
+      "width": 2,
+      "bank": "02",
+      "target": "02C093",
+      "use": "02C06E",
+      "meaning": "Substate two, released."
+    },
+    {
+      "at": "02C053",
+      "width": 2,
+      "bank": "06",
+      "target": "06C9E6",
+      "use": "02C052",
+      "meaning": "Immediate descriptor word stored at +$20. Bank supplied by DB."
+    },
+    {
+      "at": "02C0A9",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "02C0A8",
+      "meaning": "Apply gravity before integrating."
+    },
+    {
+      "at": "02C0AD",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "02C0AC",
+      "meaning": "Resolve terrain before the hatch."
+    },
+    {
+      "at": "02C0E9",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "02C0E8",
+      "meaning": "Hatchling allocation after the counter reservation."
+    },
+    {
+      "at": "02C112",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "02C111",
+      "meaning": "Quota or allocation failure effect."
+    },
+    {
+      "at": "02C118",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "02C117",
+      "meaning": "Slot clear on main state four."
+    },
+    {
+      "at": "02C16A",
+      "width": 2,
+      "bank": "02",
+      "target": "02C58A",
+      "use": "02C163",
+      "meaning": "Rightod routine four releases the shared count."
+    },
+    {
+      "at": "02C66E",
+      "width": 2,
+      "bank": "02",
+      "target": "02C848",
+      "use": "02C667",
+      "meaning": "Sabottein routine four releases the shared count."
+    },
+    {
+      "at": "02C0C2",
+      "width": 3,
+      "bank": "02",
+      "target": "02C125",
+      "use": "02C0C1",
+      "meaning": "Subtype-specific first debris request."
+    },
+    {
+      "at": "02C0C8",
+      "width": 3,
+      "bank": "02",
+      "target": "02C125",
+      "use": "02C0C7",
+      "meaning": "Common request one."
+    },
+    {
+      "at": "02C0CE",
+      "width": 3,
+      "bank": "02",
+      "target": "02C125",
+      "use": "02C0CD",
+      "meaning": "Common request two."
+    },
+    {
+      "at": "02C0D4",
+      "width": 3,
+      "bank": "02",
+      "target": "02C125",
+      "use": "02C0D3",
+      "meaning": "Common request three."
+    },
+    {
+      "at": "02C0DA",
+      "width": 3,
+      "bank": "02",
+      "target": "02C125",
+      "use": "02C0D9",
+      "meaning": "Common request four."
+    },
+    {
+      "at": "02C12E",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "02C12D",
+      "meaning": "Allocate a debris slot."
+    },
+    {
+      "at": "02C145",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "02C144",
+      "meaning": "Draw a random byte only on allocation success."
+    },
+    {
+      "at": "08E0C4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08E0C3",
+      "meaning": "Allocate the additional failure effect from the same pool."
+    }
+  ]
+}

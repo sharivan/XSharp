@@ -1,0 +1,1238 @@
+{
+  "id": "x2-actor-sabottein",
+  "game": "X2",
+  "title": "Sabottein growth, collision and delayed population release",
+  "summary": "Static X2 USA headerless SHA-1 637079014421563283CDED6AEAA0604597B2E33C. None of 13 packaged X2 streams directly places type 3 ID $28. Stage 02 has seven Sky Farmer ID $21 records. A seed parameter of 1 produces $28 indirectly. The plant reads applied weather again at planting, then at state-dependent markers. Its larger residency rectangle allows invisible growth outside the narrower display rectangle. Leaving residency skips collision and drops, and only selects retirement mode 4. The shared population decrement occurs on a later mode-4 dispatch, including after a rejected planting. The ordinary enemy scan forces byte A and indexes. Allocation returns X16. Actor state and local pointer offsets use byte indexes. Absolute data references below follow the bank $06 setup at $00803B and the documented X2 data layout. Program-bank dispatch words are separate from these data references.",
+  "sources": [
+    "docs/enemies/native/review/X2-Sabottein.md",
+    "docs/enemies/native/review/X2-WeatherSeed.md",
+    "docs/enemies/native/review/X2-SkyFarmer.md",
+    "XSharp.Enemies.X2/Enemies/Functional/Sabottein.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/WeatherSeed.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/SkyFarmer.cs",
+    "XSharp.Tests/X2SabotteinReviewTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Bank setup supporting the actor data layout.",
+      "notes": {
+        "008036": "Force byte A and indexes before loading a one-byte bank number.",
+        "00803B": "PLB installs $06 from the stack. Actor absolute table loads use the current data bank."
+      }
+    },
+    {
+      "at": "00D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Normal type 3 scan.",
+      "notes": {
+        "00D1C3": "First actor at $0D18.",
+        "00D1C6": "Use each actor address as direct page.",
+        "00D1C7": "Restore byte A and indexes for every dispatch.",
+        "00D1CB": "An empty status skips the actor.",
+        "00D1CD": "Save old integer coordinates and dispatch the type 3 ID.",
+        "00D1D3": "Nonzero $1F27 switches to the restricted tail.",
+        "00D1D8": "Step $40 bytes, visiting fifteen slots below $10D8.",
+        "00D1DE": "A newly allocated lower address must await another scan. A higher address can still be reached in this pass."
+      }
+    },
+    {
+      "at": "00D1E3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Held type 3 scan.",
+      "notes": {
+        "00D1E9": "Force byte widths for the held pass too.",
+        "00D1ED": "Empty status skips both paths.",
+        "00D1EF": "Positive status, including a newly allocated plant, skips logic while held.",
+        "00D1F1": "Only a negative status reaches the shortened dispatch.",
+        "00D1F4": "Continue through the hold test."
+      }
+    },
+    {
+      "at": "00D1F6",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Held display and loop continuation.",
+      "notes": {
+        "00D1F8": "A clear display high bit skips submission.",
+        "00D1FA": "Run only the display service on this path.",
+        "00D201": "A released hold rejoins the normal tail.",
+        "00D20C": "Step through the same actor range."
+      }
+    },
+    {
+      "at": "00D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy ID table dispatch.",
+      "notes": {
+        "00D215": "Snapshot integer X for ordinary logic.",
+        "00D219": "Snapshot integer Y.",
+        "00D21B": "Held logic rejoins here at byte A.",
+        "00D21F": "Clear just bit 7 of the display status before actor logic.",
+        "00D223": "Double ID $28 to byte offset $50.",
+        "00D225": "Resolve local word $FBDE in bank 00, the low mirror of bank 80."
+      }
+    },
+    {
+      "at": "00FD22",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 ID $28 veneer.",
+      "notes": {
+        "00FD22": "Call the bank 02 plant controller with its slot in DP."
+      }
+    },
+    {
+      "at": "02BD10",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Sky Farmer selects the future seed result.",
+      "notes": {
+        "02BD12": "Tag the allocated type 3 slot as WeatherSeed $24. X is the word address returned by $00DAE5.",
+        "02BD15": "Initialize the selector to zero.",
+        "02BD1D": "Weather 3 leaves zero, selecting Rightod later.",
+        "02BD1F": "Other admitted weather increments to 1, selecting Sabottein later.",
+        "02BD22": "The local setup helper activates the seed. This does not yet allocate the plant."
+      }
+    },
+    {
+      "at": "02C0DD",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Seed impact reserves a shared population unit.",
+      "notes": {
+        "02C0DD": "The preceding effect helper restores both widths to bytes at $02C15E.",
+        "02C0E2": "Reject exactly 4. This is a byte equality check, without an unsigned greater-than test.",
+        "02C0E5": "Reserve before checking the free actor pool.",
+        "02C0E8": "Call the first-free service. It returns A8 and X16."
+      }
+    },
+    {
+      "at": "02C0EC",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the type 3 hatchling.",
+      "notes": {
+        "02C0EC": "Z clear means no slot. Undo the reservation.",
+        "02C0EE": "Increment the previously zero status to one.",
+        "02C0F4": "Add $27 to the saved selector. Value 1 gives ID $28 even if weather changed after selection.",
+        "02C0F6": "Write the new type 3 ID.",
+        "02C0FD": "Copy integer seed X, leaving the fractional byte untouched.",
+        "02C102": "Copy integer seed Y the same way.",
+        "02C105": "Restore byte A and indexes.",
+        "02C109": "The seed itself enters retirement mode 4."
+      }
+    },
+    {
+      "at": "02C10C",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Failed allocation or full population.",
+      "notes": {
+        "02C10C": "Only the allocator failure path arrives with word indexes.",
+        "02C10E": "Undo the prior increment. The count-equal-four branch skips this decrement.",
+        "02C111": "Request an explosion for either refusal.",
+        "02C115": "The seed retires even without a hatchling."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 allocator used by seed impact.",
+      "notes": {
+        "00DAE5": "Force 16-bit A and indexes.",
+        "00DAED": "Free means the combined status and mode word is zero.",
+        "00DAF1": "Advance by one $40-byte record.",
+        "00DAF8": "Fifteen records in [$0D18,$10D8).",
+        "00DAFC": "Return A = 1 and Z clear after exhausting the pool."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success.",
+      "notes": {
+        "00DAFF": "SEP sets Z and selects byte A, keeping X16 for the allocated address."
+      }
+    },
+    {
+      "at": "02C665",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Three outer modes.",
+      "notes": {
+        "02C665": "Read the byte mode at +$01. Values 0, 2 and 4 are already byte offsets.",
+        "02C667": "Tail-dispatch via bank 02 words. The controller has no local bounds check."
+      }
+    },
+    {
+      "at": "02C670",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a tentative short body and reject invalid planting.",
+      "notes": {
+        "02C670": "Common setup writes mode 2, selects the object family and zeroes motion.",
+        "02C674": "Increment the attribute twice before retaining a copy.",
+        "02C67A": "Preserve the adjusted attribute mask for active updates.",
+        "02C67E": "Initialize HP to 21.",
+        "02C682": "Set contact damage to 2.",
+        "02C686": "Override the default weapon response row with row 2.",
+        "02C68A": "Select display queue offset 4.",
+        "02C68C": "Clear the local +$2F byte.",
+        "02C68E": "The first terrain checks always start with the short descriptor.",
+        "02C691": "Clear both probe offsets.",
+        "02C695": "Sample the material at the root position.",
+        "02C69B": "An unsigned material code at least $33 takes the rejection branch.",
+        "02C69D": "Resolve body terrain before reading the applied weather.",
+        "02C6A5": "Post-probe material $3F also rejects the root.",
+        "02C6AC": "Only weather exactly 3 rejects at this stage. Other values continue to the unsigned growth split.",
+        "02C6AE": "Rejected roots request the explosion service without the combat drop call.",
+        "02C6B4": "Select retirement mode 4. The population remains reserved until that handler runs."
+      }
+    },
+    {
+      "at": "02C6B7",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Choose immediate emergence or hidden dormancy.",
+      "notes": {
+        "02C6B7": "Start in group zero.",
+        "02C6B9": "Suppress display until growth succeeds.",
+        "02C6BB": "Clear the temporary terrain descriptor.",
+        "02C6C5": "Values at least 2 retain substep 2 and no collision. Weather 3 was already rejected.",
+        "02C6C7": "Enable display for weather 0 or 1.",
+        "02C6C9": "An immediately emerging plant has the short descriptor from the start.",
+        "02C6CE": "Select script $0E.",
+        "02C6D4": "Use substep zero for emergence or 2 for dormancy."
+      }
+    },
+    {
+      "at": "02C6D7",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Active update order and visibility gate.",
+      "notes": {
+        "02C6D7": "Test the larger residency rectangle before growth or combat.",
+        "02C6DB": "Outside the rectangle, jump directly to mode 4 selection without explosion or drop.",
+        "02C6DF": "Set the saved attribute bits in +$11.",
+        "02C6E3": "Run the group handler first. Descriptor changes affect the combat calls immediately.",
+        "02C6E6": "Run the player-contact service, including on a hidden update.",
+        "02C6EA": "Process attack contact before looking at +$34.",
+        "02C6EE": "Zero result bypasses the attribute clear.",
+        "02C6F0": "A negative result selects explosion and drop.",
+        "02C6F4": "On a positive nonzero result clear bits 1 through 3.",
+        "02C6F8": "A zero display latch skips only the final display service.",
+        "02C6FA": "Tail-call the narrower scroll-relative submission test."
+      }
+    },
+    {
+      "at": "02C6FE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Combat removal and shared mode transition.",
+      "notes": {
+        "02C6FE": "Request an explosion.",
+        "02C704": "Pass argument 2 to the drop helper. Rejection and culling bypass this call.",
+        "02C70A": "All active removal paths set mode 4 and return before releasing the slot."
+      }
+    },
+    {
+      "at": "02C713",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Group 0 dispatch.",
+      "notes": {
+        "02C715": "Select emergence, dormancy or burrowing by the even substep."
+      }
+    },
+    {
+      "at": "02C71E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Emergence marker.",
+      "notes": {
+        "02C71E": "Advance the script first.",
+        "02C724": "While marker bit 7 is clear, retain the current collision state.",
+        "02C728": "Tentatively select group 2.",
+        "02C72A": "Install the short descriptor now, including after dormant emergence.",
+        "02C730": "Weather 0 selects extension.",
+        "02C734": "Weather at least 2 selects the unarmed burrow path.",
+        "02C73A": "Weather 1 chooses substep 2 with script $0F."
+      }
+    },
+    {
+      "at": "02C73C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Full growth requested.",
+      "notes": {
+        "02C740": "Choose group 2 substep zero and script $10."
+      }
+    },
+    {
+      "at": "02C742",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Burrow from emergence and shared script selection.",
+      "notes": {
+        "02C742": "Return to group zero for direct burrowing.",
+        "02C744": "Clear collision before script $17.",
+        "02C74B": "Store the chosen substep. The shared entry also serves a dormant restart.",
+        "02C74D": "Load the selected script.",
+        "02C753": "Enable display, independently of collision."
+      }
+    },
+    {
+      "at": "02C756",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Dormancy has no script advancement.",
+      "notes": {
+        "02C75B": "Remain dormant while weather is at least 2.",
+        "02C761": "Restart emergence without installing a short box. Only the future marker does that."
+      }
+    },
+    {
+      "at": "02C763",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Burrow from group zero.",
+      "notes": {
+        "02C763": "Advance the existing script.",
+        "02C769": "Wait for bit 7.",
+        "02C770": "Weather below 2 restarts unarmed emergence.",
+        "02C774": "Otherwise choose the dormant substep.",
+        "02C776": "Suppress display."
+      }
+    },
+    {
+      "at": "02C779",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Group 2 dispatch.",
+      "notes": {
+        "02C77B": "Select extension, short idle or the interrupted retraction path."
+      }
+    },
+    {
+      "at": "02C784",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Extension completion and interruption.",
+      "notes": {
+        "02C784": "Advance the current script.",
+        "02C78A": "Return while unmarked.",
+        "02C78E": "Tentatively switch to group 4.",
+        "02C790": "Tentatively assign the tall descriptor.",
+        "02C796": "Only weather zero retains the tall state.",
+        "02C79A": "Any other weather restores group 2 within this call.",
+        "02C79C": "Restore short collision before the subsequent contact service.",
+        "02C7A3": "Select script $18 with substep 4 in group 2."
+      }
+    },
+    {
+      "at": "02C7A5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Tall idle selection and common group-2 script entry.",
+      "notes": {
+        "02C7A9": "Save substep 2 for tall idle or the alternate substep supplied by another branch.",
+        "02C7AB": "Load the selected script.",
+        "02C7B1": "Enable display."
+      }
+    },
+    {
+      "at": "02C7B4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Short idle weather response.",
+      "notes": {
+        "02C7B4": "Advance short idle.",
+        "02C7BA": "Do nothing before the marker.",
+        "02C7BF": "Weather 0 restarts extension.",
+        "02C7C3": "Weather 1 stays on the running short script without reloading it.",
+        "02C7C5": "Otherwise select group zero.",
+        "02C7C7": "Cancel collision before burrowing.",
+        "02C7CE": "Start $17 at group zero substep 4."
+      }
+    },
+    {
+      "at": "02C7D0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Extend from short idle.",
+      "notes": {
+        "02C7D4": "Keep the short descriptor for the new extension."
+      }
+    },
+    {
+      "at": "02C7D6",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Finish interrupted extension or a post-tall burrow.",
+      "notes": {
+        "02C7D6": "Advance either $18 or $17, depending on the path into group 2 substep 4.",
+        "02C7DC": "Wait until bit 7 is set.",
+        "02C7DE": "Return to group zero.",
+        "02C7E0": "Clear the short descriptor before checking weather.",
+        "02C7E8": "Values at least 2 select dormancy.",
+        "02C7EE": "Lower values restart visible emergence with no collision."
+      }
+    },
+    {
+      "at": "02C7F0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Return to dormancy.",
+      "notes": {
+        "02C7F2": "Set substep 2.",
+        "02C7F4": "Suppress display."
+      }
+    },
+    {
+      "at": "02C7F7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Group 4 dispatch.",
+      "notes": {
+        "02C7F9": "Substep zero maps to a bare RTS. The other words select tall idle and tall retraction."
+      }
+    },
+    {
+      "at": "02C802",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Tall idle and retained tall retraction.",
+      "notes": {
+        "02C802": "Advance the tall loop.",
+        "02C808": "Wait while bit 7 is clear.",
+        "02C80D": "Weather 0 leaves the tall script running.",
+        "02C813": "A nonzero weather value selects substep 4 without replacing the tall descriptor.",
+        "02C815": "Start script $18 for this transition or the next script from the retraction marker.",
+        "02C81B": "Keep display enabled."
+      }
+    },
+    {
+      "at": "02C81E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Completed tall retraction.",
+      "notes": {
+        "02C81E": "Advance the tall-to-short script.",
+        "02C824": "Keep tall collision until the marker.",
+        "02C828": "Set group 2 for every outcome.",
+        "02C82A": "Install the short body before any weather branch.",
+        "02C830": "Weather 0 selects extension.",
+        "02C834": "Weather 1 selects short idle.",
+        "02C83A": "Higher values select $17 while retaining the short descriptor. Its marker now runs $02C7D6."
+      }
+    },
+    {
+      "at": "02C83C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Regrow after tall retraction.",
+      "notes": {
+        "02C840": "Substep zero chooses extension in group 2."
+      }
+    },
+    {
+      "at": "02C842",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Short idle after tall retraction.",
+      "notes": {
+        "02C846": "Substep 2 chooses short idle in group 2."
+      }
+    },
+    {
+      "at": "02C848",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Retirement dispatch.",
+      "notes": {
+        "02C848": "Decrement the shared byte once on this dispatch. There is no zero guard.",
+        "02C84B": "Clear the current slot through the common long helper."
+      }
+    },
+    {
+      "at": "02C84F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Remove collision.",
+      "notes": {
+        "02C84F": "Zero both bytes of the body pointer."
+      }
+    },
+    {
+      "at": "02C854",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Short descriptor.",
+      "notes": {
+        "02C856": "Low byte $18.",
+        "02C85A": "High byte $CB gives $CB18 in the actor data bank."
+      }
+    },
+    {
+      "at": "02C85D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Tall descriptor.",
+      "notes": {
+        "02C85F": "Low byte $22.",
+        "02C863": "High byte $CB gives $CB22."
+      }
+    },
+    {
+      "at": "00DA22",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Common object setup applied to ID $28.",
+      "notes": {
+        "00DA24": "Select mode 2 before testing whether the plant can survive.",
+        "00DA28": "Write the default response row. This actor later replaces it with 2.",
+        "00DA2D": "Use twice (ID minus one). For $28 the offset is $4E.",
+        "00DA2F": "In data bank $06 the first byte of $A39B is family $2D.",
+        "00DA32": "Publish the family index.",
+        "00DA34": "The second byte selects long-address attribute entries.",
+        "00DA3C": "Store the first attribute.",
+        "00DA42": "Store the second attribute, which the plant subsequently increments twice.",
+        "00DA44": "Clear the +$30 response gate.",
+        "00DA48": "Clear both signed velocities and both acceleration bytes with three word stores.",
+        "00DA4E": "Restore byte A."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Residency predicate, evaluated before every active growth update.",
+      "notes": {
+        "00D818": "Compute integer X relative to scroll X.",
+        "00D81C": "Bias the word by 64 for an unsigned comparison.",
+        "00D822": "Carry set excludes X outside [-64,320), skipping the Y test.",
+        "00D827": "Compute integer Y relative to scroll Y.",
+        "00D82E": "With the same bias, unsigned $0160 keeps Y in [-64,288).",
+        "00D831": "Restore byte A without changing carry. No display or retirement byte is written here."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Narrower display test for active visible phases.",
+      "notes": {
+        "00D85E": "Use the same scroll origin as residency.",
+        "00D868": "After adding 32, unsigned $0140 admits only X in [-32,288).",
+        "00D86D": "Check relative Y independently.",
+        "00D877": "After adding 16, unsigned $0100 admits only Y in [-16,240).",
+        "00D87B": "Clear the display status outside this inner rectangle. The actor stays resident."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Choose a display queue.",
+      "notes": {
+        "00D882": "Set +$0E to $81 before the queue capacity check.",
+        "00D888": "Nonnegative +$12 goes directly to the table. The plant supplied 4.",
+        "00D88C": "Read the bank 00 word at $D88F plus the byte offset."
+      }
+    },
+    {
+      "at": "00D8DA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Plant queue at offset 4.",
+      "notes": {
+        "00D8DF": "Count 32 or higher skips insertion. This branch does not undo the prior $81.",
+        "00D8E1": "Double the entry count for word addresses.",
+        "00D8E5": "Use the current actor DP as the queued value.",
+        "00D8E6": "Store one little-endian address at $07C0 plus twice the count.",
+        "00D8EB": "Increment only after the store."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release the slot after the population debit.",
+      "notes": {
+        "00DB5E": "Zero status and mode together. The allocator can now reuse the first word.",
+        "00DB60": "Clear group and substep.",
+        "00DB62": "Clear display status and marker. Other bytes are not scrubbed by this helper."
+      }
+    },
+    {
+      "at": "08D865",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Null collision descriptor on an unarmed plant.",
+      "notes": {
+        "08D866": "Use word Y for the direct-page descriptor.",
+        "08D868": "A nonzero descriptor continues to the other participant.",
+        "08D86B": "A zero plant pointer returns clear carry before any overlap calculation."
+      }
+    },
+    {
+      "at": "08D86D",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Second descriptor guard.",
+      "notes": {
+        "08D870": "Both participants require a descriptor.",
+        "08D873": "Return no contact if the second pointer is null."
+      }
+    },
+    {
+      "at": "08D875",
+      "count": 66,
+      "m": 8,
+      "x": 16,
+      "role": "Height-dependent horizontal center in the shared overlap check.",
+      "notes": {
+        "08D87B": "Save other integer X and Y at scratch $0004 and $0006.",
+        "08D886": "Save plant integer X and Y at $000C and $000E.",
+        "08D893": "Save the other attribute at scratch $0008.",
+        "08D898": "Save plant +$11 at $0009, the upper byte of the later BIT word.",
+        "08D89B": "Y addresses the other descriptor.",
+        "08D89E": "X addresses the plant descriptor in the data bank.",
+        "08D8A4": "Use DP zero for the following scratch accesses.",
+        "08D8A5": "Plant X radius is 6 for $CB18 and 7 for $CB22.",
+        "08D8AC": "Store the sum of both X radii.",
+        "08D8B0": "Plant Y radius is 6 or 16.",
+        "08D8B7": "Store the summed Y radii.",
+        "08D8BB": "Word A and clear carry prepare the signed center arithmetic.",
+        "08D8C6": "Sign-extend a negative X offset from the other descriptor.",
+        "08D8CD": "Flip the other offset only when its attribute bit 6 is set.",
+        "08D8D3": "Preserve that signed offset.",
+        "08D8D7": "Read plant center X. Its low byte is zero for short and +1 for tall.",
+        "08D8E0": "Extend the signed byte if necessary.",
+        "08D8E5": "Word BIT against $0008 copies bit 6 of plant attribute $0009 into V.",
+        "08D8E7": "V clear preserves +1 on the tall body. V set negates it to -1. Zero is invariant.",
+        "08D8ED": "Add the selected offset to the plant integer X.",
+        "08D8F3": "Subtract the other center offset after its integer coordinate.",
+        "08D8F5": "Retain magnitude directly if nonnegative.",
+        "08D8F7": "Record negative direction and negate for magnitude.",
+        "08D8FD": "Save absolute center separation.",
+        "08D905": "Store the sum of X radii minus separation plus one. Remaining collision resolution is outside this excerpt."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 Sabottein DP, $0D18 + $40 times slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero status admits ordinary updates. Positive 1 from the seed skips logic in the held scan. Retirement clears status and mode as a word.",
+      "refs": [
+        "02C0EE",
+        "00D1C9",
+        "00D1EB",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Type 3 Sabottein DP, $0D18 + $40 times slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even mode offset. Zero initializes, 2 updates, 4 decrements the shared count then clears the record.",
+      "refs": [
+        "02C665",
+        "00DA24",
+        "02C6B4",
+        "02C70A"
+      ]
+    },
+    {
+      "base": "Type 3 Sabottein DP, $0D18 + $40 times slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Growth group offset 0, 2 or 4. Combined with +$03 it determines which marker handles a script.",
+      "refs": [
+        "02C6B7",
+        "02C6E1",
+        "02C728",
+        "02C78E",
+        "02C79A",
+        "02C828"
+      ]
+    },
+    {
+      "base": "Type 3 Sabottein DP, $0D18 + $40 times slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even substep within the group. Substep 4 can select either $17 or $18. A selector alone is insufficient to reconstruct the controller state.",
+      "refs": [
+        "02C6D4",
+        "02C713",
+        "02C74B",
+        "02C779",
+        "02C7A9",
+        "02C7F7",
+        "02C813"
+      ]
+    },
+    {
+      "base": "Type 3 Sabottein DP, $0D18 + $40 times slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels, inherited at seed impact. Used independently for residency, contact and display.",
+      "refs": [
+        "02C0FD",
+        "00D816",
+        "00D85C",
+        "08D884"
+      ]
+    },
+    {
+      "base": "Type 3 Sabottein DP, $0D18 + $40 times slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels, inherited before the planting probe.",
+      "refs": [
+        "02C102",
+        "00D825",
+        "00D86B",
+        "08D889"
+      ]
+    },
+    {
+      "base": "Type 3 Sabottein DP, $0D18 + $40 times slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy ID $28, distinct from an effect ID in another pool. Doubled for dispatch and decremented then doubled for the family table.",
+      "refs": [
+        "02C0F6",
+        "00D221",
+        "00DA2A"
+      ]
+    },
+    {
+      "base": "Type 3 Sabottein DP, $0D18 + $40 times slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display status. The scan clears bit 7 before logic. A visible in-range submission writes $81 before checking capacity.",
+      "refs": [
+        "00D21F",
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Type 3 Sabottein DP, $0D18 + $40 times slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 marks an animation transition. Each advancing phase reads the current bit, with no separate rising-edge check.",
+      "refs": [
+        "02C722",
+        "02C767",
+        "02C788",
+        "02C7B8",
+        "02C7DA",
+        "02C806",
+        "02C822"
+      ]
+    },
+    {
+      "base": "Type 3 Sabottein DP, $0D18 + $40 times slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attributes. Bit 6 governs reversal of the one-pixel tall X center. Positive combat feedback clears bits 1 through 3.",
+      "refs": [
+        "00DA42",
+        "02C674",
+        "02C6DF",
+        "02C6F4",
+        "08D896"
+      ]
+    },
+    {
+      "base": "Type 3 Sabottein DP, $0D18 + $40 times slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue byte offset 4 resolves to the insertion service at $00D8DA.",
+      "refs": [
+        "02C68A",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Type 3 Sabottein DP, $0D18 + $40 times slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Object family from the first byte of a two-byte record at $06A39B.",
+      "refs": [
+        "00DA2F",
+        "00DA32"
+      ]
+    },
+    {
+      "base": "Type 3 Sabottein DP, $0D18 + $40 times slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Body pointer in data bank $06. Short $CB18 has signed center (0,10) and radii (6,6). Tall $CB22 has nominal center (1,0) and radii (7,16). Zero suppresses overlap.",
+      "refs": [
+        "02C84F",
+        "02C851",
+        "02C856",
+        "02C85A",
+        "02C85F",
+        "02C863",
+        "08D866",
+        "08D89E"
+      ]
+    },
+    {
+      "base": "Type 3 Sabottein DP, $0D18 + $40 times slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Initial contact damage 2.",
+      "refs": [
+        "02C682"
+      ]
+    },
+    {
+      "base": "Type 3 Sabottein DP, $0D18 + $40 times slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial health 21.",
+      "refs": [
+        "02C67E"
+      ]
+    },
+    {
+      "base": "Type 3 Sabottein DP, $0D18 + $40 times slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon response row, overridden from 3 to 2 by Sabottein.",
+      "refs": [
+        "00DA28",
+        "02C686"
+      ]
+    },
+    {
+      "base": "Type 3 Sabottein DP, $0D18 + $40 times slot",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Material checked against $3F after terrain resolution.",
+      "refs": [
+        "02C6A1"
+      ]
+    },
+    {
+      "base": "Type 3 Sabottein DP, $0D18 + $40 times slot",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Initial attribute byte after two increments. ORed into the live attribute before state handling.",
+      "refs": [
+        "02C67A",
+        "02C6DD"
+      ]
+    },
+    {
+      "base": "Type 3 Sabottein DP, $0D18 + $40 times slot",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Local display latch, independent of body pointer and screen-relative residency. Dormancy clears it while an unarmed emergence can set it.",
+      "refs": [
+        "02C6B9",
+        "02C6C7",
+        "02C6F6",
+        "02C753",
+        "02C776",
+        "02C7F4",
+        "02C81B"
+      ]
+    },
+    {
+      "base": "Seed type 3 ID $24",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Carrier-sampled class selector. One requests Sabottein, zero requests Rightod. Planting weather is sampled separately.",
+      "refs": [
+        "02BD15",
+        "02BD1F",
+        "02C0F1"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Applied weather. Zero permits tall growth, 1 limits growth, 2 prevents emergence and 3 additionally rejects initial planting.",
+      "refs": [
+        "02BD18",
+        "02C6A7",
+        "02C6C0",
+        "02C756",
+        "02C793",
+        "02C80A",
+        "02C82D"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F5D",
+      "size": 1,
+      "meaning": "Shared byte counter for hatchlings. Equality with four suppresses the seed allocation. Reservation is undone on allocation failure or later on plant mode 4.",
+      "refs": [
+        "02C0DD",
+        "02C0E5",
+        "02C10E",
+        "02C848"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Integer scroll X. Relative residency is -64 through 319, display -32 through 287.",
+      "refs": [
+        "00D818",
+        "00D85E"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Integer scroll Y. Relative residency is -64 through 287, display -16 through 239.",
+      "refs": [
+        "00D827",
+        "00D86D"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$00EB",
+      "size": 1,
+      "meaning": "Number of word pointers already submitted to this queue, capped at 32 by the insertion check.",
+      "refs": [
+        "00D8DA",
+        "00D8EB"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$07C0",
+      "size": 64,
+      "meaning": "Queue of 32 actor addresses. Store DP at base plus twice the current count.",
+      "refs": [
+        "00D8E6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FBDE",
+      "width": 2,
+      "bank": "00",
+      "target": "00FD22",
+      "use": "00D225",
+      "meaning": "Type 3 table at $00FB8E + 2 times ID $28, using the current program bank."
+    },
+    {
+      "at": "00FD23",
+      "width": 3,
+      "bank": "02",
+      "target": "02C665",
+      "use": "00FD22",
+      "meaning": "Long entry for Sabottein."
+    },
+    {
+      "at": "02C66A",
+      "width": 2,
+      "bank": "02",
+      "target": "02C670",
+      "use": "02C667",
+      "meaning": "Bank 02 table $C66A, byte offset 0 of 0, 2 or 4 selects initialize."
+    },
+    {
+      "at": "02C66C",
+      "width": 2,
+      "bank": "02",
+      "target": "02C6D7",
+      "use": "02C667",
+      "meaning": "Bank 02 table $C66A, byte offset 2 of 0, 2 or 4 selects update."
+    },
+    {
+      "at": "02C66E",
+      "width": 2,
+      "bank": "02",
+      "target": "02C848",
+      "use": "02C667",
+      "meaning": "Bank 02 table $C66A, byte offset 4 of 0, 2 or 4 selects retire."
+    },
+    {
+      "at": "02C70D",
+      "width": 2,
+      "bank": "02",
+      "target": "02C713",
+      "use": "02C6E3",
+      "meaning": "Bank 02 table $C70D, byte offset 0 of 0, 2 or 4 selects ground group."
+    },
+    {
+      "at": "02C70F",
+      "width": 2,
+      "bank": "02",
+      "target": "02C779",
+      "use": "02C6E3",
+      "meaning": "Bank 02 table $C70D, byte offset 2 of 0, 2 or 4 selects short group."
+    },
+    {
+      "at": "02C711",
+      "width": 2,
+      "bank": "02",
+      "target": "02C7F7",
+      "use": "02C6E3",
+      "meaning": "Bank 02 table $C70D, byte offset 4 of 0, 2 or 4 selects tall group."
+    },
+    {
+      "at": "02C718",
+      "width": 2,
+      "bank": "02",
+      "target": "02C71E",
+      "use": "02C715",
+      "meaning": "Bank 02 table $C718, byte offset 0 of 0, 2 or 4 selects emerge."
+    },
+    {
+      "at": "02C71A",
+      "width": 2,
+      "bank": "02",
+      "target": "02C756",
+      "use": "02C715",
+      "meaning": "Bank 02 table $C718, byte offset 2 of 0, 2 or 4 selects dormant."
+    },
+    {
+      "at": "02C71C",
+      "width": 2,
+      "bank": "02",
+      "target": "02C763",
+      "use": "02C715",
+      "meaning": "Bank 02 table $C718, byte offset 4 of 0, 2 or 4 selects direct burrow."
+    },
+    {
+      "at": "02C77E",
+      "width": 2,
+      "bank": "02",
+      "target": "02C784",
+      "use": "02C77B",
+      "meaning": "Bank 02 table $C77E, byte offset 0 of 0, 2 or 4 selects extend."
+    },
+    {
+      "at": "02C780",
+      "width": 2,
+      "bank": "02",
+      "target": "02C7B4",
+      "use": "02C77B",
+      "meaning": "Bank 02 table $C77E, byte offset 2 of 0, 2 or 4 selects short idle."
+    },
+    {
+      "at": "02C782",
+      "width": 2,
+      "bank": "02",
+      "target": "02C7D6",
+      "use": "02C77B",
+      "meaning": "Bank 02 table $C77E, byte offset 4 of 0, 2 or 4 selects interrupted retraction or post-tall burrow."
+    },
+    {
+      "at": "02C7FC",
+      "width": 2,
+      "bank": "02",
+      "target": "02C81D",
+      "use": "02C7F9",
+      "meaning": "Bank 02 table $C7FC, byte offset 0 of 0, 2 or 4 selects immediate return."
+    },
+    {
+      "at": "02C7FE",
+      "width": 2,
+      "bank": "02",
+      "target": "02C802",
+      "use": "02C7F9",
+      "meaning": "Bank 02 table $C7FC, byte offset 2 of 0, 2 or 4 selects tall idle."
+    },
+    {
+      "at": "02C800",
+      "width": 2,
+      "bank": "02",
+      "target": "02C81E",
+      "use": "02C7F9",
+      "meaning": "Bank 02 table $C7FC, byte offset 4 of 0, 2 or 4 selects completed tall retraction."
+    },
+    {
+      "at": "02C0E9",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "02C0E8",
+      "meaning": "Type 3 allocation following the population reservation."
+    },
+    {
+      "at": "02C671",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "02C670",
+      "meaning": "Shared actor initialization."
+    },
+    {
+      "at": "02C68F",
+      "width": 2,
+      "bank": "02",
+      "target": "02C854",
+      "use": "02C68E",
+      "meaning": "Initial short body."
+    },
+    {
+      "at": "02C6BC",
+      "width": 2,
+      "bank": "02",
+      "target": "02C84F",
+      "use": "02C6BB",
+      "meaning": "Clear the temporary body."
+    },
+    {
+      "at": "02C791",
+      "width": 2,
+      "bank": "02",
+      "target": "02C85D",
+      "use": "02C790",
+      "meaning": "Tentative tall body."
+    },
+    {
+      "at": "02C6D8",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "02C6D7",
+      "meaning": "Pre-combat residency test."
+    },
+    {
+      "at": "02C696",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB5C",
+      "use": "02C695",
+      "meaning": "Initial material lookup."
+    },
+    {
+      "at": "02C69E",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "02C69D",
+      "meaning": "Initial terrain resolution."
+    },
+    {
+      "at": "02C6E7",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "02C6E6",
+      "meaning": "Player contact after group handling."
+    },
+    {
+      "at": "02C6EB",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "02C6EA",
+      "meaning": "Attack processing after player contact."
+    },
+    {
+      "at": "02C705",
+      "width": 3,
+      "bank": "08",
+      "target": "08DFF5",
+      "use": "02C704",
+      "meaning": "Drop request on negative combat result."
+    },
+    {
+      "at": "02C6FB",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "02C6FA",
+      "meaning": "Long display tail call when the local latch is set."
+    },
+    {
+      "at": "02C84C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "02C84B",
+      "meaning": "Long retirement tail call after the population decrement."
+    },
+    {
+      "at": "00D893",
+      "width": 2,
+      "bank": "00",
+      "target": "00D8DA",
+      "use": "00D88C",
+      "meaning": "Bank 00 display table $D88F plus actor byte offset 4, third local word."
+    }
+  ],
+  "gaps": [
+    "The managed seed counts live or spawning Rightod and Sabottein instances excluding those marked for removal. The ROM compares $1F5D for equality with 4, reserves before allocation and releases a planted or rejected slot at its later retirement dispatch. The timing implications under real slot pressure remain unmeasured.",
+    "SkyFarmer.OnSpawn passes Rainy to WeatherSeed, whose impact chooses a class. That spawn call supplies no Sabottein.Weather value. The managed plant defaults to FullGrowth. The original plant samples $1F53 independently. External weather wiring and the actual value at each spawn are unverified.",
+    "Sabottein.UpdateController contains no explicit native residency and submission rectangles. Engine-level culling, any mirroring of the managed hitbox, uncommon terrain, weapon interactions and live frame parity were not tested. The bank setup and static descriptor reads do not constitute a runtime DBR trace."
+  ]
+}

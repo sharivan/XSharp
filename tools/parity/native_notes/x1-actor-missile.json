@@ -1,0 +1,1034 @@
+{
+  "id": "x1-actor-missile",
+  "game": "X1",
+  "title": "Missile receiver hit ordering and strip destruction",
+  "summary": "X1 USA v1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 3 ID $46 is a stationary receiver. Its first eligible weapon overlap ends the eight-slot search even when the row gives zero damage. For decimal column 17 the receiver keeps its low HP, the weapon enters state $08 and later candidates wait for another scan. A lethal overlap sets the weapon state to $06 and returns $FF. That same receiver dispatch executes the phase-$02 preparation and leaves phase $04 with countdown six. On the next scan, the transient HP value $80 becomes zero, preventing another preparation. Every sixth countdown tick attempts two independent effects and performs one map command. The five ROM records in stage 05 at $85:925C, $85:926A, $85:9271, $85:932C and $85:93AA select 2, 1, 0, 4 and 5 respectively. Selector 3 has table data but no matching placement in the thirteen checked streams.",
+  "sources": [
+    "docs/enemies/native/review/X1-Missile.md",
+    "docs/enemies/native/missile-controller.md",
+    "docs/enemies/native/missile-controller-source.json",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/05.xlevel",
+    "XSharp.Enemies.X1/Enemies/Functional/Missile.cs",
+    "XSharpShared/Engine/Enemies/X1/X1MissileControl.cs",
+    "XSharpShared/Engine/Enemies/X1/X1MissileData.g.cs",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "XSharp/Engine/Entities/Sprite.cs",
+    "XSharp.Tests/MissileNativeTests.cs",
+    "XSharp.Tests/X1MissileReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 3 scan selects the direct page for each receiver.",
+      "notes": {
+        "80D502": "First enemy slot is $0E68.",
+        "80D505": "Use this slot as the actor direct page.",
+        "80D506": "Normalize accumulator and indices to byte width.",
+        "80D50A": "A zero status skips dispatch.",
+        "80D50C": "Call the type directory through the position-saving entry.",
+        "80D50F": "Normalize to word A and clear carry. An initial Missile dispatch can also reach this instruction with A already wide.",
+        "80D512": "Advance by 64 bytes.",
+        "80D518": "Repeat below $1228, for fifteen possible slots.",
+        "80D51A": "Leave byte widths for the caller."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Use the enemy type as a doubled directory index.",
+      "notes": {
+        "80D54A": "Save previous integer X.",
+        "80D54E": "Save previous integer Y.",
+        "80D554": "Clear flag bit 7 at +$0E.",
+        "80D556": "Type $46 selects this receiver.",
+        "80D55A": "Use byte offset $8C into program-bank word table $80:F8F3."
+      }
+    },
+    {
+      "at": "80FB25",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type $46 trampoline.",
+      "notes": {
+        "80FB25": "Call the stationary Missile receiver.",
+        "80FB29": "RTS is independent of the accumulator width left by the handler."
+      }
+    },
+    {
+      "at": "87BC8B",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize receiver HP, contact descriptor and position once.",
+      "notes": {
+        "87BC8B": "Read the initialization flag, separate from the destruction phase.",
+        "87BC8D": "A nonzero byte enters the weapon scan.",
+        "87BC8F": "Mark this slot initialized.",
+        "87BC93": "Set initial HP to 32.",
+        "87BC97": "Select damage row 3.",
+        "87BC99": "Clear the receiver scan exclusion byte.",
+        "87BC9B": "Widen only A and clear carry. X remains an 8-bit table index.",
+        "87BC9F": "Retain only the selector at +$0B from the word read.",
+        "87BCA4": "Multiply by four to index the descriptor and center tables.",
+        "87BCA5": "The shifts of a zero-extended byte leave carry clear. Form the descriptor address $D234 + 4 * selector.",
+        "87BCA8": "Store the descriptor word in the actor.",
+        "87BCAA": "Read the fixed X center.",
+        "87BCAD": "Replace the placement X.",
+        "87BCAF": "Read the paired Y center.",
+        "87BCB2": "Replace the placement Y. Selector 5 changes (3744,640) to (3792,552).",
+        "87BCB4": "Return with 16-bit A before attempting any hit."
+      }
+    },
+    {
+      "at": "87BCB5",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Temporary scan gate and immediate phase dispatch.",
+      "notes": {
+        "87BCB7": "Set +$0E to one only around the weapon scan.",
+        "87BCB9": "Ordinary path returns A = 0 for a miss or an immune column, 1 for positive nonlethal damage or $FF for a lethal hit.",
+        "87BCBD": "Zero leaves the current phase unchanged.",
+        "87BCBF": "Positive results also leave it unchanged.",
+        "87BCC3": "Only a negative result selects phase $02.",
+        "87BCC5": "Clear the temporary gate before running any phase.",
+        "87BCC7": "Load the current phase in the very same invocation.",
+        "87BCC9": "Use even byte offsets 0, 2 and 4 directly in the program bank."
+      }
+    },
+    {
+      "at": "87BCD2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "A lethal result prepares the strip timer immediately.",
+      "notes": {
+        "87BCD4": "Replace phase $02 with phase $04.",
+        "87BCD8": "Load six without decrementing yet.",
+        "87BCDA": "Rewind the strip index exactly once for this destruction.",
+        "87BCDC": "No effect or map operation occurs on this preparation path."
+      }
+    },
+    {
+      "at": "87BCDD",
+      "count": 42,
+      "m": 8,
+      "x": 8,
+      "role": "One strip per six countdown updates.",
+      "notes": {
+        "87BCDD": "Decrement the timer on phase-$04 dispatches.",
+        "87BCDF": "A nonzero timer shares the idle return.",
+        "87BCE3": "Reload six before computing any strip coordinates.",
+        "87BCEB": "Request horizontal tremor with A = 6, X = 5 and Y = 2. The helper restores P.",
+        "87BCEF": "Widen A for world coordinates, keeping byte indices.",
+        "87BCF8": "X = selector times four, indexing the strip-start pairs.",
+        "87BCFB": "Zero-extend the strip index.",
+        "87BD01": "Four shifts convert the index to a 16-pixel displacement.",
+        "87BD03": "Add the selector-specific initial X.",
+        "87BD06": "Keep strip X in absolute scratch, separate from the receiver origin.",
+        "87BD09": "Read the constant strip Y.",
+        "87BD0C": "Keep it in the next scratch word.",
+        "87BD0F": "The two attempts run with M = 16 and X = 8. Their random offsets do not alter the map base.",
+        "87BD12": "Return to byte A before selecting a map command.",
+        "87BD1A": "Selector 5 keeps command 9 for all four strips.",
+        "87BD1E": "Other selectors use the current index parity before increment.",
+        "87BD21": "Even selects command 7 and odd selects 8.",
+        "87BD23": "Call the position-preserving map entry with $002C and $002E still set.",
+        "87BD27": "Increment the completed-strip count after the map call.",
+        "87BD2B": "Fetch the count from a separate byte table using the unscaled selector.",
+        "87BD30": "Keep the receiver until exact equality.",
+        "87BD32": "On equality tail-jump to slot release after the last map command."
+      }
+    },
+    {
+      "at": "87BD36",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared idle and pending-timer return.",
+      "notes": {
+        "87BD36": "Phase zero arrives here through the first directory word. Phase four also branches here between strip writes."
+      }
+    },
+    {
+      "at": "87BD37",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Sample the effect position and move the receiver before allocation.",
+      "notes": {
+        "87BD37": "Word A is essential. $0508 supplies two distinct effect fields.",
+        "87BD3A": "Store $08 at absolute $0004 and $05 at $0005.",
+        "87BD3D": "Start Y at one for two descending loop passes.",
+        "87BD3F": "First RNG call of this attempt.",
+        "87BD43": "Keep an X offset from 0 to 15.",
+        "87BD47": "Add the unmodified strip base X.",
+        "87BD4A": "Set the prospective child X.",
+        "87BD4D": "Also overwrite receiver X before the allocator runs.",
+        "87BD4F": "Always draw a second RNG value.",
+        "87BD53": "The Y mask remains 63 even for the shorter selector-5 descriptor.",
+        "87BD57": "Add strip base Y.",
+        "87BD5A": "Set prospective child Y.",
+        "87BD5D": "Rewrite receiver Y even if no child slot is available. A separate command call precedes the loop tail."
+      }
+    },
+    {
+      "at": "87BD66",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Attempt the allocation twice independently.",
+      "notes": {
+        "87BD66": "Preserve the byte loop index.",
+        "87BD67": "Attempt to create a common effect, with no test of the outcome by this caller.",
+        "87BD6B": "Restore Y after the allocator restores its original widths.",
+        "87BD6D": "Y = 0 repeats, Y = $FF exits. Four draws occur for every completed strip even when the pool is full.",
+        "87BD6F": "Receiver coordinates now describe the second attempt."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the receiver after its final strip.",
+      "notes": {
+        "82839A": "Clear status and initialization together.",
+        "82839C": "Clear phase and its neighboring byte.",
+        "82839E": "Clear the word at +$0E. The strip count at +$33 lies outside all three clears.",
+        "8283A0": "Restore an 8-bit accumulator."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Stop at the first eligible overlapping player weapon.",
+      "notes": {
+        "849B43": "Use word X and Y for weapon addresses.",
+        "849B47": "Strip the transient high HP bit.",
+        "849B49": "Store the masked HP on every scan.",
+        "849B4B": "After a lethal hit $80 becomes zero. This bypasses all weapons on subsequent destruction updates.",
+        "849B4F": "A nonzero receiver exclusion byte skips the scan.",
+        "849B53": "Require the temporary +$0E gate.",
+        "849B55": "Begin with the lowest weapon slot.",
+        "849B58": "The loop back-edge arrives with M = 16. Restore byte A for status checks.",
+        "849B5D": "Skip inactive weapon slots.",
+        "849B62": "Skip a nonzero weapon +$30 as well.",
+        "849B64": "Check the paired descriptors with the weapon address in X.",
+        "849B68": "Carry clear advances to the next candidate.",
+        "849B6A": "The first overlap jumps to resolution. No loop continuation is saved for an immune result."
+      }
+    },
+    {
+      "at": "849B6D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Advance a 64-byte weapon slot, or report a miss.",
+      "notes": {
+        "849B6D": "Set word A and clear carry.",
+        "849B70": "Advance the weapon address by $40.",
+        "849B77": "Continue below $1428. There are eight candidate bases, $1228 through $13E8.",
+        "849B79": "Early gate exits and scan exhaustion converge on byte A, X and Y.",
+        "849B7B": "Return zero with Z set."
+      }
+    },
+    {
+      "at": "849E10",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the weapon column against receiver row $03.",
+      "notes": {
+        "849E12": "Record the selected weapon slot as a word.",
+        "849E15": "The weapon column is the low byte of the word at +$0A.",
+        "849E1B": "Save its zero-extended value.",
+        "849E1E": "Read the receiver row from +$28.",
+        "849E23": "Double the row byte for a relative word offset.",
+        "849E25": "For Missile, DBR:$EF3D contains $00A0 relative to $EF37.",
+        "849E29": "Add the unscaled weapon column.",
+        "849E2F": "Start the secondary return flag at zero.",
+        "849E35": "Save the selected column in low WRAM.",
+        "849E3A": "Default the result to positive one.",
+        "849E40": "For row 3 this reads $86:EFD7 + column as a byte.",
+        "849E43": "All thirty checked entries are below $80, including $7F at decimal column 27. The alternate high-bit handler is outside this row."
+      }
+    },
+    {
+      "at": "849E53",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Immunity changes the return status before subtraction.",
+      "notes": {
+        "849E53": "A nonzero row byte keeps the default result.",
+        "849E55": "The zero byte at decimal column 17 clears the result but continues through the weapon response.",
+        "849E5D": "Columns $19 and $1A use an intervening command path that rejoins the HP calculation.",
+        "849E61": "All other columns branch directly to the HP debit."
+      }
+    },
+    {
+      "at": "849E69",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Distinguish surviving and lethal ordinary hits.",
+      "notes": {
+        "849E6B": "Use only the low seven HP bits.",
+        "849E6E": "Subtract the same selected byte with carry set.",
+        "849E71": "A negative byte goes to the lethal branch.",
+        "849E73": "So does exact zero.",
+        "849E75": "For a surviving hit store the remainder, unchanged for an immune column. After a separate command call the weapon response starts at $84:9E7D."
+      }
+    },
+    {
+      "at": "849E7D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "A surviving receiver changes the weapon even on zero damage.",
+      "notes": {
+        "849E7F": "Set the weapon state to $08.",
+        "849E82": "Clear the first weapon substate.",
+        "849E85": "Clear the next substate.",
+        "849E8D": "Column $1D bypasses the weapon exclusion increment.",
+        "849E8F": "All other ordinary surviving hits increment weapon +$30, including decimal column 17.",
+        "849E92": "Join the high-bit HP mark."
+      }
+    },
+    {
+      "at": "849E94",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Lethal response and the shared transient HP mark.",
+      "notes": {
+        "849E94": "Zero receiver HP.",
+        "849E98": "Set the negative result $FF on the lethal path.",
+        "849E9D": "Mark the weapon with state $06. This path skips the surviving-hit substate clears.",
+        "849EA0": "Both ordinary responses reach this instruction.",
+        "849EA2": "Set bit 7 on the receiver HP, giving exactly $80 for a lethal hit."
+      }
+    },
+    {
+      "at": "849EA4",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Select an impact side from the weapon velocity.",
+      "notes": {
+        "849EA6": "Initialize the side byte to zero.",
+        "849EA9": "Load the horizontal velocity as a signed word.",
+        "849EAC": "Use the coordinate fallback if velocity is zero.",
+        "849EAE": "A positive velocity keeps zero.",
+        "849EB2": "A negative velocity writes $40.",
+        "849EB5": "Join result preservation."
+      }
+    },
+    {
+      "at": "849EB7",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Coordinate tie-break for stationary weapons.",
+      "notes": {
+        "849EBA": "Compare unsigned weapon X with receiver X.",
+        "849EBC": "A smaller weapon X keeps the zero side byte.",
+        "849EBE": "Equality or a greater weapon X selects $40."
+      }
+    },
+    {
+      "at": "849EC0",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Preserve the return byte across impact calculations.",
+      "notes": {
+        "849EC3": "Save the immune, surviving or lethal result on the stack.",
+        "849EC7": "Save the secondary flag separately.",
+        "849EC8": "Push the weapon address as a word.",
+        "849EC9": "The impact helper borrows scratch and restores P at $84:A64D.",
+        "849ECD": "Recover the weapon address.",
+        "849ED3": "Copy the first output word to weapon +$33.",
+        "849ED9": "Copy the second output word to weapon +$35.",
+        "849EDC": "Use byte registers for the final two pulls.",
+        "849EDF": "The ordinary row leaves the secondary flag zero.",
+        "849EE3": "Last pull sets N and Z from the original result byte, feeding $87:BCBD and $87:BCBF."
+      }
+    },
+    {
+      "at": "84A462",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Ask the separate small-effect pool for a slot.",
+      "notes": {
+        "84A462": "Save processor status, including the incoming 16-bit accumulator mode and 8-bit index mode.",
+        "84A463": "Widen the indices before obtaining a slot address.",
+        "84A467": "Search for a zero status word.",
+        "84A46B": "On failure, branch straight to the width restore. On success, bookkeeping precedes the initialization at $84:A484."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "First free small-effect record wins.",
+      "notes": {
+        "8282D3": "Use word registers for both the address and occupancy test.",
+        "8282D5": "Start at $1928.",
+        "8282D8": "The status and neighboring byte are tested together.",
+        "8282DB": "A zero word branches to the return that explicitly sets Z.",
+        "8282DF": "Advance by $20 bytes per candidate.",
+        "8282E6": "Repeat below $1D08. These are 31 candidate slots, ending at $1CE8.",
+        "8282EA": "No slot returns byte one with Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation result.",
+      "notes": {
+        "82833B": "Set M and Z together, leaving X as the 16-bit free address."
+      }
+    },
+    {
+      "at": "84A484",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a separate effect using copied coordinates.",
+      "notes": {
+        "84A484": "Activate the selected slot.",
+        "84A489": "Write type $02.",
+        "84A48F": "Copy the low byte of the prepared word into effect +$16.",
+        "84A495": "Copy its high byte into effect +$0B.",
+        "84A498": "Clear effect +$18.",
+        "84A4A0": "Copy X from absolute scratch.",
+        "84A4A6": "Copy Y. No parent slot reference is written on this initialization path."
+      }
+    },
+    {
+      "at": "84A4A9",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the allocator caller status.",
+      "notes": {
+        "84A4A9": "Success arrives with M = 16 and failure with M = 8. PLP restores M = 16 and 8-bit indices for the Missile caller."
+      }
+    },
+    {
+      "at": "84A4AA",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return after allocation or exhaustion.",
+      "notes": {
+        "84A4AA": "The caller next restores its saved loop index."
+      }
+    },
+    {
+      "at": "848011",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve Missile commands against the stage 05 directory.",
+      "notes": {
+        "848011": "This entry keeps $002C and $002E.",
+        "848018": "Double command 7, 8 or 9. Their shifts leave carry clear.",
+        "848023": "Set direct page to zero for command scratch.",
+        "848025": "For the verified placements the stage byte is five.",
+        "848028": "Add the stage offset $7D from $84:B8A7 to the doubled command.",
+        "848031": "Read the adjacent high byte.",
+        "848034": "Complete the pointer in bank $84. The command service restores DBR, direct page and status at $84:80E9..80EB.",
+        "84801F": "Select data bank $84.",
+        "84802C": "Read the low byte of the selected script pointer.",
+        "84802F": "Write the low address byte to scratch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Missile direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero enters initialization. The first dispatch increments this byte. Slot release clears it with status.",
+      "refs": [
+        "87BC8B",
+        "87BC8F",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Missile direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset into the phase directory. Zero idles, two prepares immediately, four counts destruction updates.",
+      "refs": [
+        "87BCC3",
+        "87BCC7",
+        "87BCD4",
+        "82839C"
+      ]
+    },
+    {
+      "base": "Missile direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, initially the fixed damage center, then the X from each attempted effect.",
+      "refs": [
+        "87BCAD",
+        "87BD4D",
+        "849EBA"
+      ]
+    },
+    {
+      "base": "Missile direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, initially the fixed center. During destruction the last attempted position survives even if allocation fails.",
+      "refs": [
+        "87BCB2",
+        "87BD5D"
+      ]
+    },
+    {
+      "base": "Missile direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor ID $46 selects the Missile trampoline.",
+      "refs": [
+        "80D556"
+      ]
+    },
+    {
+      "base": "Missile direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Selector 0 through 5 indexes four parallel tables. The count table uses a byte stride, while the descriptor and position tables use four.",
+      "refs": [
+        "87BC9D",
+        "87BCF1",
+        "87BD16",
+        "87BD29"
+      ]
+    },
+    {
+      "base": "Missile direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Temporary nonzero weapon-scan gate. Cleared before any phase runs.",
+      "refs": [
+        "87BCB7",
+        "849B51",
+        "87BCC5"
+      ]
+    },
+    {
+      "base": "Missile direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Remaining countdown. Initialized to six and decremented before the strip test.",
+      "refs": [
+        "87BCD8",
+        "87BCDD",
+        "87BCE3"
+      ]
+    },
+    {
+      "base": "Missile direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor pointer in the data bank, constructed from $D234 + 4 * selector.",
+      "refs": [
+        "87BCA5",
+        "87BCA8",
+        "849B64"
+      ]
+    },
+    {
+      "base": "Missile direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits are HP. A resolved ordinary overlap sets bit 7 until the next scan. Zero low HP then prevents a second lethal preparation.",
+      "refs": [
+        "87BC93",
+        "849B49",
+        "849E75",
+        "849E94",
+        "849EA2"
+      ]
+    },
+    {
+      "base": "Missile direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver damage row three. The lookup doubles this byte to read a relative word.",
+      "refs": [
+        "87BC97",
+        "849E1E",
+        "849E25"
+      ]
+    },
+    {
+      "base": "Missile direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero excludes this receiver from weapon scanning. Cleared on initialization.",
+      "refs": [
+        "87BC99",
+        "849B4D"
+      ]
+    },
+    {
+      "base": "Missile direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Completed strips. Used as the zero-based next strip index and parity before the map call.",
+      "refs": [
+        "87BCDA",
+        "87BCF9",
+        "87BD1C",
+        "87BD27",
+        "87BD2E"
+      ]
+    },
+    {
+      "base": "Weapon slot at $1228 + 64 * i",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero admits the weapon to the second gate. Eight slots are visited in ascending address order.",
+      "refs": [
+        "849B5A",
+        "849B70",
+        "849B77"
+      ]
+    },
+    {
+      "base": "Weapon slot at $1228 + 64 * i",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "State $08 on an ordinary surviving hit, including zero damage. State $06 on lethal damage.",
+      "refs": [
+        "849E7F",
+        "849E9D"
+      ]
+    },
+    {
+      "base": "Weapon slot at $1228 + 64 * i",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Two independent weapon substate bytes cleared on the surviving path.",
+      "refs": [
+        "849E82",
+        "849E85"
+      ]
+    },
+    {
+      "base": "Weapon slot at $1228 + 64 * i",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Unscaled damage column. $1D bypasses the weapon exclusion increment.",
+      "refs": [
+        "849E15",
+        "849E88",
+        "849E8B"
+      ]
+    },
+    {
+      "base": "Weapon slot at $1228 + 64 * i",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity word for the side decision. Zero selects an unsigned X comparison.",
+      "refs": [
+        "849EA9",
+        "849EAC",
+        "849EBA"
+      ]
+    },
+    {
+      "base": "Weapon slot at $1228 + 64 * i",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero skips this weapon. Incremented for surviving hits except column $1D.",
+      "refs": [
+        "849B5F",
+        "849E8F"
+      ]
+    },
+    {
+      "base": "Weapon slot at $1228 + 64 * i",
+      "offset": "+$33",
+      "size": 4,
+      "meaning": "Two consecutive impact words copied from scratch after the selected collision. Separate from the Missile strip counter.",
+      "refs": [
+        "849ED3",
+        "849ED9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "During hit resolution byte zero is the result and byte one a secondary flag. Later the pair helper reuses this word as $0508 for each strip.",
+      "refs": [
+        "849E2F",
+        "849E3A",
+        "849E55",
+        "849E98",
+        "849EC0",
+        "87BD3A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "Two consecutive words for the strip X and Y. The attempt offsets are added to copies. The map call keeps these coordinates.",
+      "refs": [
+        "87BD06",
+        "87BD0C",
+        "87BD47",
+        "87BD57",
+        "87BD23"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1B",
+      "size": 1,
+      "meaning": "Side indicator zero or $40. With zero velocity the weapon at or to the right of the receiver selects $40.",
+      "refs": [
+        "849EA6",
+        "849EB2",
+        "849EBA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1D",
+      "size": 1,
+      "meaning": "Column of the first resolved weapon.",
+      "refs": [
+        "849E35",
+        "849E58"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1E",
+      "size": 2,
+      "meaning": "Address of the selected weapon slot.",
+      "refs": [
+        "849E12"
+      ]
+    },
+    {
+      "base": "Effect slot at $1928 + 32 * i",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Allocator requires a zero word. Activation increments just its first byte.",
+      "refs": [
+        "8282D8",
+        "84A484"
+      ]
+    },
+    {
+      "base": "Effect slot at $1928 + 32 * i",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Copy of the attempted X coordinate.",
+      "refs": [
+        "87BD4A",
+        "84A4A0"
+      ]
+    },
+    {
+      "base": "Effect slot at $1928 + 32 * i",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Copy of the attempted Y coordinate.",
+      "refs": [
+        "87BD5A",
+        "84A4A6"
+      ]
+    },
+    {
+      "base": "Effect slot at $1928 + 32 * i",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Type byte $02 followed by parameter $05.",
+      "refs": [
+        "84A489",
+        "84A495"
+      ]
+    },
+    {
+      "base": "Effect slot at $1928 + 32 * i",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Receives $08 from the word prepared by the Missile.",
+      "refs": [
+        "87BD3A",
+        "84A48F"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$D234",
+      "size": 24,
+      "meaning": "Six collision rows. Each has two zero offset bytes and two extent bytes. Selector 3 uses 12 by 32 and selector 5 uses 52 by 24.",
+      "refs": [
+        "87BCA5",
+        "87BCA8"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$D24C",
+      "size": 24,
+      "meaning": "Six little-endian pairs of initial strip X and Y, indexed by selector times four.",
+      "refs": [
+        "87BD03",
+        "87BD09"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$D264",
+      "size": 6,
+      "meaning": "Unsigned strip counts in selector order are 6, 6, 7, 1, 22 and 4.",
+      "refs": [
+        "87BD2B"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$D26A",
+      "size": 24,
+      "meaning": "Six center coordinates in the same X then Y word layout.",
+      "refs": [
+        "87BCAA",
+        "87BCAF"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$EF3D",
+      "size": 2,
+      "meaning": "Little-endian offset $00A0 from $EF37 to row three. The weapon byte is added after reading this word.",
+      "refs": [
+        "849E25",
+        "849E29"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$EFD7",
+      "size": 30,
+      "meaning": "Thirty reviewed ordinary damage bytes. Decimal columns 4, 17, 27 and 28 give 32, 0, 127 and 16 respectively.",
+      "refs": [
+        "849E40",
+        "849E6E"
+      ]
+    },
+    {
+      "base": "Stage map directory in bank $84",
+      "offset": "$B8A7",
+      "size": 1,
+      "meaning": "Stage 05 contributes byte offset $7D before the command word lookup.",
+      "refs": [
+        "848025",
+        "848028"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Ordinary enemy dispatch for active slots."
+    },
+    {
+      "at": "80F97F",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB25",
+      "use": "80D55A",
+      "meaning": "Directory word at $F8F3 plus twice $46."
+    },
+    {
+      "at": "80FB26",
+      "width": 3,
+      "bank": "87",
+      "target": "87BC8B",
+      "use": "80FB25",
+      "meaning": "Enemy ID $46 long-call target."
+    },
+    {
+      "at": "87BCBA",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "87BCB9",
+      "meaning": "Scan the eight player weapon records."
+    },
+    {
+      "at": "87BCCC",
+      "width": 2,
+      "bank": "87",
+      "target": "87BD36",
+      "use": "87BCC9",
+      "meaning": "Phase zero returns immediately."
+    },
+    {
+      "at": "87BCCE",
+      "width": 2,
+      "bank": "87",
+      "target": "87BCD2",
+      "use": "87BCC9",
+      "meaning": "Phase two arms the timer."
+    },
+    {
+      "at": "87BCD0",
+      "width": 2,
+      "bank": "87",
+      "target": "87BCDD",
+      "use": "87BCC9",
+      "meaning": "Phase four counts and executes a strip."
+    },
+    {
+      "at": "87BCEC",
+      "width": 3,
+      "bank": "84",
+      "target": "84A31A",
+      "use": "87BCEB",
+      "meaning": "Global horizontal tremor request before the two position samples."
+    },
+    {
+      "at": "87BD10",
+      "width": 2,
+      "bank": "87",
+      "target": "87BD37",
+      "use": "87BD0F",
+      "meaning": "Same-bank paired effect helper. M = 16 and X = 8."
+    },
+    {
+      "at": "87BD24",
+      "width": 3,
+      "bank": "84",
+      "target": "848011",
+      "use": "87BD23",
+      "meaning": "Map interpreter entry preserving the supplied strip coordinates."
+    },
+    {
+      "at": "87BD33",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "87BD32",
+      "meaning": "Final-strip receiver retirement."
+    },
+    {
+      "at": "87BD40",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "87BD3F",
+      "meaning": "First RNG call of each attempt, supplying the X mask."
+    },
+    {
+      "at": "87BD50",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "87BD4F",
+      "meaning": "Second RNG call of each attempt, supplying the Y mask."
+    },
+    {
+      "at": "87BD68",
+      "width": 3,
+      "bank": "84",
+      "target": "84A462",
+      "use": "87BD67",
+      "meaning": "Try to allocate one effect after both draws."
+    },
+    {
+      "at": "849B65",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B64",
+      "meaning": "Contact box test returns overlap in carry."
+    },
+    {
+      "at": "849B6B",
+      "width": 2,
+      "bank": "84",
+      "target": "849E10",
+      "use": "849B6A",
+      "meaning": "First overlap tail-jumps to the row resolver."
+    },
+    {
+      "at": "849ECA",
+      "width": 3,
+      "bank": "84",
+      "target": "84A544",
+      "use": "849EC9",
+      "meaning": "Impact helper runs while the result is preserved on the stack."
+    },
+    {
+      "at": "84A468",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "84A467",
+      "meaning": "Search the $20-byte effect records."
+    },
+    {
+      "at": "84B92D",
+      "width": 2,
+      "bank": "84",
+      "target": "84BD39",
+      "use": "84802C",
+      "meaning": "Stage 05 command 7 for even strips. The high byte is read at $84:8031."
+    },
+    {
+      "at": "84B92F",
+      "width": 2,
+      "bank": "84",
+      "target": "84BD4A",
+      "use": "84802C",
+      "meaning": "Stage 05 command 8 for odd strips."
+    },
+    {
+      "at": "84B931",
+      "width": 2,
+      "bank": "84",
+      "target": "84BD5B",
+      "use": "84802C",
+      "meaning": "Stage 05 command 9 for every strip of selector 5."
+    }
+  ],
+  "gaps": [
+    "Missile.OnBreak calls RequestDestruction, which exposes phase 2 until Advance sets 4. The ROM sets both phases in one handler invocation. Comparing their frame numbers requires aligning the managed contact pass and controller update. The tests exercise direct Hurt calls, including repeated attacks before a StepMissile. They do not establish simultaneous projectile priority. Test a lower-address zero-damage weapon and a higher-address lethal weapon together, then swap them.",
+    "The six selectors and thirty damage columns are the reviewed table ranges. The native loads do not enforce those bounds. The C# placement and weapon adapters have explicit fallback behavior. Ordinary reads assume the usual $86 data bank, consistent with the checked tables. The map command selects bank $84 explicitly.",
+    "The review follows CPU state. Intervening peripheral command sites are omitted. Their register-preserving wrapper resumes with the indicated widths. Exact effect lifetime, host resource accounting, map display timing and live collision order remain open. No emulator or game was run."
+  ]
+}

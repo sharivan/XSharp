@@ -1,0 +1,1511 @@
+{
+  "id": "x3-actor-tombort",
+  "game": "X3",
+  "title": "Tombort flight, wing slots and volley release",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The $1F body owns two $1E effects and produces both modes of projectile $0F. The stage 08 pointer at $3C:CE5B selects the $3C:EC8D stream. Nine matching records lie between $3C:EC96 and $3C:EF6D. All have placement zero, also confirmed in the packaged events. The two wing handles at +$39 and +$3B are distinct from the shared link at +$3E. While live, its low byte is drawn from $18,$38,$58,$78,$98,$B8,$D8,$F8 by slot alignment. The effect tests that byte for zero or one, so its separate-motion branch cannot result from a normal Tombort allocation. The body submits both effects before its action. The effect updates also submit before copying the latest coordinates. Slot passes select M8 and X8 and use D as the current slot. Absolute table references use the normal DBR $06 context established at $00:8038..803B. The body occupies a $40-byte record from $0D18 to the exclusive limit $10D8.",
+  "sources": [
+    "docs/enemies/native/review/X3-Tombort.md",
+    "XSharp.Enemies.X3/Enemies/Functional/Tombort.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/TombortParts.cs",
+    "XSharp.Tests/X3TombortReviewTests.cs",
+    "XSharp.Tests/X3TombortCombatTests.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "blocks": [
+    {
+      "at": "07D82C",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the main actor through six bank-local words.",
+      "notes": {
+        "07D82C": "The direct page is the current body. X is an eight-bit offset into the table.",
+        "07D82E": "No ASL here. The main state already gives a byte displacement.",
+        "07D831": "Return to the veneer. RTL is independent of the selected state width on return."
+      },
+      "count": 3
+    },
+    {
+      "at": "07D83E",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize hover, arm the contact flag and choose the initial horizontal word.",
+      "notes": {
+        "07D83E": "Run shared setup before installing local fields.",
+        "07D848": "Main state $02 owns platform and damage processing.",
+        "07D84A": "Clear the parts-shed marker, pending reversal and previous shot count.",
+        "07D852": "Set +$2F to one.",
+        "07D85A": "Action $06 selects the hover countdown.",
+        "07D85E": "The second write repeats $60. It does not add another delay.",
+        "07D862": "Select hover script one.",
+        "07D866": "Face the player.",
+        "07D86C": "Save the orientation bits for the active loop.",
+        "07D872": "REP changed M but preserved the BIT result. A clear bit 6 selects $FE00.",
+        "07D874": "A set bit selects +$0200 in signed 8.8 units."
+      },
+      "count": 26
+    },
+    {
+      "at": "07D879",
+      "m": 16,
+      "x": 8,
+      "role": "Reserve both wing effects and retain their individual slot addresses.",
+      "notes": {
+        "07D879": "Negative horizontal velocity for the clear-bit case.",
+        "07D87E": "Start with zero vertical speed.",
+        "07D883": "Install the low word for the physical records at $06:C15B.",
+        "07D88B": "Request side zero first.",
+        "07D88E": "A nonzero status on the first request retires the body immediately.",
+        "07D894": "Copy the first $3E result to its durable slot reference.",
+        "07D89A": "Request side one from the same pool.",
+        "07D89D": "Second failure first invalidates the shared link.",
+        "07D8A3": "Keep the second address separately. +$3E still contains this address."
+      },
+      "count": 22
+    },
+    {
+      "at": "07D8A8",
+      "m": 8,
+      "x": 8,
+      "role": "Invalidate the outstanding link on partial allocation.",
+      "notes": {
+        "07D8A8": "Two byte clears remove the address. The first wing is not freed by a direct store to its slot here.",
+        "07D8AC": "Rearm the source and retire the body. The shared helper returns with X16."
+      },
+      "count": 3
+    },
+    {
+      "at": "07D8B0",
+      "m": 8,
+      "x": 16,
+      "role": "Return on allocation failure.",
+      "notes": {
+        "07D8B0": "JSR dispatch resumes at the width-independent RTL."
+      },
+      "count": 1
+    },
+    {
+      "at": "07D8E4",
+      "m": 8,
+      "x": 8,
+      "role": "Submit the body and wings before contact, motion, rider transfer and hit testing.",
+      "notes": {
+        "07D8E6": "Merge the saved flags into +$11.",
+        "07D8E8": "Submit the old body position.",
+        "07D8EE": "Zero at +$0E selects silent removal before any movement.",
+        "07D8F4": "Skip wing submission during action $0A.",
+        "07D8F6": "Visit both wing slots using the pre-movement coordinates.",
+        "07D8FB": "Start the solid check with mask $80.",
+        "07D8FD": "Resolve player contact before the action.",
+        "07D903": "Call the action by its byte offset at +$02.",
+        "07D909": "Only bit 0 of the contact result permits rider transfer.",
+        "07D90B": "Transfer integer displacement.",
+        "07D90F": "Run the shared hit check after transfer.",
+        "07D913": "N set schedules defeat.",
+        "07D915": "Z set bypasses hit processing.",
+        "07D91C": "A nonlethal column $0A selects detachment.",
+        "07D920": "Column $13 shares that path.",
+        "07D924": "Other nonzero hits clear mask $0E from +$11.",
+        "07D926": "Advance the pose after the action."
+      },
+      "count": 30
+    },
+    {
+      "at": "07D92B",
+      "m": 8,
+      "x": 8,
+      "role": "Schedule silent exit.",
+      "notes": {
+        "07D92D": "Set main state $04.",
+        "07D92F": "Also store $04 as the nonzero bypass for defeat effects."
+      },
+      "count": 4
+    },
+    {
+      "at": "07D932",
+      "m": 8,
+      "x": 8,
+      "role": "Schedule the full defeat path.",
+      "notes": {
+        "07D934": "Set main state $04.",
+        "07D936": "Zero action allows the four shatter requests and the drop."
+      },
+      "count": 4
+    },
+    {
+      "at": "07D939",
+      "m": 8,
+      "x": 8,
+      "role": "Detach the wings on the two nonlethal special hits.",
+      "notes": {
+        "07D93B": "Clear the shared link word and both velocity words.",
+        "07D947": "Set vertical acceleration to $40 after clearing the horizontal component.",
+        "07D949": "Make four independent debris attempts. There is no earlier-shed check on this entry.",
+        "07D957": "Select script nine.",
+        "07D95D": "Enter the fall action.",
+        "07D95F": "Duplicate $0A in +$03 so later defeat skips additional loose parts."
+      },
+      "count": 18
+    },
+    {
+      "at": "07D8B1",
+      "m": 8,
+      "x": 8,
+      "role": "Handle the alternate timer state.",
+      "notes": {
+        "07D8B3": "A negative +$33 bypasses the countdown.",
+        "07D8B7": "Nonzero countdown joins the active pass.",
+        "07D8B9": "Call the alternate-state helper on expiry.",
+        "07D8BD": "Carry set skips the local visibility byte write.",
+        "07D8C3": "Finish through shared status handling."
+      },
+      "count": 10
+    },
+    {
+      "at": "07D8C8",
+      "m": 8,
+      "x": 8,
+      "role": "Restore main state two.",
+      "notes": {
+        "07D8CC": "Run the active update immediately."
+      },
+      "count": 3
+    },
+    {
+      "at": "07D8CE",
+      "m": 8,
+      "x": 8,
+      "role": "Run the alternate platform branch without a flight action.",
+      "notes": {
+        "07D8CE": "Call the alternate motion helper.",
+        "07D8D6": "Use the same $80 solid-contact mode.",
+        "07D8DD": "Skip rider transfer unless bit 0 is set.",
+        "07D8DF": "Transfer displacement only for a rider."
+      },
+      "count": 9
+    },
+    {
+      "at": "07D96E",
+      "m": 8,
+      "x": 8,
+      "role": "Clear the owner link, then select silent or full retirement.",
+      "notes": {
+        "07D96E": "Two byte stores invalidate the wing link.",
+        "07D974": "Nonzero action skips debris, explosion and item selection.",
+        "07D97D": "Supply the second shared shatter argument.",
+        "07D982": "Four calls pass selectors zero through three.",
+        "07D99A": "A prior detachment suppresses the second burst of loose parts.",
+        "07D99C": "Four independent calls to the same allocator.",
+        "07D9A8": "Request the explosion.",
+        "07D9AC": "The drop lookup uses the current global hit column.",
+        "07D9B2": "Zero maps to row five.",
+        "07D9B5": "One maps to row seven. All other byte values map to eight."
+      },
+      "count": 30
+    },
+    {
+      "at": "07D9BB",
+      "m": 8,
+      "x": 8,
+      "role": "Select override row seven.",
+      "notes": {
+        "07D9BD": "Join the item helper."
+      },
+      "count": 2
+    },
+    {
+      "at": "07D9BF",
+      "m": 8,
+      "x": 8,
+      "role": "Use the normal row or finish a selected override.",
+      "notes": {
+        "07D9BF": "Default row five.",
+        "07D9C1": "Submit row five, seven or eight.",
+        "07D9C5": "Rearm the marker and release the body. The offscreen path joins here."
+      },
+      "count": 3
+    },
+    {
+      "at": "07D9C9",
+      "m": 8,
+      "x": 16,
+      "role": "Return from cleanup.",
+      "notes": {
+        "07D9C9": "The release helper leaves word X."
+      },
+      "count": 1
+    },
+    {
+      "at": "07D9CA",
+      "m": 8,
+      "x": 8,
+      "role": "Handle action zero.",
+      "notes": {
+        "07D9CA": "Immediate return."
+      },
+      "count": 1
+    },
+    {
+      "at": "07D9CB",
+      "m": 8,
+      "x": 8,
+      "role": "Compare the shot count before movement and apply the optional halfway reversal.",
+      "notes": {
+        "07D9CE": "Subtract the previous byte for flags only.",
+        "07D9D0": "An equal count goes straight to motion.",
+        "07D9D2": "BPL with equality excluded accepts modular differences $01..$7F. This is a sign test, not a carry test.",
+        "07D9D4": "Store a falling count before continuing.",
+        "07D9D6": "Add the X velocity and subtract the native Y velocity, preserving fractions.",
+        "07D9DA": "Decrement after integration. Zero at entry wraps to $FF.",
+        "07D9DC": "Expiry takes priority over reversal.",
+        "07D9E0": "A clear pending flag skips the table lookup.",
+        "07D9E4": "Read the duration with the raw placement byte and halve it logically.",
+        "07D9EA": "Skip when bit 7 of halfDuration minus remaining is set. Equal values pass.",
+        "07D9F0": "Complement the word without incrementing. $FE00 becomes $01FF.",
+        "07D9F7": "Clear the one-shot reversal latch."
+      },
+      "count": 22
+    },
+    {
+      "at": "07D9FA",
+      "m": 8,
+      "x": 8,
+      "role": "Return to hover.",
+      "notes": {
+        "07D9FC": "Reload 96 ticks.",
+        "07DA00": "Choose the hover action.",
+        "07DA04": "Select the first script."
+      },
+      "count": 7
+    },
+    {
+      "at": "07DA09",
+      "m": 8,
+      "x": 8,
+      "role": "Pause without consuming any flight time.",
+      "notes": {
+        "07DA09": "Remember the increased count.",
+        "07DA0D": "Start the descending volley cursor at two.",
+        "07DA11": "Action four handles opening and closing.",
+        "07DA15": "Request script four."
+      },
+      "count": 8
+    },
+    {
+      "at": "07DA1A",
+      "m": 8,
+      "x": 8,
+      "role": "Release all three requests on the opening terminal flag.",
+      "notes": {
+        "07DA1C": "Wait for bit 7 of +$0F, before the outer pose advance.",
+        "07DA20": "Cursor zero on entry marks the recovery boundary.",
+        "07DA22": "Attempt cursor two. Failure does not prevent either following request.",
+        "07DA27": "Attempt cursor one.",
+        "07DA2C": "Attempt cursor zero.",
+        "07DA31": "Request recovery script $0F regardless of capacity."
+      },
+      "count": 12
+    },
+    {
+      "at": "07DA36",
+      "m": 8,
+      "x": 8,
+      "role": "Resume flight after recovery.",
+      "notes": {
+        "07DA38": "Restore the travel script.",
+        "07DA3E": "Action two resumes with the saved countdown next update."
+      },
+      "count": 5
+    },
+    {
+      "at": "07DA41",
+      "m": 8,
+      "x": 8,
+      "role": "End hover and arm the next traverse.",
+      "notes": {
+        "07DA43": "Return until the byte countdown reaches zero.",
+        "07DA47": "Toggle bit 6 and retain the new orientation in both bytes.",
+        "07DA54": "Increment after complement for exact X negation.",
+        "07DA57": "Zero Y before the random branch.",
+        "07DA5B": "Consume one RNG update.",
+        "07DA64": "An odd low bit skips the vertical setup.",
+        "07DA68": "Arm the halfway complement.",
+        "07DA6F": "Store $FE00, which produces downward motion with the subtracting Y integrator.",
+        "07DA75": "No mask or bounds check on the placement index. $40 reads $06:C1A5 = $00.",
+        "07DA78": "Set the byte countdown without a zero fallback.",
+        "07DA7C": "Activate flight without integrating this tick.",
+        "07DA80": "Select travel script nine."
+      },
+      "count": 31
+    },
+    {
+      "at": "07DAA4",
+      "m": 8,
+      "x": 8,
+      "role": "Handle action eight.",
+      "notes": {
+        "07DAA4": "Immediate return. The nearby code at $07:DA85 is not the table target."
+      },
+      "count": 1
+    },
+    {
+      "at": "07DAA5",
+      "m": 8,
+      "x": 8,
+      "role": "Handle the detached body.",
+      "notes": {
+        "07DAA5": "Accelerate and move.",
+        "07DAA9": "Resolve terrain.",
+        "07DAAF": "Any nonzero contact byte schedules full defeat.",
+        "07DAB5": "Clear the action so the defeat path processes effects and a drop."
+      },
+      "count": 8
+    },
+    {
+      "at": "07DAB8",
+      "m": 8,
+      "x": 8,
+      "role": "Request one ordinary projectile and copy integer muzzle coordinates.",
+      "notes": {
+        "07DABA": "Request an eight-slot projectile record with word indexes.",
+        "07DABE": "On failure restore byte widths and return immediately.",
+        "07DAC0": "Activate the reserved slot.",
+        "07DAC5": "Set projectile ID $0F.",
+        "07DAD7": "Clear the submode for an ordinary shot.",
+        "07DADC": "Swap the cursor into B, clear the low byte, then swap back to zero-extend for TAY.",
+        "07DAE5": "Bit 6 clear indexes offsets 2, 1, 0. Set adds three.",
+        "07DAEA": "The two descending sequences at $06:C16C give $15,$13,$11 or $0B,$0D,$0F.",
+        "07DAED": "Pass the angle through child +$0B.",
+        "07DAF2": "Reset the index for the word displacement.",
+        "07DAF7": "Set bit 6 adds two to the displacement index.",
+        "07DB00": "Read signed +12 or -12 from $06:C168.",
+        "07DB03": "Store integer X without replacing +$04.",
+        "07DB09": "Add twelve pixels to integer Y.",
+        "07DB0C": "Leave the Y fraction at +$07 intact.",
+        "07DB0F": "Both paths restore byte widths."
+      },
+      "count": 44
+    },
+    {
+      "at": "07DB12",
+      "m": 8,
+      "x": 8,
+      "role": "Build one small effect and return its address through the body.",
+      "notes": {
+        "07DB14": "Scan the small effect pool. Y retains the side selector.",
+        "07DB18": "A nonzero status bypasses all stores. SEP at the exit preserves Z.",
+        "07DB1A": "Increment the free marker.",
+        "07DB1F": "Write effect ID $1E.",
+        "07DB31": "Side zero reads $00 and side one $04 for the draw selector.",
+        "07DB37": "Read $11 then $00 as the two script selectors.",
+        "07DB3A": "Stage the selector in +$1E until the effect initializes.",
+        "07DB41": "Copy X as a word. Neither fractional byte is overwritten.",
+        "07DB46": "Copy Y as a word.",
+        "07DB49": "Read the body direct page.",
+        "07DB4A": "Install the owner address at wing +$1B.",
+        "07DB4D": "Save the effect address at body +$3E.",
+        "07DB4F": "A word zero supplies success Z to the caller.",
+        "07DB52": "Narrow both register classes."
+      },
+      "count": 27
+    },
+    {
+      "at": "07DB55",
+      "m": 8,
+      "x": 8,
+      "role": "Request one loose part using the same projectile ID.",
+      "notes": {
+        "07DB57": "Attempt a separate reservation each time.",
+        "07DB5B": "A failed request consumes no angle draw.",
+        "07DB62": "Use child ID $0F.",
+        "07DB76": "Unlike the ordinary shot, choose submode four.",
+        "07DB79": "Advance the random state.",
+        "07DB80": "Restrict the angle to zero through three.",
+        "07DB89": "Copy body X without muzzle offset.",
+        "07DB8E": "Copy body Y without muzzle offset."
+      },
+      "count": 25
+    },
+    {
+      "at": "07DBAB",
+      "m": 8,
+      "x": 8,
+      "role": "Submit both wings before the body runs the selected action.",
+      "notes": {
+        "07DBAD": "Load the first wing slot.",
+        "07DBB1": "Refresh its X word only.",
+        "07DBB6": "Refresh its Y word only.",
+        "07DBBD": "Copy the owner flags before any hover reversal.",
+        "07DBC2": "Save the body direct page.",
+        "07DBC4": "Select the first wing as direct page.",
+        "07DBC7": "Submit it with byte widths.",
+        "07DBCB": "Restore the body page before reading its second handle.",
+        "07DBCE": "Load the second wing slot.",
+        "07DBD2": "Repeat the integer X copy.",
+        "07DBD7": "Repeat the integer Y copy.",
+        "07DBDE": "Copy flags.",
+        "07DBE5": "Switch to the second wing.",
+        "07DBE8": "Submit the second wing.",
+        "07DBEC": "Restore the body page before the contact pass."
+      },
+      "count": 33
+    },
+    {
+      "at": "02F730",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the effect by main state.",
+      "notes": {
+        "02F732": "Three consecutive word entries use the offset at +$01."
+      },
+      "count": 3
+    },
+    {
+      "at": "02F73C",
+      "m": 8,
+      "x": 8,
+      "role": "Validate the owner and repurpose the script selector as an owner pointer.",
+      "notes": {
+        "02F740": "Read the initial owner word.",
+        "02F745": "Inactive owner requests retirement.",
+        "02F747": "Test only the low byte of the owner link.",
+        "02F74C": "A zero link also requests retirement.",
+        "02F750": "Install main state two and clear the secondary selector.",
+        "02F756": "Consume the selector at +$1E.",
+        "02F75E": "Overwrite +$1E and +$1F with the owner word originally at +$1B."
+      },
+      "count": 18
+    },
+    {
+      "at": "02F763",
+      "m": 8,
+      "x": 8,
+      "role": "Check the owner before submitting the old wing position.",
+      "notes": {
+        "02F765": "The active state now uses +$1E, not +$1B.",
+        "02F76A": "Inactive owner skips display and animation.",
+        "02F771": "A zero owner link takes the same exit.",
+        "02F773": "Submit before the secondary action copies the position.",
+        "02F777": "Advance the wing script.",
+        "02F77D": "Select follow or separate movement using +$02."
+      },
+      "count": 12
+    },
+    {
+      "at": "02F781",
+      "m": 8,
+      "x": 16,
+      "role": "Request retirement without immediately releasing the effect.",
+      "notes": {
+        "02F781": "Normalize X. The inactive-owner branch arrives with X16 and the cleared-link branch with X8.",
+        "02F785": "Select main state four for the next dispatch."
+      },
+      "count": 4
+    },
+    {
+      "at": "02F78C",
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the special owner flag from the normal wing address.",
+      "notes": {
+        "02F790": "Read the owner link as a word.",
+        "02F793": "Discard the high byte. This is not a full pointer comparison.",
+        "02F799": "Value one branches to separate movement. A normal $1818 + $20*i wing address cannot have low byte one.",
+        "02F79E": "Refresh integer X after submission.",
+        "02F7A3": "Refresh integer Y.",
+        "02F7AA": "Copy the owner flags."
+      },
+      "count": 15
+    },
+    {
+      "at": "02F7AF",
+      "m": 16,
+      "x": 16,
+      "role": "Handle the separate-motion branch, if the low byte is one.",
+      "notes": {
+        "02F7B2": "Install native Y velocity $0300 and clear X.",
+        "02F7BA": "Select secondary offset two."
+      },
+      "count": 7
+    },
+    {
+      "at": "02F7BD",
+      "m": 8,
+      "x": 8,
+      "role": "Integrate the independent wing.",
+      "notes": {
+        "02F7BD": "Only the secondary offset two path integrates this velocity."
+      },
+      "count": 2
+    },
+    {
+      "at": "02F7C2",
+      "m": 8,
+      "x": 8,
+      "role": "Release the small effect.",
+      "notes": {
+        "02F7C2": "Clear the slot through the direct retirement entry, without using the source-marker rearm entry."
+      },
+      "count": 2
+    },
+    {
+      "at": "00DD10",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the type 3 actor through the normal slot pass.",
+      "notes": {
+        "00DD14": "Save integer X before the body runs.",
+        "00DD18": "Save integer Y for displacement transfer.",
+        "00DD20": "Read the slot ID.",
+        "00DD24": "A doubled $1F indexes $00:FA6D in the bank-zero directory."
+      },
+      "count": 12
+    },
+    {
+      "at": "00FBA2",
+      "m": 8,
+      "x": 8,
+      "role": "Enter Tombort through the type 3 veneer.",
+      "notes": {
+        "00FBA2": "Long call to the body dispatcher.",
+        "00FBA6": "The near return uses the slot-pass stack frame."
+      },
+      "count": 2
+    },
+    {
+      "at": "00DB07",
+      "m": 8,
+      "x": 8,
+      "role": "Locate the effect dispatcher in the small-slot pass.",
+      "notes": {
+        "00DB09": "Start at $1818.",
+        "00DB0D": "Use byte widths for ID selection.",
+        "00DB11": "Skip inactive slots.",
+        "00DB1B": "Index the word table with twice the ID.",
+        "00DB21": "Advance by $20.",
+        "00DB24": "Stop before $1D18 after forty slots."
+      },
+      "count": 19
+    },
+    {
+      "at": "00F640",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the small effect through its veneer.",
+      "notes": {
+        "00F640": "ID $1E calls the wing state machine."
+      },
+      "count": 2
+    },
+    {
+      "at": "00DCA9",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve projectile $0F.",
+      "notes": {
+        "00DCB9": "Load the ID after saving the previous coordinates.",
+        "00DCBD": "Index the projectile directory by twice the ID."
+      },
+      "count": 12
+    },
+    {
+      "at": "00F984",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the shared shot and debris controller.",
+      "notes": {
+        "00F984": "Projectile $0F handles normal shots and loose parts."
+      },
+      "count": 2
+    },
+    {
+      "at": "05CA27",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the projectile main state.",
+      "notes": {
+        "05CA29": "Read the word at $CA2D plus the unscaled state."
+      },
+      "count": 3
+    },
+    {
+      "at": "05CA39",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the common projectile fields.",
+      "notes": {
+        "05CA3D": "Write two to +$26, +$27 and +$30.",
+        "05CA45": "Select main state two.",
+        "05CA4B": "Use the submode chosen at spawn."
+      },
+      "count": 11
+    },
+    {
+      "at": "05CA55",
+      "m": 8,
+      "x": 8,
+      "role": "Decode the ordinary projectile vector.",
+      "notes": {
+        "05CA5B": "Two shifts form the four-byte vector offset.",
+        "05CA60": "Read the first signed 8.8 word from bank $06.",
+        "05CA64": "Double X before storage.",
+        "05CA66": "Read Y from the second word.",
+        "05CA6A": "Double native Y. Downward shots have a negative stored value.",
+        "05CA6F": "Select the $06:D2B3 collision record.",
+        "05CA73": "Clear both acceleration bytes.",
+        "05CA79": "Select script $0A without moving."
+      },
+      "count": 21
+    },
+    {
+      "at": "05CA87",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize loose parts.",
+      "notes": {
+        "05CA87": "Set the draw selector to zero.",
+        "05CA90": "Use the same four-byte vector table.",
+        "05CAA8": "Take a separate random draw after creation.",
+        "05CAAF": "Keep five bits for the initial countdown.",
+        "05CAA0": "Select the loose-part script.",
+        "05CAA6": "Load the 96-tick drift timer."
+      },
+      "count": 22
+    },
+    {
+      "at": "05CACC",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the active projectile.",
+      "notes": {
+        "05CACE": "Select flight, loose-part launch or drift using the secondary table."
+      },
+      "count": 3
+    },
+    {
+      "at": "05CADA",
+      "m": 8,
+      "x": 8,
+      "role": "Separate impact from silent retirement.",
+      "notes": {
+        "05CADC": "Skip the explosion on nonzero submode.",
+        "05CADE": "Request an explosion for zero.",
+        "05CAE2": "Release the projectile."
+      },
+      "count": 5
+    },
+    {
+      "at": "05CAE7",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the ordinary shot.",
+      "notes": {
+        "05CAE7": "Submit before movement.",
+        "05CAED": "An invisible shot takes the silent path.",
+        "05CAEF": "Integrate acceleration and velocity.",
+        "05CAF3": "Resolve terrain.",
+        "05CAF9": "Unlike the falling body, only the low nibble counts here.",
+        "05CAFD": "Run the player check only after a clear terrain result."
+      },
+      "count": 10
+    },
+    {
+      "at": "05CB02",
+      "m": 8,
+      "x": 8,
+      "role": "Schedule impact.",
+      "notes": {
+        "05CB04": "Set main state four.",
+        "05CB06": "Zero submode enables the explosion next pass."
+      },
+      "count": 4
+    },
+    {
+      "at": "05CB09",
+      "m": 8,
+      "x": 8,
+      "role": "Schedule silent cleanup.",
+      "notes": {
+        "05CB0B": "Use nonzero submode to suppress the explosion."
+      },
+      "count": 3
+    },
+    {
+      "at": "05CB11",
+      "m": 8,
+      "x": 8,
+      "role": "Finish scheduling removal.",
+      "notes": {
+        "05CB13": "Select main state four."
+      },
+      "count": 3
+    },
+    {
+      "at": "05CB4B",
+      "m": 8,
+      "x": 8,
+      "role": "Launch loose parts, then initialize drift in place.",
+      "notes": {
+        "05CB4B": "Submit before movement.",
+        "05CB4F": "Move using signed accelerations.",
+        "05CB53": "A byte countdown of zero wraps to $FF on the first movement.",
+        "05CB55": "Remain in launch until the post-decrement value is zero.",
+        "05CB59": "Advance to submode six.",
+        "05CB5D": "Clear X speed.",
+        "05CB62": "Native Y speed $FF00 moves down one pixel.",
+        "05CB68": "Vertical acceleration byte $FB is -5.",
+        "05CB6C": "Begin with horizontal acceleration +32.",
+        "05CB70": "Clear facing bit 6.",
+        "05CB72": "Draw one random value for drift direction.",
+        "05CB7B": "An odd low bit retains these defaults.",
+        "05CB81": "The even case uses exact byte negation to obtain -32.",
+        "05CB86": "Set bit 6 on this path."
+      },
+      "count": 28
+    },
+    {
+      "at": "05CB89",
+      "m": 8,
+      "x": 8,
+      "role": "Integrate drift and select its pose even when the timer expires.",
+      "notes": {
+        "05CB89": "Integrate before testing visibility.",
+        "05CB8D": "This subroutine can schedule retirement. It still returns here to run the velocity tests.",
+        "05CB94": "Nonnegative X skips the two's-complement magnitude conversion.",
+        "05CB9D": "Use N from magnitude minus $0400. The ordinary drift range stays below the signed overflow boundary.",
+        "05CBA3": "Complement acceleration as a byte, changing +32 to -33 or -32 to +31.",
+        "05CBAB": "Form the magnitude again.",
+        "05CBB4": "Skip the speed reset when magnitude minus $10 has N clear.",
+        "05CBB9": "Near zero X, reset native Y to $FF00.",
+        "05CBBF": "Reverse the facing bit.",
+        "05CBCA": "N clear after subtracting $FFF0 selects script eight. In the ordinary range this means native Y at least -16.",
+        "05CBCF": "Otherwise native Y at least -80 selects script three.",
+        "05CBD3": "Lower native values select script two."
+      },
+      "count": 35
+    },
+    {
+      "at": "05CBD7",
+      "m": 16,
+      "x": 8,
+      "role": "Select the intermediate script.",
+      "notes": {
+        "05CBD7": "The branch arrives with a word accumulator.",
+        "05CBD9": "Select three."
+      },
+      "count": 3
+    },
+    {
+      "at": "05CBDD",
+      "m": 16,
+      "x": 8,
+      "role": "Request the chosen drift script.",
+      "notes": {
+        "05CBDD": "Narrow before loading the byte selector.",
+        "05CBE1": "All three paths pass the selector with M8 and X8."
+      },
+      "count": 4
+    },
+    {
+      "at": "05CBE6",
+      "m": 8,
+      "x": 8,
+      "role": "Classify remaining drift ticks and read a per-slot threshold.",
+      "notes": {
+        "05CBE6": "Countdown runs from $60 to zero.",
+        "05CBE8": "Zero schedules retirement and returns without a display call.",
+        "05CBEE": "For the initialized countdown, $30 through $5F always attempt submission.",
+        "05CBF2": "Values $20 through $2F select the even-tick test.",
+        "05CBF4": "Opcode $C5 compares against direct-page byte +$10. This is not an immediate threshold of sixteen.",
+        "05CBF6": "Branch when bit 7 of remaining minus the slot byte is clear.",
+        "05CBF8": "Otherwise require divisibility by eight.",
+        "05CBFA": "A nonzero remainder skips submission."
+      },
+      "count": 12
+    },
+    {
+      "at": "05CBFE",
+      "m": 8,
+      "x": 8,
+      "role": "Check even drift counts.",
+      "notes": {
+        "05CC00": "Odd remaining values skip submission."
+      },
+      "count": 3
+    },
+    {
+      "at": "05CC04",
+      "m": 8,
+      "x": 8,
+      "role": "Mark debris for silent retirement.",
+      "notes": {
+        "05CC06": "Set the deferred retirement state.",
+        "05CC08": "Submode four suppresses the explosion on that next dispatch.",
+        "05CC0A": "Resume the drift caller at $05:CB90."
+      },
+      "count": 4
+    },
+    {
+      "at": "05CC0B",
+      "m": 8,
+      "x": 8,
+      "role": "Handle the additional one-in-four branch.",
+      "notes": {
+        "05CC0B": "Mask the low two bits of the remaining byte.",
+        "05CC0D": "Skip submission unless both are zero.",
+        "05CC0F": "The selected display ticks still use the normal draw-window gate."
+      },
+      "count": 4
+    },
+    {
+      "at": "00DCC0",
+      "m": 8,
+      "x": 8,
+      "role": "Establish the body stride in the regular pass.",
+      "notes": {
+        "00DCC2": "Begin at $0D18.",
+        "00DCC6": "Force byte widths before checking the active slot.",
+        "00DCCC": "Call the actor dispatcher with D set to the slot address.",
+        "00DCD2": "A nonzero loop flag leaves this normal continuation.",
+        "00DCD7": "Step $40 bytes until the exclusive limit $10D8."
+      },
+      "count": 16
+    },
+    {
+      "at": "00DC59",
+      "m": 8,
+      "x": 8,
+      "role": "Establish projectile record geometry.",
+      "notes": {
+        "00DC5B": "Begin at $1318.",
+        "00DC5F": "Narrow A and indexes for active-slot dispatch.",
+        "00DC65": "Call the projectile dispatcher.",
+        "00DC6B": "A nonzero loop flag leaves the normal path.",
+        "00DC70": "Advance $40 bytes. The exclusive limit $1518 permits eight records."
+      },
+      "count": 16
+    },
+    {
+      "at": "02E15C",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the physical five-byte enemy definition for this ID.",
+      "notes": {
+        "02E162": "Discard the adjacent parameter and keep the ID.",
+        "02E165": "Subtract one before scaling.",
+        "02E16C": "The scaled offset is 5 * ($1F - 1) = $96, placing the record at $06:E324.",
+        "02E173": "Reset both speeds and acceleration bytes.",
+        "02E17F": "The third record byte is contact value six.",
+        "02E184": "The fourth byte is initial HP $12.",
+        "02E189": "The fifth byte is damage receiver nine.",
+        "02E18E": "Use the first byte as assembly index $47.",
+        "02E193": "The second byte $4A is a lookup index.",
+        "02E19B": "Read the first bank $7F parameter table using that index.",
+        "02E1A1": "The second table supplies the initial flags.",
+        "02E1A9": "Return to byte mode."
+      },
+      "count": 38
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset into the six-word primary state table. $02 runs the active pass and $04 handles both kinds of exit.",
+      "refs": [
+        "07D82C",
+        "07D848",
+        "07D92D",
+        "07D934"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset during state two. During state four a nonzero value suppresses defeat processing.",
+      "refs": [
+        "07D903",
+        "07D92F",
+        "07D936",
+        "07D972",
+        "07DA3E",
+        "07DA7C"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nonzero after detachment. Suppresses loose parts at final defeat.",
+      "refs": [
+        "07D84A",
+        "07D95F",
+        "07D998"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Raw index at $06:C165. The known entries 0, 1 and 2 are $40, $30 and $20 ticks. Adjacent bytes at $C168 are muzzle offsets.",
+      "refs": [
+        "07D9E2",
+        "07D9E4",
+        "07DA73",
+        "07DA75"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$1A..$1D",
+      "size": 4,
+      "meaning": "Signed 8.8 X and Y words. X is added and Y subtracted. The horizontal reversal is exact and the vertical reversal uses a complement alone.",
+      "refs": [
+        "07D87C",
+        "07D87E",
+        "07D9F0",
+        "07D9F3",
+        "07DA54",
+        "07DA55",
+        "07DA6F"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact record pointer $C15B in bank $06. The two five-byte groups repeat offsets (+2,+1), radii (22,8) and a trailing zero.",
+      "refs": [
+        "07D880",
+        "07D883",
+        "07D8FD"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Most recent shot count sampled during flight. Hover and volley preserve it.",
+      "refs": [
+        "07D84E",
+        "07D9CE",
+        "07D9D4",
+        "07DA09"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Shared countdown. Hover starts at 96. Flight uses a placement-dependent value. Firing pauses this byte.",
+      "refs": [
+        "07D85E",
+        "07D9DA",
+        "07D9FC",
+        "07DA41",
+        "07DA78"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Cursor 2, 1, 0 during a single volley. Zero on the next terminal script flag exits recovery.",
+      "refs": [
+        "07DA0D",
+        "07DA1E",
+        "07DA25",
+        "07DA2A",
+        "07DADA"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "One-shot vertical reversal latch set on an even RNG bit.",
+      "refs": [
+        "07D84C",
+        "07D9DE",
+        "07D9F7",
+        "07DA68"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$39 and +$3B",
+      "size": 4,
+      "meaning": "Two little-endian wing addresses. Each selects a separate $20-byte low WRAM record.",
+      "refs": [
+        "07D894",
+        "07D8A3",
+        "07DBAD",
+        "07DBCE"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Latest wing allocation and shared link. It points to side one after success. Both effects test the low byte only.",
+      "refs": [
+        "07DB4D",
+        "07D8A8",
+        "07D93B",
+        "07D96E",
+        "02F747",
+        "02F76C",
+        "02F790",
+        "02F793"
+      ]
+    },
+    {
+      "base": "Wing direct page",
+      "offset": "+$1B",
+      "size": 2,
+      "meaning": "Parent address written by TDC during allocation.",
+      "refs": [
+        "07DB49",
+        "07DB4A",
+        "02F740",
+        "02F75C"
+      ]
+    },
+    {
+      "base": "Wing direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Initially one selector byte, then a full owner pointer after script selection.",
+      "refs": [
+        "07DB3A",
+        "02F754",
+        "02F75E",
+        "02F765",
+        "02F78E"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Initial mode zero is a live shot. Mode four launches a loose part. During retirement zero alone requests an explosion.",
+      "refs": [
+        "07DAD7",
+        "07DB76",
+        "05CA49",
+        "05CACC",
+        "05CADA"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Angle index. Its four-byte vector at $06:E18E + 4*i consists of two signed words, each doubled during initialization.",
+      "refs": [
+        "07DAED",
+        "07DB82",
+        "05CA59",
+        "05CA60",
+        "05CA66",
+        "05CA90"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Compared against the remaining count below $20. No explicit initialization appears in the reviewed Tombort debris creation or launch setup.",
+      "refs": [
+        "05CBF4",
+        "05CBF6",
+        "05CC0B"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Five-bit random launch seed. The decrement uses byte arithmetic, so an initial zero lasts 256 movement ticks.",
+      "refs": [
+        "05CAAF",
+        "05CAB1",
+        "05CB53"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Drift lifetime, initially $60. The post-decrement byte drives draw eligibility before the pose update.",
+      "refs": [
+        "05CAA6",
+        "05CBE6",
+        "05CBEA",
+        "05CBEC",
+        "05CBF0",
+        "05CBF4"
+      ]
+    },
+    {
+      "base": "Bank $06 enemy record",
+      "offset": "$E324",
+      "size": 5,
+      "meaning": "Assembly $47, lookup index $4A, contact value six, HP 18 and receiver nine. The platform controller uses its own player-contact pass.",
+      "refs": [
+        "02E16C",
+        "02E17F",
+        "02E184",
+        "02E189",
+        "02E18E",
+        "02E193",
+        "07D8FD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07D832",
+      "target": "07D83E",
+      "use": "07D82E",
+      "width": 2,
+      "meaning": "Initialize. Byte offset $00 in the six-word table.",
+      "bank": "07"
+    },
+    {
+      "at": "07D834",
+      "target": "07D8E4",
+      "use": "07D82E",
+      "width": 2,
+      "meaning": "Active. Byte offset $02 in the six-word table.",
+      "bank": "07"
+    },
+    {
+      "at": "07D836",
+      "target": "07D96E",
+      "use": "07D82E",
+      "width": 2,
+      "meaning": "Defeat or offscreen removal. Byte offset $04 in the six-word table.",
+      "bank": "07"
+    },
+    {
+      "at": "07D838",
+      "target": "07D8B1",
+      "use": "07D82E",
+      "width": 2,
+      "meaning": "Timed alternate handling. Byte offset $06 in the six-word table.",
+      "bank": "07"
+    },
+    {
+      "at": "07D83A",
+      "target": "07D8C8",
+      "use": "07D82E",
+      "width": 2,
+      "meaning": "Reenter active handling. Byte offset $08 in the six-word table.",
+      "bank": "07"
+    },
+    {
+      "at": "07D83C",
+      "target": "07D8CE",
+      "use": "07D82E",
+      "width": 2,
+      "meaning": "Alternate platform handling. Byte offset $0A in the six-word table.",
+      "bank": "07"
+    },
+    {
+      "at": "07D962",
+      "target": "07D9CA",
+      "use": "07D903",
+      "width": 2,
+      "meaning": "Immediate return. Byte offset $00 in the six-word table.",
+      "bank": "07"
+    },
+    {
+      "at": "07D964",
+      "target": "07D9CB",
+      "use": "07D903",
+      "width": 2,
+      "meaning": "Flight. Byte offset $02 in the six-word table.",
+      "bank": "07"
+    },
+    {
+      "at": "07D966",
+      "target": "07DA1A",
+      "use": "07D903",
+      "width": 2,
+      "meaning": "Volley and recovery. Byte offset $04 in the six-word table.",
+      "bank": "07"
+    },
+    {
+      "at": "07D968",
+      "target": "07DA41",
+      "use": "07D903",
+      "width": 2,
+      "meaning": "Hover. Byte offset $06 in the six-word table.",
+      "bank": "07"
+    },
+    {
+      "at": "07D96A",
+      "target": "07DAA4",
+      "use": "07D903",
+      "width": 2,
+      "meaning": "Immediate return. Byte offset $08 in the six-word table.",
+      "bank": "07"
+    },
+    {
+      "at": "07D96C",
+      "target": "07DAA5",
+      "use": "07D903",
+      "width": 2,
+      "meaning": "Fall. Byte offset $0A in the six-word table.",
+      "bank": "07"
+    },
+    {
+      "at": "02F736",
+      "target": "02F73C",
+      "use": "02F732",
+      "width": 2,
+      "meaning": "Initialize the wing.",
+      "bank": "02"
+    },
+    {
+      "at": "02F738",
+      "target": "02F763",
+      "use": "02F732",
+      "width": 2,
+      "meaning": "Validate and submit the wing.",
+      "bank": "02"
+    },
+    {
+      "at": "02F73A",
+      "target": "02F7C2",
+      "use": "02F732",
+      "width": 2,
+      "meaning": "Release the effect.",
+      "bank": "02"
+    },
+    {
+      "at": "02F788",
+      "target": "02F78C",
+      "use": "02F77D",
+      "width": 2,
+      "meaning": "Secondary offset zero follows the owner.",
+      "bank": "02"
+    },
+    {
+      "at": "02F78A",
+      "target": "02F7BD",
+      "use": "02F77D",
+      "width": 2,
+      "meaning": "Secondary offset two moves separately.",
+      "bank": "02"
+    },
+    {
+      "at": "07D88C",
+      "target": "07DB12",
+      "use": "07D88B",
+      "width": 2,
+      "meaning": "Allocate side zero.",
+      "bank": "07"
+    },
+    {
+      "at": "07D89B",
+      "target": "07DB12",
+      "use": "07D89A",
+      "width": 2,
+      "meaning": "Allocate side one.",
+      "bank": "07"
+    },
+    {
+      "at": "07D8F7",
+      "target": "07DBAB",
+      "use": "07D8F6",
+      "width": 2,
+      "meaning": "Submit linked wings.",
+      "bank": "07"
+    },
+    {
+      "at": "07DA23",
+      "target": "07DAB8",
+      "use": "07DA22",
+      "width": 2,
+      "meaning": "First of three consecutive projectile attempts.",
+      "bank": "07"
+    },
+    {
+      "at": "07D94A",
+      "target": "07DB55",
+      "use": "07D949",
+      "width": 2,
+      "meaning": "First loose part on a special hit.",
+      "bank": "07"
+    },
+    {
+      "at": "07DB15",
+      "target": "02D859",
+      "use": "07DB14",
+      "width": 3,
+      "meaning": "Small effect allocator. The return Z flag distinguishes a reservation from exhaustion.",
+      "bank": "02"
+    },
+    {
+      "at": "07DABB",
+      "target": "02D8DE",
+      "use": "07DABA",
+      "width": 3,
+      "meaning": "Projectile allocator for the ordinary shot.",
+      "bank": "02"
+    },
+    {
+      "at": "00FA6D",
+      "target": "00FBA2",
+      "use": "00DD24",
+      "width": 2,
+      "meaning": "Type 3 ID $1F, offset $3E from $FA2F.",
+      "bank": "00"
+    },
+    {
+      "at": "00F563",
+      "target": "00F640",
+      "use": "00DB1B",
+      "width": 2,
+      "meaning": "Effect ID $1E, offset $3C from $F527.",
+      "bank": "00"
+    },
+    {
+      "at": "00F8F6",
+      "target": "00F984",
+      "use": "00DCBD",
+      "width": 2,
+      "meaning": "Projectile ID $0F, offset $1E from $F8D8.",
+      "bank": "00"
+    },
+    {
+      "at": "00FBA3",
+      "target": "07D82C",
+      "use": "00FBA2",
+      "width": 3,
+      "meaning": "Body entry.",
+      "bank": "07"
+    },
+    {
+      "at": "00F641",
+      "target": "02F730",
+      "use": "00F640",
+      "width": 3,
+      "meaning": "Wing entry.",
+      "bank": "02"
+    },
+    {
+      "at": "00F985",
+      "target": "05CA27",
+      "use": "00F984",
+      "width": 3,
+      "meaning": "Shot and debris entry.",
+      "bank": "05"
+    },
+    {
+      "at": "05CA2D",
+      "target": "05CA39",
+      "use": "05CA29",
+      "width": 2,
+      "meaning": "Projectile initialization.",
+      "bank": "05"
+    },
+    {
+      "at": "05CA2F",
+      "target": "05CACC",
+      "use": "05CA29",
+      "width": 2,
+      "meaning": "Projectile update.",
+      "bank": "05"
+    },
+    {
+      "at": "05CA31",
+      "target": "05CADA",
+      "use": "05CA29",
+      "width": 2,
+      "meaning": "Projectile retirement.",
+      "bank": "05"
+    },
+    {
+      "at": "05CA4F",
+      "target": "05CA55",
+      "use": "05CA4B",
+      "width": 2,
+      "meaning": "Initial mode zero for shots.",
+      "bank": "05"
+    },
+    {
+      "at": "05CA53",
+      "target": "05CA87",
+      "use": "05CA4B",
+      "width": 2,
+      "meaning": "Initial mode four for debris.",
+      "bank": "05"
+    },
+    {
+      "at": "05CAD2",
+      "target": "05CAE7",
+      "use": "05CACE",
+      "width": 2,
+      "meaning": "Ordinary active flight.",
+      "bank": "05"
+    },
+    {
+      "at": "05CAD6",
+      "target": "05CB4B",
+      "use": "05CACE",
+      "width": 2,
+      "meaning": "Launch interval for loose parts.",
+      "bank": "05"
+    },
+    {
+      "at": "05CAD8",
+      "target": "05CB89",
+      "use": "05CACE",
+      "width": 2,
+      "meaning": "Drift after the launch timer.",
+      "bank": "05"
+    },
+    {
+      "at": "05CB8E",
+      "target": "05CBE6",
+      "use": "05CB8D",
+      "width": 2,
+      "meaning": "Local call to the countdown and conditional submission helper.",
+      "bank": "05"
+    },
+    {
+      "at": "00DCCD",
+      "target": "00DD10",
+      "use": "00DCCC",
+      "width": 2,
+      "meaning": "Regular actor dispatch entry.",
+      "bank": "00"
+    },
+    {
+      "at": "00DC66",
+      "target": "00DCA9",
+      "use": "00DC65",
+      "width": 2,
+      "meaning": "Regular projectile dispatch entry.",
+      "bank": "00"
+    },
+    {
+      "at": "07D83F",
+      "target": "02E15C",
+      "use": "07D83E",
+      "width": 3,
+      "meaning": "Initialize from the five-byte enemy definition at the scaled offset.",
+      "bank": "02"
+    }
+  ],
+  "gaps": [
+    "TombortDebris.OnThink uses mask seven throughout the last 31 nonzero drift ticks. Native $05:CBF4 also allows mask three depending on +$10. For example, if +$10 is zero and four ticks remain, the native branch requests display and the C# mask suppresses it. The actual slot byte has not been measured. At expiry C# returns immediately, while the native caller completes its pose logic.",
+    "Tombort.Data maps an unknown placement to 64 ticks. X3TombortReviewTests expects that for $40. With the native slot byte forced to $40, $06:C1A5 supplies zero. A continuing flight would require 256 integrated steps before the byte countdown reached zero again. With the reversal latch set, the sign test permits reversal after the first step. No surveyed placement uses this input.",
+    "TombortWing.Submit follows an entity reference and Linked. It does not model the two distinct native submissions, raw address reuse or the low-byte-one case. No visible discrepancy is claimed without an ordered replay.",
+    "The shot-count adapter, concurrent global weapon-column writes, alternate status states, special terrain and repeated nonlethal hits during fall were not exercised. Static ROM review only."
+  ]
+}

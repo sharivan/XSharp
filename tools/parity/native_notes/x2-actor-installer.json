@@ -1,0 +1,1177 @@
+{
+  "id": "x2-actor-installer",
+  "game": "X2",
+  "title": "Installer terrain patches, breakable receivers and destruction slots",
+  "sources": [
+    "docs/enemies/native/review/X2-Installer.md",
+    "XSharp.Enemies.X2/Enemies/Functional/InstallerMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/Installer.cs",
+    "XSharp.Tests/X2InstallerReviewTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/05.xlevel",
+    "docs/parity/native-code/x2/x2-sea-canthller.md"
+  ],
+  "blocks": [
+    {
+      "at": "00D21B",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Dispatch the stage event.",
+      "notes": {
+        "00D21B": "Narrow A after position snapshots on the normal path.",
+        "00D21F": "Clear slot flag bit 7.",
+        "00D221": "Read the event ID.",
+        "00D223": "Double $39 for a byte offset of $72.",
+        "00D225": "Use the word at $00:FC00."
+      }
+    },
+    {
+      "at": "00FD77",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter bank $2A.",
+      "notes": {
+        "00FD77": "Long call to the shared Installer handler."
+      }
+    },
+    {
+      "at": "2AC807",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Separate the placed body from generated receivers.",
+      "notes": {
+        "2AC807": "Read subtype.",
+        "2AC809": "A clear sign bit selects ordinary placement.",
+        "2AC80B": "Bit 7 set selects the installed path. The child constructor uses $80."
+      }
+    },
+    {
+      "at": "2AC80E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a moving body.",
+      "notes": {
+        "2AC80E": "Load a lifetime byte that is already a table offset.",
+        "2AC810": "Select initialization, update or retirement."
+      }
+    },
+    {
+      "at": "2AC819",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Load a route header and establish the first terrain anchor.",
+      "notes": {
+        "2AC819": "Initialize the event slot.",
+        "2AC81F": "Set the status byte to four.",
+        "2AC821": "Clear the receiver flag.",
+        "2AC825": "Seed HP with 20 once for the route.",
+        "2AC827": "Widen A and both indices.",
+        "2AC829": "Clear the two-byte cursor.",
+        "2AC82E": "Set gravity to $0040 in 8.8 units.",
+        "2AC832": "Keep only the route ordinal.",
+        "2AC835": "Double to index a word table.",
+        "2AC837": "Read a displacement from $06:D182.",
+        "2AC83B": "Reuse the same base with that displacement to obtain starting X.",
+        "2AC83E": "Replace slot X.",
+        "2AC840": "Set the horizontal patch anchor.",
+        "2AC846": "Bit 15 of Y identifies a breakable block.",
+        "2AC848": "Word INC overlaps the zeroed low cursor byte. The flag becomes one.",
+        "2AC84A": "Remove the flag before storing Y.",
+        "2AC84D": "Replace slot Y.",
+        "2AC84F": "Set the vertical patch anchor.",
+        "2AC855": "Set descriptor address $D164.",
+        "2AC859": "Skip the two coordinate words.",
+        "2AC85C": "Store the first movement cursor."
+      }
+    },
+    {
+      "at": "2AC85E",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Clear the source before waiting for the player.",
+      "notes": {
+        "2AC85E": "Return to byte registers.",
+        "2AC862": "A solid block keeps its attributes.",
+        "2AC86A": "Replace bits 1 through 3 with $0A for a breakable block.",
+        "2AC86E": "Invoke stage 05 patch 1 at the start position.",
+        "2AC874": "Select the first animation.",
+        "2AC877": "Transfer to presentation."
+      }
+    },
+    {
+      "at": "2AC87B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the first seven body patterns at the exit boundary.",
+      "notes": {
+        "2AC87F": "Subtypes 7 through 9 bypass this gate.",
+        "2AC881": "Compare player X against $0E20.",
+        "2AC884": "A smaller X permits this turn.",
+        "2AC886": "Equality or greater retires immediately."
+      }
+    },
+    {
+      "at": "2ACB5C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Compare the player coordinate as an unsigned word.",
+      "notes": {
+        "2ACB5C": "Widen A.",
+        "2ACB61": "Return carry set for X at least 3616.",
+        "2ACB64": "Restore byte A without changing carry."
+      }
+    },
+    {
+      "at": "2AC88A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Contact precedes route processing. Damage is evaluated on the resulting block.",
+      "notes": {
+        "2AC88A": "Clear contact byte.",
+        "2AC88C": "Enter the common terrain helper.",
+        "2AC890": "Process player contact.",
+        "2AC896": "Call the action selected by the current byte offset.",
+        "2AC899": "Read the breakable flag after the action returns.",
+        "2AC89B": "Skip the weapon call for a solid block.",
+        "2AC89D": "Evaluate weapon hits.",
+        "2AC8A1": "Zero takes the ordinary continuation.",
+        "2AC8A3": "A positive result also avoids the destruction path.",
+        "2AC8A7": "A negative result selects retirement.",
+        "2AC8AB": "Invoke the destruction helper.",
+        "2AC8AF": "Allocate fragments without another terrain call here.",
+        "2AC8B2": "Exit through the common effect path."
+      }
+    },
+    {
+      "at": "2AC8B6",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the high-damage request on the merged contact flags.",
+      "notes": {
+        "2AC8B9": "Skip the extra correction when local bit 0 is clear.",
+        "2AC8BB": "Run the extra contact correction.",
+        "2AC8C1": "A zero action bypasses the check.",
+        "2AC8C6": "Combine the two player contact bytes before masking.",
+        "2AC8CD": "Only a combined low mask of three passes. The two bits may come from different bytes.",
+        "2AC8D1": "Write the raw damage request $7F.",
+        "2AC8D4": "Pass the request to the common player damage service.",
+        "2AC8D8": "Continue to presentation."
+      }
+    },
+    {
+      "at": "2AC8EC",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Require strict player passage before consuming the first movement record.",
+      "notes": {
+        "2AC8EC": "Use word A and byte X.",
+        "2AC8F0": "Mask the subtype to seven bits.",
+        "2AC8F5": "Read the threshold at $06:D16E plus twice the route.",
+        "2AC8FD": "Carry set includes equality and goes to the return.",
+        "2AC8FF": "Consume a command when player X is larger."
+      }
+    },
+    {
+      "at": "2AC902",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Stay in the waiting state.",
+      "notes": {
+        "2AC902": "Return to the active action caller without changing the cursor."
+      }
+    },
+    {
+      "at": "2AC99B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Begin locking after the final movement of this block.",
+      "notes": {
+        "2AC99D": "Nonzero step tests the marker.",
+        "2AC99F": "Advance the step.",
+        "2AC9A3": "Skip feedback if the visibility byte is zero.",
+        "2AC9A7": "Invoke the feedback helper.",
+        "2AC9AD": "Select the locking animation."
+      }
+    },
+    {
+      "at": "2AC9B0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "A terminal marker consumes the installation delimiter.",
+      "notes": {
+        "2AC9B2": "With marker bit 7 clear, continue animation.",
+        "2AC9B6": "Reset the animation selector.",
+        "2AC9B9": "Enter the stream reader at the byte after the last movement."
+      }
+    },
+    {
+      "at": "2AC9BF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the installed or moving slot.",
+      "notes": {
+        "2AC9BF": "Both lifetime tables end at the same long jump."
+      }
+    },
+    {
+      "at": "2AC9C3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a receiver by its own lifetime.",
+      "notes": {
+        "2AC9C3": "Read the new slot's lifetime.",
+        "2AC9C5": "The three-word table is independent of the moving body's table."
+      }
+    },
+    {
+      "at": "2AC9CE",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the installed receiver without another HP seed.",
+      "notes": {
+        "2AC9CE": "Common initialization does not overwrite +$27.",
+        "2AC9D8": "Apply the breakable attribute bits.",
+        "2AC9DC": "Set status four.",
+        "2AC9E3": "Install descriptor $D164 using word A.",
+        "2AC9E9": "Select animation zero.",
+        "2AC9EC": "Continue to presentation."
+      }
+    },
+    {
+      "at": "2AC9F0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check the exit for every installed receiver.",
+      "notes": {
+        "2AC9F0": "Compare player X to $0E20 regardless of the original route number.",
+        "2AC9F3": "Below the boundary, test weapons.",
+        "2AC9F5": "Otherwise retire without a terrain-clear request."
+      }
+    },
+    {
+      "at": "2AC9F9",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Only a lethal receiver result clears the installed footprint.",
+      "notes": {
+        "2AC9F9": "Request weapon contact.",
+        "2AC9FD": "Skip destructive work on zero.",
+        "2AC9FF": "Positive results also retain the footprint.",
+        "2ACA03": "Select retirement on a negative result.",
+        "2ACA09": "Anchor X at the installed receiver.",
+        "2ACA0E": "Anchor Y at the installed receiver.",
+        "2ACA15": "Call patch 1 before generating effects.",
+        "2ACA1B": "Invoke the destruction helper.",
+        "2ACA1F": "Request debris.",
+        "2ACA22": "Tail-call the remaining effect handler."
+      }
+    },
+    {
+      "at": "2ACA26",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Keep an undestroyed receiver.",
+      "notes": {
+        "2ACA26": "Resume presentation."
+      }
+    },
+    {
+      "at": "2ACA2A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a movement record or a one-byte delimiter.",
+      "notes": {
+        "2ACA2A": "Widen only X and Y for the stream index.",
+        "2ACA2C": "Load the two-byte displacement.",
+        "2ACA2E": "Read the command byte in DBR $06.",
+        "2ACA31": "A negative command selects final installation. The observed terminator is $80.",
+        "2ACA33": "A zero byte selects replacement.",
+        "2ACA35": "Other commands are unscaled action offsets.",
+        "2ACA37": "Reset the action step.",
+        "2ACA3B": "Read the target word after the command.",
+        "2ACA3E": "Store that target.",
+        "2ACA42": "Advance by one byte and one word.",
+        "2ACA45": "Save the updated displacement.",
+        "2ACA47": "Restore byte registers."
+      }
+    },
+    {
+      "at": "2ACA4A",
+      "count": 48,
+      "m": 8,
+      "x": 16,
+      "role": "Install the old block before resetting the source for its replacement.",
+      "notes": {
+        "2ACA4A": "Skip the zero delimiter.",
+        "2ACA4D": "A solid block needs no separate receiver.",
+        "2ACA4F": "Save the next header index.",
+        "2ACA50": "Try to detach a breakable receiver.",
+        "2ACA53": "Recover the index even on allocation failure.",
+        "2ACA54": "Reset the low flag byte.",
+        "2ACA5A": "Set the old X anchor.",
+        "2ACA5F": "Set the old Y anchor.",
+        "2ACA62": "Save the new header index across terrain work.",
+        "2ACA66": "Invoke patch 2 with A and indices wide. Its status save restores this width before PLX.",
+        "2ACA6B": "Read the next block's X.",
+        "2ACA6E": "Set the new integer X.",
+        "2ACA70": "Reset the previous X word too.",
+        "2ACA72": "Set the new X anchor.",
+        "2ACA78": "Check bit 15 of the new Y word.",
+        "2ACA7A": "The low flag byte was cleared so this word increment cannot carry into +$37.",
+        "2ACA7C": "Mask off the sign flag.",
+        "2ACA7F": "Set the new integer Y.",
+        "2ACA81": "Reset previous Y.",
+        "2ACA83": "Set the new Y anchor.",
+        "2ACA88": "Read the first command of the next block.",
+        "2ACA8B": "Replace the action directly, bypassing another threshold wait.",
+        "2ACA8D": "Clear its step.",
+        "2ACA91": "Skip the attribute update for a solid block.",
+        "2ACA99": "Apply the breakable bits.",
+        "2ACA9D": "Read the target word immediately after that command.",
+        "2ACAA0": "Set the new target.",
+        "2ACAA4": "Advance over the four-byte header and first three-byte movement.",
+        "2ACAA7": "Save the next cursor.",
+        "2ACAA9": "Restore byte registers.",
+        "2ACAAD": "Invoke patch 1 at the new source. A replacement does not reseed HP."
+      }
+    },
+    {
+      "at": "2ACAB2",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Complete the route, including the final receiver attempt.",
+      "notes": {
+        "2ACAB4": "Solid blocks skip allocation.",
+        "2ACAB6": "Attempt a receiver for a final breakable block.",
+        "2ACABB": "Set the moving lifetime to retirement regardless of success.",
+        "2ACAC1": "Anchor final X.",
+        "2ACAC6": "Anchor final Y.",
+        "2ACAC9": "Use byte registers for the final call.",
+        "2ACACD": "Invoke patch 2 even when the slot allocator failed."
+      }
+    },
+    {
+      "at": "2ACAD2",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Peek at the next command after a movement reaches its target.",
+      "notes": {
+        "2ACAD2": "Narrow A and widen the index registers.",
+        "2ACAD6": "Load the cursor without advancing it.",
+        "2ACAD8": "Read the next stream byte.",
+        "2ACADD": "A negative byte selects locking.",
+        "2ACADF": "Zero also selects locking.",
+        "2ACAE3": "A positive command instead selects action $0A for an intermediate pause.",
+        "2ACAE5": "Reset its step."
+      }
+    },
+    {
+      "at": "2ACAE8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare to lock.",
+      "notes": {
+        "2ACAEA": "Select action $0C without consuming the delimiter.",
+        "2ACAEC": "Clear the action step."
+      }
+    },
+    {
+      "at": "2ACAF9",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Try to allocate one installed breakable receiver.",
+      "notes": {
+        "2ACAF9": "Request an event slot with X returned as a 16-bit base.",
+        "2ACAFD": "On failure skip all child writes. Both parent callers still install the patch.",
+        "2ACAFF": "Increment the free slot byte to claim it.",
+        "2ACB04": "Set event ID $39.",
+        "2ACB09": "Set subtype $80 rather than preserving the route ordinal.",
+        "2ACB0C": "Copy the current attributes.",
+        "2ACB12": "Copy the remaining HP byte, including any prior damage.",
+        "2ACB17": "Copy only the two integer position words.",
+        "2ACB1B": "Return with byte A and wide X."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search the 15 ordinary event slots in ascending order.",
+      "notes": {
+        "00DAE5": "Widen both register classes.",
+        "00DAE7": "First base $0D18.",
+        "00DAEA": "Test a word at the candidate base.",
+        "00DAED": "Zero selects the shared success exit.",
+        "00DAF1": "Advance $40 bytes.",
+        "00DAF5": "$10D8 is excluded.",
+        "00DAF8": "Continue while below the limit.",
+        "00DAFC": "Return one on exhaustion."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared success exit for both pools.",
+      "notes": {
+        "00DAFF": "Set M and Z. Return with a byte accumulator, word indices and a successful zero flag."
+      }
+    },
+    {
+      "at": "08E2C9",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Seed receiver display bytes.",
+      "notes": {
+        "08E2CB": "Copy +$11.",
+        "08E2D0": "Copy +$18."
+      }
+    },
+    {
+      "at": "08E2D4",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Copy integer coordinates only.",
+      "notes": {
+        "08E2D6": "Store the two-byte X coordinate at the new slot's +$05.",
+        "08E2DB": "Store the two-byte Y coordinate at +$08."
+      }
+    },
+    {
+      "at": "2ACB1E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Generate at most eight fragments, stopping at the first unavailable slot.",
+      "notes": {
+        "2ACB1E": "Select word indices.",
+        "2ACB20": "Start the descending counter at seven.",
+        "2ACB23": "Try one effect slot per iteration.",
+        "2ACB27": "Exit immediately on allocation failure, before any random call.",
+        "2ACB29": "Claim the slot.",
+        "2ACB2E": "Set effect ID $37.",
+        "2ACB32": "Positive counters take the randomized branch.",
+        "2ACB36": "The eighth success alone uses subtype $95.",
+        "2ACB39": "Skip random selection for that final slot."
+      }
+    },
+    {
+      "at": "2ACB3B",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Choose subtype and copy attributes and origin.",
+      "notes": {
+        "2ACB3B": "Draw once on each successful iteration with Y nonzero.",
+        "2ACB3F": "Keep the low two bits.",
+        "2ACB44": "Form a subtype from $91 through $94.",
+        "2ACB46": "Write the randomized subtype.",
+        "2ACB4B": "Copy the parent attribute byte.",
+        "2ACB50": "Copy integer X and Y with word A and X.",
+        "2ACB56": "Decrement the 16-bit count.",
+        "2ACB57": "Loop through zero inclusive. The final decrement wraps to $FFFF.",
+        "2ACB59": "Restore byte indices on failure or completion."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search the separate 40-slot effect pool.",
+      "notes": {
+        "00DA97": "Use word registers for the slot test.",
+        "00DA99": "Start at $1818.",
+        "00DA9F": "A zero word selects the shared success exit.",
+        "00DAA3": "Advance by $20 bytes.",
+        "00DAA7": "$1D18 is the exclusive upper bound.",
+        "00DAAA": "Continue while below the limit.",
+        "00DAAE": "Return one and leave Z clear on exhaustion."
+      }
+    },
+    {
+      "at": "2AA811",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the Installer patch in the shared terrain decoder.",
+      "notes": {
+        "2AA811": "Save caller status. This listing starts at the byte-width calls. The replacement call at $2A:CA66 enters with both widths 16.",
+        "2AA812": "Narrow A and indices regardless of the caller.",
+        "2AA818": "Double the low selector byte for the pointer table.",
+        "2AA81A": "Preserve the active slot direct page.",
+        "2AA81B": "Preserve the caller data bank.",
+        "2AA81F": "Set DBR to $04.",
+        "2AA823": "Set direct page zero so $2C and $2E read the absolute anchor words.",
+        "2AA824": "Widen A and both indices and clear carry.",
+        "2AA829": "Retain the stage ID.",
+        "2AA82C": "Double the stage for a word displacement. For stage 05 this leaves carry clear.",
+        "2AA82F": "Add the stage offset $008E at $04:DE2E to twice the selector.",
+        "2AA833": "Read $E367 for selector 1 or $E384 for selector 2.",
+        "2AA836": "Store the recipe address.",
+        "2AA83B": "Set the foreground base.",
+        "2AA841": "Stage layer metadata.",
+        "2AA847": "Read the initial word.",
+        "2AA849": "Both Installer recipes are nonempty.",
+        "2AA84B": "Empty input exits."
+      }
+    },
+    {
+      "at": "2AA84E",
+      "count": 51,
+      "m": 16,
+      "x": 16,
+      "role": "Interpret the three seven-byte vertical descriptors in either recipe.",
+      "notes": {
+        "2AA84F": "Header bit 0 is one. Keep foreground bias zero.",
+        "2AA854": "Only the alternate path changes the base.",
+        "2AA85A": "Alternate metadata store.",
+        "2AA860": "Set the layer bias.",
+        "2AA862": "Skip the one-byte header.",
+        "2AA867": "Clear the strip state.",
+        "2AA86A": "Reset the pending-cell count.",
+        "2AA870": "Start with the horizontal coordinate selected.",
+        "2AA875": "Mask the descriptor to seven bits.",
+        "2AA878": "Both recipes terminate at relative offset $16.",
+        "2AA87A": "For descriptor $87 the remaining count is three and carry is set.",
+        "2AA87B": "A clear direction bit would skip vertical selection.",
+        "2AA880": "Two increments set the coordinate displacement to two, choosing Y.",
+        "2AA886": "Store stride one for the vertical mode.",
+        "2AA888": "Store the three-cell count.",
+        "2AA88F": "Keep descriptor bits 7 and 0.",
+        "2AA896": "Add signed X displacement to the anchor modulo 65536.",
+        "2AA898": "Save the column X coordinate.",
+        "2AA89F": "Add signed Y displacement, here minus 16.",
+        "2AA8A1": "Save the starting Y coordinate.",
+        "2AA8A8": "Add the relative payload displacement to the recipe base.",
+        "2AA8AA": "Save the in-bank source pointer.",
+        "2AA8AE": "Preserve the next descriptor's byte index.",
+        "2AA8B1": "Nonzero bias would select the alternate coordinate helper.",
+        "2AA8B3": "Convert this foreground pixel pair to a map offset.",
+        "2AA8B7": "Rejoin at the map write."
+      }
+    },
+    {
+      "at": "2AA8BD",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Store a map word before asking for a display update.",
+      "notes": {
+        "2AA8BD": "Restore the descriptor index.",
+        "2AA8BF": "Add the foreground bias of zero.",
+        "2AA8C2": "Read the current payload word using DBR $04.",
+        "2AA8C4": "Write the map word to WRAM before the display checks.",
+        "2AA8C8": "Invoke the per-cell helper after the store.",
+        "2AA8CB": "Advance the source pointer twice to the next word.",
+        "2AA8D0": "Load the coordinate byte displacement, two for these descriptors.",
+        "2AA8D6": "Add 16 pixels to Y.",
+        "2AA8D9": "Store the next coordinate.",
+        "2AA8DC": "Decrement the word count.",
+        "2AA8DE": "Repeat until the three cells in this strip have been written.",
+        "2AA8E3": "Skip strip submission if the count stayed zero.",
+        "2AA8E5": "Call the pending strip helper.",
+        "2AA8E8": "Read the next descriptor."
+      }
+    },
+    {
+      "at": "2AA8EB",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the caller after the descriptor terminator.",
+      "notes": {
+        "2AA8EB": "Restore DBR.",
+        "2AA8EC": "Restore the slot direct page.",
+        "2AA8ED": "Restore saved widths and flags."
+      }
+    },
+    {
+      "at": "2AA8EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the terrain caller.",
+      "notes": {
+        "2AA8EE": "Return byte widths for $C86E, $CA15, $CAAD and $CACD. The call at $CA66 instead resumes with both widths 16."
+      }
+    },
+    {
+      "at": "2AA8EF",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Mark the first accepted cell of a strip.",
+      "notes": {
+        "2AA8EF": "Evaluate the per-cell condition.",
+        "2AA8F2": "Zero goes to the accepting path.",
+        "2AA8F4": "Otherwise carry set skips the updates.",
+        "2AA8F6": "Count accepted cells.",
+        "2AA8FC": "If already started, keep the saved first pointer.",
+        "2AA8FE": "Mark this strip started.",
+        "2AA903": "Remember the current source pointer.",
+        "2AA905": "Start the first accepted cell."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Installer slot direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit 7 selects the installed receiver. The ten stage 05 placements use ordinary ordinal values 0 through 9, with no local bounds check.",
+      "refs": [
+        "2AC807",
+        "2AC809",
+        "2AC832",
+        "2AC87D",
+        "2ACB09"
+      ]
+    },
+    {
+      "base": "Installer slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifetime byte offset. Zero initializes, two updates and four retires. A final installer chooses retirement even if detached allocation fails.",
+      "refs": [
+        "2AC80E",
+        "2AC9C3",
+        "2ACABB",
+        "2ACA03"
+      ]
+    },
+    {
+      "base": "Installer slot direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte offset. The eight words begin at $2A:C8DC. The 42 authored movement commands use only $02, $04 and $08. Pause and locking use $0A and $0C.",
+      "refs": [
+        "2AC894",
+        "2AC896",
+        "2ACA35",
+        "2ACA8B",
+        "2ACAE3",
+        "2ACAEA"
+      ]
+    },
+    {
+      "base": "Installer slot direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action step. A new movement, pause or lock resets the byte to zero.",
+      "refs": [
+        "2ACA37",
+        "2ACA8D",
+        "2ACAE5",
+        "2ACAEC",
+        "2AC99D",
+        "2AC99F"
+      ]
+    },
+    {
+      "base": "Installer slot direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X from the stream. Handoff resets the previous X at +$22. The integer copy helper does not copy fractional position.",
+      "refs": [
+        "2AC83E",
+        "2ACA6E",
+        "2ACA70",
+        "08E2D6"
+      ]
+    },
+    {
+      "base": "Installer slot direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y after removing bit 15. Handoff resets previous Y at +$24.",
+      "refs": [
+        "2AC84D",
+        "2ACA7F",
+        "2ACA81",
+        "08E2DB"
+      ]
+    },
+    {
+      "base": "Installer slot direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Route health initialized once to 20 and copied to the receiver on successful allocation. A later block header does not refill the moving slot.",
+      "refs": [
+        "2AC825",
+        "2ACB10",
+        "2ACB12"
+      ]
+    },
+    {
+      "base": "Installer slot direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Current movement target word in integer pixels, loaded immediately after a movement byte.",
+      "refs": [
+        "2ACA3B",
+        "2ACA3E",
+        "2ACA9D",
+        "2ACAA0"
+      ]
+    },
+    {
+      "base": "Installer slot direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Nonzero enables weapon processing and requests a receiver at installation. Bit 15 of the encoded Y drives the flag.",
+      "refs": [
+        "2AC821",
+        "2AC848",
+        "2AC899",
+        "2ACA4B",
+        "2ACA54",
+        "2ACA7A",
+        "2ACAB2"
+      ]
+    },
+    {
+      "base": "Installer slot direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Byte displacement from $06:D182. Initial header adds four, a movement adds three and replacement consumes one delimiter plus the next seven bytes.",
+      "refs": [
+        "2AC85C",
+        "2ACA2C",
+        "2ACA45",
+        "2ACA4A",
+        "2ACAA4",
+        "2ACAA7",
+        "2ACAD6"
+      ]
+    },
+    {
+      "base": "LoROM DBR $06",
+      "offset": "$D16E",
+      "size": 20,
+      "meaning": "Ten unsigned player X thresholds. Compare against integer X with equality still waiting. Ordinals four and five share threshold $0A88.",
+      "refs": [
+        "2AC8F3",
+        "2AC8F5",
+        "2AC8F8",
+        "2AC8FD"
+      ]
+    },
+    {
+      "base": "LoROM DBR $06",
+      "offset": "$D182",
+      "size": 20,
+      "meaning": "Ten little-endian offsets from this same base. The first is $0014 and the last is $010E. Streams occupy $D196 through $D29A inclusive. The actual block counts by ordinal are 5, 5, 2, 2, 1, 2, 7, 1, 1, 1.",
+      "refs": [
+        "2AC837",
+        "2AC83B",
+        "2ACA2C",
+        "2ACA2E",
+        "2ACA6B"
+      ]
+    },
+    {
+      "base": "LoROM DBR $06",
+      "offset": "$D196",
+      "size": 261,
+      "meaning": "Variable streams. Each block has X and flagged Y words, one or more three-byte command and target pairs, then zero for another block or $80 to finish. Five of 27 blocks have the flag. Only route 3 also has a flagged nonfinal block.",
+      "refs": [
+        "2AC83B",
+        "2AC843",
+        "2ACA2E",
+        "2ACA31",
+        "2ACA33",
+        "2ACA3B",
+        "2ACA75",
+        "2ACA88",
+        "2ACA9D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 4,
+      "meaning": "Two little-endian world anchor words, X then Y. These absolute addresses survive the terrain helper's direct page change. The moving contact byte +$2C belongs to the slot instead.",
+      "refs": [
+        "2AC840",
+        "2AC84F",
+        "2ACA5A",
+        "2ACA5F",
+        "2ACA72",
+        "2ACA83",
+        "2ACA09",
+        "2ACA0E",
+        "2AA896",
+        "2AA89F"
+      ]
+    },
+    {
+      "base": "LoROM DBR $04",
+      "offset": "$DE2E",
+      "size": 2,
+      "meaning": "Stage 05 directory displacement $008E relative to $04:DE24. The pointer subtable starts at $04:DEB2. Only the words at +2 and +4 are used here.",
+      "refs": [
+        "2AA82C",
+        "2AA82F",
+        "2AA833"
+      ]
+    },
+    {
+      "base": "LoROM DBR $04",
+      "offset": "$E367",
+      "size": 29,
+      "meaning": "Clearing recipe. Header one, three seven-byte descriptors, zero terminator and one shared three-word payload at +$17. All nine writes are zero. A signed X offset of -16, 0 or +16 pairs with an initial Y offset of -16.",
+      "refs": [
+        "2AA833",
+        "2AA84F",
+        "2AA875",
+        "2AA893",
+        "2AA89C",
+        "2AA8A5",
+        "2AA8A8",
+        "2AA8C2",
+        "2AA8C4"
+      ]
+    },
+    {
+      "base": "LoROM DBR $04",
+      "offset": "$E384",
+      "size": 41,
+      "meaning": "Installation recipe. Same three columns, but relative payload offsets $17, $1D and $23 select separate three-word sequences. All nine map words are distinct and nonzero.",
+      "refs": [
+        "2AA833",
+        "2AA875",
+        "2AA87A",
+        "2AA8A5",
+        "2AA8A8",
+        "2AA8C2",
+        "2AA8C4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0D18",
+      "size": 960,
+      "meaning": "15 ordinary slots at stride $40, last base $1098. A zero initial word admits the separate $39/$80 receiver. No owner pointer is written by this constructor.",
+      "refs": [
+        "00DAE7",
+        "00DAEA",
+        "00DAF1",
+        "00DAF5",
+        "2ACAFF",
+        "2ACB04",
+        "2ACB09",
+        "2ACB12"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1818",
+      "size": 1280,
+      "meaning": "40 effect slots at stride $20, last base $1CF8. ID $37 at +$0A uses a subtype at +$0B. With n successful allocations there are min(n,7) random draws. Subtype $95 needs all eight successes.",
+      "refs": [
+        "00DA99",
+        "00DAA3",
+        "00DAA7",
+        "2ACB23",
+        "2ACB27",
+        "2ACB2E",
+        "2ACB36",
+        "2ACB3B",
+        "2ACB46",
+        "2ACB57"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A03",
+      "size": 2,
+      "meaning": "Two contact bytes combined by OR. If both low bits are present while the resulting action is nonzero, the moving body requests raw damage $7F at $09FE.",
+      "refs": [
+        "2AC8BF",
+        "2AC8C3",
+        "2AC8C6",
+        "2AC8C9",
+        "2AC8CB",
+        "2AC8D1",
+        "2AC8D4"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FC00",
+      "use": "00D225",
+      "target": "00FD77",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Event $39 indexes the word table at $00:FB8E in the scheduler program bank."
+    },
+    {
+      "at": "00FD78",
+      "use": "00FD77",
+      "target": "2AC807",
+      "width": 3,
+      "bank": "2A",
+      "meaning": "Shared event entry for the moving body and installed receiver."
+    },
+    {
+      "at": "2AC813",
+      "use": "2AC810",
+      "target": "2AC819",
+      "width": 2,
+      "bank": "2A",
+      "meaning": "Moving lifetime slot at byte offset $00."
+    },
+    {
+      "at": "2AC815",
+      "use": "2AC810",
+      "target": "2AC87B",
+      "width": 2,
+      "bank": "2A",
+      "meaning": "Moving lifetime slot at byte offset $02."
+    },
+    {
+      "at": "2AC817",
+      "use": "2AC810",
+      "target": "2AC9BF",
+      "width": 2,
+      "bank": "2A",
+      "meaning": "Moving lifetime slot at byte offset $04."
+    },
+    {
+      "at": "2AC8DC",
+      "use": "2AC896",
+      "target": "2AC8EC",
+      "width": 2,
+      "bank": "2A",
+      "meaning": "Action $00 tests the route threshold."
+    },
+    {
+      "at": "2AC8E8",
+      "use": "2AC896",
+      "target": "2AC99B",
+      "width": 2,
+      "bank": "2A",
+      "meaning": "Action $0C handles locking."
+    },
+    {
+      "at": "2AC86F",
+      "use": "2AC86E",
+      "target": "2AA811",
+      "width": 3,
+      "bank": "2A",
+      "meaning": "Dispatch patch 1 for the first block before the threshold check."
+    },
+    {
+      "at": "2AC8D5",
+      "use": "2AC8D4",
+      "target": "08DBE4",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Forward the raw damage byte after both contact bits have been established."
+    },
+    {
+      "at": "2AC8B0",
+      "use": "2AC8AF",
+      "target": "2ACB1E",
+      "width": 2,
+      "bank": "2A",
+      "meaning": "Moving-body destruction uses the shared fragment loop."
+    },
+    {
+      "at": "2AC9C8",
+      "use": "2AC9C5",
+      "target": "2AC9CE",
+      "width": 2,
+      "bank": "2A",
+      "meaning": "Installed lifetime slot at byte offset $00."
+    },
+    {
+      "at": "2AC9CA",
+      "use": "2AC9C5",
+      "target": "2AC9F0",
+      "width": 2,
+      "bank": "2A",
+      "meaning": "Installed lifetime slot at byte offset $02."
+    },
+    {
+      "at": "2AC9CC",
+      "use": "2AC9C5",
+      "target": "2AC9BF",
+      "width": 2,
+      "bank": "2A",
+      "meaning": "Installed lifetime slot at byte offset $04."
+    },
+    {
+      "at": "2ACA16",
+      "use": "2ACA15",
+      "target": "2AA811",
+      "width": 3,
+      "bank": "2A",
+      "meaning": "Remove the installed terrain footprint on destruction."
+    },
+    {
+      "at": "2ACA20",
+      "use": "2ACA1F",
+      "target": "2ACB1E",
+      "width": 2,
+      "bank": "2A",
+      "meaning": "Use the same fragment loop as the moving body."
+    },
+    {
+      "at": "2ACA51",
+      "use": "2ACA50",
+      "target": "2ACAF9",
+      "width": 2,
+      "bank": "2A",
+      "meaning": "Intermediate breakable installation."
+    },
+    {
+      "at": "2ACAB7",
+      "use": "2ACAB6",
+      "target": "2ACAF9",
+      "width": 2,
+      "bank": "2A",
+      "meaning": "Final breakable installation uses the same allocator."
+    },
+    {
+      "at": "2ACA67",
+      "use": "2ACA66",
+      "target": "2AA811",
+      "width": 3,
+      "bank": "2A",
+      "meaning": "Install the old footprint before relocating the moving body."
+    },
+    {
+      "at": "2ACAAE",
+      "use": "2ACAAD",
+      "target": "2AA811",
+      "width": 3,
+      "bank": "2A",
+      "meaning": "Clear the next source after relocating the body."
+    },
+    {
+      "at": "2ACACE",
+      "use": "2ACACD",
+      "target": "2AA811",
+      "width": 3,
+      "bank": "2A",
+      "meaning": "Install the final footprint after selecting retirement."
+    },
+    {
+      "at": "2ACAFA",
+      "use": "2ACAF9",
+      "target": "00DAE5",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Ordinary event-pool allocation."
+    },
+    {
+      "at": "2ACB0D",
+      "use": "2ACB0C",
+      "target": "08E2C9",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Copy two display-related bytes."
+    },
+    {
+      "at": "2ACB18",
+      "use": "2ACB17",
+      "target": "08E2D4",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Copy integer position without subpixel bytes or a persistent owner link."
+    },
+    {
+      "at": "2ACB24",
+      "use": "2ACB23",
+      "target": "00DA97",
+      "width": 3,
+      "bank": "00",
+      "meaning": "Scan the effect pool separately from the event receiver pool."
+    },
+    {
+      "at": "2ACB3C",
+      "use": "2ACB3B",
+      "target": "08CB42",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Random draw for a successful nonfinal allocation."
+    },
+    {
+      "at": "2ACB51",
+      "use": "2ACB50",
+      "target": "08E2D4",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Reuse word coordinate copying for fragments."
+    },
+    {
+      "at": "04DEB4",
+      "use": "2AA833",
+      "target": "04E367",
+      "width": 2,
+      "bank": "04",
+      "meaning": "Stage 05 patch 1. The stage offset plus two selects this absolute word pointer in DBR $04."
+    },
+    {
+      "at": "04DEB6",
+      "use": "2AA833",
+      "target": "04E384",
+      "width": 2,
+      "bank": "04",
+      "meaning": "Stage 05 patch 2. The stage offset plus four selects this absolute word pointer in DBR $04."
+    },
+    {
+      "at": "2AA8B4",
+      "use": "2AA8B3",
+      "target": "08CC28",
+      "width": 3,
+      "bank": "08",
+      "meaning": "Foreground coordinate conversion for both Installer recipes."
+    },
+    {
+      "at": "2AA8C9",
+      "use": "2AA8C8",
+      "target": "2AA8EF",
+      "width": 2,
+      "bank": "2A",
+      "meaning": "After-write helper cannot suppress the preceding map store."
+    }
+  ],
+  "gaps": [
+    "Installer.cs creates solid sprite replacements under an engine entity-count guard and InstallerMotion retains the final body. Native code installs terrain independently of event-slot availability and retires the final moving slot. This matters even for solid routes and when the receiver pool is exhausted.",
+    "The two placements at (2648,296) use separate ordinal streams 5 and 4. The host supports translated placement anchors. The native lookup reads absolute coordinates from the stream. The map analysis establishes the CPU stores only. Display timing, collision consequences and a complete encounter remain unmeasured.",
+    "The merged-contact condition and raw damage request are established. Actual trapping, final damage after other services and player survival were not tested. Effect slots are requests, without a visual or timing claim for fragments."
+  ],
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Stage 05 event $39 has ten placed routes with 27 block starts and 42 movement records. The controller clears a 3 by 3 foreground footprint on pickup and writes a 3 by 3 patch on installation. It also requests a separate receiver for each breakable installation. Failure to obtain a receiver does not prevent the patch. Only a destroyed installed receiver calls the terrain clear on the hit path. The moving body and receiver share a bounded debris loop. Widths follow byte slot dispatch and local REP and SEP changes. Route tables use the ordinary DBR $06, while the terrain helper explicitly selects $04."
+}

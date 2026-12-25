@@ -1,0 +1,1239 @@
+{
+  "id": "x3-actor-iwan-de-voux",
+  "game": "X3",
+  "title": "Iwan de Voux placement, hanging pieces and first fall",
+  "summary": "US X3 SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Event $29 reaches the same controller for both De Voux variants. Roster.cs chooses Iwan outside levels 1 and 2. The default X3/07 package contains six type-3 records for $29. Indices 12, 26 and 115 have subtypes $83, $82 and $88 and bypass the ceiling pieces. Indices 27, 108 and 125 have subtypes $05, $07 and $09. Each successful piece reservation publishes the parent address at $7F:CD9A, $7F:CD9E or $7F:CDA2 respectively. None of these three placements shares an owner word. The stage-6 managed test is a factory check. With no obstruction the direct fall advances 4.125 pixels on its first motion call. The hanging route reaches 4 on call 16, 4.25 on call 17 and clamps to 4 on call 18. The gate compares the old speed before integration.",
+  "sources": [
+    "docs/enemies/native/review/X3-IwanDeVoux.md",
+    "docs/enemies/native/review/X3-IceDeVoux.md",
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/IwanDeVoux.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/DeVoux.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/DeVouxEffect.cs",
+    "XSharp.Tests/X3IwanDeVouxReviewTests.cs",
+    "XSharp.Tests/X3DeVouxEffectTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/07.xlevel",
+    "docs/parity/native-code/x3/x3-frost-shield.md"
+  ],
+  "blocks": [
+    {
+      "at": "00DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Select live enemy slots before event dispatch.",
+      "notes": {
+        "00DCC2": "Start at $0D18. D is the current enemy record.",
+        "00DCC6": "Select byte A and indices before inspecting the slot.",
+        "00DCCA": "A zero status skips dispatch.",
+        "00DCCC": "The active call snapshots position and looks up the event ID.",
+        "00DCD2": "A nonzero global gate changes the continuation.",
+        "00DCD7": "Advance by $40 bytes per record.",
+        "00DCDD": "The exclusive bound $10D8 permits 15 ordinary records."
+      }
+    },
+    {
+      "at": "00DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch through the bank-zero enemy table.",
+      "notes": {
+        "00DD14": "Save the integer X word at +$22.",
+        "00DD18": "Save the integer Y word at +$24.",
+        "00DD1A": "Restore byte A before the ID calculation.",
+        "00DD1E": "Clear the current submission flag.",
+        "00DD20": "Read event $29.",
+        "00DD22": "Double the ID to byte offset $52.",
+        "00DD24": "Read $00:FA81 and jump within program bank $00."
+      }
+    },
+    {
+      "at": "00FBD4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Event $29 bridge.",
+      "notes": {
+        "00FBD4": "Both names reach the same long target. This bridge reads no stage selector."
+      }
+    },
+    {
+      "at": "07E9EF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the primary routine in bank $07.",
+      "notes": {
+        "07E9EF": "Index directly with the primary routine byte.",
+        "07E9F1": "The first three entries select initialization, active behavior and final removal."
+      }
+    },
+    {
+      "at": "07EA01",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Decode the placement after common initialization.",
+      "notes": {
+        "07EA01": "The common five-byte row starts at $06:E28E + 5 times ($29 - 1) = $06:E356. The last three bytes give contact 2, HP 10 and receiver 2. The initializer clears both velocity words and both acceleration bytes.",
+        "07EA0B": "Select the active routine.",
+        "07EA0D": "Default to hanging action zero.",
+        "07EA0F": "Invoke shared setup before saving the live attribute byte.",
+        "07EA15": "Keep a reusable attribute copy.",
+        "07EA19": "Bit 7 of the raw placement selects direct falling.",
+        "07EA1B": "Bit 7 clear requests four hanging pieces before shell allocation.",
+        "07EA1E": "Rejoin the common shell path."
+      }
+    },
+    {
+      "at": "07EA20",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Direct placement and the common shell reservation.",
+      "notes": {
+        "07EA20": "Bypass the ceiling calls and initialize action 4.",
+        "07EA25": "Seed the local byte with 4 on both paths.",
+        "07EA27": "Reserve a separate projectile $13 record. On success the parent and shell hold reciprocal word links at +$3E.",
+        "07EA2A": "Failure takes the silent removal path.",
+        "07EA2E": "Mark the shell active only after reservation succeeds.",
+        "07EA32": "Select the body pose.",
+        "07EA3B": "Save the word pointer $C2EB to the core collision record."
+      }
+    },
+    {
+      "at": "07EA40",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Failed shell acquisition.",
+      "notes": {
+        "07EA42": "Select removal.",
+        "07EA44": "Keep the secondary byte nonzero so the removal path skips the defeat effects."
+      }
+    },
+    {
+      "at": "07EA47",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Issue four independent ceiling-piece requests.",
+      "notes": {
+        "07EA49": "Begin with index 0. Neither a failure test nor a short circuit follows a call.",
+        "07EA4E": "Attempt index 1.",
+        "07EA53": "Attempt index 2.",
+        "07EA58": "Attempt index 3.",
+        "07EA5B": "Clear the falling probe flag while waiting."
+      }
+    },
+    {
+      "at": "07EA5E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a direct falling placement.",
+      "notes": {
+        "07EA60": "Start at action 4 without a shake.",
+        "07EA64": "Vertical acceleration is 32 subpixels per update squared.",
+        "07EA68": "Set the first-fall probe flag.",
+        "07EA6F": "Write signed $FC00 to the positive-up speed word. This is four pixels downward.",
+        "07EA73": "Clear both horizontal speed bytes."
+      }
+    },
+    {
+      "at": "07EA90",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch an action and gate core contact on the post-action shell flag.",
+      "notes": {
+        "07EA92": "OR the saved attributes back into the live byte.",
+        "07EA94": "Check retention before movement.",
+        "07EA98": "Out of range enters silent retirement.",
+        "07EA9E": "The spike action has its own submission gate.",
+        "07EAA0": "Other actions submit the position before motion.",
+        "07EAA6": "Index the seven-word action table by even byte offset.",
+        "07EAAB": "A nonzero shell flag skips both core contact calls.",
+        "07EAAD": "Test player contact first.",
+        "07EAB1": "Then test the active weapons.",
+        "07EAB5": "A zero result bypasses local feedback.",
+        "07EAB7": "A negative result selects the defeat route.",
+        "07EABB": "Clear bits 1 through 3 on a surviving core hit.",
+        "07EABF": "The still-hanging action skips pose advance.",
+        "07EAC1": "Advance after reading the resulting action."
+      }
+    },
+    {
+      "at": "07EAC6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Retire without the defeat branch.",
+      "notes": {
+        "07EAC8": "Select removal.",
+        "07EACA": "Leave action 4 to bypass defeat effects."
+      }
+    },
+    {
+      "at": "07EACD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Defer the defeat branch.",
+      "notes": {
+        "07EACF": "Select removal on the next dispatch.",
+        "07EAD1": "Zero action distinguishes a defeated core from a culled body."
+      }
+    },
+    {
+      "at": "07EAE2",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the two deferred outcomes.",
+      "notes": {
+        "07EAE4": "A nonzero secondary byte bypasses the four effect requests, explosion and drop.",
+        "07EAE8": "Build the effect request in scratch.",
+        "07EAF2": "First request.",
+        "07EAF8": "Second request.",
+        "07EAFE": "Third request.",
+        "07EB04": "Fourth request.",
+        "07EB08": "Perform the common explosion.",
+        "07EB0E": "Request the row-zero item roll.",
+        "07EB12": "Both paths release the actor."
+      }
+    },
+    {
+      "at": "07EB17",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Trigger only on horizontal separation below 128 pixels.",
+      "notes": {
+        "07EB17": "Synchronize the shell before testing the player.",
+        "07EB1A": "Return one only inside the integer threshold.",
+        "07EB1D": "Zero leaves the hanging action unchanged.",
+        "07EB21": "Seed 30. The trigger call does not consume a count.",
+        "07EB25": "Save just the low integer Y byte.",
+        "07EB29": "Select shaking at byte offset 2."
+      }
+    },
+    {
+      "at": "07ED38",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Form the magnitude of a wrapped word difference.",
+      "notes": {
+        "07ED3A": "Use integer actor X and ignore the fractional byte.",
+        "07ED3D": "Subtract integer player X with no initial borrow.",
+        "07ED40": "Nonnegative results already have the required magnitude.",
+        "07ED42": "Complement and increment the negative result as a word.",
+        "07ED46": "Compare to $0080 before restoring byte A.",
+        "07ED4B": "SEP preserved N from the comparison. An exact distance of 128 fails.",
+        "07ED4D": "Return one for magnitudes 0 through 127."
+      }
+    },
+    {
+      "at": "07ED50",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outside the trigger range.",
+      "notes": {
+        "07ED50": "Zero also sets Z for the caller."
+      }
+    },
+    {
+      "at": "07EB2C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "End shaking on call 30 without integrating on that call.",
+      "notes": {
+        "07EB2C": "The shell receives the old integer Y before either toggle or restoration.",
+        "07EB2F": "Consume one count without retesting player distance.",
+        "07EB31": "Positive remaining time enters the toggle path.",
+        "07EB35": "Restore the saved low integer byte. The fraction and high byte were never toggled.",
+        "07EB39": "Select the fall for the next dispatch.",
+        "07EB3D": "Set vertical acceleration to 64 subpixels per update squared.",
+        "07EB41": "Enable the first-fall probe flag.",
+        "07EB45": "Set the vertical sample offset to 19 pixels.",
+        "07EB47": "Clear the horizontal sample offset."
+      }
+    },
+    {
+      "at": "07EB4A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The 29 positive-count updates toggle one coordinate bit.",
+      "notes": {
+        "07EB4C": "XOR bit 1. An initially set bit makes the first movement upward.",
+        "07EB4E": "Write only the low integer byte."
+      }
+    },
+    {
+      "at": "07ED53",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Copy integer position to the attached shell.",
+      "notes": {
+        "07ED55": "Read the word projectile address at +$3E.",
+        "07ED59": "Leave the shell fraction at +$04 intact.",
+        "07ED5E": "Leave its Y fraction at +$07 intact.",
+        "07ED61": "Narrow A while keeping the word index.",
+        "07ED65": "Copy the saved attributes into the live shell byte.",
+        "07ED68": "Copy them into the shell backup as well.",
+        "07ED6B": "Restore both byte widths for the action code."
+      }
+    },
+    {
+      "at": "07EB51",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Handle loss of the shell before first-fall motion.",
+      "notes": {
+        "07EB53": "An attached shell permits integration.",
+        "07EB57": "Otherwise enter action $0C.",
+        "07EB5B": "Seed 48 calls.",
+        "07EB5D": "Clear the rebuild phase and return without a terrain probe."
+      }
+    },
+    {
+      "at": "07EB60",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Limit the old speed before adding acceleration, then test the corrected position.",
+      "notes": {
+        "07EB64": "Compare the positive-up speed to signed -1024 subpixels.",
+        "07EB67": "For the reachable fall speeds, equality bypasses the clamp. A direct placement therefore takes one step at 4.125 pixels. The delayed route takes a step at 4.25 pixels on motion call 17 if still clear.",
+        "07EB6C": "Clamp to four pixels downward only after an overshoot.",
+        "07EB70": "Zero the acceleration on that clamp path.",
+        "07EB72": "Converge at byte A regardless of the prior branch.",
+        "07EB74": "Update both signed speed words before moving.",
+        "07EB78": "Apply terrain correction before updating the shell.",
+        "07EB7C": "Copy the resulting integer position.",
+        "07EB83": "Without floor contact return immediately."
+      }
+    },
+    {
+      "at": "07EB87",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "On the first landing classify the support before choosing a new direction.",
+      "notes": {
+        "07EB87": "An impact request precedes classification on this first landing.",
+        "07EB8D": "Sample 19 pixels below the integer origin.",
+        "07EB8F": "Use zero X offset.",
+        "07EB91": "Read the map attribute.",
+        "07EB99": "Low seven bits equal to $3F select the spike timer without this ordinary reset.",
+        "07EB9B": "Request two impact pieces.",
+        "07EB9E": "Clear both vertical speed bytes.",
+        "07EBA2": "Clear both horizontal speed bytes.",
+        "07EBA6": "Cancel vertical acceleration.",
+        "07EBAA": "Select action 8. Direction choice waits until the next dispatch."
+      }
+    },
+    {
+      "at": "07EBAD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne return.",
+      "notes": {
+        "07EBAD": "Keep the first fall active."
+      }
+    },
+    {
+      "at": "07EBAE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "First spike contact.",
+      "notes": {
+        "07EBB0": "Select action $0A without issuing the ordinary impact pieces.",
+        "07EBB4": "Store 120 in the reused timer byte."
+      }
+    },
+    {
+      "at": "07EBB7",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "The rebound state independently checks the shell.",
+      "notes": {
+        "07EBB9": "A nonzero shell flag permits motion.",
+        "07EBBD": "Missing shell selects action $0C before any movement.",
+        "07EBC1": "Seed 48 as in first fall.",
+        "07EBC3": "Reset the local rebuild phase."
+      }
+    },
+    {
+      "at": "07EBC6",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Process rebound motion with floor priority over a wall.",
+      "notes": {
+        "07EBCD": "As on the first fall, equality with $FC00 bypasses the speed limit.",
+        "07EBD2": "Clamp to four pixels downward.",
+        "07EBD6": "Disable further acceleration only when clamped.",
+        "07EBDA": "Update position.",
+        "07EBDE": "Resolve terrain.",
+        "07EBE2": "Copy the corrected integer coordinates to the shell.",
+        "07EBE9": "A floor hit takes precedence over the following side test.",
+        "07EBED": "Either side bit flips the direction if there was no floor hit."
+      }
+    },
+    {
+      "at": "07EBF0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Classify the next floor before the ordinary rebound.",
+      "notes": {
+        "07EBF2": "Restore the 19-pixel probe offset.",
+        "07EBF6": "Read the support attribute.",
+        "07EBFE": "Spike contact now bypasses the ordinary impact request as well."
+      }
+    },
+    {
+      "at": "07EC02",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary rebound.",
+      "notes": {
+        "07EC06": "Create impact pieces.",
+        "07EC0E": "Set positive-up speed to $0380, or 3.5 pixels upward.",
+        "07EC14": "Set downward acceleration to 32 subpixels per update squared."
+      }
+    },
+    {
+      "at": "07EC17",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Side reflection without floor contact.",
+      "notes": {
+        "07EC1F": "Negate the entire horizontal speed word.",
+        "07EC25": "Toggle the facing bit.",
+        "07EC27": "Store the new live attributes.",
+        "07EC29": "Save the same value for later shell synchronization."
+      }
+    },
+    {
+      "at": "07EC2C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Later spike contact.",
+      "notes": {
+        "07EC2E": "Enter the spike action.",
+        "07EC32": "Store 120, as on a first spike hit."
+      }
+    },
+    {
+      "at": "07EC35",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Direction choice below 16.",
+      "notes": {
+        "07EC35": "Query the common direction code on the dispatch following the first landing.",
+        "07EC3B": "Codes at least $10 take the negative-X branch.",
+        "07EC3F": "Set bit 6 in both live and saved flags.",
+        "07EC45": "Prepare positive 128 subpixels per update.",
+        "07EC48": "Join the word store."
+      }
+    },
+    {
+      "at": "07EC4A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Direction choice at least 16 and common rebound entry.",
+      "notes": {
+        "07EC4C": "Clear bit 6 in the live and saved attributes.",
+        "07EC52": "Select -128 subpixels per update.",
+        "07EC55": "Both branches arrive with word A.",
+        "07EC5B": "Set 32 subpixels of vertical acceleration.",
+        "07EC5F": "Select action 6 without integrating on the decision call."
+      }
+    },
+    {
+      "at": "02D7C2",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Derive the sign convention for both body and ceiling-piece acceleration.",
+      "notes": {
+        "02D7C2": "Save the caller status for the shared movement tail.",
+        "02D7C8": "Mask the low acceleration byte.",
+        "02D7CE": "A clear sign bit skips the sign extension.",
+        "02D7D3": "Form vertical acceleration minus the old signed speed.",
+        "02D7D9": "Complement and increment yield old speed minus acceleration.",
+        "02D7DE": "Select the horizontal acceleration byte.",
+        "02D7E4": "Only negative bytes need the $FF00 extension.",
+        "02D7E9": "Subtract the old horizontal speed before negation.",
+        "02D7EF": "The new X speed is also old speed minus signed acceleration.",
+        "02D7F1": "The shared tail adds X speed and subtracts Y speed from the two fixed-point coordinates."
+      }
+    },
+    {
+      "at": "02D78F",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate fractional bytes and propagate carry or borrow through the high integer bytes.",
+      "notes": {
+        "02D793": "Add horizontal speed to the fraction and low integer byte.",
+        "02D79D": "For a negative speed generate the $FF high extension.",
+        "02D7A2": "Finish the 24-bit X update.",
+        "02D7A9": "Subtract the new vertical speed from the low 16 bits of Y.",
+        "02D7B4": "A negative vertical speed extends with $FF.",
+        "02D7BB": "Apply the high byte and the retained borrow.",
+        "02D7BE": "Commit the high integer Y byte.",
+        "02D7C0": "Restore the caller status. Both reviewed callers used byte A and indices."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return in the reviewed caller mode.",
+      "notes": {
+        "02D7C1": "Return to the terrain probe or the falling piece."
+      }
+    },
+    {
+      "at": "07EDBC",
+      "count": 52,
+      "m": 8,
+      "x": 8,
+      "role": "Construct a group-addressed ceiling piece from one of four calls.",
+      "notes": {
+        "07EDBE": "Ask for one $20-byte effect slot using a word index. Success returns a zero word load with byte A restored, leaving its hidden high byte zero.",
+        "07EDC2": "Failure skips every field and the owner publication, then narrows X and Y.",
+        "07EDC4": "Mark the small slot active.",
+        "07EDC9": "Select effect $15.",
+        "07EDCE": "Copy parent +$18.",
+        "07EDD3": "Copy parent +$16.",
+        "07EDD8": "Copy the saved attribute byte.",
+        "07EDDF": "Copy the low seven placement bits as the group.",
+        "07EDE2": "Start attached.",
+        "07EDE7": "Seed 30 for the later falling phase.",
+        "07EDEE": "Index the four one-byte selectors by caller Y = 0 through 3.",
+        "07EDF7": "Store signed horizontal acceleration 8, -8, 16 or -16.",
+        "07EE00": "Double the selector for the speed words.",
+        "07EE05": "Write the initial speed word. Effect initialization clears this exact field before free flight.",
+        "07EE09": "Double again to form a four-byte coordinate stride.",
+        "07EE11": "Add the signed X offset to the integer parent X.",
+        "07EE1A": "Add the signed Y offset to the integer parent Y.",
+        "07EE1F": "Keep the full placement byte for the group index. Bit 7 was already ruled out at $07:EA19.",
+        "07EE22": "Two bytes per owner address.",
+        "07EE24": "Transfer the body direct-page address, not the just-allocated slot.",
+        "07EE25": "Publish that word after each successful allocation. The three hanging groups in X3/07 address different words.",
+        "07EE2B": "Return with byte indices on success and failure."
+      }
+    },
+    {
+      "at": "00DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Run the ordinary 40-slot effect pass.",
+      "notes": {
+        "00DB09": "Start at $1818.",
+        "00DB0D": "Restore byte widths before inspecting an effect.",
+        "00DB11": "Skip an empty slot.",
+        "00DB17": "Double the effect ID for the word table.",
+        "00DB1B": "Effect $15 selects the word at $00:F551.",
+        "00DB21": "Advance by $20 per record.",
+        "00DB27": "Stop at the exclusive bound $1D18."
+      }
+    },
+    {
+      "at": "00F618",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the ceiling piece.",
+      "notes": {
+        "00F618": "Long call to the small effect controller."
+      }
+    },
+    {
+      "at": "02F65B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the piece by primary routine.",
+      "notes": {
+        "02F65D": "Offsets 0, 2 and 4 select initialization, update and release."
+      }
+    },
+    {
+      "at": "02F667",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize without retaining the speed word from the parent.",
+      "notes": {
+        "02F669": "Select update routine 2.",
+        "02F671": "Apply the parent-supplied selector.",
+        "02F677": "Clear the entire initial X speed word.",
+        "02F679": "Clear Y speed as well.",
+        "02F67F": "Set downward acceleration to 64. The separate signed X acceleration survives."
+      }
+    },
+    {
+      "at": "02F682",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the current owner before both attached and detached motion.",
+      "notes": {
+        "02F686": "Keep the piece group byte, then double it.",
+        "02F68B": "Read the owner word anew from bank $7F, even during free flight.",
+        "02F692": "Test the current occupant status without checking the event ID.",
+        "02F697": "An empty owner bypasses motion and schedules release.",
+        "02F69B": "Dispatch by the local piece action byte.",
+        "02F69E": "Check retention after the selected action.",
+        "02F6A2": "A failed retention test also schedules release."
+      }
+    },
+    {
+      "at": "02F6A5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Defer effect cleanup.",
+      "notes": {
+        "02F6A7": "Mark primary state 4 for the next dispatch."
+      }
+    },
+    {
+      "at": "02F6AE",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Respond to the current owner action while attached.",
+      "notes": {
+        "02F6AE": "Submit before changing the low integer Y byte.",
+        "02F6BB": "Resolve the same owner word a second time.",
+        "02F6C2": "Read body action +$02.",
+        "02F6C7": "Action 0 leaves the piece hanging.",
+        "02F6CB": "Action 2 toggles Y.",
+        "02F6CF": "Any other action switches to free flight without consuming a motion call yet."
+      }
+    },
+    {
+      "at": "02F6D2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Shake a ceiling piece.",
+      "notes": {
+        "02F6D4": "Toggle bit 1 of the low integer byte. There is no explicit final restore in this branch."
+      }
+    },
+    {
+      "at": "02F6D9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test the decremented free-flight count.",
+      "notes": {
+        "02F6D9": "Count down from 30 before movement.",
+        "02F6DB": "Positive remainders 29 through 1 take the movement path.",
+        "02F6DF": "Zero schedules release without a final movement."
+      }
+    },
+    {
+      "at": "02F6E2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate on all 29 positive counts.",
+      "notes": {
+        "02F6E6": "Odd counts skip submission but still integrate.",
+        "02F6E8": "Fourteen even positive counts reach this call if the piece survives.",
+        "02F6EC": "With uninterrupted motion from rest the sum of the first 29 speeds gives 108.75 pixels downward and signed horizontal displacements of -13.59375, 13.59375, -27.1875 and 27.1875 pixels."
+      }
+    },
+    {
+      "at": "02F6F1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Release the small slot.",
+      "notes": {
+        "02F6F1": "Run the common removal helper."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset. 0 initializes, 2 updates and 4 removes.",
+      "refs": [
+        "07E9EF",
+        "07EA0B",
+        "07EA42",
+        "07EAC8",
+        "07EACF"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset in the seven-word table. A secondary use during retirement distinguishes defeat from silent removal.",
+      "refs": [
+        "07EAA4",
+        "07EAE2",
+        "07EB29",
+        "07EB39",
+        "07EBAA",
+        "07EC5F"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit 7 bypasses all ceiling pieces. Hanging placements use the remaining seven bits as a shared owner index.",
+      "refs": [
+        "07EA17",
+        "07EDDB",
+        "07EE1D"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X word in pixels, used for player distance and copied into the shell.",
+      "refs": [
+        "07ED3A",
+        "07ED57",
+        "07EE0B"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. Shake writes only the low byte and retains the fraction at +$07.",
+      "refs": [
+        "07EB23",
+        "07EB35",
+        "07EB4E",
+        "07ED5C"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Saved attributes copied into both shell flag bytes. Bit 6 changes with horizontal facing.",
+      "refs": [
+        "07EA15",
+        "07ED63",
+        "07EC29",
+        "07EC41"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel per update. Reflections negate the whole word.",
+      "refs": [
+        "07EA73",
+        "07EA75",
+        "07EC1F",
+        "07EC55"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Positive-up signed speed in 1/256 pixel per update. $FC00 is downward 4 and $0380 is upward 3.5.",
+      "refs": [
+        "07EA6F",
+        "07EB62",
+        "07EB6C",
+        "07EC0E"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Acceleration subtracted from the positive-up Y speed. Values $20 and $40 differ between direct and delayed starts.",
+      "refs": [
+        "07EA64",
+        "07EB3D",
+        "07EB70",
+        "07EC14"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact flags. Bit 2 is the floor result. Bits 0 and 1 select side reflection only without floor contact.",
+      "refs": [
+        "07EB7F",
+        "07EBE5"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "First-fall probe flag cleared on hanging entry and set by both fall paths.",
+      "refs": [
+        "07EA5B",
+        "07EA68",
+        "07EB41"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Nonzero gates the core contact pass and admits ball movement in both falling states.",
+      "refs": [
+        "07EA2E",
+        "07EAA9",
+        "07EB51",
+        "07EBB7"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Reused countdown. 30 for shaking, 48 at shell loss and 120 on spike contact.",
+      "refs": [
+        "07EB21",
+        "07EB2F",
+        "07EB5B",
+        "07EBB4",
+        "07EBC1"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Before shaking, save only the low integer Y byte.",
+      "refs": [
+        "07EB25",
+        "07EB33"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Address of the shell record. This is distinct from the group-indexed ceiling owner word.",
+      "refs": [
+        "07ED55"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Integer player X used by the horizontal trigger.",
+      "refs": [
+        "07ED3D"
+      ]
+    },
+    {
+      "base": "Bank $7F",
+      "offset": "$CD90 + 2 * group",
+      "size": 2,
+      "meaning": "Word containing the parent direct-page address. No generation or identity tag is tested. Groups 5, 7 and 9 address $CD9A, $CD9E and $CDA2.",
+      "refs": [
+        "07EE25",
+        "02F68B",
+        "02F6BB"
+      ]
+    },
+    {
+      "base": "Enemy data bank $06",
+      "offset": "$C309 + 4 * i",
+      "size": 4,
+      "meaning": "Four signed word pairs for i = 0 through 3. Pixel offsets are (-7,8), (7,8), (-10,0) and (10,0).",
+      "refs": [
+        "07EE0E",
+        "07EE17"
+      ]
+    },
+    {
+      "base": "Enemy data bank $06",
+      "offset": "$C319 + i",
+      "size": 1,
+      "meaning": "Four one-byte selectors in call order.",
+      "refs": [
+        "07EDEE"
+      ]
+    },
+    {
+      "base": "Enemy data bank $06",
+      "offset": "$C31D + i",
+      "size": 1,
+      "meaning": "Signed acceleration sequence 8, -8, 16, -16. The integrator subtracts each value.",
+      "refs": [
+        "07EDF4"
+      ]
+    },
+    {
+      "base": "Enemy data bank $06",
+      "offset": "$C321 + 2 * i",
+      "size": 2,
+      "meaning": "Signed initial horizontal speed words -80, 80, -160 and 160. Initialization clears these before integration.",
+      "refs": [
+        "07EE02"
+      ]
+    },
+    {
+      "base": "Effect direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary offset for the attached or falling effect. Offset 4 releases the slot.",
+      "refs": [
+        "02F65B",
+        "02F669",
+        "02F6A7",
+        "02F6DF"
+      ]
+    },
+    {
+      "base": "Effect direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action 0 reads owner state. Action 2 is free flight and still checks owner existence.",
+      "refs": [
+        "02F699",
+        "02F6CF"
+      ]
+    },
+    {
+      "base": "Effect direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Flight counter, initialized to 30 by the parent and decremented before each motion test.",
+      "refs": [
+        "07EDE7",
+        "02F6D9",
+        "02F6E2"
+      ]
+    },
+    {
+      "base": "Effect direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parent placement group used to resolve the owner at every update.",
+      "refs": [
+        "07EDDF",
+        "02F684",
+        "02F6B4"
+      ]
+    },
+    {
+      "base": "Effect direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "The parent seeds the speed, then the effect clears it on entry.",
+      "refs": [
+        "07EE05",
+        "02F677"
+      ]
+    },
+    {
+      "base": "Effect direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration byte retained across the speed reset.",
+      "refs": [
+        "07EDF7",
+        "02D7DC"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00DCCD",
+      "width": 2,
+      "target": "00DD10",
+      "use": "00DCCC",
+      "meaning": "Local enemy dispatch subroutine.",
+      "bank": "00"
+    },
+    {
+      "at": "00FA81",
+      "width": 2,
+      "target": "00FBD4",
+      "use": "00DD24",
+      "meaning": "Word at $FA2F plus twice $29.",
+      "bank": "00"
+    },
+    {
+      "at": "00FBD5",
+      "width": 3,
+      "target": "07E9EF",
+      "use": "00FBD4",
+      "meaning": "Long call for both stage variants."
+    },
+    {
+      "at": "07E9F5",
+      "width": 2,
+      "target": "07EA01",
+      "use": "07E9F1",
+      "meaning": "Initialization at offset 0.",
+      "bank": "07"
+    },
+    {
+      "at": "07E9F7",
+      "width": 2,
+      "target": "07EA90",
+      "use": "07E9F1",
+      "meaning": "Active routine at offset 2.",
+      "bank": "07"
+    },
+    {
+      "at": "07E9F9",
+      "width": 2,
+      "target": "07EAE2",
+      "use": "07E9F1",
+      "meaning": "Removal at offset 4.",
+      "bank": "07"
+    },
+    {
+      "at": "07EA02",
+      "width": 3,
+      "target": "02E15C",
+      "use": "07EA01",
+      "meaning": "Common five-byte record initializer."
+    },
+    {
+      "at": "07EA1C",
+      "width": 2,
+      "target": "07EA47",
+      "use": "07EA1B",
+      "meaning": "Hanging placement branch.",
+      "bank": "07"
+    },
+    {
+      "at": "07EA21",
+      "width": 2,
+      "target": "07EA5E",
+      "use": "07EA20",
+      "meaning": "Direct falling branch.",
+      "bank": "07"
+    },
+    {
+      "at": "07EA28",
+      "width": 2,
+      "target": "07ECFE",
+      "use": "07EA27",
+      "meaning": "Reserve the separate projectile shell.",
+      "bank": "07"
+    },
+    {
+      "at": "07EA4A",
+      "width": 2,
+      "target": "07EDBC",
+      "use": "07EA49",
+      "meaning": "First of the four fixed piece indices.",
+      "bank": "07"
+    },
+    {
+      "at": "07EAD4",
+      "width": 2,
+      "target": "07EB17",
+      "use": "07EAA6",
+      "meaning": "Action 0 waits for the player.",
+      "bank": "07"
+    },
+    {
+      "at": "07EAD6",
+      "width": 2,
+      "target": "07EB2C",
+      "use": "07EAA6",
+      "meaning": "Action 2 counts down the shake.",
+      "bank": "07"
+    },
+    {
+      "at": "07EAD8",
+      "width": 2,
+      "target": "07EB51",
+      "use": "07EAA6",
+      "meaning": "Action 4 starts the first fall.",
+      "bank": "07"
+    },
+    {
+      "at": "07EADA",
+      "width": 2,
+      "target": "07EBB7",
+      "use": "07EAA6",
+      "meaning": "Action 6 performs subsequent flight.",
+      "bank": "07"
+    },
+    {
+      "at": "07EADC",
+      "width": 2,
+      "target": "07EC35",
+      "use": "07EAA6",
+      "meaning": "Action 8 chooses direction.",
+      "bank": "07"
+    },
+    {
+      "at": "07EADE",
+      "width": 2,
+      "target": "07EC62",
+      "use": "07EAA6",
+      "meaning": "Action $0A handles the spike timer.",
+      "bank": "07"
+    },
+    {
+      "at": "07EAE0",
+      "width": 2,
+      "target": "07ECAB",
+      "use": "07EAA6",
+      "meaning": "Action $0C processes reconstruction.",
+      "bank": "07"
+    },
+    {
+      "at": "07EB1B",
+      "width": 2,
+      "target": "07ED38",
+      "use": "07EB1A",
+      "meaning": "Horizontal proximity test.",
+      "bank": "07"
+    },
+    {
+      "at": "07EB2D",
+      "width": 2,
+      "target": "07ED53",
+      "use": "07EB2C",
+      "meaning": "Synchronize the shell before the shake.",
+      "bank": "07"
+    },
+    {
+      "at": "07EB75",
+      "width": 3,
+      "target": "02D7C2",
+      "use": "07EB74",
+      "meaning": "Signed acceleration and movement."
+    },
+    {
+      "at": "07EB79",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "07EB78",
+      "meaning": "Terrain correction after movement."
+    },
+    {
+      "at": "07EB7D",
+      "width": 2,
+      "target": "07ED53",
+      "use": "07EB7C",
+      "meaning": "Synchronize the shell after correction.",
+      "bank": "07"
+    },
+    {
+      "at": "07EDBF",
+      "width": 3,
+      "target": "02D859",
+      "use": "07EDBE",
+      "meaning": "Reserve a small effect record."
+    },
+    {
+      "at": "00F551",
+      "width": 2,
+      "target": "00F618",
+      "use": "00DB1B",
+      "meaning": "Word at $F527 plus twice effect ID $15.",
+      "bank": "00"
+    },
+    {
+      "at": "00F619",
+      "width": 3,
+      "target": "02F65B",
+      "use": "00F618",
+      "meaning": "Ceiling effect long call."
+    },
+    {
+      "at": "02F661",
+      "width": 2,
+      "target": "02F667",
+      "use": "02F65D",
+      "meaning": "Piece initialization.",
+      "bank": "02"
+    },
+    {
+      "at": "02F663",
+      "width": 2,
+      "target": "02F682",
+      "use": "02F65D",
+      "meaning": "Owner check and update.",
+      "bank": "02"
+    },
+    {
+      "at": "02F665",
+      "width": 2,
+      "target": "02F6F1",
+      "use": "02F65D",
+      "meaning": "Final release.",
+      "bank": "02"
+    },
+    {
+      "at": "02F6AA",
+      "width": 2,
+      "target": "02F6AE",
+      "use": "02F69B",
+      "meaning": "Hanging piece response.",
+      "bank": "02"
+    },
+    {
+      "at": "02F6AC",
+      "width": 2,
+      "target": "02F6D9",
+      "use": "02F69B",
+      "meaning": "Free flight.",
+      "bank": "02"
+    },
+    {
+      "at": "02F6ED",
+      "width": 3,
+      "target": "02D7C2",
+      "use": "02F6EC",
+      "meaning": "Same positive-up integrator used by the body."
+    }
+  ],
+  "gaps": [
+    "Static evidence and the packaged events/native.json records establish candidate placements. They do not establish simultaneous activation, live slot reuse, original animation timing or scene parity. Only the X3/07 Iwan records are analyzed as placements here.",
+    "DeVouxEffect.Hang retains an actor reference and stops after the first failed allocation. The ROM makes four independent calls, writes the group word only after success, and later looks up that word again. No duplicate group occurs among the three hanging records in X3/07. Reusing one group before old pieces expire could change which actor they follow.",
+    "The ROM restores only the low integer Y byte after shaking. DeVoux restores the saved full Y coordinate. With no other coordinate writes those operations agree. The ROM distance calculation uses a wrapped 16-bit difference while the managed test uses an absolute difference of floored integers.",
+    "On first spike contact this branch writes the action and timer without an explicit velocity clear. DeVoux.AdvanceBall clears velocity. Prior collision helpers may already change it. No effective motion discrepancy is established.",
+    "The table reads at $C309 and $E28E assume the existing enemy data bank $06 or its mirror. The full scheduler, shell receiver, regeneration and later spike release are separate from the position and effect paths reviewed here."
+  ]
+}

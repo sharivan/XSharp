@@ -1,0 +1,1037 @@
+{
+  "id": "x3-actor-head-gunner-customer",
+  "game": "X3",
+  "title": "Head Gunner Custom mortar timing, aim and slot reuse",
+  "summary": "X3 USA B226F7EC59283B05C1E276E2F433893F45027CAC. XSharp maps event $18 with subtype bit 7 to HeadGunnerCustomer. Checking all fifteen native event streams against the local packages located nine such placements, all subtype $80 in stage $0A. The body sets its reinforced latch independently of Blast Hornet. An ordinary gun can share the same firing path. The mortar state still services the second horizontal release marker while its timer runs. A negative marker cannot accidentally reissue that shot after the idle selector call because the selector helper returns byte A=$80. Each mortar attempt consumes a round and independently requests a stationary effect even if no projectile is available. Native ballistic slots clear +$38 and set +$0B to one. Under uninterrupted flight the first movement rises 1190 subpixels, the peak after fourteen moves is 8470 subpixels above launch, and the trajectory crosses back below its original height on move 28. These are arithmetic predictions from the integrator, not observed gameplay. Body and shot dispatches use byte A and indexes as shown by their immediate operands and byte slot fields. REP widens the allocator index and launch arithmetic locally. The table accesses use the normal X3 data bank $06 and the dispatch veneers use the bank-$80 alias.",
+  "sources": [
+    "docs/enemies/native/review/X3-HeadGunnerCustomer.md",
+    "docs/enemies/native/review/X3-HeadGunner.md",
+    "docs/parity/native-code/x3/x3-proximity.md",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HeadGunnerCustomer.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HeadGunner.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HeadGunnerShot.cs",
+    "XSharp.Tests/X3HeadGunnerCustomerReviewTests.cs",
+    "XSharp.Tests/X3HeadGunnerReviewTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/10.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "00DD80",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Select the stage event stream.",
+      "notes": {
+        "00DD83": "Load DB=$3C.",
+        "00DD87": "Double the stage byte to get the directory displacement.",
+        "00DD89": "Widen A for the word read.",
+        "00DD8B": "Row $0A starts at $3C:F1F3."
+      }
+    },
+    {
+      "at": "80DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the body by event ID.",
+      "notes": {
+        "80DD20": "Read $18 from the slot.",
+        "80DD22": "Double to byte index $30.",
+        "80DD24": "Read the program-bank word at $80:FA5F."
+      }
+    },
+    {
+      "at": "80FB7F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the common gunner.",
+      "notes": {
+        "80FB7F": "Both placements share this long call."
+      }
+    },
+    {
+      "at": "07C43F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the body lifecycle.",
+      "notes": {
+        "07C43F": "Use the even routine byte directly.",
+        "07C441": "Bank-$07 word entries include setup and active processing."
+      }
+    },
+    {
+      "at": "07C451",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Separate facing control from the customer bit.",
+      "notes": {
+        "07C451": "Load the common definition.",
+        "07C45D": "Only the low seven bits participate in facing selection.",
+        "07C45F": "All nine observed customer parameters take the zero path.",
+        "07C463": "One forces bit 6 set.",
+        "07C467": "Other nonzero values clear bit 6.",
+        "07C469": "Continue with the resolved flags."
+      }
+    },
+    {
+      "at": "07C46B",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Select the reinforced branch without consulting progress for a customer.",
+      "notes": {
+        "07C46D": "Force right for the low value one.",
+        "07C471": "Save the initial flags.",
+        "07C473": "Reset the reinforced latch.",
+        "07C477": "A negative subtype bypasses the progress test.",
+        "07C47E": "Only an ordinary placement with progress bit 6 set skips reinforcement.",
+        "07C485": "Increase the base twelve HP by six.",
+        "07C48C": "Increase base contact four by two.",
+        "07C48E": "Use a word index for the setup call.",
+        "07C49B": "Request the reinforced setup.",
+        "07C49F": "Restore byte indexes.",
+        "07C4A3": "Store the latch used by the subsequent volley choice."
+      }
+    },
+    {
+      "at": "07C4A5",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Finish facing and prepare the attack counters.",
+      "notes": {
+        "07C4A9": "A forced direction skips the player comparison.",
+        "07C4AB": "The observed $80 placements take the initial facing helper.",
+        "07C4B1": "Select the active routine.",
+        "07C4B3": "Start with the horizontal action.",
+        "07C4BA": "Subtract eight pixels from integer Y.",
+        "07C4C1": "Clear the second velocity word.",
+        "07C4C3": "Restore byte A.",
+        "07C4CB": "Initialize the alternating muzzle selector to one."
+      }
+    },
+    {
+      "at": "02E13F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Set initial facing from player minus body X.",
+      "notes": {
+        "02E140": "Compare full integer coordinates.",
+        "02E146": "Subtract body X from player X.",
+        "02E14A": "A nonnegative result, including equality, selects right.",
+        "02E14E": "A negative result clears the facing bit.",
+        "02E150": "Join the status restore."
+      }
+    },
+    {
+      "at": "02E152",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Store right facing and restore status.",
+      "notes": {
+        "02E154": "Set bit 6.",
+        "02E156": "Restore entry widths."
+      }
+    },
+    {
+      "at": "02E157",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from facing selection.",
+      "notes": {
+        "02E157": "This caller entered with byte registers."
+      }
+    },
+    {
+      "at": "07C4CD",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the attack delay and remaining rounds.",
+      "notes": {
+        "07C4CF": "First interval is 48 eligible decrements.",
+        "07C4D3": "Allow three attempts.",
+        "07C4D7": "Select one on the initial path."
+      }
+    },
+    {
+      "at": "07C4DB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish initialization.",
+      "notes": {
+        "07C4DB": "Apply the selected body animation.",
+        "07C4DF": "Return the current HP byte."
+      }
+    },
+    {
+      "at": "07C4FA",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Gate action dispatch by camera retention.",
+      "notes": {
+        "07C4FC": "Merge the saved flags.",
+        "07C502": "Check the extended camera rectangle.",
+        "07C506": "Skip attack processing when outside.",
+        "07C50A": "The action byte indexes two same-bank words."
+      }
+    },
+    {
+      "at": "07C59E",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule the first reinforced attack.",
+      "notes": {
+        "07C59E": "Check which side holds the player.",
+        "07C5A1": "An ineligible side skips the decrement.",
+        "07C5A5": "A nonzero remainder stays on the marker path.",
+        "07C5A7": "Clear the one-shot latch.",
+        "07C5AB": "Zero selects the second attack.",
+        "07C5AD": "Arm the second choice for the next expiration.",
+        "07C5B8": "An ordinary unreinforced shot retains the earlier delay.",
+        "07C5BC": "A customer reloads 64.",
+        "07C5C1": "Transfer the pending selector through the accumulator high byte."
+      }
+    },
+    {
+      "at": "07C5C3",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Enter mortar action before the second horizontal release.",
+      "notes": {
+        "07C5C5": "Restart the alternating selector.",
+        "07C5D0": "Only the reinforced path changes action.",
+        "07C5D4": "Reload 144 eligible updates.",
+        "07C5D8": "Write action two immediately.",
+        "07C5DD": "Recover selector five for this reinforced transition.",
+        "07C5DE": "Begin the second horizontal animation."
+      }
+    },
+    {
+      "at": "07C606",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Count the independent mortar attempts.",
+      "notes": {
+        "07C606": "Check the current player side again.",
+        "07C609": "Ineligible updates still service the marker.",
+        "07C60D": "Nonzero countdown also runs marker handling.",
+        "07C60F": "Predecrement three to two, one and zero for the three launches.",
+        "07C611": "The fourth expiration wraps zero to $FF and enters recovery.",
+        "07C615": "Select six before asking for either slot.",
+        "07C61B": "Reload 48 regardless of later allocation results.",
+        "07C61D": "Attempt the projectile first.",
+        "07C620": "Always attempt the independent effect after returning."
+      }
+    },
+    {
+      "at": "07C624",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Recover on the fourth expiration.",
+      "notes": {
+        "07C624": "Restore the horizontal action.",
+        "07C626": "Reset the release latch.",
+        "07C62A": "Restore three rounds.",
+        "07C62E": "Wait 64 eligible ticks without requesting either slot."
+      }
+    },
+    {
+      "at": "07C631",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Allow the second horizontal release during mortar countdown.",
+      "notes": {
+        "07C633": "Nonnegative markers go straight to the equality test.",
+        "07C637": "Negative markers reset to selector one. The helper returns low A=$80, so the following comparison fails.",
+        "07C63D": "Only exact marker one can fire horizontally.",
+        "07C641": "An already latched marker cannot fire again.",
+        "07C645": "Set the latch before allocation.",
+        "07C647": "Use the horizontal routine, not the mortar allocator."
+      }
+    },
+    {
+      "at": "04B99C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Verify the selector return value used by the marker test.",
+      "notes": {
+        "04B99E": "Initialize the sequence duration.",
+        "04B9A4": "Install the first marker byte.",
+        "04B9AB": "Load the change bit $80 into A.",
+        "04B9AD": "TSB changes the target but leaves A alone.",
+        "04B9B0": "Restore flags, not the accumulator value."
+      }
+    },
+    {
+      "at": "04B9B1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the selector helper result.",
+      "notes": {
+        "04B9B1": "The caller from $07:C637 resumes with byte A=$80."
+      }
+    },
+    {
+      "at": "07C717",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Compute eligibility from the sign of body minus player X.",
+      "notes": {
+        "07C71C": "Use a 16-bit subtraction.",
+        "07C71F": "Shift sign bit 15 to bit 14.",
+        "07C722": "Exchange accumulator bytes to move the old sign to bit 6.",
+        "07C723": "XOR with facing.",
+        "07C725": "A zero result accepts right-facing with a negative difference or left-facing with a nonnegative one. The initial equality-facing case therefore pauses."
+      }
+    },
+    {
+      "at": "07C6A5",
+      "count": 42,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate and aim from integer muzzle coordinates.",
+      "notes": {
+        "07C6A5": "Widen the slot index registers.",
+        "07C6A7": "Request the first available projectile.",
+        "07C6AB": "Failure bypasses all slot writes and the success request.",
+        "07C6AD": "Activate the zero-status slot.",
+        "07C6B2": "Set ID $0B.",
+        "07C6B7": "Copy the owner resource byte.",
+        "07C6BC": "Copy the owner assembly selector.",
+        "07C6C1": "Copy the facing flags.",
+        "07C6C4": "Clear the projectile reinforcement byte even on a reinforced body.",
+        "07C6C9": "Set ballistic parameter one.",
+        "07C6D1": "Test facing before widening A.",
+        "07C6D5": "Clear selects row zero.",
+        "07C6D7": "Right selects the second four-byte row.",
+        "07C6DD": "Both rows displace Y by -20.",
+        "07C6E0": "Copy integer muzzle Y without touching its fraction.",
+        "07C6E4": "Subtract the current player integer Y.",
+        "07C6E7": "Use the future X velocity word as a temporary signed height difference.",
+        "07C6ED": "Add -4 or +4 from the selected row.",
+        "07C6F0": "Copy integer X without touching the fraction.",
+        "07C6F4": "Subtract the current player X.",
+        "07C6F7": "Complement the difference. This is player X minus muzzle X minus one.",
+        "07C6FC": "The third shift completes multiplication by eight modulo 65536.",
+        "07C6FD": "Choose the correction by the shifted sign before adding height.",
+        "07C700": "Nonnegative values add the temporary height.",
+        "07C703": "Join the signed store."
+      }
+    },
+    {
+      "at": "07C705",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Finish the negative branch and report a successful allocation.",
+      "notes": {
+        "07C706": "Negative shifted values subtract height, including a target exactly at muzzle X.",
+        "07C709": "Store the corrected signed word in subpixels per update.",
+        "07C70C": "Restore byte widths.",
+        "07C710": "This CPU request is skipped on failure."
+      }
+    },
+    {
+      "at": "07C714",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Converge on the byte-width return.",
+      "notes": {
+        "07C714": "Failure arrives with a word index. The successful path has already restored byte widths."
+      }
+    },
+    {
+      "at": "07C728",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a separate effect independent of the projectile.",
+      "notes": {
+        "07C728": "Save caller flags.",
+        "07C72B": "Search the effect pool separately.",
+        "07C72F": "Failure skips to the status restore.",
+        "07C731": "Activate the effect.",
+        "07C736": "Set effect ID $10.",
+        "07C73B": "Select routine one.",
+        "07C741": "Clear both local state bytes.",
+        "07C749": "Use fixed flags rather than the owner facing.",
+        "07C74E": "Select the effect assembly.",
+        "07C756": "Copy integer coordinates with word A.",
+        "07C75A": "Use body X, not the offset mortar X.",
+        "07C760": "Use body Y minus seventeen, three pixels below the muzzle.",
+        "07C766": "The immediate $0050 never reaches a velocity store.",
+        "07C76A": "TXA overwrites that immediate with the effect address.",
+        "07C76B": "Switch D to the new slot.",
+        "07C770": "Select its initial sequence.",
+        "07C774": "Restore the owner direct page.",
+        "07C775": "Restore saved flags on success or failure."
+      }
+    },
+    {
+      "at": "07C776",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the mortar caller.",
+      "notes": {
+        "07C776": "Both paths return to the body with restored byte widths."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find a free effect slot.",
+      "notes": {
+        "02D85B": "Begin at $1818.",
+        "02D85E": "Test the first word of each slot.",
+        "02D861": "A zero word jumps to the success return.",
+        "02D865": "Advance by 32 bytes.",
+        "02D869": "Stop before $1D18. Forty entries fit.",
+        "02D870": "Exhaustion returns A=1 with Z clear."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free effect address.",
+      "notes": {
+        "02D8C1": "Set byte A and Z while keeping the address in word X."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find a free enemy projectile slot.",
+      "notes": {
+        "02D8E0": "Begin at $1318.",
+        "02D8E3": "Inspect both status and routine bytes.",
+        "02D8E6": "A zero word is available.",
+        "02D8EA": "Step by 64 bytes.",
+        "02D8EE": "Stop before $1518, giving eight entries.",
+        "02D8F5": "Exhaustion returns one with Z clear."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free projectile address.",
+      "notes": {
+        "02D8FC": "Install provisional receiver three.",
+        "02D8FF": "Force Z set even though A still contains three. The caller branches on Z, not A."
+      }
+    },
+    {
+      "at": "80DCB9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch projectile ID $0B.",
+      "notes": {
+        "80DCBB": "Double the ID into byte displacement $16.",
+        "80DCBD": "Read the program-bank word at $80:F8EE."
+      }
+    },
+    {
+      "at": "80F970",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the common projectile controller.",
+      "notes": {
+        "80F970": "Long call to bank four."
+      }
+    },
+    {
+      "at": "04F62B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the projectile lifecycle routine.",
+      "notes": {
+        "04F62D": "Use the even routine byte as the word-table offset."
+      }
+    },
+    {
+      "at": "04F63D",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the projectile before the mode split.",
+      "notes": {
+        "04F645": "Set contact damage one.",
+        "04F649": "Set HP one.",
+        "04F64F": "Replace provisional receiver three with two.",
+        "04F659": "Select motion on the next dispatch.",
+        "04F65F": "Initialize the horizontal steering counter.",
+        "04F663": "Initialize the horizontal trail counter.",
+        "04F665": "Clear the X acceleration byte.",
+        "04F669": "Set lifetime to 48.",
+        "04F66D": "A nonzero parameter enters the ballistic branch without changing launch X velocity."
+      }
+    },
+    {
+      "at": "04F6A0",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve launch X speed while assigning ballistic Y.",
+      "notes": {
+        "04F6A2": "Set gravity to 90 subpixels per update squared.",
+        "04F6A9": "Positive-up vertical velocity starts at 1280 subpixels per update.",
+        "04F6AE": "Install the mortar collision descriptor.",
+        "04F6B4": "Record local state two.",
+        "04F6B8": "Select eight and return without integration."
+      }
+    },
+    {
+      "at": "04F6D5",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Move and reject unsubmitted or obstructed shots.",
+      "notes": {
+        "04F6D5": "Apply acceleration before motion.",
+        "04F6D9": "Update submission after motion.",
+        "04F6DF": "Zero submission requests silent removal.",
+        "04F6E1": "Evaluate terrain before the flight-mode branch.",
+        "04F6E7": "Only the three low contact bits matter.",
+        "04F6E9": "Any selected contact requests normal retirement.",
+        "04F6ED": "A mortar jumps over both steering and the flying trail."
+      }
+    },
+    {
+      "at": "04F739",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Check interactions before decrementing life.",
+      "notes": {
+        "04F73D": "A negative result retires immediately.",
+        "04F743": "A nonzero second result also retires.",
+        "04F745": "Advance the selector on a surviving update.",
+        "04F749": "Decrement the remaining life only after those checks.",
+        "04F74B": "Zero requests retirement."
+      }
+    },
+    {
+      "at": "04F74E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request silent retirement.",
+      "notes": {
+        "04F750": "Set the silent flag.",
+        "04F752": "Skip clearing that flag."
+      }
+    },
+    {
+      "at": "04F754",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule the next removal dispatch.",
+      "notes": {
+        "04F754": "Clear the silent flag on normal retirement.",
+        "04F758": "Select routine four without immediately freeing the slot."
+      }
+    },
+    {
+      "at": "04F75B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Free the projectile on the retirement dispatch.",
+      "notes": {
+        "04F75D": "A nonzero flag skips the effect.",
+        "04F75F": "Request the normal impact effect.",
+        "04F763": "Free the slot in either case."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reset a slot without clearing its coordinate fractions.",
+      "notes": {
+        "02D935": "Clear active and routine bytes.",
+        "02D937": "Clear local state.",
+        "02D939": "Clear the submission pair.",
+        "02D93B": "Clear the additional status pair. Neither +$04 nor +$07 is written."
+      }
+    },
+    {
+      "at": "02D6F8",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract each unsigned acceleration byte from its velocity.",
+      "notes": {
+        "02D6F8": "Save status once for the joint return.",
+        "02D6FE": "Keep only the gravity byte.",
+        "02D701": "Compute gravity minus the positive-up speed.",
+        "02D706": "Complement and increment to reverse the subtraction.",
+        "02D707": "Store old speed minus 90.",
+        "02D70C": "Mask the X acceleration to one byte.",
+        "02D715": "X speed stays constant because the initializer cleared that byte.",
+        "02D717": "Enter the position update after its usual PHP."
+      }
+    },
+    {
+      "at": "02D78F",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Add X speed and subtract positive-up Y speed.",
+      "notes": {
+        "02D78F": "Clear carry and force word A.",
+        "02D793": "Add the signed speed to the X fraction and low integer byte.",
+        "02D79D": "Sign extend the high coordinate contribution.",
+        "02D7A0": "Include the carry from the low pair.",
+        "02D7A9": "Subtract the new vertical velocity from the Y fraction and low integer byte.",
+        "02D7B4": "Select the sign extension for Y.",
+        "02D7BB": "Include the borrow in the high byte.",
+        "02D7C0": "Restore the flags pushed by the acceleration entry."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from integration.",
+      "notes": {
+        "02D7C1": "The projectile caller resumes with byte registers."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Stage $0A stream in bank $3C",
+      "offset": "+$F212",
+      "size": 7,
+      "meaning": "First customer record at index four, column 23. Type three, ID $18, subtype $80 at (744,2224). The remaining eight are at $F247, $F24E, $F256, $F26D, $F284, $F29C, $F2B4 and $F2E3. Column headers separate groups of seven-byte records.",
+      "refs": [
+        "00DD8B",
+        "80DD20",
+        "07C475"
+      ]
+    },
+    {
+      "base": "Head Gunner direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype. Bit 7 forces reinforcement. Low seven bits zero select initial player facing, one forces right and other nonzero values force left.",
+      "refs": [
+        "07C45B",
+        "07C45D",
+        "07C475",
+        "07C477",
+        "07C4A5"
+      ]
+    },
+    {
+      "base": "Head Gunner direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 indicates right. The timer tests the sign of body X minus player X against this bit.",
+      "refs": [
+        "02E14E",
+        "02E154",
+        "07C723",
+        "07C725"
+      ]
+    },
+    {
+      "base": "Head Gunner direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action table byte offset. Zero selects the horizontal pair and two the mortar cycle.",
+      "refs": [
+        "07C508",
+        "07C5D8",
+        "07C624"
+      ]
+    },
+    {
+      "base": "Head Gunner direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Countdown of eligible updates. From the initialized state the expirations at 48 and 112 select horizontal attacks. Mortar attempts occur at 256, 304 and 352. Recovery at 400 reloads 64.",
+      "refs": [
+        "07C4CF",
+        "07C5BC",
+        "07C5D4",
+        "07C60B",
+        "07C61B",
+        "07C62E"
+      ]
+    },
+    {
+      "base": "Head Gunner direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Predecremented round count. Three successful countdowns lead to allocation attempts even if no slot is available. The fourth decrement wraps and takes recovery.",
+      "refs": [
+        "07C4D3",
+        "07C60F",
+        "07C611",
+        "07C62A"
+      ]
+    },
+    {
+      "base": "Head Gunner direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Reinforcement latch. Custom always sets it. An ordinary placement can also acquire it before Blast Hornet.",
+      "refs": [
+        "07C473",
+        "07C47E",
+        "07C4A3",
+        "07C5CE"
+      ]
+    },
+    {
+      "base": "Head Gunner direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "One-shot horizontal release latch shared across the transition to the mortar action.",
+      "refs": [
+        "07C5A7",
+        "07C626",
+        "07C63F",
+        "07C645"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "+$C0C3",
+      "size": 8,
+      "meaning": "Two signed little-endian (X,Y) pixel pairs at stride four. Index zero is (-4,-20), index four is (+4,-20).",
+      "refs": [
+        "07C6D7",
+        "07C6DD",
+        "07C6ED"
+      ]
+    },
+    {
+      "base": "Mortar projectile direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X fraction and integer word. Only the integer pair is assigned at launch. Release leaves the fractional byte available to the next allocation.",
+      "refs": [
+        "07C6F0",
+        "02D791",
+        "02D795",
+        "02D7A2"
+      ]
+    },
+    {
+      "base": "Mortar projectile direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y fraction followed by the integer word. Fractional slot residue is integrated but excluded from the height calculation.",
+      "refs": [
+        "07C6E0",
+        "07C6E4",
+        "02D7A7",
+        "02D7AB",
+        "02D7BE"
+      ]
+    },
+    {
+      "base": "Mortar projectile direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Ballistic parameter one bypasses horizontal speed assignment and the steering and trail segment.",
+      "refs": [
+        "07C6C9",
+        "04F66B",
+        "04F6ED"
+      ]
+    },
+    {
+      "base": "Mortar projectile direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Always cleared on mortar launch regardless of the owner latch. No owner pointer is stored by this launch routine.",
+      "refs": [
+        "07C6C4"
+      ]
+    },
+    {
+      "base": "Mortar projectile direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity. Temporarily holds H = muzzle Y minus player Y. Let V be signed16 of eight times (player X minus muzzle X minus one). Store signed16 of V minus H for V negative or V plus H otherwise. V repeats every 8192 pixels.",
+      "refs": [
+        "07C6E7",
+        "07C6F7",
+        "07C6FC",
+        "07C6FD",
+        "07C700",
+        "07C706",
+        "07C709"
+      ]
+    },
+    {
+      "base": "Mortar projectile direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Positive-up velocity in 1/256 pixel units. After n uninterrupted moves it is 1280 minus 90n. Screen Y displacement is n times (45n minus 1235) subpixels.",
+      "refs": [
+        "04F6A9",
+        "02D707",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Mortar projectile direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Two unsigned acceleration bytes in order Y and X. Values are 90 and zero for the mortar.",
+      "refs": [
+        "04F6A2",
+        "04F665",
+        "02D6FC",
+        "02D70A"
+      ]
+    },
+    {
+      "base": "Mortar projectile direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Lifetime counter in surviving movement updates, initially 48. Retirement is separate.",
+      "refs": [
+        "04F669",
+        "04F749",
+        "04F74B"
+      ]
+    },
+    {
+      "base": "Body effect slot indexed by X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Body integer X copied without the four-pixel mortar displacement.",
+      "refs": [
+        "07C758",
+        "07C75A"
+      ]
+    },
+    {
+      "base": "Body effect slot indexed by X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Body integer Y minus seventeen. The immediate $0050 after this write is overwritten before any velocity store.",
+      "refs": [
+        "07C760",
+        "07C763",
+        "07C766",
+        "07C76A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3CCE5F",
+      "bank": "3C",
+      "target": "3CF1F3",
+      "use": "00DD8B",
+      "meaning": "Stage $0A at byte displacement $14 from $3C:CE4B. The 129 records include nine custom placements.",
+      "width": 2
+    },
+    {
+      "at": "80FA5F",
+      "bank": "80",
+      "target": "80FB7F",
+      "use": "80DD24",
+      "meaning": "Event $18 selects the common gunner veneer.",
+      "width": 2
+    },
+    {
+      "at": "80FB80",
+      "bank": "07",
+      "target": "07C43F",
+      "use": "80FB7F",
+      "meaning": "Body controller shared by customer and ordinary placements.",
+      "width": 3
+    },
+    {
+      "at": "07C445",
+      "bank": "07",
+      "target": "07C451",
+      "use": "07C441",
+      "meaning": "Routine zero initializes the gunner.",
+      "width": 2
+    },
+    {
+      "at": "07C447",
+      "bank": "07",
+      "target": "07C4FA",
+      "use": "07C441",
+      "meaning": "Routine two checks activity before the firing decision.",
+      "width": 2
+    },
+    {
+      "at": "07C4AC",
+      "bank": "02",
+      "target": "02E13F",
+      "use": "07C4AB",
+      "meaning": "Initial facing on the observed customer subtype.",
+      "width": 3
+    },
+    {
+      "at": "07C552",
+      "bank": "07",
+      "target": "07C59E",
+      "use": "07C50A",
+      "meaning": "Offset zero drives the horizontal pair preceding the mortar cycle.",
+      "width": 2
+    },
+    {
+      "at": "07C554",
+      "bank": "07",
+      "target": "07C606",
+      "use": "07C50A",
+      "meaning": "Offset two processes the mortar cycle and residual release marker.",
+      "width": 2
+    },
+    {
+      "at": "07C607",
+      "bank": "07",
+      "target": "07C717",
+      "use": "07C606",
+      "meaning": "The timer advances only on a zero result.",
+      "width": 2
+    },
+    {
+      "at": "07C61E",
+      "bank": "07",
+      "target": "07C6A5",
+      "use": "07C61D",
+      "meaning": "Allocate one ballistic projectile.",
+      "width": 2
+    },
+    {
+      "at": "07C621",
+      "bank": "07",
+      "target": "07C728",
+      "use": "07C620",
+      "meaning": "Attempt the separate body effect even when projectile allocation failed.",
+      "width": 2
+    },
+    {
+      "at": "07C638",
+      "bank": "04",
+      "target": "04B967",
+      "use": "07C637",
+      "meaning": "Selector installation leaves $80 in the byte accumulator.",
+      "width": 3
+    },
+    {
+      "at": "07C6A8",
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "07C6A7",
+      "meaning": "Projectile pool scan returning X and a zero flag.",
+      "width": 3
+    },
+    {
+      "at": "07C72C",
+      "bank": "02",
+      "target": "02D859",
+      "use": "07C72B",
+      "meaning": "Separate forty-slot effect pool.",
+      "width": 3
+    },
+    {
+      "at": "80F8EE",
+      "bank": "80",
+      "target": "80F970",
+      "use": "80DCBD",
+      "meaning": "Projectile $0B uses the same stub for horizontal and ballistic flight.",
+      "width": 2
+    },
+    {
+      "at": "80F971",
+      "bank": "04",
+      "target": "04F62B",
+      "use": "80F970",
+      "meaning": "Shared projectile controller.",
+      "width": 3
+    },
+    {
+      "at": "04F631",
+      "bank": "04",
+      "target": "04F63D",
+      "use": "04F62D",
+      "meaning": "Initialization entry for the projectile.",
+      "width": 2
+    },
+    {
+      "at": "04F633",
+      "bank": "04",
+      "target": "04F6D5",
+      "use": "04F62D",
+      "meaning": "Motion entry for the projectile.",
+      "width": 2
+    },
+    {
+      "at": "04F635",
+      "bank": "04",
+      "target": "04F75B",
+      "use": "04F62D",
+      "meaning": "Retirement entry for the projectile.",
+      "width": 2
+    },
+    {
+      "at": "04F6D6",
+      "bank": "02",
+      "target": "02D6F8",
+      "use": "04F6D5",
+      "meaning": "Two-axis accelerated integration.",
+      "width": 3
+    },
+    {
+      "at": "04F764",
+      "bank": "02",
+      "target": "02D933",
+      "use": "04F763",
+      "meaning": "Clear status without overwriting fractional position bytes.",
+      "width": 3
+    }
+  ],
+  "gaps": [
+    "The ROM writes zero to ballistic +$38. HeadGunnerBase.SpawnRound passes the reinforced body flag to HeadGunnerShot.Configure even for a mortar. UpdateController guards steering and the flying trail with !IsBallistic, so this representation difference alone does not imply a trajectory difference.",
+    "The native eligibility test uses the sign of a wrapping 16-bit subtraction. HeadGunnerBase compares integer coordinates directly. They agree for ordinary close positions. No reachable overflow case was established for these placements.",
+    "With native slots disabled the C# shot does not enforce the same hidden initialization and deferred retirement gates. The C# engine also has a global entity-count admission guard. The static analysis does not establish live scheduling, contact ordering, actual slot capacity during encounters or whole-scene parity.",
+    "No emulator, build or test run was performed. The launch and flight calculations assume ordinary binary arithmetic. The peak and crossing predictions exclude collision corrections, early retirement and outside writes."
+  ]
+}

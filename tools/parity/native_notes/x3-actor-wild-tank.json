@@ -1,0 +1,1648 @@
+{
+  "id": "x3-actor-wild-tank",
+  "game": "X3",
+  "title": "Wild Tank charge delay, shell ownership and bomb capture",
+  "summary": "X3 USA, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Enemy $1D allocates projectile $0D in a separate pool. Charge writes velocity before waiting. The nonzero branch at $07:D28D skips both the probe and horizontal integration, landing on the dust test. With the normal initial $46, visits 1 through 69 of action $08 reach dust without charge motion. Visit 70 is the first that can move. The timer then stays at one until blocked. Receiver $04 response $84 links a tank to an ordinary Parasitic Bomb through another pair of fields. The scheduler selects byte widths and the direct page for each record. The word operations use explicit width changes. Absolute low addresses assume WRAM mirrors and the data tables assume DBR $06.",
+  "sources": [
+    "docs/enemies/native/review/X3-WildTank.md",
+    "docs/enemies/native/projectile-source.json",
+    "docs/parity/x3-parasitic-bomb/README.md",
+    "XSharp.Enemies.X3/Enemies/Functional/WildTank.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/WildTankShell.cs",
+    "XSharp/Engine/Entities/Weapons/X3ParasiticBombWeapon.cs",
+    "XSharp.Tests/X3WildTankReviewTests.cs",
+    "XSharp.Tests/X3EnemyVolleySlotTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy dispatch with byte indexes from $00:DCC6.",
+      "notes": {
+        "00DD14": "Save old integer X and Y.",
+        "00DD1E": "Clear submission bit 7.",
+        "00DD22": "Double the actor byte. $1D selects offset $3A.",
+        "00DD24": "Program-bank words for the fifteen $40-byte slots from $0D18 through $10D7."
+      }
+    },
+    {
+      "at": "00DCA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile dispatch with a distinct directory.",
+      "notes": {
+        "00DCAD": "Save old integer X and Y.",
+        "00DCB7": "Clear submission bit 7.",
+        "00DCBB": "Double $0D for offset $1A.",
+        "00DCBD": "Program-bank words for the eight $40-byte slots from $1318 through $1517."
+      }
+    },
+    {
+      "at": "00FB98",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body entry veneer.",
+      "notes": {
+        "00FB98": "D selects the current enemy.",
+        "00FB9C": "Return to the scheduler after RTL."
+      }
+    },
+    {
+      "at": "00F97A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shell entry veneer.",
+      "notes": {
+        "00F97A": "D selects the projectile.",
+        "00F97E": "Return after the long service."
+      }
+    },
+    {
+      "at": "07D011",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch tank routine by byte offset.",
+      "notes": {
+        "07D013": "Six local program-bank words. The index is already doubled."
+      }
+    },
+    {
+      "at": "07D023",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the body and dispatch the placement.",
+      "notes": {
+        "07D023": "Descriptor $06:E28E + 5 * ($1D - 1) = $06:E31A supplies contact 4, HP 18 and receiver 4.",
+        "07D029": "Save contact damage for emergence.",
+        "07D02D": "Save original receiver.",
+        "07D031": "Select active routine.",
+        "07D037": "Face the player using integer X.",
+        "07D043": "Clear repeated damage from returned shells.",
+        "07D045": "Reset outstanding count.",
+        "07D049": "Seed three rounds.",
+        "07D04F": "Save integer spawn X.",
+        "07D054": "Install paired collision record.",
+        "07D05A": "Double placement. Only zero and one have local entries.",
+        "07D05C": "Dispatch without a range check."
+      }
+    },
+    {
+      "at": "07D064",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Suppress normal damage while buried.",
+      "notes": {
+        "07D066": "Replace receiver 4 with 1.",
+        "07D06A": "Inhibit weapon scan.",
+        "07D06C": "Disable player contact damage.",
+        "07D072": "Action zero waits for the player."
+      }
+    },
+    {
+      "at": "07D075",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Start exposed in the wait state.",
+      "notes": {
+        "07D07B": "Select waiting script.",
+        "07D081": "Load 60 visits.",
+        "07D085": "Select action two."
+      }
+    },
+    {
+      "at": "07D088",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Process temporary reaction.",
+      "notes": {
+        "07D08A": "Negative +$33 bypasses the countdown.",
+        "07D08E": "Nonzero still allows normal processing.",
+        "07D090": "Invoke the shared reaction helper."
+      }
+    },
+    {
+      "at": "07D095",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume the body immediately.",
+      "notes": {
+        "07D097": "Restore routine two and continue."
+      }
+    },
+    {
+      "at": "07D09B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Delegate routine $0A.",
+      "notes": {
+        "07D09B": "Skip the normal action and weapon passes."
+      }
+    },
+    {
+      "at": "07D0A0",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh visibility, dispatch the action and resolve contacts.",
+      "notes": {
+        "07D0A2": "Restore saved bits.",
+        "07D0A4": "Evaluate submission before movement.",
+        "07D0AA": "Visible bodies proceed.",
+        "07D0AE": "Hidden bodies continue only with an outstanding shell.",
+        "07D0B0": "Advance script before reading flags.",
+        "07D0B6": "Dispatch +$02.",
+        "07D0B9": "Player contact precedes shell damage.",
+        "07D0BF": "Zero skips owner damage.",
+        "07D0C4": "Subtract three every visit while +$39 is nonzero.",
+        "07D0C8": "Zero and negative results schedule defeat before weapons.",
+        "07D0CC": "Check weapons with updated HP.",
+        "07D0D0": "A negative result requests defeat.",
+        "07D0D6": "Clear bits 1 through 3 on a surviving nonzero result."
+      }
+    },
+    {
+      "at": "07D0D9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule quiet offscreen removal.",
+      "notes": {
+        "07D0DB": "Set routine four.",
+        "07D0DD": "A nonzero action suppresses breakup."
+      }
+    },
+    {
+      "at": "07D0E0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule defeat.",
+      "notes": {
+        "07D0E2": "Set routine four.",
+        "07D0E4": "A zero action enables breakup."
+      }
+    },
+    {
+      "at": "07D0F1",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Separate defeat from quiet removal.",
+      "notes": {
+        "07D0F3": "Clear the word at +$3E.",
+        "07D0F9": "Skip pieces, explosion and drop on a nonzero action.",
+        "07D107": "First of four requests with selectors $0D through $10.",
+        "07D11D": "Request explosion.",
+        "07D123": "Drop argument zero.",
+        "07D127": "Both paths release the body."
+      }
+    },
+    {
+      "at": "07D12C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch ambush substate.",
+      "notes": {
+        "07D12E": "Use the even byte at +$03."
+      }
+    },
+    {
+      "at": "07D136",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm the tank inside the half-open interval.",
+      "notes": {
+        "07D138": "Compare unsigned player X minus tank X plus 16 to 32.",
+        "07D13C": "Carry rejects offsets outside -16 through +15.",
+        "07D140": "Restore receiver 4 and reenable weapon scanning.",
+        "07D146": "Restore contact damage.",
+        "07D14E": "Enter moving substate.",
+        "07D155": "Positive $0020 is upward in the native integrator.",
+        "07D161": "Seed 80 visits."
+      }
+    },
+    {
+      "at": "07D164",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Move before testing emergence completion.",
+      "notes": {
+        "07D164": "Integrate even on the last visit.",
+        "07D168": "Test the dust clock.",
+        "07D16D": "Wait for zero.",
+        "07D16F": "Pin to one for later end-marker checks.",
+        "07D173": "Nonnegative flags defer completion.",
+        "07D177": "First marker takes an auxiliary selector.",
+        "07D17B": "Later marker clears Y speed.",
+        "07D183": "Enter wait and reset substate.",
+        "07D189": "Set 60 visits."
+      }
+    },
+    {
+      "at": "07D192",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Latch first emergence marker.",
+      "notes": {
+        "07D194": "Request selector $19.",
+        "07D198": "Set latch for the next marker."
+      }
+    },
+    {
+      "at": "07D19B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Wait before selecting patrol velocity.",
+      "notes": {
+        "07D19D": "Return until expiry.",
+        "07D1A1": "Set action four.",
+        "07D1A9": "Face the player.",
+        "07D1B5": "Bit 6 clear selects the negative word.",
+        "07D1B7": "Right speed is 128 subpixels."
+      }
+    },
+    {
+      "at": "07D1BC",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Store patrol speed.",
+      "notes": {
+        "07D1BC": "Left speed is -128.",
+        "07D1BF": "Both paths store a word before restoring byte mode."
+      }
+    },
+    {
+      "at": "07D1C4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Patrol integrates before testing the edge.",
+      "notes": {
+        "07D1C4": "Move by the word at +$1A.",
+        "07D1CA": "Probe the new X.",
+        "07D1CD": "Blocked turns immediately.",
+        "07D1CF": "Test shell count and distance.",
+        "07D1D2": "Nonzero admits a volley."
+      }
+    },
+    {
+      "at": "07D1D5",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse after a failed patrol probe.",
+      "notes": {
+        "07D1D9": "Flip bit 6 and cache at +$10.",
+        "07D1E5": "Complement plus increment negates speed exactly."
+      }
+    },
+    {
+      "at": "07D1EA",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a new volley.",
+      "notes": {
+        "07D1EC": "Reset three rounds.",
+        "07D1F2": "Action six with substate zero.",
+        "07D1F6": "Reevaluate facing."
+      }
+    },
+    {
+      "at": "07D1FF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch volley substate.",
+      "notes": {
+        "07D201": "Use even offsets 0, 2 and 4."
+      }
+    },
+    {
+      "at": "07D20B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance only on an end marker.",
+      "notes": {
+        "07D20D": "Nonnegative flags wait.",
+        "07D211": "First admission raises the launcher.",
+        "07D215": "Wait for reload expiry.",
+        "07D219": "No rounds selects lowering.",
+        "07D21B": "Reevaluate facing for each shot.",
+        "07D225": "Start firing script.",
+        "07D22B": "Set substate two."
+      }
+    },
+    {
+      "at": "07D22E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Raise the launcher.",
+      "notes": {
+        "07D230": "Request selector two.",
+        "07D236": "Seed one eligible visit.",
+        "07D238": "Mark the raising request."
+      }
+    },
+    {
+      "at": "07D23B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Lower after final reload.",
+      "notes": {
+        "07D23D": "Request selector five.",
+        "07D245": "Select substate four."
+      }
+    },
+    {
+      "at": "07D248",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Separate launch and recoil markers.",
+      "notes": {
+        "07D24A": "Nonnegative flags go directly to comparison.",
+        "07D24C": "A negative marker consumes the round even if allocation failed earlier.",
+        "07D256": "Set a 48-visit reload.",
+        "07D258": "Clear substate with A still $30.",
+        "07D25C": "Only exactly one launches.",
+        "07D25E": "Try the pool once."
+      }
+    },
+    {
+      "at": "07D262",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Choose charge speed at the lowering end marker.",
+      "notes": {
+        "07D264": "Nonnegative keeps waiting.",
+        "07D26C": "Clear facing bit selects the negative word.",
+        "07D26E": "Rightward motion is two pixels per integration."
+      }
+    },
+    {
+      "at": "07D273",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Arm delayed charge with nonzero velocity.",
+      "notes": {
+        "07D273": "Left speed is -512 subpixels.",
+        "07D276": "Both directions install velocity immediately.",
+        "07D27E": "Set timer $46, decimal 70.",
+        "07D288": "Select action eight without moving."
+      }
+    },
+    {
+      "at": "07D28B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Delay probing and motion together.",
+      "notes": {
+        "07D28B": "Decrement each visit.",
+        "07D28D": "Nonzero jumps to $D2A4. Visits 1 through 69 bypass both $D293 and $D298.",
+        "07D28F": "Restore one on expiry to repeat the test next visit.",
+        "07D293": "Sample leading tread before motion.",
+        "07D296": "Obstruction turns without moving.",
+        "07D298": "Only a successful probe integrates.",
+        "07D29E": "Set contact byte $80.",
+        "07D2A0": "Run player overlap service on the movement path only.",
+        "07D2A4": "Waiting and moving both sample the global clock.",
+        "07D2A9": "Low nibble zero admits dust.",
+        "07D2AD": "Selector zero uses a trailing offset."
+      }
+    },
+    {
+      "at": "07D2B1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Leave charge on obstruction.",
+      "notes": {
+        "07D2B5": "Reverse facing and cache it.",
+        "07D2BB": "Return to wait without explicitly clearing velocity.",
+        "07D2C5": "Arm 60 visits."
+      }
+    },
+    {
+      "at": "07D379",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Sample leading clearance.",
+      "notes": {
+        "07D37B": "Vertical offset +5.",
+        "07D387": "Negative speed keeps -20. Otherwise use +20.",
+        "07D38D": "Read the map attribute."
+      }
+    },
+    {
+      "at": "07D392",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Sample support.",
+      "notes": {
+        "07D394": "Vertical offset +19.",
+        "07D3A0": "Negative speed keeps the left offset.",
+        "07D3A6": "Read the support attribute."
+      }
+    },
+    {
+      "at": "07D3AB",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Reduce both materials to a pass decision.",
+      "notes": {
+        "07D3B0": "Nonzero masked clearance blocks.",
+        "07D3B7": "Reject zero support.",
+        "07D3BB": "Reject material two.",
+        "07D3BF": "Reject material one.",
+        "07D3C1": "Accept other support values."
+      }
+    },
+    {
+      "at": "07D3C4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Signal obstruction.",
+      "notes": {
+        "07D3C4": "Return one."
+      }
+    },
+    {
+      "at": "07D3C7",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Gate volleys on shell count and X distance.",
+      "notes": {
+        "07D3CB": "BPL after subtracting two rejects two or more in the normal pool range.",
+        "07D3D2": "Subtract integer player X.",
+        "07D3D5": "Negate a negative result in word mode.",
+        "07D3E0": "Test sign after comparing to 64. Equality fails.",
+        "07D3E2": "Reject with zero."
+      }
+    },
+    {
+      "at": "07D3E5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Permit a volley.",
+      "notes": {
+        "07D3E5": "Return two with Z clear."
+      }
+    },
+    {
+      "at": "07D2C8",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate one shell without replacing its fractions.",
+      "notes": {
+        "07D2CA": "Scan the eight projectile headers.",
+        "07D2CE": "Failure jumps to width restoration, with M8/X16 instead of the successful M16/X16.",
+        "07D2D0": "Claim the slot.",
+        "07D2D5": "Set type $0D.",
+        "07D2E4": "Pass remaining rounds as a one-based launch index.",
+        "07D2EC": "Copy attributes.",
+        "07D2F1": "Facing bit clear keeps Y zero, otherwise increment four times.",
+        "07D2FC": "X offsets +3 and -4.",
+        "07D305": "Both Y offsets are -33.",
+        "07D30C": "Save the full owner direct page at child +$3E.",
+        "07D30F": "Normalize widths on success and failure."
+      }
+    },
+    {
+      "at": "07D311",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from allocation.",
+      "notes": {
+        "07D311": "Both outcomes reach the launch handler in byte mode."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find the first zero header word.",
+      "notes": {
+        "02D8E3": "Check two bytes per candidate.",
+        "02D8E6": "A zero word is available.",
+        "02D8EA": "Step $40 bytes.",
+        "02D8F1": "Stop at the exclusive limit.",
+        "02D8F5": "Return nonzero when full."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Report a free projectile slot.",
+      "notes": {
+        "02D8FC": "Seed receiver three before the shell overrides it.",
+        "02D8FF": "SEP sets Z explicitly while retaining the wide X pointer."
+      }
+    },
+    {
+      "at": "04F8DE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch shell routine.",
+      "notes": {
+        "04F8E0": "Six program-bank words use an even byte offset."
+      }
+    },
+    {
+      "at": "04F8F0",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the shell without integrating.",
+      "notes": {
+        "04F8F4": "Read the owner word with wide indexes.",
+        "04F8F6": "Increment a single byte in the owner, only on shell initialization.",
+        "04F901": "Select receiver seven.",
+        "04F905": "Routine two, flight substate zero.",
+        "04F913": "Contact damage two.",
+        "04F917": "Four HP.",
+        "04F91B": "Downward acceleration $40 subpixels per tick squared.",
+        "04F921": "Clear activation.",
+        "04F925": "Set the unstarted countdown sentinel.",
+        "04F929": "Set the flight flag.",
+        "04F92E": "Twice the one-based launch index minus two.",
+        "04F936": "Facing bit set takes the stored speed.",
+        "04F93B": "Left is the bitwise complement without adding one."
+      }
+    },
+    {
+      "at": "04F940",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Install launch speeds and flight record.",
+      "notes": {
+        "04F940": "Positive speeds for indices 1, 2, 3 are 512, 592, 672 subpixels.",
+        "04F943": "Store the signed word from either branch.",
+        "04F948": "Upward velocity five pixels.",
+        "04F94D": "First paired contact record.",
+        "04F953": "Load selector seven and return."
+      }
+    },
+    {
+      "at": "04F958",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Handle a temporary shell reaction.",
+      "notes": {
+        "04F95A": "Negative byte skips the countdown.",
+        "04F95E": "Nonzero resumes active processing.",
+        "04F960": "Otherwise call the shared helper."
+      }
+    },
+    {
+      "at": "04F965",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume the active shell.",
+      "notes": {
+        "04F967": "Set two and continue."
+      }
+    },
+    {
+      "at": "04F96B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Handle linked reaction.",
+      "notes": {
+        "04F96B": "Same entry as the body. The shell receiver row differs."
+      }
+    },
+    {
+      "at": "04F970",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Release the owner count before checking for debris.",
+      "notes": {
+        "04F972": "Read the owner word.",
+        "04F974": "Decrement its byte count before the quiet-removal test.",
+        "04F97B": "Nonzero skips pieces and explosion.",
+        "04F989": "First of two fragment requests.",
+        "04F993": "Request explosion.",
+        "04F997": "Release the projectile slot."
+      }
+    },
+    {
+      "at": "04F99C",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the shell by owner and visibility before the substate.",
+      "notes": {
+        "04F9A0": "Read the owner routine directly.",
+        "04F9A7": "Routine four selects destructive exit before motion.",
+        "04F9AB": "Reinstate cached attribute bits.",
+        "04F9AD": "Accelerate and integrate before testing the draw window.",
+        "04F9B7": "Culled selects quiet exit before terrain.",
+        "04F9BB": "Substate dispatch precedes weapon checks.",
+        "04F9BE": "The weapon scan still runs after a substate returns.",
+        "04F9C2": "No hit goes straight to player contact.",
+        "04F9C4": "Lethal response schedules breakup.",
+        "04F9CB": "Columns $1B, $09, $0F and $12 check planting.",
+        "04F9DB": "Other surviving responses clear bits 1 through 3.",
+        "04F9DD": "Test player contact.",
+        "04F9E1": "Advance script."
+      }
+    },
+    {
+      "at": "04F9E6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Admit activation only after the planted state is selected.",
+      "notes": {
+        "04F9EA": "Any state other than four rejoins player contact.",
+        "04F9EE": "Set substate two and skip contact and script advancement this visit."
+      }
+    },
+    {
+      "at": "04F9F1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request quiet exit.",
+      "notes": {
+        "04F9F3": "Store one at +$02 before the shared removal request."
+      }
+    },
+    {
+      "at": "04F9F7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Request destructive exit.",
+      "notes": {
+        "04F9F7": "Clear the quiet marker.",
+        "04F9FB": "Set routine four for the next dispatch."
+      }
+    },
+    {
+      "at": "04FA06",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve terrain on the moved position.",
+      "notes": {
+        "04FA06": "Probe both axes.",
+        "04FA0C": "No flags goes to orientation.",
+        "04FA10": "Floor bit two takes priority at a corner.",
+        "04FA14": "Other contact schedules destructive release."
+      }
+    },
+    {
+      "at": "04FA19",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Retain the launch pose at high upward velocity.",
+      "notes": {
+        "04FA20": "A signed difference below $0180 enters the lower speed checks."
+      }
+    },
+    {
+      "at": "04FA25",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Plant at the corrected integer coordinates.",
+      "notes": {
+        "04FA27": "Zero both velocity words.",
+        "04FA31": "Lower the integer Y by eight pixels on screen without clearing its fraction.",
+        "04FA36": "Install the landing record.",
+        "04FA3A": "Remove gravity.",
+        "04FA3C": "Clear the flight gate.",
+        "04FA40": "Enter planted substate four.",
+        "04FA44": "Start selector $11."
+      }
+    },
+    {
+      "at": "04FA46",
+      "count": 19,
+      "m": 16,
+      "x": 8,
+      "role": "Classify apex and downward flight.",
+      "notes": {
+        "04FA49": "Values from -384 through +383 use the horizontal record.",
+        "04FA4E": "Below -1280 switches to vertical flight.",
+        "04FA54": "Flip at most once in the intermediate band.",
+        "04FA5C": "Save flipped attributes.",
+        "04FA64": "Select the initial record again."
+      }
+    },
+    {
+      "at": "04FA6E",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Select steep descent.",
+      "notes": {
+        "04FA72": "Install $D267 before selector nine."
+      }
+    },
+    {
+      "at": "04FA7C",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Select horizontal flight and join script loading.",
+      "notes": {
+        "04FA80": "Install $D285.",
+        "04FA88": "Other pose branches also join this call in byte mode."
+      }
+    },
+    {
+      "at": "04FA8D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Latch an activated shell.",
+      "notes": {
+        "04FA91": "Set bit zero of the payload copied back to the tank.",
+        "04FA95": "Install $D271.",
+        "04FA9D": "Select the active script.",
+        "04FAA3": "Return to planted state for the next visit."
+      }
+    },
+    {
+      "at": "04FAA6",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Run the countdown only after the final round.",
+      "notes": {
+        "04FAAC": "Read remaining rounds in the owner.",
+        "04FAB1": "Nonzero skips countdown but still tests return distance.",
+        "04FAB7": "A running timer skips initialization.",
+        "04FABB": "Load 127.",
+        "04FABD": "Decrement on that same visit, yielding 126.",
+        "04FABF": "A remaining count still permits owner contact.",
+        "04FAC3": "Move to expiry on zero.",
+        "04FAC7": "Arm 16 visits and skip the proximity test this time."
+      }
+    },
+    {
+      "at": "04FACA",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Require both integer coordinate distances below 16.",
+      "notes": {
+        "04FACF": "Install $D267 even when stationary.",
+        "04FAD7": "Subtract shell X from owner X.",
+        "04FAD9": "Negate negative differences.",
+        "04FAE2": "Any absolute X at least 16 rejects.",
+        "04FAE8": "Repeat for integer Y.",
+        "04FAF3": "Zero after masking out the low nibble accepts.",
+        "04FAF5": "Restore widths on rejection."
+      }
+    },
+    {
+      "at": "04FAF8",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Transfer the activation byte back to the tank.",
+      "notes": {
+        "04FAFA": "Narrow A while retaining the owner word index.",
+        "04FB00": "Copy the entire byte. Zero can stop damage from an earlier activated shell.",
+        "04FB07": "Schedule destructive removal."
+      }
+    },
+    {
+      "at": "04FB0C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Expire the shell.",
+      "notes": {
+        "04FB10": "Nonzero checks parity after decrement.",
+        "04FB14": "Zero schedules destructive release before the parity check."
+      }
+    },
+    {
+      "at": "04FB19",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Mask attributes on alternating expiry visits.",
+      "notes": {
+        "04FB1D": "Odd values return without changing attributes.",
+        "04FB21": "With an initial 16, values 14, 12, 10, 8, 6, 4 and 2 clear bits 1 through 3. The main routine restores saved bits next visit."
+      }
+    },
+    {
+      "at": "04CEDC",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve receiver $04 and column $08 for a visible hit.",
+      "notes": {
+        "04CEDC": "The common scan enters with M8/X16 and X at the player weapon.",
+        "04CEE0": "Preserve the player weapon slot.",
+        "04CEE9": "Save its masked column.",
+        "04CEF1": "Double the receiver byte.",
+        "04CEF3": "At $06:E4AD the relative word $0104 points from $E4A5 to $E5A9.",
+        "04CEF7": "Add column eight for $06:E5B1.",
+        "04CF03": "Publish the weapon column.",
+        "04CF0D": "Clear the hidden accumulator byte before TAX.",
+        "04CF11": "Positive or zero goes to ordinary damage. Here $84 takes the special dispatch.",
+        "04CF13": "Save the weapon pointer before X becomes a byte offset.",
+        "04CF16": "Mask bit seven to obtain four.",
+        "04CF19": "Offset four selects the word at $04:CFE8.",
+        "04CF1F": "Rejoin the shared result path without ordinary HP subtraction."
+      }
+    },
+    {
+      "at": "04D00E",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Link a bomb and its captive using reciprocal low WRAM addresses.",
+      "notes": {
+        "04D00E": "Retain the special offset in Y.",
+        "04D00F": "Restore X to the player weapon slot.",
+        "04D014": "Request weapon routine six.",
+        "04D019": "Write $FF to weapon +$02.",
+        "04D01D": "Write offset four to weapon +$03.",
+        "04D022": "Change the tank to routine $0A.",
+        "04D026": "Temporary word is immediately replaced.",
+        "04D028": "Save the complete weapon pointer over tank +$33 and the old +$34 timer.",
+        "04D02B": "Write the tank direct page to weapon +$38.",
+        "04D030": "Return a zero result marker."
+      }
+    },
+    {
+      "at": "02DDF6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the shared special-state handler.",
+      "notes": {
+        "02DDF8": "Zero the global mode byte for this entry.",
+        "02DDFC": "Join the common selection test."
+      }
+    },
+    {
+      "at": "02DE04",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the ordinary bomb route from the player selection.",
+      "notes": {
+        "02DE04": "Refresh actor attributes.",
+        "02DE0C": "Selection $10 takes a different path.",
+        "02DE10": "Selection $04 tests the link. This is a weapon selection, distinct from attack column $08."
+      }
+    },
+    {
+      "at": "02DE63",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Inspect the link before copying carrier coordinates.",
+      "notes": {
+        "02DE65": "This test uses only the low byte of the weapon pointer. Normal $10D8 + 64*i slots never have a zero low byte.",
+        "02DE69": "Load the full word only after that test.",
+        "02DE71": "Header bit 6 set branches with A still 16-bit.",
+        "02DE73": "Otherwise switch to byte loads.",
+        "02DE7A": "Save carrier +$0E in tank +$02.",
+        "02DE7C": "A zero draw byte schedules removal. A nonzero byte falls through with M8."
+      }
+    },
+    {
+      "at": "02DE7E",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "The width at the common copy depends on carrier bit 6.",
+      "notes": {
+        "02DE7E": "Shown for bit 6 set, copying integer words. The M8 alternate flow copies only the low coordinate bytes at the same instruction boundaries.",
+        "02DE81": "Replace X, leaving the fractional byte untouched.",
+        "02DE86": "Replace Y at the corresponding width."
+      }
+    },
+    {
+      "at": "02DE88",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Normalize the two widths and test removal.",
+      "notes": {
+        "02DE88": "SEP normalizes both arrivals.",
+        "02DE8E": "The tank entry set the mode byte to zero.",
+        "02DE90": "Update draw state.",
+        "02DE98": "Carry clear returns.",
+        "02DE9C": "An absent carrier draw byte also jumps here with M8/X16.",
+        "02DE9E": "Write routine four.",
+        "02DEA0": "Restore byte indexes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Tank direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even routine byte. $04 removes the body and $0A delegates to special processing.",
+      "refs": [
+        "07D011",
+        "07D031",
+        "07D0DB",
+        "07D0E2"
+      ]
+    },
+    {
+      "base": "Tank direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action while active. On removal zero permits effects and a nonzero byte suppresses them.",
+      "refs": [
+        "07D0B4",
+        "07D0DD",
+        "07D0E4",
+        "07D0F7",
+        "07D288"
+      ]
+    },
+    {
+      "base": "Tank direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested ambush or volley byte offset, interpreted by the current action.",
+      "refs": [
+        "07D12C",
+        "07D14E",
+        "07D1FF",
+        "07D22B",
+        "07D258"
+      ]
+    },
+    {
+      "base": "Tank direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement byte. Zero starts buried and one starts the exposed wait.",
+      "refs": [
+        "07D058",
+        "07D05C"
+      ]
+    },
+    {
+      "base": "Tank direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flags. Bit seven marks the terminal condition and the exact value one requests launch.",
+      "refs": [
+        "07D20B",
+        "07D248",
+        "07D25A",
+        "07D262"
+      ]
+    },
+    {
+      "base": "Tank direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel units. Setting velocity does not itself integrate X.",
+      "refs": [
+        "07D1BF",
+        "07D1E5",
+        "07D276",
+        "07D298",
+        "07D383"
+      ]
+    },
+    {
+      "base": "Tank direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP byte. The returned-shell damage check branches on zero or a negative subtraction.",
+      "refs": [
+        "07D0C1",
+        "07D0C6"
+      ]
+    },
+    {
+      "base": "Tank direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver index. Initially four, temporarily one during ambush.",
+      "refs": [
+        "07D02B",
+        "07D066",
+        "07D140"
+      ]
+    },
+    {
+      "base": "Tank direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Action timer. Charge starts at 70, then rechecks with a one-count timer after expiry. Overlapped by the high byte of the bomb link in routine $0A.",
+      "refs": [
+        "07D081",
+        "07D189",
+        "07D256",
+        "07D27E",
+        "07D28B",
+        "07D28F"
+      ]
+    },
+    {
+      "base": "Tank direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Remaining rounds, three through zero. Copied before recoil consumes a round.",
+      "refs": [
+        "07D049",
+        "07D1EC",
+        "07D24C",
+        "07D2E2"
+      ]
+    },
+    {
+      "base": "Tank direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Repeated damage latch assigned from the returning shell. Tested after action and player contact.",
+      "refs": [
+        "07D043",
+        "07D0BD"
+      ]
+    },
+    {
+      "base": "Tank direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Outstanding initialized shell count. Allows offscreen updates and gates admission of a new volley.",
+      "refs": [
+        "07D045",
+        "07D0AC",
+        "07D3C7"
+      ]
+    },
+    {
+      "base": "Shell direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even routine offset. Release is deferred to routine four.",
+      "refs": [
+        "04F8DE",
+        "04F905",
+        "04F9FB",
+        "04FB07",
+        "04FB14"
+      ]
+    },
+    {
+      "base": "Shell direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Exit reason. Nonzero suppresses fragments and explosion.",
+      "refs": [
+        "04F979",
+        "04F9F3",
+        "04F9F7",
+        "04FB09"
+      ]
+    },
+    {
+      "base": "Shell direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even shell substate, 0 flight, 2 activation, 4 planted, 6 expiry.",
+      "refs": [
+        "04F907",
+        "04F9B9",
+        "04F9EE",
+        "04FA40",
+        "04FAA3",
+        "04FAC3"
+      ]
+    },
+    {
+      "base": "Shell direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Owner round count at launch. Values three, two and one select descending speeds.",
+      "refs": [
+        "04F92B",
+        "04F92D",
+        "04F92E"
+      ]
+    },
+    {
+      "base": "Shell direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Live attributes. Bits 1 through 3 are masked on even nonzero expiry counts.",
+      "refs": [
+        "04F9AB",
+        "04FA5A",
+        "04FB21"
+      ]
+    },
+    {
+      "base": "Shell direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed launch speed. Right 672, 592, 512. Left -673, -593, -513.",
+      "refs": [
+        "04F93B",
+        "04F943"
+      ]
+    },
+    {
+      "base": "Shell direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $06 paired collision record. Five ten-byte records begin at $D25D. Each holds two five-byte descriptors.",
+      "refs": [
+        "04F94D",
+        "04FA36",
+        "04FA72",
+        "04FA80",
+        "04FA95",
+        "04FACF"
+      ]
+    },
+    {
+      "base": "Shell direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Activation bit and payload for owner +$39. A normal return transfers zero.",
+      "refs": [
+        "04F921",
+        "04FA91",
+        "04FAFE",
+        "04FB00"
+      ]
+    },
+    {
+      "base": "Shell direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Initial $FF sentinel, 127 eligible countdown visits and 16 expiry visits.",
+      "refs": [
+        "04F925",
+        "04FAB3",
+        "04FABB",
+        "04FABD",
+        "04FAC7",
+        "04FB0E"
+      ]
+    },
+    {
+      "base": "Shell direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Low WRAM address of the tank. Both allocation accounting and the proximity test use this pointer.",
+      "refs": [
+        "04F8F4",
+        "04F972",
+        "04F99E",
+        "04FAAA",
+        "04FAD1",
+        "04FAFC"
+      ]
+    },
+    {
+      "base": "Tank routine $0A",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Player weapon address set by response $84. Overlaps the normal timer.",
+      "refs": [
+        "04D028",
+        "02DE63",
+        "02DE69"
+      ]
+    },
+    {
+      "base": "Player weapon",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Reciprocal tank address for Parasitic Bomb capture.",
+      "refs": [
+        "04D02B"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$C10B",
+      "size": 8,
+      "meaning": "Two pairs of signed word offsets. Facing clear gives (+3,-33) and facing set gives (-4,-33).",
+      "refs": [
+        "07D2FC",
+        "07D305"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$D28F",
+      "size": 6,
+      "meaning": "Three little-endian unsigned speed magnitudes selected with stride two.",
+      "refs": [
+        "04F938",
+        "04F940"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$E5A9",
+      "size": 38,
+      "meaning": "Receiver four row. Column eight is $84, interpreted as an indirect handler offset after masking.",
+      "refs": [
+        "04CEF3",
+        "04CF0E",
+        "04CF19"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FA69",
+      "width": 2,
+      "bank": "00",
+      "target": "00FB98",
+      "use": "00DD24",
+      "meaning": "Enemy directory $FA2F plus twice $1D."
+    },
+    {
+      "at": "00F8F2",
+      "width": 2,
+      "bank": "00",
+      "target": "00F97A",
+      "use": "00DCBD",
+      "meaning": "Projectile directory $F8D8 plus twice $0D."
+    },
+    {
+      "at": "00FB99",
+      "width": 3,
+      "bank": "07",
+      "target": "07D011",
+      "use": "00FB98",
+      "meaning": "Wild Tank handler."
+    },
+    {
+      "at": "00F97B",
+      "width": 3,
+      "bank": "04",
+      "target": "04F8DE",
+      "use": "00F97A",
+      "meaning": "Wild Tank shell handler."
+    },
+    {
+      "at": "07D017",
+      "width": 2,
+      "bank": "07",
+      "target": "07D023",
+      "use": "07D013",
+      "meaning": "Even offset $00. Initialize."
+    },
+    {
+      "at": "07D019",
+      "width": 2,
+      "bank": "07",
+      "target": "07D0A0",
+      "use": "07D013",
+      "meaning": "Even offset $02. Active body."
+    },
+    {
+      "at": "07D01B",
+      "width": 2,
+      "bank": "07",
+      "target": "07D0F1",
+      "use": "07D013",
+      "meaning": "Even offset $04. Removal."
+    },
+    {
+      "at": "07D01D",
+      "width": 2,
+      "bank": "07",
+      "target": "07D088",
+      "use": "07D013",
+      "meaning": "Even offset $06. Temporary reaction."
+    },
+    {
+      "at": "07D01F",
+      "width": 2,
+      "bank": "07",
+      "target": "07D095",
+      "use": "07D013",
+      "meaning": "Even offset $08. Resume body."
+    },
+    {
+      "at": "07D021",
+      "width": 2,
+      "bank": "07",
+      "target": "07D09B",
+      "use": "07D013",
+      "meaning": "Even offset $0A. Shared linked reaction."
+    },
+    {
+      "at": "07D060",
+      "width": 2,
+      "bank": "07",
+      "target": "07D064",
+      "use": "07D05C",
+      "meaning": "Even offset $00. Buried placement."
+    },
+    {
+      "at": "07D062",
+      "width": 2,
+      "bank": "07",
+      "target": "07D075",
+      "use": "07D05C",
+      "meaning": "Even offset $02. Exposed placement."
+    },
+    {
+      "at": "07D09C",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDF6",
+      "use": "07D09B",
+      "meaning": "Shared special-state entry."
+    },
+    {
+      "at": "07D0E7",
+      "width": 2,
+      "bank": "07",
+      "target": "07D12C",
+      "use": "07D0B6",
+      "meaning": "Even offset $00. Ambush."
+    },
+    {
+      "at": "07D0E9",
+      "width": 2,
+      "bank": "07",
+      "target": "07D19B",
+      "use": "07D0B6",
+      "meaning": "Even offset $02. Wait."
+    },
+    {
+      "at": "07D0EB",
+      "width": 2,
+      "bank": "07",
+      "target": "07D1C4",
+      "use": "07D0B6",
+      "meaning": "Even offset $04. Patrol."
+    },
+    {
+      "at": "07D0ED",
+      "width": 2,
+      "bank": "07",
+      "target": "07D1FF",
+      "use": "07D0B6",
+      "meaning": "Even offset $06. Volley."
+    },
+    {
+      "at": "07D0EF",
+      "width": 2,
+      "bank": "07",
+      "target": "07D28B",
+      "use": "07D0B6",
+      "meaning": "Even offset $08. Delayed charge."
+    },
+    {
+      "at": "07D132",
+      "width": 2,
+      "bank": "07",
+      "target": "07D136",
+      "use": "07D12E",
+      "meaning": "Even offset $00. Test player proximity."
+    },
+    {
+      "at": "07D134",
+      "width": 2,
+      "bank": "07",
+      "target": "07D164",
+      "use": "07D12E",
+      "meaning": "Even offset $02. Move and check emergence completion."
+    },
+    {
+      "at": "07D205",
+      "width": 2,
+      "bank": "07",
+      "target": "07D20B",
+      "use": "07D201",
+      "meaning": "Even offset $00. Raise or reload."
+    },
+    {
+      "at": "07D207",
+      "width": 2,
+      "bank": "07",
+      "target": "07D248",
+      "use": "07D201",
+      "meaning": "Even offset $02. Fire or recoil."
+    },
+    {
+      "at": "07D209",
+      "width": 2,
+      "bank": "07",
+      "target": "07D262",
+      "use": "07D201",
+      "meaning": "Even offset $04. Lower and prepare charge."
+    },
+    {
+      "at": "07D25F",
+      "width": 2,
+      "bank": "07",
+      "target": "07D2C8",
+      "use": "07D25E",
+      "meaning": "Allocate on the launch marker."
+    },
+    {
+      "at": "07D294",
+      "width": 2,
+      "bank": "07",
+      "target": "07D3AB",
+      "use": "07D293",
+      "meaning": "Path check, first eligible on visit 70."
+    },
+    {
+      "at": "07D299",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7F3",
+      "use": "07D298",
+      "meaning": "Integrate stored charge speed."
+    },
+    {
+      "at": "07D2CB",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "07D2CA",
+      "meaning": "First free projectile record in [$1318,$1518)."
+    },
+    {
+      "at": "04F8E4",
+      "width": 2,
+      "bank": "04",
+      "target": "04F8F0",
+      "use": "04F8E0",
+      "meaning": "Even offset $00. Launch."
+    },
+    {
+      "at": "04F8E6",
+      "width": 2,
+      "bank": "04",
+      "target": "04F99C",
+      "use": "04F8E0",
+      "meaning": "Even offset $02. Update."
+    },
+    {
+      "at": "04F8E8",
+      "width": 2,
+      "bank": "04",
+      "target": "04F970",
+      "use": "04F8E0",
+      "meaning": "Even offset $04. Release."
+    },
+    {
+      "at": "04F8EA",
+      "width": 2,
+      "bank": "04",
+      "target": "04F958",
+      "use": "04F8E0",
+      "meaning": "Even offset $06. Temporary reaction."
+    },
+    {
+      "at": "04F8EC",
+      "width": 2,
+      "bank": "04",
+      "target": "04F965",
+      "use": "04F8E0",
+      "meaning": "Even offset $08. Resume."
+    },
+    {
+      "at": "04F8EE",
+      "width": 2,
+      "bank": "04",
+      "target": "04F96B",
+      "use": "04F8E0",
+      "meaning": "Even offset $0A. Linked reaction."
+    },
+    {
+      "at": "04F9FE",
+      "width": 2,
+      "bank": "04",
+      "target": "04FA06",
+      "use": "04F9BB",
+      "meaning": "Even offset $00. Flight."
+    },
+    {
+      "at": "04FA00",
+      "width": 2,
+      "bank": "04",
+      "target": "04FA8D",
+      "use": "04F9BB",
+      "meaning": "Even offset $02. Activate."
+    },
+    {
+      "at": "04FA02",
+      "width": 2,
+      "bank": "04",
+      "target": "04FAA6",
+      "use": "04F9BB",
+      "meaning": "Even offset $04. Planted."
+    },
+    {
+      "at": "04FA04",
+      "width": 2,
+      "bank": "04",
+      "target": "04FB0C",
+      "use": "04F9BB",
+      "meaning": "Even offset $06. Expiry."
+    },
+    {
+      "at": "04F9AE",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7C2",
+      "use": "04F9AD",
+      "meaning": "Apply acceleration before movement."
+    },
+    {
+      "at": "04FA07",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "04FA06",
+      "meaning": "Terrain service before the landing-priority test."
+    },
+    {
+      "at": "04CFE8",
+      "width": 2,
+      "bank": "04",
+      "target": "04D00E",
+      "use": "04CF19",
+      "meaning": "Response $84 uses a four-byte displacement in the program-bank table at $CFE4."
+    },
+    {
+      "at": "07D0CD",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "07D0CC",
+      "meaning": "Common player weapon scan before reaction dispatch."
+    },
+    {
+      "at": "04F9BF",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "04F9BE",
+      "meaning": "Shell uses the same scan with receiver seven."
+    }
+  ],
+  "gaps": [
+    "WildTank.AdvanceAction gates PathBlocked at tick 70 but adds Velocity every charge tick. WildTankReviewVolleyRefacesAndConsumesThreeShotsBeforeCharge expects two pixels on the first visit. Compare visits 1, 69, 70 and 71 on clear terrain and obstruction at 70. The native displacement call is conditional even though signed speed is set. External displacement and interruptions are outside this comparison.",
+    "Shell expiry masks attribute bits on even nonzero results. WildTankShell counts down without this operation. Rendering was not measured.",
+    "The special response proves reciprocal pointers. Script duration, unusual weapon changes and asynchronous slot reuse were not tested. Only the normal bomb selection is traced through routine $0A. No gameplay run or live placement comparison."
+  ]
+}

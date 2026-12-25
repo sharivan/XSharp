@@ -1,0 +1,1356 @@
+{
+  "id": "x2-actor-gas-pipe",
+  "game": "X2",
+  "title": "Gas Pipe ignition and first-overlap priority",
+  "summary": "X2 USA dispatches enemy $30 at $02:CB2F. The reviewed 330-byte source range starts at its initializer and also spans the separate $6A controller. Only $30 alternates timed gas with queued ignition. On each eligible gas update the first overlapping slot ends the search. Ignition requires that slot to be $1F with +$3B set. GasPipe.cs instead searches live Morguns with Any, so an earlier occupied slot can change the result. Morgun marker $0D also exposes a zero-height overlap case rejected in C#. Packaged level 04 lists sixteen $30 pipes and six $1F actors, and level 10 lists two $6A placements. Those counts establish placement data only.",
+  "sources": [
+    "docs/enemies/native/review/X2-GasPipe.md",
+    "docs/enemies/native/direct-control-source.json",
+    "docs/enemies/native/review/X2-Morgun.md",
+    "XSharp.Enemies.X2/Enemies/Functional/GasPipe.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/Morgun.cs",
+    "XSharp.Enemies.X2/Assets/Enemies/Morgun.animations.json",
+    "XSharp.Enemies.X2/Assets/Enemies/GasPipe.animations.json",
+    "XSharp.Tests/X2GasPipeReviewTests.cs",
+    "XSharpShared/Math/Fixed/Geometry/Box.cs",
+    "XSharpShared/Math/Fixed/Interval.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/04.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/10.xlevel",
+    "docs/parity/native-code/x2/x2-proximity.md"
+  ],
+  "blocks": [
+    {
+      "at": "00D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary enemy slot traversal.",
+      "notes": {
+        "00D1C3": "D starts at $0D18. The normal loop runs in ascending order.",
+        "00D1C7": "SEP #$30 establishes byte accumulator and indexes before the per-slot call.",
+        "00D1CD": "Only occupied slots enter the controller path.",
+        "00D1D3": "A nonzero $1F27 diverts this path.",
+        "00D1D8": "Advance one $40-byte slot until the exclusive bound $10D8."
+      }
+    },
+    {
+      "at": "00D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Per-actor preparation and bank-$00 dispatch.",
+      "notes": {
+        "00D21B": "After saving position words, restore byte A. The loop supplied byte X.",
+        "00D21F": "Clear only bit 7 of the previous presentation byte.",
+        "00D225": "Use twice the actor ID as a byte index into $00:FB8E."
+      }
+    },
+    {
+      "at": "00FCF9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $1F bridge.",
+      "notes": {
+        "00FCF9": "Run Morgun in its current slot."
+      }
+    },
+    {
+      "at": "00FD4A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $30 bridge.",
+      "notes": {
+        "00FD4A": "Enter the lifetime dispatcher before the source fingerprint."
+      }
+    },
+    {
+      "at": "00FE63",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $6A bridge.",
+      "notes": {
+        "00FE63": "Reach the other pipe independently of $30."
+      }
+    },
+    {
+      "at": "02CB2F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Timed pipe lifetime.",
+      "notes": {
+        "02CB31": "Three observed offsets 0, 2, 4 select setup, update and release."
+      }
+    },
+    {
+      "at": "02CB3A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the timed gas pipe.",
+      "notes": {
+        "02CB3F": "Write contact strength 2 once, before ignition.",
+        "02CB46": "The REP/SEP pair writes a complete gas descriptor pointer.",
+        "02CB4C": "First delay is 30 active updates.",
+        "02CB4E": "Select the wait and gas branch."
+      }
+    },
+    {
+      "at": "02CB51",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Retain or dispatch.",
+      "notes": {
+        "02CB55": "A failed range test skips timers and selects retirement.",
+        "02CB59": "+$33 selects gas or burning at $02:CB61."
+      }
+    },
+    {
+      "at": "02CB5C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Deferred retirement.",
+      "notes": {
+        "02CB5E": "Select lifetime 4 and return before another local update."
+      }
+    },
+    {
+      "at": "02CB65",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Nonburning inner state.",
+      "notes": {
+        "02CB67": "+$02 selects delay or emission."
+      }
+    },
+    {
+      "at": "02CB6E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "End delay and establish emission.",
+      "notes": {
+        "02CB6E": "Only expiry starts gas.",
+        "02CB74": "240 subsequent emission updates include the expiry update.",
+        "02CB78": "Select animation 0. No overlap scan on this setup call.",
+        "02CB7E": "Arm emission for next update."
+      }
+    },
+    {
+      "at": "02CB81",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Timed gas, first overlap, queued ignition and independent presentation cadence.",
+      "notes": {
+        "02CB83": "Expiry wins before collision. At most 239 calls to the scanner occur per release.",
+        "02CB85": "Probe in slot order. A miss or first ID zero takes the Z branch.",
+        "02CB8B": "The type test occurs after the search. A wrong ID jumps straight to cadence.",
+        "02CB91": "REP #$10 permits a 16-bit slot pointer from absolute $0000.",
+        "02CB94": "A stays byte-wide. Test the winning actor's published +$3B.",
+        "02CB99": "SEP #$10 preserves the zero result. No retry for an unpublished flame.",
+        "02CBA3": "Queue the fire branch while retaining the gas descriptor this update.",
+        "02CBA5": "Reset its inner state for next dispatch.",
+        "02CBAA": "Only phase zero of the global low two bits advances and presents gas. The scan already ran.",
+        "02CBB2": "A queued ignition can still present gas."
+      }
+    },
+    {
+      "at": "02CBB6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Normal emission expiry.",
+      "notes": {
+        "02CBB8": "Rearm for 120 updates.",
+        "02CBBA": "Return to wait without presentation."
+      }
+    },
+    {
+      "at": "02CBBD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Burn branch calls one inner action and then presents.",
+      "notes": {
+        "02CBBF": "Indexed JSR allows the common tail after all three actions.",
+        "02CBC2": "Even terminal closing returns here."
+      }
+    },
+    {
+      "at": "02CBCC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "First burning update.",
+      "notes": {
+        "02CBCE": "Load 90 before any burn decrement.",
+        "02CBD2": "Select script 1.",
+        "02CBDB": "Commit the word pointer to the fire descriptor.",
+        "02CBE3": "Enter player contact immediately without advancing the new script."
+      }
+    },
+    {
+      "at": "02CBE5",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Burn loop and common fire contact.",
+      "notes": {
+        "02CBE9": "Consume pulse events after advancing.",
+        "02CBEC": "Count only regular burn updates.",
+        "02CBF2": "At zero start closing script 2.",
+        "02CBFA": "Check player contact even on the update that selected closing."
+      }
+    },
+    {
+      "at": "02CBFF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Close until the terminal flag.",
+      "notes": {
+        "02CC05": "Nonterminal updates share the fire contact call.",
+        "02CC0C": "On bit 7 restore the gas descriptor without calling player contact.",
+        "02CC10": "Return to the gas branch.",
+        "02CC14": "Use the same 120-update rearm as natural expiry.",
+        "02CC18": "Return through $02:CBC2. C# explicitly hides the actor here."
+      }
+    },
+    {
+      "at": "02CC19",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shared release.",
+      "notes": {
+        "02CC19": "Both pipe IDs leave through the common slot cleanup."
+      }
+    },
+    {
+      "at": "02CC1D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Independent $6A lifetime.",
+      "notes": {
+        "02CC1F": "The nearby routines in the fingerprint belong to this second dispatch."
+      }
+    },
+    {
+      "at": "02CC28",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize $6A directly in fire.",
+      "notes": {
+        "02CC2D": "Strength 4 differs from the timed pipe's 2.",
+        "02CC34": "Install fire immediately.",
+        "02CC3A": "Start animation 1 and return via the animation service."
+      }
+    },
+    {
+      "at": "02CC3E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Continuous fire while retained.",
+      "notes": {
+        "02CC42": "Range failure exits to retirement.",
+        "02CC48": "Advance and consume the same pulse events as burning $30.",
+        "02CC4B": "Contact and presentation proceed without a gas scan or 90-update limit."
+      }
+    },
+    {
+      "at": "02CC53",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Defer $6A release.",
+      "notes": {
+        "02CC55": "Same lifetime value 4 as $30."
+      }
+    },
+    {
+      "at": "02CC58",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Shared pipe initialization.",
+      "notes": {
+        "02CC60": "Clear bit 6 of the existing flags, then merge the subtype byte.",
+        "02CC66": "Set the scanner's low-seven-bit eligibility value to 1.",
+        "02CC70": "Enter lifetime 2.",
+        "02CC72": "Start inner state at zero."
+      }
+    },
+    {
+      "at": "02CC75",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Event acknowledgement shared by both fire paths.",
+      "notes": {
+        "02CC77": "Test the low seven bits independently of the end flag.",
+        "02CC81": "A consumed event clears the whole byte. A lone end bit survives."
+      }
+    },
+    {
+      "at": "08D7D5",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "First overlapping enemy wins.",
+      "notes": {
+        "08D7D5": "Widen X and Y only. The caller's accumulator remains byte-wide.",
+        "08D7DB": "Strip bit 7 and write the result back. Zero, +$30 nonzero or +$0E zero goes to the miss exit.",
+        "08D7E7": "Begin at $0D18 including slots earlier than the caller.",
+        "08D7ED": "Refresh the caller address before the test. Geometry also uses scratch $0000.",
+        "08D7F5": "Reject self before examining occupancy.",
+        "08D7FC": "Other occupied slots need +$30 zero. No type, presentation or health filter here.",
+        "08D801": "Geometry sets carry for overlap. Failure resumes scanning.",
+        "08D807": "Load the first overlapping ID. Even ID zero ends the search.",
+        "08D80A": "Publish its slot address with X still wide.",
+        "08D80D": "Narrow X without disturbing the ID's zero flag."
+      }
+    },
+    {
+      "at": "08D810",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Advance to the next candidate.",
+      "notes": {
+        "08D810": "REP #$21 ensures word arithmetic and clears carry.",
+        "08D817": "Fifteen $40-byte slots through $1098 inclusive.",
+        "08D81A": "Only misses take another pass."
+      }
+    },
+    {
+      "at": "08D81C",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Exhaustion and early miss.",
+      "notes": {
+        "08D81C": "Force Z set and both widths to 8. Early misses also reach this opcode with byte A."
+      }
+    },
+    {
+      "at": "08D865",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Caller descriptor gate.",
+      "notes": {
+        "08D866": "Read the gas pointer as a word. A null pointer returns carry clear."
+      }
+    },
+    {
+      "at": "08D86D",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Candidate descriptor gate.",
+      "notes": {
+        "08D86D": "Require a nonzero pointer. A component of its geometry may be zero."
+      }
+    },
+    {
+      "at": "08D875",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Collect integer centers, flags and pointers.",
+      "notes": {
+        "08D878": "Read the other actor's integer coordinates.",
+        "08D884": "Read the caller's integer coordinates.",
+        "08D89B": "Y is the candidate descriptor and X becomes the pipe descriptor.",
+        "08D8A4": "Use direct page zero for scratch."
+      }
+    },
+    {
+      "at": "08D8A5",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Add individual radii.",
+      "notes": {
+        "08D8A9": "Sum both X radii in a byte, then zero-extend.",
+        "08D8B4": "Sum Y radii, allowing a zero component in either input."
+      }
+    },
+    {
+      "at": "08D8BB",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Sign and orientation of the other actor's center offset.",
+      "notes": {
+        "08D8C8": "Extend a negative horizontal byte to a word.",
+        "08D8CB": "Word BIT tests the other actor's flag bit 6 through the high scratch byte.",
+        "08D8D3": "Store the resulting signed displacement."
+      }
+    },
+    {
+      "at": "08D8FF",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Horizontal boundary.",
+      "notes": {
+        "08D902": "Subtract absolute X center distance from summed radii.",
+        "08D911": "Equality keeps carry set and proceeds to Y."
+      }
+    },
+    {
+      "at": "08D946",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Vertical boundary and carry return.",
+      "notes": {
+        "08D949": "Y equality likewise counts as contact.",
+        "08D958": "Preserve carry, restore byte A and pop saved registers."
+      }
+    },
+    {
+      "at": "02B945",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Morgun lifetime entry.",
+      "notes": {
+        "02B947": "The ordinary active handler uses offset 2."
+      }
+    },
+    {
+      "at": "02B977",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Morgun changes descriptors around its own action.",
+      "notes": {
+        "02B986": "Install body before dispatch on the normal path.",
+        "02B98B": "Run the current action between the two descriptor choices.",
+        "02B998": "A negative result bypasses the final publication.",
+        "02B99E": "The normal survivor path leaves flame geometry available to other slots."
+      }
+    },
+    {
+      "at": "02BC62",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Body publication.",
+      "notes": {
+        "02BC62": "Clear the eligibility byte before installing the body.",
+        "02BC69": "Flags low nibble indexes a packed selector byte.",
+        "02BC7D": "Body offset is ten times the selector's low nibble from $C805.",
+        "02BC80": "Write the word pointer used during the actor's own action."
+      }
+    },
+    {
+      "at": "02BC85",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Flame publication.",
+      "notes": {
+        "02BC87": "Publish 1 to the exact byte read at $02:CB94.",
+        "02BC8E": "Use the updated flags to look up the packed byte.",
+        "02BC91": "Extract its upper nibble. Four shifts place it in bits 0 through 3.",
+        "02BC9D": "Multiply the selector by five.",
+        "02BCA5": "For marker $0D, $06:C804 holds $E4. The effective address is $C84B + 14 * 5 = $C891.",
+        "02BCA8": "Install that address in the same slot. The gas probe reads it before checking the publication byte."
+      }
+    },
+    {
+      "at": "02BA6A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Morgun action subdispatch.",
+      "notes": {
+        "02BA6C": "Offset 2 reaches the transition into script 11."
+      }
+    },
+    {
+      "at": "02BAA5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Route to the $0D marker.",
+      "notes": {
+        "02BAA9": "Wait for this action timer to expire.",
+        "02BAAF": "Select script $0B. Group $34 at $2F:E334 reaches low nibble $0D at age 8 and loops from the relative word at $E361 to $E34C while uninterrupted.",
+        "02BAB5": "Advance the substate to 4."
+      }
+    },
+    {
+      "at": "02BBB6",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Morgun projectile origin uses the same address as marker $0D.",
+      "notes": {
+        "02BBB8": "A word index selects muzzle displacements.",
+        "02BBBA": "Read a word at $C891 plus the current index. The gas probe instead interprets this region as geometry.",
+        "02BBC6": "Position the newly allocated child relative to the parent.",
+        "02BBC9": "The corresponding Y table starts four bytes later.",
+        "02BBD2": "Restore both byte widths."
+      }
+    },
+    {
+      "at": "00DA44",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Generic initialization before pipe setup.",
+      "notes": {
+        "00DA44": "Clear the scan exclusion byte.",
+        "00DA48": "Reset the first of three motion words."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Camera retention check.",
+      "notes": {
+        "00D81F": "Word subtraction and a bias of 64 accept camera-relative X in [-64, 320).",
+        "00D82E": "Y must also be in [-64, 288). Carry set retires the actor."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Narrower presentation check.",
+      "notes": {
+        "00D865": "Accept camera-relative X in [-32, 288).",
+        "00D874": "Y must be in [-16, 240).",
+        "00D87B": "An outside result clears the byte used by the next gas scan."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Inside presentation bounds.",
+      "notes": {
+        "00D882": "Write $81. A subsequent $00:D21F leaves 1, so scans can run between quarter-rate presentations."
+      }
+    },
+    {
+      "at": "08D752",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Burn contact entry.",
+      "notes": {
+        "08D758": "Previous presentation state also gates this path.",
+        "08D76B": "The ordinary branch selects the player slot at $09D8.",
+        "08D76E": "Use the same geometry helper with fire active. Calling the service alone cannot establish damage."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Release an event-linked slot.",
+      "notes": {
+        "00DB4F": "Test the source-event link before switching data bank.",
+        "00DB58": "A nonzero link clears the bank-$7E event status byte.",
+        "00DB5E": "Clear three words at +$00, +$02 and +$0E to retire the slot."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Separate projectile allocation.",
+      "notes": {
+        "00DB1E": "Scan $1318 through $14D8 in $40-byte steps, outside the pipe's candidate pool.",
+        "00DB24": "A free slot branches to the allocator's success path."
+      }
+    },
+    {
+      "at": "02BB7D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Separate flame projectile.",
+      "notes": {
+        "02BB87": "Attempt allocation only when bit 0 is set. The allocator returns X wide."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Free projectile slot return.",
+      "notes": {
+        "00DAFF": "Set Z and restore byte A, leaving the slot index wide."
+      }
+    },
+    {
+      "at": "00DA22",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Common group selection.",
+      "notes": {
+        "00DA2C": "Double the decremented ID in byte mode.",
+        "00DA2F": "At $06:A34D + 2*(ID-1), $1F gives $34. Both $30 and $6A give $39.",
+        "00DA32": "Store the group used by the script resolver."
+      }
+    },
+    {
+      "at": "08C690",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve group bank, base and relative script offset.",
+      "notes": {
+        "08C697": "Use the slot group, multiplied by three.",
+        "08C6A5": "Read the directory word. Its bank byte is read separately.",
+        "08C6B2": "Select the script bank.",
+        "08C6BD": "Use twice the script number as the offset to a relative word.",
+        "08C6BF": "Add the group base. Group $39 scripts 0, 1 and 2 start at $2F:E447, $E45B and $E475 respectively.",
+        "08C6CD": "Publish flags from byte 1 of the current record."
+      }
+    },
+    {
+      "at": "08C673",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the pipe and Morgun script counters.",
+      "notes": {
+        "08C677": "Only zero selects a new record.",
+        "08C683": "Each step is three bytes.",
+        "08C688": "A nonterminal step continues linearly. Script 2 has five three-update records before bit 7 first appears on advance 15.",
+        "08C68C": "After a terminal step a relative word redirects the script. $2F:E473 takes fire back to $E45B. Its single event at age 6 recurs every 16 advances, giving 6, 22, 38, 54, 70 and 86 within an uninterrupted 90-update burn."
+      }
+    },
+    {
+      "at": "02BA96",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Prime the Morgun action timer.",
+      "notes": {
+        "02BA98": "Select script 6.",
+        "02BA9E": "Load 30 before transitioning to the wait for script 11."
+      }
+    },
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Default data bank after startup copy.",
+      "notes": {
+        "008036": "Restore byte widths from the preceding word copy loop.",
+        "00803B": "Select $06. Descriptor and packed-map addresses here assume this ordinary data bank, independent of the program bank."
+      }
+    },
+    {
+      "at": "02BB8B",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Allocator result with a word slot index.",
+      "notes": {
+        "02BB92": "Success writes projectile ID $0E outside the pipe's candidate pool."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero occupancy. Slots are $40 bytes apart.",
+      "refs": [
+        "00D1C9",
+        "08D7F7",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Pipe slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifetime byte index 0 setup, 2 active, 4 deferred release. Both IDs share the release routine.",
+      "refs": [
+        "02CB2F",
+        "02CC70",
+        "02CB5E",
+        "02CC1D",
+        "02CC55"
+      ]
+    },
+    {
+      "base": "Pipe slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Inner byte index. Under +$33=0 the values 0 and 2 mean delay and emission. Under +$33=2 the values 0, 2 and 4 mean ignite, burn and close.",
+      "refs": [
+        "02CB65",
+        "02CB7E",
+        "02CBA5",
+        "02CBBD",
+        "02CBE1",
+        "02CBF8",
+        "02CC16"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels for the caller and candidate. Fractional bytes are excluded.",
+      "refs": [
+        "08D878",
+        "08D884",
+        "00D816"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels for overlap and camera checks.",
+      "refs": [
+        "08D87E",
+        "08D889",
+        "00D825"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID indexes the global word table after doubling. The scanner returns the first hit's ID in A.",
+      "refs": [
+        "00D221",
+        "08D807",
+        "02CB8B"
+      ]
+    },
+    {
+      "base": "Pipe slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype merged into +$11. Packaged level 04 has eight of each value $00 and $40 for ID $30.",
+      "refs": [
+        "02CC60"
+      ]
+    },
+    {
+      "base": "Pipe slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional offset of the event row in bank $7E, cleared for reuse through its status byte on release.",
+      "refs": [
+        "00DB4F",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "Pipe slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Prior presentation state. $81 can become 1 on ordinary slot dispatch and still pass the scanner. Zero suppresses scanning until refreshed.",
+      "refs": [
+        "00D21F",
+        "00D87B",
+        "00D882",
+        "08D7E3",
+        "08D758"
+      ]
+    },
+    {
+      "base": "Pipe slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Pulse event in bits 0..6 on the burn script. Bit 7 terminates closing.",
+      "refs": [
+        "02CC75",
+        "02CC81",
+        "02CC03"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 selects reflected horizontal offsets in contact geometry.",
+      "refs": [
+        "02CC62",
+        "08D890",
+        "08D896",
+        "08D8CB"
+      ]
+    },
+    {
+      "base": "Pipe slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank-$06 descriptor word. Gas $CDD8 has center offset (+4,0) and radii (19,12). Fire $CDDD has (+1,0) and (20,8), before reflection.",
+      "refs": [
+        "02CB46",
+        "02CBDB",
+        "02CC0C",
+        "02CC34",
+        "08D866",
+        "08D89E"
+      ]
+    },
+    {
+      "base": "Pipe slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Strength 2 for timed gas and 4 for continuous fire. The timed controller gates player checks by branch. C# changes ContactDamage between 0 and 2.",
+      "refs": [
+        "02CB3F",
+        "02CC2D",
+        "02CBFA"
+      ]
+    },
+    {
+      "base": "Pipe slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initialized to 1. Gas probes remove bit 7 and stop if the resulting byte is zero.",
+      "refs": [
+        "02CC66",
+        "08D7D7",
+        "08D7DB"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero excludes the caller or candidate from this scan.",
+      "refs": [
+        "00DA44",
+        "08D7DF",
+        "08D7FC"
+      ]
+    },
+    {
+      "base": "Pipe slot",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Even byte offset for wait/gas (0) or burn/close (2). Queuing ignition leaves the gas descriptor intact until the next update.",
+      "refs": [
+        "02CB4E",
+        "02CB57",
+        "02CBA3",
+        "02CC10"
+      ]
+    },
+    {
+      "base": "Pipe slot",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Predecremented update count. Initial wait 30, gas 240, regular burn 90, subsequent wait 120. Closing tests a script marker.",
+      "refs": [
+        "02CB4C",
+        "02CB6E",
+        "02CB74",
+        "02CB81",
+        "02CBB8",
+        "02CBCE",
+        "02CBEC",
+        "02CC14"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Low two bits gate gas advancement and presentation after collision processing.",
+      "refs": [
+        "02CBA7",
+        "02CBAA"
+      ]
+    },
+    {
+      "base": "WRAM scratch",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Overwritten during geometry. On success the scanner stores the selected slot here for the caller's subsequent +$3B read.",
+      "refs": [
+        "08D7ED",
+        "08D80A",
+        "02CB91"
+      ]
+    },
+    {
+      "base": "Morgun slot",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Zero while the body is installed, 1 after flame publication. A pipe tests the current stored value. Depending on slot order, this may precede Morgun's update for the frame.",
+      "refs": [
+        "02BC62",
+        "02BC87",
+        "02CB94"
+      ]
+    },
+    {
+      "base": "Morgun slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor changes from body ($C805 + 10 times low nibble) to flame ($C84B + 5 times high nibble). The selector byte comes from $06:C7F7 indexed by the low nibble of +$0F.",
+      "refs": [
+        "02BC69",
+        "02BC80",
+        "02BC8E",
+        "02BCA8",
+        "08D86D"
+      ]
+    },
+    {
+      "base": "Morgun slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Low nibble selects the packed mapping. Indices $00..$0D occupy the fourteen bytes preceding $C805. Marker $0D reaches the projectile displacement region.",
+      "refs": [
+        "02BC64",
+        "02BC89",
+        "02BC8E",
+        "02BBBA"
+      ]
+    },
+    {
+      "base": "Contact descriptor",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Horizontal radius in pixels. Equality at the combined radius passes the native test.",
+      "refs": [
+        "08D8A5",
+        "08D8A9",
+        "08D902",
+        "08D911"
+      ]
+    },
+    {
+      "base": "Contact descriptor",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Vertical radius. With marker $0D, the record at $06:C891 gives (+11,0) and (15,0). At equal integer origins with both mirror bits clear the distances (7,0) fit (34,12). HasFlameContact returns false for zero height.",
+      "refs": [
+        "08D8B0",
+        "08D8B4",
+        "08D949",
+        "02BCA5"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Animation group $39 shared by the two pipe IDs. Morgun has group $34.",
+      "refs": [
+        "00DA32",
+        "08C697"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining updates of the current record. Five three-update records lead to the closing bit at age 15. In group $34 script 11, eight one-update records lead to marker $0D at age 8 if this script continues.",
+      "refs": [
+        "08C6C7",
+        "08C677",
+        "02CC05",
+        "02BAAF"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Current script offset in bank $2F. Group $34 selector 11 uses the relative word at $2F:E23B from group base $E225. It resolves to $E334.",
+      "refs": [
+        "08C6A9",
+        "08C6BD",
+        "08C6BF",
+        "08C6C1",
+        "08C681"
+      ]
+    },
+    {
+      "base": "Morgun projectile slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID $0E on successful allocation in the separate $1318 pool.",
+      "refs": [
+        "00DB1E",
+        "02BB92"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FBCC",
+      "width": 2,
+      "bank": "00",
+      "target": "00FCF9",
+      "use": "00D225",
+      "meaning": "ID $1F at word-table offset $3E."
+    },
+    {
+      "at": "00FBEE",
+      "width": 2,
+      "bank": "00",
+      "target": "00FD4A",
+      "use": "00D225",
+      "meaning": "ID $30 at offset $60."
+    },
+    {
+      "at": "00FC62",
+      "width": 2,
+      "bank": "00",
+      "target": "00FE63",
+      "use": "00D225",
+      "meaning": "ID $6A at offset $D4."
+    },
+    {
+      "at": "02CB34",
+      "width": 2,
+      "bank": "02",
+      "target": "02CB3A",
+      "use": "02CB31",
+      "meaning": "Timed setup."
+    },
+    {
+      "at": "02CB36",
+      "width": 2,
+      "bank": "02",
+      "target": "02CB51",
+      "use": "02CB31",
+      "meaning": "Timed update."
+    },
+    {
+      "at": "02CB38",
+      "width": 2,
+      "bank": "02",
+      "target": "02CC19",
+      "use": "02CB31",
+      "meaning": "Timed release."
+    },
+    {
+      "at": "02CB61",
+      "width": 2,
+      "bank": "02",
+      "target": "02CB65",
+      "use": "02CB59",
+      "meaning": "Nonburning branch."
+    },
+    {
+      "at": "02CB63",
+      "width": 2,
+      "bank": "02",
+      "target": "02CBBD",
+      "use": "02CB59",
+      "meaning": "Queued or active fire."
+    },
+    {
+      "at": "02CB6A",
+      "width": 2,
+      "bank": "02",
+      "target": "02CB6E",
+      "use": "02CB67",
+      "meaning": "Wait."
+    },
+    {
+      "at": "02CB6C",
+      "width": 2,
+      "bank": "02",
+      "target": "02CB81",
+      "use": "02CB67",
+      "meaning": "Emit and probe."
+    },
+    {
+      "at": "02CBC6",
+      "width": 2,
+      "bank": "02",
+      "target": "02CBCC",
+      "use": "02CBBF",
+      "meaning": "Fire setup."
+    },
+    {
+      "at": "02CBC8",
+      "width": 2,
+      "bank": "02",
+      "target": "02CBE5",
+      "use": "02CBBF",
+      "meaning": "Burn countdown."
+    },
+    {
+      "at": "02CBCA",
+      "width": 2,
+      "bank": "02",
+      "target": "02CBFF",
+      "use": "02CBBF",
+      "meaning": "Script-controlled close."
+    },
+    {
+      "at": "02CC22",
+      "width": 2,
+      "bank": "02",
+      "target": "02CC28",
+      "use": "02CC1F",
+      "meaning": "Continuous setup."
+    },
+    {
+      "at": "02CC24",
+      "width": 2,
+      "bank": "02",
+      "target": "02CC3E",
+      "use": "02CC1F",
+      "meaning": "Continuous active."
+    },
+    {
+      "at": "02CC26",
+      "width": 2,
+      "bank": "02",
+      "target": "02CC19",
+      "use": "02CC1F",
+      "meaning": "Same release as $30."
+    },
+    {
+      "at": "02B94C",
+      "width": 2,
+      "bank": "02",
+      "target": "02B977",
+      "use": "02B947",
+      "meaning": "Morgun active."
+    },
+    {
+      "at": "02B9C0",
+      "width": 2,
+      "bank": "02",
+      "target": "02BA6A",
+      "use": "02B98B",
+      "meaning": "Action offset 4."
+    },
+    {
+      "at": "02BA71",
+      "width": 2,
+      "bank": "02",
+      "target": "02BAA5",
+      "use": "02BA6C",
+      "meaning": "Action substate 2."
+    },
+    {
+      "at": "02CB44",
+      "width": 2,
+      "bank": "06",
+      "target": "06CDD8",
+      "use": "02CB43",
+      "meaning": "Initial gas geometry in the ordinary data bank."
+    },
+    {
+      "at": "02CBD9",
+      "width": 2,
+      "bank": "06",
+      "target": "06CDDD",
+      "use": "02CBD8",
+      "meaning": "Fire geometry on queued entry."
+    },
+    {
+      "at": "02CC0A",
+      "width": 2,
+      "bank": "06",
+      "target": "06CDD8",
+      "use": "02CC09",
+      "meaning": "Restore gas geometry."
+    },
+    {
+      "at": "02CC32",
+      "width": 2,
+      "bank": "06",
+      "target": "06CDDD",
+      "use": "02CC31",
+      "meaning": "Continuous fire geometry."
+    },
+    {
+      "at": "02BC8F",
+      "width": 2,
+      "bank": "06",
+      "target": "06C7F7",
+      "use": "02BC8E",
+      "meaning": "Packed selector table in bank $06."
+    },
+    {
+      "at": "02BC7E",
+      "width": 2,
+      "bank": "06",
+      "target": "06C805",
+      "use": "02BC7D",
+      "meaning": "Body base for ten-byte stride."
+    },
+    {
+      "at": "02BCA6",
+      "width": 2,
+      "bank": "06",
+      "target": "06C84B",
+      "use": "02BCA5",
+      "meaning": "Flame base for five-byte stride."
+    },
+    {
+      "at": "02BBBB",
+      "width": 2,
+      "bank": "06",
+      "target": "06C891",
+      "use": "02BBBA",
+      "meaning": "Indexed projectile X word base, also reached from flame selector 14."
+    },
+    {
+      "at": "00FCFA",
+      "width": 3,
+      "bank": "02",
+      "target": "02B945",
+      "use": "00FCF9",
+      "meaning": "Morgun lifetime."
+    },
+    {
+      "at": "00FD4B",
+      "width": 3,
+      "bank": "02",
+      "target": "02CB2F",
+      "use": "00FD4A",
+      "meaning": "Gas lifetime."
+    },
+    {
+      "at": "00FE64",
+      "width": 3,
+      "bank": "02",
+      "target": "02CC1D",
+      "use": "00FE63",
+      "meaning": "Continuous fire lifetime."
+    },
+    {
+      "at": "02CB86",
+      "width": 3,
+      "bank": "08",
+      "target": "08D7D5",
+      "use": "02CB85",
+      "meaning": "First overlap."
+    },
+    {
+      "at": "08D802",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "08D801",
+      "meaning": "Geometry before ID."
+    },
+    {
+      "at": "02CBFB",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "02CBFA",
+      "meaning": "Fire contact."
+    },
+    {
+      "at": "02CBC3",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "02CBC2",
+      "meaning": "Presentation after fire action."
+    },
+    {
+      "at": "02CC1A",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "02CC19",
+      "meaning": "Release event and slot."
+    },
+    {
+      "at": "2FA09C",
+      "width": 3,
+      "bank": "2F",
+      "target": "2FE225",
+      "use": "08C6A5",
+      "meaning": "Three-byte group $34 directory entry. Its final byte supplies DBR at $08:C6AD."
+    },
+    {
+      "at": "2FA0AB",
+      "width": 3,
+      "bank": "2F",
+      "target": "2FE441",
+      "use": "08C6A5",
+      "meaning": "Three-byte group $39 directory entry shared by $30 and $6A."
+    },
+    {
+      "at": "02BB88",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "02BB87",
+      "meaning": "Projectile pool allocator."
+    },
+    {
+      "at": "02BA6F",
+      "width": 2,
+      "bank": "02",
+      "target": "02BA77",
+      "use": "02BA6C",
+      "meaning": "Action offset 0 sets up the 30-update wait."
+    },
+    {
+      "at": "02B987",
+      "width": 2,
+      "bank": "02",
+      "target": "02BC62",
+      "use": "02B986",
+      "meaning": "Install the temporary body."
+    },
+    {
+      "at": "02B99F",
+      "width": 2,
+      "bank": "02",
+      "target": "02BC85",
+      "use": "02B99E",
+      "meaning": "Publish the outgoing flame."
+    },
+    {
+      "at": "02CC59",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "02CC58",
+      "meaning": "Common slot initializer."
+    }
+  ],
+  "gaps": [
+    "Static control flow and local data only. Placement order cannot establish allocation order, simultaneous overlap, survival, animation interruption or rendered visibility.",
+    "The C# test directly queues ignition. A controlled comparison should swap the slot order of an eligible overlapping non-$1F blocker and a published Morgun. Compare +$33 before the next descriptor change, including a non-presentation update.",
+    "Test the equal-origin marker $0D case independently, then move to exact edge contact with a nonzero-height record. Native carry includes equality. Box.IsOverlaping defaults to left/top inclusion with right/bottom excluded. No runtime mismatch frequency is inferred.",
+    "The $C891 overlap with projectile offsets is a consequence of the address calculation. Authorial intent, flags $0E/$0F as map indices and frame-specific damage outcomes remain unresolved."
+  ]
+}

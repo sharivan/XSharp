@@ -1,0 +1,2079 @@
+{
+  "id": "x2-actor-cannon-driver",
+  "game": "X2",
+  "title": "Cannon Driver firing order and projectile slot reuse",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The type 3 enemy ID is $0C. The thirteen stage streams and matching native event arrays place subtype zero in stage 00 at index 4 (4096,644). Subtype one occurs at stage 01 index 149 (4800,1957), 08 index 126 (3488,1412), 10 index 58 (2248,359) and 11 index 66 (1456,2440). Indices, stages and coordinates are decimal. No placed subtype two was found. Its selector triple exists, but none of the three triples enables light fire or pursuit. The normal projectile pass precedes the enemy pass. Under the controlled light-selector probe, record $1318 retires and is reused on frame 19208. The owner light count stays at two while its delay changes from one to ten. The new child is in mode zero and reaches mode two on 19209. This distinguishes a genuine release plus allocation from no change. Counts reconstructed from successful allocations minus cleanups match both owner counters at every one of 1093 consecutive post-placement snapshots in each of the ordinary and forced-light captures. This checks the supplied fixtures and the static code, not a new live execution.",
+  "sources": [
+    "docs/enemies/native/review/X2-CannonDriver.md",
+    "docs/enemies/native/cannon-driver-source.json",
+    "docs/enemies/native/cannon-driver-validation.md",
+    "XSharp.Enemies.X2/Enemies/Functional/CannonDriver.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CannonDriverControl.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CannonDriverBodyMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CannonDriverIntroMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CannonDriverDeathMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CannonDriverHeavyProjectile.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CannonDriverLightProjectile.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.Tests/CannonDriverSelectorTests.cs",
+    "docs/enemies/native/captures/cannon-driver-actors.csv",
+    "docs/enemies/native/captures/cannon-driver-allocations.csv",
+    "docs/enemies/native/captures/cannon-driver-cleanup.csv",
+    "docs/enemies/native/captures/cannon-driver-light-actors.csv",
+    "docs/enemies/native/captures/cannon-driver-light-allocations.csv",
+    "docs/enemies/native/captures/cannon-driver-light-cleanup.csv",
+    "docs/enemies/native/captures/cannon-driver-light-probe.csv",
+    "XSharp.LevelSandbox/Assets/Levels/X2/00.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/01.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/08.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/10.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/11.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80CECA",
+      "m": 8,
+      "x": 8,
+      "role": "Projectile pass selection.",
+      "notes": {
+        "80CECD": "Zero $1F26 permits ordinary projectile dispatch.",
+        "80CECF": "Nonzero selects the restricted path.",
+        "80CED2": "Rejoin before the next actor class."
+      },
+      "count": 4
+    },
+    {
+      "at": "80CED4",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile dispatch precedes the body.",
+      "notes": {
+        "80CED4": "Call the normal projectile loop.",
+        "80CEDA": "The intervening actor class has its own gate.",
+        "80CEDC": "Call its restricted service.",
+        "80CEDF": "Continue at the enemy gate."
+      },
+      "count": 5
+    },
+    {
+      "at": "80CEE1",
+      "m": 8,
+      "x": 8,
+      "role": "Enemy pass selection.",
+      "notes": {
+        "80CEE1": "Service the intervening class before testing $1F27.",
+        "80CEE7": "Zero admits the normal enemy pass.",
+        "80CEE9": "Nonzero selects restricted processing.",
+        "80CEEC": "Skip the ordinary pass."
+      },
+      "count": 5
+    },
+    {
+      "at": "80CEEE",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary enemy pass.",
+      "notes": {
+        "80CEEE": "A projectile freed earlier in this update may already be available to the body."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D15A",
+      "m": 8,
+      "x": 8,
+      "role": "Projectile pool in ascending address order.",
+      "notes": {
+        "80D15C": "First slot at $1318.",
+        "80D15F": "Direct page becomes the current record.",
+        "80D160": "Normalize A and indexes to bytes on each visit.",
+        "80D164": "Skip inactive entries.",
+        "80D166": "Call the local selector routine.",
+        "80D16C": "A changed pass gate diverts the loop.",
+        "80D16E": "Select word A and clear carry.",
+        "80D171": "Advance by 64 bytes.",
+        "80D174": "Exclusive upper bound $1518.",
+        "80D177": "Repeat below the bound.",
+        "80D179": "Return in byte widths."
+      },
+      "count": 16
+    },
+    {
+      "at": "80D1C1",
+      "m": 8,
+      "x": 8,
+      "role": "Enemy pool in ascending address order.",
+      "notes": {
+        "80D1C3": "First slot at $0D18.",
+        "80D1C6": "Direct page becomes the current record.",
+        "80D1C7": "Normalize A and indexes to bytes on each visit.",
+        "80D1CB": "Skip inactive entries.",
+        "80D1CD": "Call the local selector routine.",
+        "80D1D3": "A changed pass gate diverts the loop.",
+        "80D1D5": "Select word A and clear carry.",
+        "80D1D8": "Advance by 64 bytes.",
+        "80D1DB": "Exclusive upper bound $10D8.",
+        "80D1DE": "Repeat below the bound.",
+        "80D1E0": "Return in byte widths."
+      },
+      "count": 16
+    },
+    {
+      "at": "80D1AA",
+      "m": 8,
+      "x": 8,
+      "role": "Projectile dispatch with a byte selector.",
+      "notes": {
+        "80D1AA": "Use word A to snapshot integer coordinates.",
+        "80D1AE": "Save X at +$22.",
+        "80D1B2": "Save Y at +$24.",
+        "80D1B4": "Return to byte A.",
+        "80D1B8": "Clear bit $80 of +$0E.",
+        "80D1BA": "Read ID at +$0A.",
+        "80D1BC": "Double ID for a word table.",
+        "80D1BE": "Indexed JMP within bank $80. The veneer RTS returns to the slot loop."
+      },
+      "count": 12
+    },
+    {
+      "at": "80D211",
+      "m": 8,
+      "x": 8,
+      "role": "Enemy dispatch with a byte selector.",
+      "notes": {
+        "80D211": "Use word A to snapshot integer coordinates.",
+        "80D215": "Save X at +$22.",
+        "80D219": "Save Y at +$24.",
+        "80D21B": "Return to byte A.",
+        "80D21F": "Clear bit $80 of +$0E.",
+        "80D221": "Read ID at +$0A.",
+        "80D223": "Double ID for a word table.",
+        "80D225": "Indexed JMP within bank $80. The veneer RTS returns to the slot loop."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FC9E",
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $0C veneer.",
+      "notes": {
+        "80FC9E": "Call the bank-$03 body with D equal to this enemy slot."
+      },
+      "count": 2
+    },
+    {
+      "at": "80FA9D",
+      "m": 8,
+      "x": 8,
+      "role": "Heavy child veneer.",
+      "notes": {
+        "80FA9D": "The table aliases IDs zero and one here. Cannon Driver requests one."
+      },
+      "count": 2
+    },
+    {
+      "at": "80FAA2",
+      "m": 8,
+      "x": 8,
+      "role": "Light child veneer.",
+      "notes": {
+        "80FAA2": "The body requests ID two through the optional light control."
+      },
+      "count": 2
+    },
+    {
+      "at": "038CF7",
+      "m": 8,
+      "x": 8,
+      "role": "Body lifecycle directory.",
+      "notes": {
+        "038CF7": "Use +$01 directly as a byte offset.",
+        "038CF9": "Three program-bank words select entry, active processing or retirement."
+      },
+      "count": 2
+    },
+    {
+      "at": "038D02",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize three selectors and two independent live counters.",
+      "notes": {
+        "038D02": "Activate the enemy and clear the direction byte through the word at +$1E. The helper leaves HP untouched.",
+        "038D06": "Read the subtype, separate from enemy ID.",
+        "038D0A": "Form three times subtype in byte A.",
+        "038D0D": "Read the first byte of the bank-$06 triple.",
+        "038D10": "Store primary selector.",
+        "038D15": "Store middle selector.",
+        "038D1A": "Store movement selector.",
+        "038D1C": "Clear live light count.",
+        "038D1E": "Clear live heavy count.",
+        "038D22": "Start light timer at one.",
+        "038D24": "Start heavy timer at one.",
+        "038D28": "Contact damage starts at two.",
+        "038D2C": "Initialize +$12 to four.",
+        "038D30": "Cache the baseline flags for later OR operations.",
+        "038D34": "Select the initial pose.",
+        "038D3D": "Write descriptor $C2A6 as a word.",
+        "038D41": "Clear +$39 and +$3A individually.",
+        "038D45": "Clear primary step and the next byte.",
+        "038D49": "Return before running the selected controls."
+      },
+      "count": 34
+    },
+    {
+      "at": "00DA22",
+      "m": 8,
+      "x": 8,
+      "role": "Common initialization as called for enemy $0C.",
+      "notes": {
+        "00DA24": "Set lifecycle byte two.",
+        "00DA28": "Set damage class three.",
+        "00DA2D": "Double ID minus one. The index here is $16.",
+        "00DA32": "Store the first lookup byte.",
+        "00DA37": "Use the second byte as a resource index.",
+        "00DA3C": "Copy the first runtime resource byte.",
+        "00DA42": "Copy flags at the same index.",
+        "00DA44": "Clear the receiver gate.",
+        "00DA48": "Clear both velocity words and the word at +$1E.",
+        "00DA4E": "Return to byte A without initializing HP."
+      },
+      "count": 23
+    },
+    {
+      "at": "038D4A",
+      "m": 8,
+      "x": 8,
+      "role": "Run primary, light and movement controls in order before receivers.",
+      "notes": {
+        "038D4C": "OR saved flags into the current byte, preserving any already set bits.",
+        "038D50": "Dispatch +$34 first, so a heavy launch sees the previous movement direction.",
+        "038D55": "Use +$35 for the light control.",
+        "038D5A": "Only now process +$36 and any retarget.",
+        "038D5D": "Advance the pose after the controls consume its flags.",
+        "038D61": "Check weapon reception.",
+        "038D65": "Zero continues to player contact.",
+        "038D67": "A negative result selects the destruction entry before the camera test.",
+        "038D6B": "Positive response clears mask $0E.",
+        "038D6D": "Evaluate player contact.",
+        "038D71": "Test the camera-relative bounds.",
+        "038D75": "Carry requests immediate retirement on the next dispatch.",
+        "038D77": "Otherwise tail-call the large draw service."
+      },
+      "count": 18
+    },
+    {
+      "at": "038D7B",
+      "m": 8,
+      "x": 8,
+      "role": "Damage death selects the long sequence.",
+      "notes": {
+        "038D7B": "Clear +$02 for the initialization of the death countdown.",
+        "038D7D": "Join the common lifecycle switch."
+      },
+      "count": 2
+    },
+    {
+      "at": "038D7F",
+      "m": 8,
+      "x": 8,
+      "role": "A camera exit skips the destruction wait.",
+      "notes": {
+        "038D81": "Set retirement substate four on cull.",
+        "038D85": "Both paths set lifecycle four for the next visit."
+      },
+      "count": 5
+    },
+    {
+      "at": "038D9C",
+      "m": 8,
+      "x": 8,
+      "role": "Opening primary substate dispatcher.",
+      "notes": {
+        "038D9C": "Preserve the incoming status.",
+        "038D9D": "Use byte widths to read +$3D.",
+        "038DA1": "Indexed local call with the raw even step.",
+        "038DA4": "Restore status after the selected step."
+      },
+      "count": 5
+    },
+    {
+      "at": "038DA5",
+      "m": 8,
+      "x": 8,
+      "role": "Opening control return.",
+      "notes": {
+        "038DA5": "Return to the middle selector."
+      },
+      "count": 1
+    },
+    {
+      "at": "038EC6",
+      "m": 8,
+      "x": 8,
+      "role": "Stationary primary substate dispatcher.",
+      "notes": {
+        "038EC6": "Preserve the incoming status.",
+        "038EC7": "Use byte widths to read +$3D.",
+        "038ECB": "Indexed local call with the raw even step.",
+        "038ECE": "Restore status after the selected step."
+      },
+      "count": 5
+    },
+    {
+      "at": "038ECF",
+      "m": 8,
+      "x": 8,
+      "role": "Stationary control return.",
+      "notes": {
+        "038ECF": "Return to the middle selector."
+      },
+      "count": 1
+    },
+    {
+      "at": "038DB2",
+      "m": 8,
+      "x": 8,
+      "role": "Opening setup.",
+      "notes": {
+        "038DB6": "Replace the body descriptor with $C2B0 in two byte stores.",
+        "038DBE": "Set HP to ten.",
+        "038DC2": "Wait at step two."
+      },
+      "count": 10
+    },
+    {
+      "at": "038DC5",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the external scene signal.",
+      "notes": {
+        "038DC8": "Nonzero $1F53 admits the transition. Zero returns without a position comparison."
+      },
+      "count": 3
+    },
+    {
+      "at": "038DCB",
+      "m": 8,
+      "x": 8,
+      "role": "Latch the start of the opening.",
+      "notes": {
+        "038DCD": "Clear mask $0E.",
+        "038DCF": "Start the piece counter at zero.",
+        "038DD3": "Select step four."
+      },
+      "count": 6
+    },
+    {
+      "at": "038DD6",
+      "m": 8,
+      "x": 8,
+      "role": "Request up to eight small pieces.",
+      "notes": {
+        "038DD8": "Widen indexes for the record pointer.",
+        "038DDA": "Request a small slot. The search returns byte A with a wide index.",
+        "038DDE": "On failure still advance the piece counter.",
+        "038DE2": "Activate the small record.",
+        "038DE7": "Write small ID $2B.",
+        "038DEF": "Encode piece counter plus $0B with bit 7 set.",
+        "038DF1": "Write $8B through $92 on successful attempts.",
+        "038DF8": "Copy flags after clearing $0E.",
+        "038DFF": "Copy integer X without the fractional byte.",
+        "038E04": "Copy integer Y.",
+        "038E07": "Clear the piece marker link as a word."
+      },
+      "count": 22
+    },
+    {
+      "at": "038E0A",
+      "m": 16,
+      "x": 16,
+      "role": "Consume every attempt and initialize launch.",
+      "notes": {
+        "038E0A": "Normalize A after either successful word stores or failed byte result.",
+        "038E0F": "Count the attempt even if no record was allocated.",
+        "038E13": "Repeat in this call until eight attempts.",
+        "038E1A": "Set both signed velocity words to $0200.",
+        "038E21": "Keep descriptor $C2B0.",
+        "038E25": "Clear the counter.",
+        "038E29": "Set gravity to $40.",
+        "038E2D": "Select the airborne pose.",
+        "038E33": "Advance to step six."
+      },
+      "count": 21
+    },
+    {
+      "at": "038E36",
+      "m": 8,
+      "x": 8,
+      "role": "Opening air movement.",
+      "notes": {
+        "038E36": "Prepare ambient requests.",
+        "038E39": "Invoke the burst helper before movement.",
+        "038E3C": "Apply vertical decrement and integrate.",
+        "038E40": "Run terrain correction.",
+        "038E48": "Landing requires bit $04 at +$2B."
+      },
+      "count": 8
+    },
+    {
+      "at": "038E4B",
+      "m": 8,
+      "x": 8,
+      "role": "Opening touchdown.",
+      "notes": {
+        "038E4D": "Zero both velocities and the gravity word.",
+        "038E57": "Request shake with A=$1E.",
+        "038E5D": "Start the 120-visit delay.",
+        "038E61": "Advance to step eight."
+      },
+      "count": 12
+    },
+    {
+      "at": "038E64",
+      "m": 8,
+      "x": 8,
+      "role": "Opening delay.",
+      "notes": {
+        "038E64": "Continue ambient work.",
+        "038E67": "Predecrement the delay.",
+        "038E69": "Only zero arms the next step."
+      },
+      "count": 4
+    },
+    {
+      "at": "038E6C",
+      "m": 8,
+      "x": 8,
+      "role": "Arm the opening shot.",
+      "notes": {
+        "038E6E": "Set the shot timer to 45.",
+        "038E72": "Enter step ten on the next call."
+      },
+      "count": 5
+    },
+    {
+      "at": "038E75",
+      "m": 8,
+      "x": 8,
+      "role": "Opening heavy-shot rule.",
+      "notes": {
+        "038E75": "Continue ambient requests.",
+        "038E7C": "An exact count of one freezes the timer. This comparison is equality, not a greater-than test.",
+        "038E7E": "A failed attempt leaves zero to wrap on the next eligible decrement.",
+        "038E80": "Only zero attempts allocation.",
+        "038E84": "Request projectile one.",
+        "038E87": "Z set means success.",
+        "038E8B": "A clear terminal flag skips the pose reset.",
+        "038E8F": "Reset to the waiting pose."
+      },
+      "count": 14
+    },
+    {
+      "at": "038E94",
+      "m": 8,
+      "x": 8,
+      "role": "Opening launch differs from stationary launch.",
+      "notes": {
+        "038E94": "Increment the live heavy count.",
+        "038E98": "Restore the 45-visit timer.",
+        "038E9C": "Read the newly allocated pointer.",
+        "038EA5": "Set integer X to owner X minus 32.",
+        "038EAB": "Write -640 subpixels per update.",
+        "038EB4": "Set integer Y to owner Y minus 15.",
+        "038EBB": "Select the firing pose.",
+        "038EC1": "Post the successful-launch request."
+      },
+      "count": 21
+    },
+    {
+      "at": "038ED6",
+      "m": 8,
+      "x": 8,
+      "role": "Stationary entry.",
+      "notes": {
+        "038ED8": "Initialize HP to 40.",
+        "038EDA": "Clear +$2C.",
+        "038EDC": "Clear the heavy count.",
+        "038EE0": "Store 20 in +$3C. The following stationary steps do not count it down.",
+        "038EE4": "Use initial pose zero.",
+        "038EEA": "Select step two."
+      },
+      "count": 11
+    },
+    {
+      "at": "038EED",
+      "m": 8,
+      "x": 8,
+      "role": "Arm the heavy pose below the live cap.",
+      "notes": {
+        "038EF1": "Unsigned count of six or more waits here.",
+        "038EF5": "Select pose $0E.",
+        "038EFB": "Switch to event-driven firing step four."
+      },
+      "count": 8
+    },
+    {
+      "at": "038EFE",
+      "m": 8,
+      "x": 8,
+      "role": "Check the event bit.",
+      "notes": {
+        "038EFE": "Byte BIT puts bit 6 of +$0F into V.",
+        "038F00": "Set V admits a firing attempt."
+      },
+      "count": 3
+    },
+    {
+      "at": "038F03",
+      "m": 8,
+      "x": 8,
+      "role": "Recheck capacity at launch time.",
+      "notes": {
+        "038F07": "A full live count takes the same recovery as an allocation failure.",
+        "038F0B": "Request heavy projectile ID one.",
+        "038F0E": "On Z set enter muzzle setup.",
+        "038F12": "Otherwise reset the pose to zero.",
+        "038F18": "Retry through step two."
+      },
+      "count": 11
+    },
+    {
+      "at": "038F1B",
+      "m": 8,
+      "x": 8,
+      "role": "Pick the upper muzzle or branch to the lower one.",
+      "notes": {
+        "038F1D": "Read the candidate pointer using wide X.",
+        "038F20": "Count one new live heavy child.",
+        "038F24": "Test bit zero of the current pose flags.",
+        "038F28": "REP preserved Z. Set bit selects the lower muzzle.",
+        "038F30": "Upper muzzle Y is integer owner Y minus 21.",
+        "038F33": "Join the sign decision."
+      },
+      "count": 12
+    },
+    {
+      "at": "038F35",
+      "m": 16,
+      "x": 16,
+      "role": "Lower muzzle and leftward launch.",
+      "notes": {
+        "038F3B": "Lower muzzle Y is owner Y minus nine.",
+        "038F40": "Ignore the high byte adjacent to direction.",
+        "038F43": "A nonzero +$1E selects the rightward version.",
+        "038F4B": "Left muzzle X is owner X minus 30.",
+        "038F51": "Write -640 subpixels per update.",
+        "038F54": "Join the common success tail."
+      },
+      "count": 14
+    },
+    {
+      "at": "038F56",
+      "m": 16,
+      "x": 16,
+      "role": "Rightward launch and common completion.",
+      "notes": {
+        "038F56": "Reload the pointer for the rightward branch.",
+        "038F5F": "Right muzzle X is owner X plus 30.",
+        "038F65": "Write +640 subpixels per update.",
+        "038F68": "Return both widths to bytes.",
+        "038F6C": "Post the successful-launch request. The step remains four."
+      },
+      "count": 11
+    },
+    {
+      "at": "038F71",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate primary selector.",
+      "notes": {
+        "038F73": "Rewrite HP to 40 on every call without firing a heavy shot."
+      },
+      "count": 3
+    },
+    {
+      "at": "038F76",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate primary selector.",
+      "notes": {
+        "038F78": "Rewrite HP to 40 on every call without firing a heavy shot."
+      },
+      "count": 3
+    },
+    {
+      "at": "038F7B",
+      "m": 8,
+      "x": 8,
+      "role": "Inactive selector.",
+      "notes": {
+        "038F7B": "Return with no side effect."
+      },
+      "count": 1
+    },
+    {
+      "at": "038FBE",
+      "m": 8,
+      "x": 8,
+      "role": "Inactive selector.",
+      "notes": {
+        "038FBE": "Return with no side effect."
+      },
+      "count": 1
+    },
+    {
+      "at": "038FBF",
+      "m": 8,
+      "x": 8,
+      "role": "Inactive selector.",
+      "notes": {
+        "038FBF": "Return with no side effect."
+      },
+      "count": 1
+    },
+    {
+      "at": "038FC0",
+      "m": 8,
+      "x": 8,
+      "role": "Inactive selector.",
+      "notes": {
+        "038FC0": "Return with no side effect."
+      },
+      "count": 1
+    },
+    {
+      "at": "038F7C",
+      "m": 8,
+      "x": 8,
+      "role": "Optional light control checks capacity before decrement.",
+      "notes": {
+        "038F80": "Three live light shots freeze the timer.",
+        "038F84": "Nonzero primary selector skips the opening-step restriction.",
+        "038F8A": "Primary zero requires step eight or later before light attempts.",
+        "038F8C": "Decrement in byte width. A failed search leaves zero to wrap.",
+        "038F8E": "Only zero attempts allocation.",
+        "038F92": "Request child ID two.",
+        "038F95": "Z set permits the count and reload."
+      },
+      "count": 14
+    },
+    {
+      "at": "038F98",
+      "m": 8,
+      "x": 8,
+      "role": "Publish a successful light launch.",
+      "notes": {
+        "038F98": "Increment the light count independently of the heavy count.",
+        "038F9C": "Reload the timer to ten.",
+        "038FA0": "Load the allocated record pointer.",
+        "038FA9": "Write owner integer X minus eight, independent of facing.",
+        "038FB2": "Write owner integer Y minus 40.",
+        "038FB5": "Restore byte widths.",
+        "038FB9": "Post the successful-launch request."
+      },
+      "count": 17
+    },
+    {
+      "at": "038FC1",
+      "m": 8,
+      "x": 8,
+      "role": "Optional pursuit retargets after firing.",
+      "notes": {
+        "038FC1": "Save processor status.",
+        "038FC7": "Mask the low six bits of the logic clock.",
+        "038FC9": "Nonzero ticks integrate the previous speed.",
+        "038FCD": "Default direction byte to left.",
+        "038FD3": "Clear facing bit $40.",
+        "038FDA": "Default to -256 subpixels.",
+        "038FE1": "Unsigned owner X at or right of player X keeps the leftward default, including equality.",
+        "038FE7": "Otherwise choose right.",
+        "038FED": "Set facing bit $40.",
+        "038FEF": "Clear the velocity low byte.",
+        "038FF3": "Set the high byte to one for +256 subpixels.",
+        "038FF5": "Integrate using the shared horizontal routine. The negative branch arrives with word A, while the positive and retained branches use byte A.",
+        "038FF9": "Restore entry status."
+      },
+      "count": 27
+    },
+    {
+      "at": "038FFA",
+      "m": 8,
+      "x": 8,
+      "role": "Pursuit return.",
+      "notes": {
+        "038FFA": "Return to the common post-control path."
+      },
+      "count": 1
+    },
+    {
+      "at": "038FFB",
+      "m": 8,
+      "x": 8,
+      "role": "Retirement selector.",
+      "notes": {
+        "038FFB": "Load the even retirement step from +$02.",
+        "038FFD": "Dispatch through the adjacent three-word program-bank table."
+      },
+      "count": 2
+    },
+    {
+      "at": "039006",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize destruction.",
+      "notes": {
+        "039008": "Set the 175-visit countdown.",
+        "03900C": "Reuse the heavy timer for fade increment 16.",
+        "03900E": "Reuse the light timer as a zeroed fade accumulator. Live counters remain separate.",
+        "039012": "Switch to step two."
+      },
+      "count": 8
+    },
+    {
+      "at": "039015",
+      "m": 8,
+      "x": 8,
+      "role": "Destruction timing and draw carry.",
+      "notes": {
+        "039017": "Run the burst helper before decrementing.",
+        "03901A": "Consume one countdown visit.",
+        "03901C": "Zero reaches the common finalizer on this visit.",
+        "039023": "Store the sum modulo 256.",
+        "039025": "Unsigned carry skips the draw and increases the next step.",
+        "039027": "Request the large draw service.",
+        "03902B": "Return without changing the fade step."
+      },
+      "count": 11
+    },
+    {
+      "at": "03902D",
+      "m": 8,
+      "x": 8,
+      "role": "Increase fade increment.",
+      "notes": {
+        "039030": "Add four in byte width.",
+        "039032": "Retain for the next destruction visit."
+      },
+      "count": 5
+    },
+    {
+      "at": "039035",
+      "m": 8,
+      "x": 8,
+      "role": "Drop request and subtype-zero cleanup.",
+      "notes": {
+        "039037": "Request drop row four for both cull and timed destruction.",
+        "03903D": "Nonzero subtype takes the marker-aware release.",
+        "03903F": "Subtype zero enters local cleanup directly, bypassing marker rearm."
+      },
+      "count": 5
+    },
+    {
+      "at": "039043",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary subtype cleanup.",
+      "notes": {
+        "039043": "Release the linked camera marker before clearing the body."
+      },
+      "count": 1
+    },
+    {
+      "at": "00DB4B",
+      "m": 8,
+      "x": 8,
+      "role": "Clear an optional marker and the body header.",
+      "notes": {
+        "00DB4D": "Read the optional +$0C pointer with wide X.",
+        "00DB51": "A null pointer skips the external byte clear.",
+        "00DB57": "Select bank $7E.",
+        "00DB58": "Clear the marker status.",
+        "00DB5B": "Restore the bank.",
+        "00DB5C": "Subtype zero joins here. REP widens A regardless of the incoming index width.",
+        "00DB5E": "Clear lifecycle word.",
+        "00DB60": "Clear substate word.",
+        "00DB62": "Clear the word at +$0E. No live-child count test occurs.",
+        "00DB64": "Return with byte A."
+      },
+      "count": 16
+    },
+    {
+      "at": "039047",
+      "m": 8,
+      "x": 8,
+      "role": "Build the destruction service arguments.",
+      "notes": {
+        "03904D": "Set the first two word arguments to -31.",
+        "039056": "Set the next two to 31.",
+        "03905F": "The fifth word is seven.",
+        "039062": "Invoke the shared burst service.",
+        "039066": "Restore entry widths."
+      },
+      "count": 12
+    },
+    {
+      "at": "039067",
+      "m": 8,
+      "x": 8,
+      "role": "Burst helper return.",
+      "notes": {
+        "039067": "Return to opening or destruction logic."
+      },
+      "count": 1
+    },
+    {
+      "at": "039068",
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a child while preserving the requested ID.",
+      "notes": {
+        "039068": "Save the caller flags.",
+        "03906B": "The child pointer uses wide indexes.",
+        "03906D": "Save the one-byte ID.",
+        "03906E": "Scan the eight 64-byte projectile records.",
+        "039072": "Only a free slot enters publication.",
+        "039074": "Balance the saved byte on failure.",
+        "039075": "Restore caller status before overriding Z."
+      },
+      "count": 8
+    },
+    {
+      "at": "039076",
+      "m": 8,
+      "x": 8,
+      "role": "Explicit failure result.",
+      "notes": {
+        "039076": "REP #$02 forces Z clear regardless of the saved flags."
+      },
+      "count": 2
+    },
+    {
+      "at": "039079",
+      "m": 8,
+      "x": 16,
+      "role": "Publish the raw owner link on allocation success.",
+      "notes": {
+        "03907D": "Activate the child with byte one.",
+        "039081": "Transfer the saved ID into +$0A.",
+        "039086": "Copy owner flags.",
+        "03908B": "Copy the owner resource byte.",
+        "03908E": "Set child lifecycle +$01 to zero for initialization on its own pass.",
+        "039091": "Use word A for the owner address.",
+        "039093": "Read D, the enemy slot base, without switching direct pages.",
+        "039094": "Write that raw address into child +$37 and +$38. No generation or owner ID accompanies this link.",
+        "039097": "Publish the child slot pointer at absolute scratch zero.",
+        "03909A": "Restore the original byte widths."
+      },
+      "count": 15
+    },
+    {
+      "at": "03909B",
+      "m": 8,
+      "x": 8,
+      "role": "Explicit success result.",
+      "notes": {
+        "03909B": "SEP #$02 sets Z even though the stored ID and pointer are nonzero."
+      },
+      "count": 2
+    },
+    {
+      "at": "00DB1C",
+      "m": 8,
+      "x": 16,
+      "role": "First-free projectile scan.",
+      "notes": {
+        "00DB1C": "Use 16-bit header tests and pointer arithmetic.",
+        "00DB1E": "Lowest slot is $1318.",
+        "00DB24": "A zero header word reaches the shared success exit.",
+        "00DB28": "Advance 64 bytes.",
+        "00DB2C": "$1518 exclusive leaves $14D8 as the eighth candidate.",
+        "00DB2F": "Repeat below that bound.",
+        "00DB31": "Narrow A but retain wide indexes.",
+        "00DB33": "Nonzero A returns Z clear on failure."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Shared free-slot exit.",
+      "notes": {
+        "00DAFF": "Set both M and Z while preserving the wide slot index."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D638",
+      "m": 8,
+      "x": 8,
+      "role": "Heavy projectile lifecycle.",
+      "notes": {
+        "02D638": "Read child +$01.",
+        "02D63A": "Use byte displacement into three local words."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D643",
+      "m": 8,
+      "x": 8,
+      "role": "Heavy initialization leaves owner and timer intact.",
+      "notes": {
+        "02D648": "Install the flight descriptor.",
+        "02D64C": "Clear the two acceleration bytes.",
+        "02D652": "Contact damage starts at four.",
+        "02D656": "Initialize HP to one.",
+        "02D658": "Clear receiver gate.",
+        "02D65C": "Set +$12 to four.",
+        "02D660": "Select resource $0B.",
+        "02D664": "Initialize the pose.",
+        "02D66A": "Enter active lifecycle.",
+        "02D66C": "Clear both lower steps in separate byte stores. The timer is first loaded after trail allocation."
+      },
+      "count": 22
+    },
+    {
+      "at": "02D671",
+      "m": 8,
+      "x": 8,
+      "role": "Heavy update before offscreen retirement.",
+      "notes": {
+        "02D673": "Use temporary damage class $14.",
+        "02D677": "Dispatch the child flight step.",
+        "02D67A": "Advance the child pose.",
+        "02D67E": "Run weapon reception before player contact.",
+        "02D682": "Nonzero schedules impact.",
+        "02D684": "Zero still permits player contact.",
+        "02D688": "Nonzero again schedules impact.",
+        "02D68A": "Test camera bounds.",
+        "02D68E": "Outside sets lifecycle four directly.",
+        "02D690": "Clear temporary class before drawing.",
+        "02D692": "Transfer to the draw service."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D696",
+      "m": 8,
+      "x": 8,
+      "role": "Schedule heavy impact.",
+      "notes": {
+        "02D696": "Clear receiver class.",
+        "02D69A": "Use step four for impact.",
+        "02D69C": "Clear its initialization latch."
+      },
+      "count": 5
+    },
+    {
+      "at": "02D69F",
+      "m": 8,
+      "x": 8,
+      "role": "Heavy offscreen path.",
+      "notes": {
+        "02D6A1": "Request owner release on the next dispatch."
+      },
+      "count": 3
+    },
+    {
+      "at": "02D6AA",
+      "m": 8,
+      "x": 8,
+      "role": "Flight starts only after a trail allocation.",
+      "notes": {
+        "02D6AC": "Try a small object slot.",
+        "02D6B0": "Failure leaves step zero, owner link and retained timer unchanged.",
+        "02D6B6": "Copy integer X.",
+        "02D6BB": "Copy integer Y.",
+        "02D6C2": "Activate the small slot.",
+        "02D6C7": "Set its ID to $0D.",
+        "02D6CC": "Copy flags.",
+        "02D6D1": "Copy resource byte.",
+        "02D6D4": "Clear the trail lifecycle and lower steps.",
+        "02D6DF": "Only success writes the 64-update timer.",
+        "02D6E3": "Select flight for the next visit.",
+        "02D6E5": "Restore byte indexes."
+      },
+      "count": 26
+    },
+    {
+      "at": "02D6E8",
+      "m": 8,
+      "x": 8,
+      "role": "Heavy horizontal flight.",
+      "notes": {
+        "02D6E8": "Advance X by the launch velocity.",
+        "02D6EC": "Probe terrain after movement.",
+        "02D6F2": "Material $33 or above selects impact without decrement.",
+        "02D6F4": "Otherwise predecrement the flight timer.",
+        "02D6F6": "Expiry also selects impact."
+      },
+      "count": 7
+    },
+    {
+      "at": "02D6F9",
+      "m": 8,
+      "x": 8,
+      "role": "Enter impact step.",
+      "notes": {
+        "02D6FB": "Select step four.",
+        "02D6FD": "Clear the impact initialization byte."
+      },
+      "count": 4
+    },
+    {
+      "at": "02D700",
+      "m": 8,
+      "x": 8,
+      "role": "Heavy impact setup does not release the owner.",
+      "notes": {
+        "02D702": "Later visits test the terminal flag.",
+        "02D709": "Switch descriptor.",
+        "02D70D": "Save integer X.",
+        "02D716": "Save Y plus eight for a separate effect.",
+        "02D71C": "Store the two-byte effect argument.",
+        "02D721": "Request the impact effect.",
+        "02D727": "Post the associated service request.",
+        "02D72B": "Mark initialization complete.",
+        "02D72F": "Change contact damage to two without replenishing HP.",
+        "02D733": "Write flags $25.",
+        "02D737": "Set the weapon receiver gate."
+      },
+      "count": 25
+    },
+    {
+      "at": "02D73A",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the heavy terminal flag.",
+      "notes": {
+        "02D73C": "Bit seven of the pose flags permits retirement."
+      },
+      "count": 3
+    },
+    {
+      "at": "02D73F",
+      "m": 8,
+      "x": 8,
+      "role": "Request heavy release.",
+      "notes": {
+        "02D741": "The next lifecycle dispatch can release the owner."
+      },
+      "count": 3
+    },
+    {
+      "at": "02D744",
+      "m": 8,
+      "x": 8,
+      "role": "Release the heavy count through the stored address.",
+      "notes": {
+        "02D744": "Widen only indexes.",
+        "02D746": "Read the owner pointer from the child.",
+        "02D748": "Decrement one byte at owner +$3B with no identity test.",
+        "02D74B": "Tail-call the shared projectile release."
+      },
+      "count": 4
+    },
+    {
+      "at": "04CC36",
+      "m": 8,
+      "x": 8,
+      "role": "Light projectile lifecycle.",
+      "notes": {
+        "04CC36": "Read child +$01.",
+        "04CC38": "Index three local words by the even displacement."
+      },
+      "count": 2
+    },
+    {
+      "at": "04CC41",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the light child on its first scheduled visit.",
+      "notes": {
+        "04CC48": "Install the light descriptor.",
+        "04CC4E": "Write heading high byte $10.",
+        "04CC50": "Clear heading low byte.",
+        "04CC54": "Set +$12 to four.",
+        "04CC58": "Contact damage two.",
+        "04CC5C": "Set HP to $FF.",
+        "04CC5E": "Also write $FF to the weapon gate.",
+        "04CC60": "Clear the two acceleration bytes.",
+        "04CC66": "Damage class three.",
+        "04CC6A": "Resource $0B.",
+        "04CC6E": "Select the initial pose.",
+        "04CC74": "Install lifetime 128. Record $1318 shows this on controlled frame 19209, one visit after reuse.",
+        "04CC78": "Set lifecycle two.",
+        "04CC7A": "Start with retirement substate zero."
+      },
+      "count": 29
+    },
+    {
+      "at": "04CC7D",
+      "m": 8,
+      "x": 8,
+      "role": "Choose steering or skip straight to cleanup.",
+      "notes": {
+        "04CC7D": "Cull before steering.",
+        "04CC81": "Offscreen selects retirement substate four without an impact wait.",
+        "04CC83": "Request a 32-direction aim index.",
+        "04CC88": "Subtract the current high heading byte from the target.",
+        "04CC8E": "Difference bit four selects subtraction.",
+        "04CC93": "Otherwise advance the word heading by one quarter of a table index.",
+        "04CC96": "Join the heading store."
+      },
+      "count": 12
+    },
+    {
+      "at": "04CC98",
+      "m": 16,
+      "x": 8,
+      "role": "Select a velocity row and advance the light projectile.",
+      "notes": {
+        "04CC9B": "Decrement heading by $0040.",
+        "04CC9E": "Store the complete heading word.",
+        "04CCA2": "After narrowing A, exchange bytes to expose the high heading.",
+        "04CCA3": "Use its low five bits. Two shifts convert 0..31 to byte offsets 0..124.",
+        "04CCAA": "Read the signed horizontal velocity from a four-byte row.",
+        "04CCAE": "Replace the retained horizontal word.",
+        "04CCB0": "Read signed vertical velocity from row offset two.",
+        "04CCB4": "Replace the retained vertical word.",
+        "04CCB8": "Integrate before collision checks.",
+        "04CCBC": "Read terrain.",
+        "04CCC2": "Any nonzero terrain enters impact.",
+        "04CCC4": "Otherwise check player contact.",
+        "04CCC8": "Contact also enters impact.",
+        "04CCCA": "Predecrement lifetime only on the clear path.",
+        "04CCCC": "Zero requests impact.",
+        "04CCCE": "Continue to draw on a clear visit."
+      },
+      "count": 25
+    },
+    {
+      "at": "04CCD2",
+      "m": 8,
+      "x": 8,
+      "role": "Light impact entry.",
+      "notes": {
+        "04CCD2": "Select substate zero for a delayed release.",
+        "04CCD4": "Join lifecycle four."
+      },
+      "count": 2
+    },
+    {
+      "at": "04CCD6",
+      "m": 8,
+      "x": 8,
+      "role": "Offscreen or common retirement request.",
+      "notes": {
+        "04CCD8": "Offscreen skips the impact effect and timer.",
+        "04CCDC": "Enter lifecycle four on either path."
+      },
+      "count": 5
+    },
+    {
+      "at": "04CCDF",
+      "m": 8,
+      "x": 8,
+      "role": "Light retirement subtable.",
+      "notes": {
+        "04CCDF": "Read retirement substate +$02.",
+        "04CCE1": "Use three bank-$04 pointers."
+      },
+      "count": 2
+    },
+    {
+      "at": "04CCEA",
+      "m": 8,
+      "x": 8,
+      "role": "Start light impact delay.",
+      "notes": {
+        "04CCEC": "Reload +$3D with twenty.",
+        "04CCEE": "Request the separate effect.",
+        "04CCF4": "Select the decrementing substate."
+      },
+      "count": 6
+    },
+    {
+      "at": "04CCF7",
+      "m": 8,
+      "x": 8,
+      "role": "Delay cleanup without decrementing the owner yet.",
+      "notes": {
+        "04CCF7": "Predecrement the timer. At frame 19207 the controlled capture has one remaining at slot $1318.",
+        "04CCF9": "A one-to-zero transition reaches release immediately on this visit."
+      },
+      "count": 3
+    },
+    {
+      "at": "04CCFC",
+      "m": 8,
+      "x": 8,
+      "role": "Release the light count through the owner address.",
+      "notes": {
+        "04CCFE": "Select wide X with byte A.",
+        "04CD00": "Load the original enemy direct-page address.",
+        "04CD02": "Decrement one byte at owner +$37. The controlled trace shows a release while owner mode is four at frame 19739.",
+        "04CD05": "Release the child record without rechecking the owner."
+      },
+      "count": 5
+    },
+    {
+      "at": "00DB67",
+      "m": 8,
+      "x": 16,
+      "role": "Release the child record for immediate reuse.",
+      "notes": {
+        "00DB67": "Widen A for word clears.",
+        "00DB69": "Clear the complete header. The first-free allocator can accept this slot again.",
+        "00DB6B": "Clear the lower state word.",
+        "00DB6D": "Clear the status word.",
+        "00DB6F": "Clear the +$2C word. The owner link, timer, velocity and fractions remain in the released record.",
+        "00DB71": "Restore byte A, leaving X wide."
+      },
+      "count": 7
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle displacement zero, two or four. The active initializer writes two. Both cull and lethal reception request four.",
+      "refs": [
+        "038CF7",
+        "00DA24",
+        "038D85"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Retirement displacement. Zero starts the long sequence, two runs it and four requests immediate drop and cleanup.",
+      "refs": [
+        "038D7B",
+        "038D81",
+        "038FFB",
+        "039012"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Only these two bytes are copied and adjusted for a launch, so the child keeps its own fractional byte.",
+      "refs": [
+        "038E9F",
+        "038F45",
+        "038F59",
+        "038FA3"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, read separately for the two heavy muzzles, opening cannon and light shot.",
+      "refs": [
+        "038EAE",
+        "038F2A",
+        "038F35",
+        "038FAC"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy type $0C is doubled for the table at $80:FB8E. The resource initializer uses twice the ID minus two.",
+      "refs": [
+        "80D221",
+        "00DA2A"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype selecting a packed three-byte control row. Zero also bypasses the marker release after the drop request.",
+      "refs": [
+        "038D06",
+        "038D0A",
+        "03903B"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional bank-$7E marker offset, checked on the nonzero-subtype finalizer.",
+      "refs": [
+        "00DB4F",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Pose flags sampled before animation advances. Bit $40 requests a stationary heavy launch. Mask $01 selects the lower muzzle.",
+      "refs": [
+        "038EFE",
+        "038F22",
+        "038E89"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Resource flags. The body ORs its saved baseline back before firing. Pursuit can then update bit $40 after a shot copies this byte.",
+      "refs": [
+        "038D2E",
+        "038D4C",
+        "038FD3",
+        "038FED",
+        "039084"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel units per update. Optional pursuit sets -256 or +256 after the firing controls.",
+      "refs": [
+        "038FDA",
+        "038FEF",
+        "038FF3"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Direction in the stationary control, zero for left and nonzero for right. It is gravity in the opening controller.",
+      "refs": [
+        "00DA4C",
+        "038E29",
+        "038F3E",
+        "038FCD",
+        "038FE7"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Opening piece index and later ground wait, reused for the destruction countdown.",
+      "refs": [
+        "038DCF",
+        "038E0F",
+        "038E5D",
+        "039008",
+        "03901A"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank-$06 descriptor displacement. Body setup selects $C2A6 and the opening state replaces it with $C2B0.",
+      "refs": [
+        "038D3D",
+        "038DB6",
+        "038DBA",
+        "038E21"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP assigned by the selected controller on a later visit. Opening sets ten, stationary entry sets forty. Alternate primary controls write forty every visit.",
+      "refs": [
+        "038DBE",
+        "038ED8",
+        "038F73",
+        "038F78"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Baseline resource flags saved at entry.",
+      "refs": [
+        "038D30",
+        "038D4A"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Primary selector. Values zero, two, four and six index four adjacent words. Zero also adds a lower-step gate to light fire.",
+      "refs": [
+        "038D10",
+        "038D4E",
+        "038F82"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Middle selector. Only four enables light fire. The controlled probe uses decimal offset 53.",
+      "refs": [
+        "038D15",
+        "038D53"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Movement selector. Zero returns immediately. Two samples every 64 logic ticks and integrates on every call.",
+      "refs": [
+        "038D1A",
+        "038D58"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Live light count capped at three for new launches. Distinct from the child pointer at the same offset in another record.",
+      "refs": [
+        "038D1C",
+        "038F7C",
+        "038F98",
+        "04CD02"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Light countdown. One initially and ten on successful allocation. Frozen at the live cap. Reused for unsigned fade accumulation during destruction.",
+      "refs": [
+        "038D22",
+        "038F8C",
+        "038F9C",
+        "03900E",
+        "039023"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Live heavy count. The stationary path requires fewer than six. Opening suppresses shooting at exactly one. The corresponding child release decrements this byte.",
+      "refs": [
+        "038D1E",
+        "038E78",
+        "038EED",
+        "038F20",
+        "02D748"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Initially one, then twenty for the stationary entry, forty-five for opening fire or sixteen for the initial fade step.",
+      "refs": [
+        "038D24",
+        "038EE0",
+        "038E6E",
+        "038E98",
+        "03900C"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 + $40 * i, i = 0..14",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Even byte index in the primary subtable. The opening uses six entries and the stationary heavy control uses three.",
+      "refs": [
+        "038D45",
+        "038D9F",
+        "038EC9",
+        "038F86"
+      ]
+    },
+    {
+      "base": "Projectile direct page $1318 + $40 * i, i = 0..7",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Zero word is free. Publication writes activity one and mode zero. Cleanup clears the word before another allocation can succeed.",
+      "refs": [
+        "00DB21",
+        "03907D",
+        "03908E",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Projectile direct page $1318 + $40 * i, i = 0..7",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID one for heavy or two for light. Its table is separate from the enemy table.",
+      "refs": [
+        "039081",
+        "80D1BA"
+      ]
+    },
+    {
+      "base": "Projectile direct page $1318 + $40 * i, i = 0..7",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed. A heavy shot receives $FD80 or $0280 from the body. Light steering overwrites the retained word during its own active call.",
+      "refs": [
+        "038EAB",
+        "038F51",
+        "038F65",
+        "04CCAE"
+      ]
+    },
+    {
+      "base": "Projectile direct page $1318 + $40 * i, i = 0..7",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Little-endian address of the enemy slot. Stored from D. Children use this pointer as X at release regardless of the current parent mode.",
+      "refs": [
+        "039094",
+        "02D746",
+        "04CD00"
+      ]
+    },
+    {
+      "base": "Projectile direct page $1318 + $40 * i, i = 0..7",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Light heading word initialized to $1000 and stepped by $0040. In a heavy record the low byte is a separate flight countdown set only after trail allocation.",
+      "refs": [
+        "04CC4E",
+        "04CC50",
+        "04CC9E",
+        "02D6DF",
+        "02D6F4"
+      ]
+    },
+    {
+      "base": "Projectile direct page $1318 + $40 * i, i = 0..7",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Light lifetime 128, then impact wait twenty. Expiry of the latter decrements the parent and frees the record on that same pass.",
+      "refs": [
+        "04CC74",
+        "04CCCA",
+        "04CCEC",
+        "04CCF7"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$C29D",
+      "size": 9,
+      "meaning": "Three triples in order by subtype. The bytes for primary, light and movement are (0,0,0), (2,0,0) and (2,2,0). No built-in row selects light four or movement two.",
+      "refs": [
+        "038D0D",
+        "038D12",
+        "038D17"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$F2A4",
+      "size": 128,
+      "meaning": "Light steering rows contain two signed 16-bit components each. The masked five-bit heading is multiplied by four for 32 possible rows.",
+      "refs": [
+        "04CCA3",
+        "04CCAA",
+        "04CCB0"
+      ]
+    },
+    {
+      "base": "Absolute scratch",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "The allocator stores the child pointer here after writing the parent link. Each successful muzzle routine reads the pointer before another allocation.",
+      "refs": [
+        "039097",
+        "038E9C",
+        "038F1D",
+        "038FA0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Logic tick. Pursuit resamples when its low six bits are clear.",
+      "refs": [
+        "038FC4",
+        "038FC7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "An external nonzero signal leaves opening step two. No player position comparison occurs in that step.",
+      "refs": [
+        "038DC5"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80CED5",
+      "width": 2,
+      "bank": "80",
+      "target": "80D15A",
+      "use": "80CED4",
+      "meaning": "Ordinary projectile loop."
+    },
+    {
+      "at": "80CEEF",
+      "width": 2,
+      "bank": "80",
+      "target": "80D1C1",
+      "use": "80CEEE",
+      "meaning": "Ordinary enemy loop."
+    },
+    {
+      "at": "80FBA6",
+      "width": 2,
+      "bank": "80",
+      "target": "80FC9E",
+      "use": "80D225",
+      "meaning": "Enemy word at $FB8E + 2 * $0C."
+    },
+    {
+      "at": "80FA37",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA9D",
+      "use": "80D1BE",
+      "meaning": "Adjacent index zero aliases the heavy handler. This is not the body request code."
+    },
+    {
+      "at": "80FA39",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA9D",
+      "use": "80D1BE",
+      "meaning": "Projectile ID one at $FA37 + 2."
+    },
+    {
+      "at": "80FA3B",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAA2",
+      "use": "80D1BE",
+      "meaning": "Projectile ID two at $FA37 + 4."
+    },
+    {
+      "at": "80FC9F",
+      "width": 3,
+      "bank": "03",
+      "target": "038CF7",
+      "use": "80FC9E",
+      "meaning": "Long call to Cannon Driver."
+    },
+    {
+      "at": "80FA9E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D638",
+      "use": "80FA9D",
+      "meaning": "Long call to the heavy projectile."
+    },
+    {
+      "at": "80FAA3",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC36",
+      "use": "80FAA2",
+      "meaning": "Long call to the light projectile."
+    },
+    {
+      "at": "038CFC",
+      "width": 2,
+      "bank": "03",
+      "target": "038D02",
+      "use": "038CF9",
+      "meaning": "Initialize body. Byte offset $00."
+    },
+    {
+      "at": "038CFE",
+      "width": 2,
+      "bank": "03",
+      "target": "038D4A",
+      "use": "038CF9",
+      "meaning": "Run controls. Byte offset $02."
+    },
+    {
+      "at": "038D00",
+      "width": 2,
+      "bank": "03",
+      "target": "038FFB",
+      "use": "038CF9",
+      "meaning": "Retire body. Byte offset $04."
+    },
+    {
+      "at": "038D03",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "038D02",
+      "meaning": "Long call to the generic enemy initializer."
+    },
+    {
+      "at": "038D88",
+      "width": 2,
+      "bank": "03",
+      "target": "038D9C",
+      "use": "038D50",
+      "meaning": "Intro. Byte offset $00."
+    },
+    {
+      "at": "038D8A",
+      "width": 2,
+      "bank": "03",
+      "target": "038EC6",
+      "use": "038D50",
+      "meaning": "Stationary heavy. Byte offset $02."
+    },
+    {
+      "at": "038D8C",
+      "width": 2,
+      "bank": "03",
+      "target": "038F71",
+      "use": "038D50",
+      "meaning": "Reset HP. Byte offset $04."
+    },
+    {
+      "at": "038D8E",
+      "width": 2,
+      "bank": "03",
+      "target": "038F76",
+      "use": "038D50",
+      "meaning": "Alternate reset HP. Byte offset $06."
+    },
+    {
+      "at": "038D90",
+      "width": 2,
+      "bank": "03",
+      "target": "038F7B",
+      "use": "038D55",
+      "meaning": "Idle. Byte offset $00."
+    },
+    {
+      "at": "038D92",
+      "width": 2,
+      "bank": "03",
+      "target": "038FBE",
+      "use": "038D55",
+      "meaning": "Alternate idle. Byte offset $02."
+    },
+    {
+      "at": "038D94",
+      "width": 2,
+      "bank": "03",
+      "target": "038F7C",
+      "use": "038D55",
+      "meaning": "Light control. Byte offset $04."
+    },
+    {
+      "at": "038D96",
+      "width": 2,
+      "bank": "03",
+      "target": "038FBF",
+      "use": "038D55",
+      "meaning": "Idle. Byte offset $06."
+    },
+    {
+      "at": "038D98",
+      "width": 2,
+      "bank": "03",
+      "target": "038FC0",
+      "use": "038D5A",
+      "meaning": "No movement. Byte offset $00."
+    },
+    {
+      "at": "038D9A",
+      "width": 2,
+      "bank": "03",
+      "target": "038FC1",
+      "use": "038D5A",
+      "meaning": "Pursuit. Byte offset $02."
+    },
+    {
+      "at": "038DA6",
+      "width": 2,
+      "bank": "03",
+      "target": "038DB2",
+      "use": "038DA1",
+      "meaning": "Initialize opening. Byte offset $00."
+    },
+    {
+      "at": "038DA8",
+      "width": 2,
+      "bank": "03",
+      "target": "038DC5",
+      "use": "038DA1",
+      "meaning": "Wait for signal. Byte offset $02."
+    },
+    {
+      "at": "038DAA",
+      "width": 2,
+      "bank": "03",
+      "target": "038DD6",
+      "use": "038DA1",
+      "meaning": "Fragment attempts. Byte offset $04."
+    },
+    {
+      "at": "038DAC",
+      "width": 2,
+      "bank": "03",
+      "target": "038E36",
+      "use": "038DA1",
+      "meaning": "Airborne. Byte offset $06."
+    },
+    {
+      "at": "038DAE",
+      "width": 2,
+      "bank": "03",
+      "target": "038E64",
+      "use": "038DA1",
+      "meaning": "Ground wait. Byte offset $08."
+    },
+    {
+      "at": "038DB0",
+      "width": 2,
+      "bank": "03",
+      "target": "038E75",
+      "use": "038DA1",
+      "meaning": "Opening fire. Byte offset $0A."
+    },
+    {
+      "at": "038ED0",
+      "width": 2,
+      "bank": "03",
+      "target": "038ED6",
+      "use": "038ECB",
+      "meaning": "Initialize. Byte offset $00."
+    },
+    {
+      "at": "038ED2",
+      "width": 2,
+      "bank": "03",
+      "target": "038EED",
+      "use": "038ECB",
+      "meaning": "Arm heavy. Byte offset $02."
+    },
+    {
+      "at": "038ED4",
+      "width": 2,
+      "bank": "03",
+      "target": "038EFE",
+      "use": "038ECB",
+      "meaning": "Wait for launch flag. Byte offset $04."
+    },
+    {
+      "at": "039000",
+      "width": 2,
+      "bank": "03",
+      "target": "039006",
+      "use": "038FFD",
+      "meaning": "Start destruction. Byte offset $00."
+    },
+    {
+      "at": "039002",
+      "width": 2,
+      "bank": "03",
+      "target": "039015",
+      "use": "038FFD",
+      "meaning": "Run destruction. Byte offset $02."
+    },
+    {
+      "at": "039004",
+      "width": 2,
+      "bank": "03",
+      "target": "039035",
+      "use": "038FFD",
+      "meaning": "Drop and release. Byte offset $04."
+    },
+    {
+      "at": "038E85",
+      "width": 2,
+      "bank": "03",
+      "target": "039068",
+      "use": "038E84",
+      "meaning": "Call the shared allocation and parent-link helper."
+    },
+    {
+      "at": "038F0C",
+      "width": 2,
+      "bank": "03",
+      "target": "039068",
+      "use": "038F0B",
+      "meaning": "Call the shared allocation and parent-link helper."
+    },
+    {
+      "at": "038F93",
+      "width": 2,
+      "bank": "03",
+      "target": "039068",
+      "use": "038F92",
+      "meaning": "Call the shared allocation and parent-link helper."
+    },
+    {
+      "at": "03906F",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "03906E",
+      "meaning": "First-free projectile search."
+    },
+    {
+      "at": "039040",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "03903F",
+      "meaning": "Subtype zero skips camera rearm."
+    },
+    {
+      "at": "039044",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "039043",
+      "meaning": "Nonzero subtype tests the linked camera marker."
+    },
+    {
+      "at": "02D63D",
+      "width": 2,
+      "bank": "02",
+      "target": "02D643",
+      "use": "02D63A",
+      "meaning": "Initialize heavy. Byte offset $00."
+    },
+    {
+      "at": "02D63F",
+      "width": 2,
+      "bank": "02",
+      "target": "02D671",
+      "use": "02D63A",
+      "meaning": "Run heavy. Byte offset $02."
+    },
+    {
+      "at": "02D641",
+      "width": 2,
+      "bank": "02",
+      "target": "02D744",
+      "use": "02D63A",
+      "meaning": "Release heavy. Byte offset $04."
+    },
+    {
+      "at": "02D6A4",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6AA",
+      "use": "02D677",
+      "meaning": "Wait for trail. Byte offset $00."
+    },
+    {
+      "at": "02D6A6",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6E8",
+      "use": "02D677",
+      "meaning": "Fly. Byte offset $02."
+    },
+    {
+      "at": "02D6A8",
+      "width": 2,
+      "bank": "02",
+      "target": "02D700",
+      "use": "02D677",
+      "meaning": "Impact. Byte offset $04."
+    },
+    {
+      "at": "04CC3B",
+      "width": 2,
+      "bank": "04",
+      "target": "04CC41",
+      "use": "04CC38",
+      "meaning": "Initialize light. Byte offset $00."
+    },
+    {
+      "at": "04CC3D",
+      "width": 2,
+      "bank": "04",
+      "target": "04CC7D",
+      "use": "04CC38",
+      "meaning": "Run light. Byte offset $02."
+    },
+    {
+      "at": "04CC3F",
+      "width": 2,
+      "bank": "04",
+      "target": "04CCDF",
+      "use": "04CC38",
+      "meaning": "Retire light. Byte offset $04."
+    },
+    {
+      "at": "04CCE4",
+      "width": 2,
+      "bank": "04",
+      "target": "04CCEA",
+      "use": "04CCE1",
+      "meaning": "Start impact. Byte offset $00."
+    },
+    {
+      "at": "04CCE6",
+      "width": 2,
+      "bank": "04",
+      "target": "04CCF7",
+      "use": "04CCE1",
+      "meaning": "Wait for expiry. Byte offset $02."
+    },
+    {
+      "at": "04CCE8",
+      "width": 2,
+      "bank": "04",
+      "target": "04CCFC",
+      "use": "04CCE1",
+      "meaning": "Release. Byte offset $04."
+    },
+    {
+      "at": "02D74C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "02D74B",
+      "meaning": "Heavy cleanup tail transfer."
+    },
+    {
+      "at": "04CD06",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "04CD05",
+      "meaning": "Light cleanup tail transfer."
+    }
+  ],
+  "gaps": [
+    "Light fire is a deliberate probe. The light-probe CSV changes the selector at decimal offset 53 ($35) from zero to four on frame 18748. The ordinary run has 23 heavy launches and no light launches. The probe has 23 heavy and 32 light launches, with matching release totals. These fixtures do not establish a natural switch to light or pursuit, nor do they demonstrate a spawned subtype two.",
+    "The ROM writes the parent direct-page address to child +$37 and unconditionally decrements the addressed byte on cleanup. Neither cleanup checks the parent ID, active flag or generation. XSharp calls ReleaseProjectile on the supplied owner object. A reused native owner slot could therefore differ, but these captures only show reuse of a child slot. At frame 19739 the final light release still reaches a dying owner in mode four. No post-retirement parent overwrite is established.",
+    "The native ordinary projectile pass precedes the body pass when $1F26 and $1F27 are clear. Both managed projectiles declare priority -100 plus slot index and the body declares 100 plus slot index. The adapter also guards its initialization frame. End-of-frame removal and same-tick pool reuse in a running managed stage have not been independently tested.",
+    "The host enables the introductory behavior only with FollowIntroBike. The native controller itself polls $1F53 after selecting its opening state. The external producer, collision service internals, other scene actors, rendering, timing outside the supplied traces and complete stage parity are outside this review.",
+    "Bank $80 is the program-bank mirror used for engine dispatch here. The ROM placement stream is in bank $29, and the absolute selector triples use the normal DBR=$06. JMP and JSR through indexed tables use the program bank. The native code assumes valid even state offsets without local bounds checks. The managed body rejects unsupported selectors explicitly."
+  ]
+}

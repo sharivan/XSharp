@@ -1,0 +1,1827 @@
+{
+  "title": "Trapper alarm geometry, linked lights and contact selection",
+  "summary": "Static X3 USA, SHA1 B226F7EC59283B05C1E276E2F433893F45027CAC. Type 3 ID $3D selects the sensor through $00:FAA9. Its three light roles all use effect $2D. The nearby 3000-update store in the alarm receipt belongs to a separate ID $40 dispatch. The fifteen packaged streams contain nine $3D markers. Stage $05 has two row-1 sensors at (608,2648) and (848,2648), row 2 at (1584,2120) and row 0 at (2464,1336). Stage $0C has five row-0 sensors at Y=1352, from X=1536 through 2048 by 128. None sets bit 7. The only type 3 ID $40 marker found is stage $09 at (2592,544), parameter zero. Placements are distinct from the three sampled controller traces. For inverted sensors the detection table and discharge XOR accept the same stationary heading only at scan angles 15 and 17 before the final recenter. The body can route contact to the vehicle slot after aiming at player coordinates. ROM tables use the X3 data bank $06 convention. Scheduler and allocator widths are shown at their respective callers.",
+  "sources": [
+    "docs/enemies/native/review/X3-Trapper.md",
+    "docs/enemies/native/trapper-alarm-source.json",
+    "XSharp.Enemies.X3/Enemies/Functional/Trapper.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/TrapperLight.cs",
+    "XSharpShared/Engine/Enemies/Native/NativeAim32.cs",
+    "XSharp.Tests/X3TrapperReviewTests.cs",
+    "XSharp.Tests/TrapperScanTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/05.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/09.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/12.xlevel"
+  ],
+  "gaps": [
+    "No new frame traces, gameplay tests or emulator runs. Stage packages show candidate placements only. Synthetic inverted cases do not establish an inverted actor in a shipped stage.",
+    "Trapper.CheckBeamContact tests a player hitbox directly. No explicit $0CC8 vehicle choice appears in that method. Equivalent behavior through engine contact or vehicle code and exact health loss under other player states remain unproven.",
+    "The alarm receipt includes $05:C138, but the dispatch and child writes here do not establish a Trapper call to that timer or a stage-wide alarm. Indirect side effects of other systems remain open.",
+    "The low seven subtype bits are unchecked in the native lookups. XSharp suppresses unknown ranges. Body and effect pool reuse, exact slot identity and any behavior for malformed placements are unverified.",
+    "The linked scanner checks an address and parent state. XSharp uses an entity reference. This review does not demonstrate early address reuse or differences in the captured sequence."
+  ],
+  "id": "x3-actor-trapper",
+  "game": "X3",
+  "blocks": [
+    {
+      "at": "00DCC6",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Anchor the normal body pass.",
+      "notes": {
+        "00DCC6": "The initial $0D18 load and TCD leave A wide. Normalize both widths before the active test. Later iterations can also arrive with word X.",
+        "00DCCA": "Skip an inactive body.",
+        "00DCCC": "Dispatch the slot addressed by D."
+      }
+    },
+    {
+      "at": "00DD1A",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Index the body directory.",
+      "notes": {
+        "00DD1E": "Clear bit 7 of the submission byte.",
+        "00DD20": "Double the type ID for the local pointer list.",
+        "00DD24": "$3D and $40 lead to distinct wrappers in bank zero.",
+        "00DD1A": "The normal $DD10 path copied both position words with M=16. SEP restores byte A. A separate direct call can already have byte A."
+      }
+    },
+    {
+      "at": "00FC38",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body call for $3D.",
+      "notes": {
+        "00FC38": "Call Trapper's own main-state dispatch.",
+        "00FC3C": "Ordinary return is shown with byte indexes. The retirement exit can leave X wide and RTS is width-independent."
+      }
+    },
+    {
+      "at": "00FC47",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the separate owner of the timer in the prior receipt.",
+      "notes": {
+        "00FC47": "This is the $40 entry from the same body table."
+      }
+    },
+    {
+      "at": "05C109",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Follow only the adjacent timer's dispatch provenance.",
+      "notes": {
+        "05C109": "Load this other actor's main state.",
+        "05C10B": "Offset zero enters its initializer."
+      }
+    },
+    {
+      "at": "05C11B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Connect the separate initializer to its parameter dispatch.",
+      "notes": {
+        "05C11B": "Initialize this body with its own type record. The helper returns with byte widths.",
+        "05C121": "Assign category $0C to the other body.",
+        "05C125": "Select main state 2.",
+        "05C127": "Clear the local action.",
+        "05C129": "The local helper ends with SEP #$30 at $05:C2B5 and RTS at $05:C2B7 before the parameter lookup."
+      }
+    },
+    {
+      "at": "05C12C",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the timer using the other actor parameter.",
+      "notes": {
+        "05C12C": "Use the other actor's parameter.",
+        "05C12E": "Two bytes per local entry.",
+        "05C130": "The zero parameter reaches $C138."
+      }
+    },
+    {
+      "at": "05C138",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the 3000-count write.",
+      "notes": {
+        "05C13A": "Load 3000 as a word.",
+        "05C13D": "Initialize $7F:CDA4 under ID $40. This is separate from Trapper's local counters."
+      }
+    },
+    {
+      "at": "05BDBF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Trapper body state dispatch.",
+      "notes": {
+        "05BDBF": "The main state is already an even offset.",
+        "05BDC1": "Six words precede the initializer.",
+        "05BDC4": "After retirement, X can still be wide. The RTL has no width-dependent operand."
+      }
+    },
+    {
+      "at": "05BDD1",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Install the receiver and require a scanner child.",
+      "notes": {
+        "05BDD1": "Initialize from the five-byte type record and return in byte mode.",
+        "05BDD7": "Choose category 6.",
+        "05BDDB": "Enter active state 2.",
+        "05BDDD": "Start action zero.",
+        "05BDDF": "Clear the resume action.",
+        "05BDE3": "The sign bit of the placement chooses vertical inversion.",
+        "05BDE7": "Set bit 7 of the flags.",
+        "05BDEB": "Keep the flags for the next active pass.",
+        "05BDF2": "Assign the regular descriptor at DB:$C638.",
+        "05BDF4": "Clear horizontal velocity.",
+        "05BDF6": "Clear vertical velocity.",
+        "05BE02": "Enable aiming.",
+        "05BE06": "Start at angle 16.",
+        "05BE0A": "Set the first wait to 30 updates.",
+        "05BE0C": "The linked scanner must allocate.",
+        "05BE0F": "Failure selects retirement.",
+        "05BE13": "Initialize script 1 only on success."
+      }
+    },
+    {
+      "at": "05BE18",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Scanner failure.",
+      "notes": {
+        "05BE1A": "Choose main state 4.",
+        "05BE1C": "Copy 4 into the action byte too."
+      }
+    },
+    {
+      "at": "02E15C",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the physical body record for type $3D.",
+      "notes": {
+        "02E160": "Read the type and discard the adjacent parameter.",
+        "02E165": "Convert to a zero-based index.",
+        "02E16C": "Four times the index plus its saved value gives a five-byte stride.",
+        "02E172": "For $3D, X is $012C.",
+        "02E17D": "Select active state.",
+        "02E182": "Copy contact power 1 from $06:E3BC.",
+        "02E187": "Copy initial health 5.",
+        "02E18C": "Copy receiver code $0C.",
+        "02E191": "Copy the leading record byte $9B.",
+        "02E193": "Use the second byte $C6 as a zero-extended lookup key.",
+        "02E19B": "Read the mapped byte in bank $7F.",
+        "02E19F": "Store the first mapped value.",
+        "02E1A1": "Use the same index for the second map.",
+        "02E1A5": "Seed actor flags before placement inversion.",
+        "02E1A9": "Return with byte accumulator and indexes."
+      }
+    },
+    {
+      "at": "05BE1F",
+      "count": 3,
+      "role": "Resume the active controller.",
+      "notes": {
+        "05BE1F": "Restore state two and jump to the ordinary visibility and activation tests."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "05BE25",
+      "count": 3,
+      "role": "Resume the active controller.",
+      "notes": {
+        "05BE25": "Restore state two and jump to the ordinary visibility and activation tests."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "05BE2B",
+      "count": 3,
+      "role": "Resume the active controller.",
+      "notes": {
+        "05BE2B": "Restore state two and jump to the ordinary visibility and activation tests."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "05BE32",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Order detection, discharge, weapon reception and ordinary contact.",
+      "notes": {
+        "05BE34": "Merge the saved flags.",
+        "05BE36": "Submit against the camera margin.",
+        "05BE3C": "Zero submission suppresses all action processing.",
+        "05BE42": "An existing discharge goes straight to action dispatch.",
+        "05BE46": "A closed sensor also skips detection.",
+        "05BE48": "Check angle before range.",
+        "05BE4B": "A match skips the action timer and all ordinary collision calls this update.",
+        "05BE4F": "Action $10 enters the segment and beam check.",
+        "05BE52": "Weapon reception runs after any temporary beam descriptor was restored.",
+        "05BE56": "A zero result continues to the normal tick.",
+        "05BE58": "A negative result retires the body.",
+        "05BE5C": "Clear flag bits 1 through 3 on the positive path.",
+        "05BE5E": "Advance the body animation.",
+        "05BE62": "Check contact again using the ordinary body geometry."
+      }
+    },
+    {
+      "at": "05BE67",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Negative receiver result.",
+      "notes": {
+        "05BE67": "Set the action to zero before retirement.",
+        "05BE69": "Join the state-4 store."
+      }
+    },
+    {
+      "at": "05BE6B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Camera rejection and common exit.",
+      "notes": {
+        "05BE6D": "A camera rejection stores action 2.",
+        "05BE71": "Schedule main state 4."
+      }
+    },
+    {
+      "at": "05BE74",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Latch detection independently of endpoint availability.",
+      "notes": {
+        "05BE74": "Try the endpoint without testing its return value.",
+        "05BE79": "Issue the alarm request through the existing service.",
+        "05BE7D": "Restart the discharge count at zero.",
+        "05BE81": "Select action $10 for the next update."
+      }
+    },
+    {
+      "at": "05BE98",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retire regardless of action byte.",
+      "notes": {
+        "05BE9A": "The taken target and fallthrough are both $BE9C. Actions 0, 2 and 4 reach the same call.",
+        "05BE9C": "Rearm the source and clear the actor."
+      }
+    },
+    {
+      "at": "05BEA0",
+      "count": 1,
+      "role": "Match the rearm helper's exit widths.",
+      "notes": {
+        "05BEA0": "The shared routine returns byte A and word indexes on this path."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "05BF52",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Sample the segment before the count and the contact after it.",
+      "notes": {
+        "05BF52": "Try a segment even on the final step.",
+        "05BF57": "Remove the inversion flag for the duration lookup.",
+        "05BF5A": "Increment on every step even if allocation failed.",
+        "05BF5E": "The three ordinary thresholds are 8, 6 and 4.",
+        "05BF61": "Nonterminal steps keep the old angle for contact.",
+        "05BF65": "Start the closed script.",
+        "05BF69": "Disable detection.",
+        "05BF6D": "Restore center before the final contact test.",
+        "05BF71": "Load the 150-update cooldown.",
+        "05BF75": "Select shared wait action $12.",
+        "05BF77": "Resume action zero on expiry.",
+        "05BF79": "Check the player bearing with the updated angle."
+      }
+    },
+    {
+      "at": "05BF7D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Waking the shared wait action.",
+      "notes": {
+        "05BF7D": "Decrement once per scheduled action.",
+        "05BF7F": "Keep waiting if still nonzero.",
+        "05BF83": "Select the open script.",
+        "05BF89": "Re-enable detection.",
+        "05BF8D": "Restore the saved action.",
+        "05BF8F": "An alarm closure resumes at zero.",
+        "05BF93": "An outer turn resumes at 6.",
+        "05BF97": "The other outer turn resumes at $0C."
+      }
+    },
+    {
+      "at": "05BF9A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Center restart.",
+      "notes": {
+        "05BF9C": "Wait 30 updates before the first step. Detection is already enabled."
+      }
+    },
+    {
+      "at": "05BF9F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume an outer turn.",
+      "notes": {
+        "05BFA1": "The turn reload is 11 updates."
+      }
+    },
+    {
+      "at": "05BFA4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request the mandatory scanner.",
+      "notes": {
+        "05BFA4": "A byte accumulator and word indexes enter the search.",
+        "05BFA6": "Use the effect pool, not another body slot."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Verify physical effect allocation.",
+      "notes": {
+        "02D859": "Use a word for the availability test.",
+        "02D85B": "First effect is $1818.",
+        "02D861": "Both status and main state must be zero.",
+        "02D865": "Step by 32 bytes.",
+        "02D869": "Exclude $1D18, leaving forty candidates.",
+        "02D86C": "Continue while the unsigned address is below the bound.",
+        "02D870": "Return 1 on failure with X still wide."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the available slot address.",
+      "notes": {
+        "02D8C1": "Set Z and restore byte A. X remains 16-bit."
+      }
+    },
+    {
+      "at": "05BFAA",
+      "count": 33,
+      "m": 8,
+      "x": 16,
+      "role": "Link only the scanner to its body.",
+      "notes": {
+        "05BFAA": "On failure return nonzero via $BFF1.",
+        "05BFAC": "Mark the free slot active.",
+        "05BFB1": "All three light roles have effect ID $2D.",
+        "05BFB6": "Copy the first mapped resource.",
+        "05BFBB": "Copy the parent's selector.",
+        "05BFC0": "Copy the parent's flags.",
+        "05BFC3": "Role zero is the persistent scanner.",
+        "05BFCB": "Retain both placement and inversion.",
+        "05BFD0": "Test N from the byte parameter despite widening A.",
+        "05BFD5": "The inverted scanner uses the second signed word.",
+        "05BFDD": "Copy integer X only.",
+        "05BFE3": "Select +55 or -55 pixels relative to the sensor's Y.",
+        "05BFE6": "Write integer Y without initializing fractions.",
+        "05BFE9": "Fetch the entire parent direct-page address.",
+        "05BFEA": "Store its word at child +$1E.",
+        "05BFEF": "Signal success by loading zero.",
+        "05BFF1": "On failure X is still wide. On success X is already narrow. SEP returns byte indexes in both cases."
+      }
+    },
+    {
+      "at": "05BFF4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a segment.",
+      "notes": {
+        "05BFF6": "The same search returns word X and a zero flag."
+      }
+    },
+    {
+      "at": "05BFFA",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Snapshot the row and heading for an independent segment.",
+      "notes": {
+        "05BFFA": "No slot skips the writes without aborting the alarm.",
+        "05BFFC": "Occupy this effect record.",
+        "05C001": "Assign ID $2D.",
+        "05C010": "Copy the emitter flags.",
+        "05C015": "Role 2 is one segment.",
+        "05C01A": "Copy the placement.",
+        "05C01F": "Store the angle before any recenter.",
+        "05C024": "Store the count before its increment. This is the zero-based row.",
+        "05C02B": "Copy integer X.",
+        "05C030": "Copy integer Y. No parent pointer is written.",
+        "05C033": "Success enters with word A and failure with byte A. SEP makes both A and indexes bytes in either case."
+      }
+    },
+    {
+      "at": "05C036",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the alarm endpoint.",
+      "notes": {
+        "05C038": "Use the effect search with word indexes."
+      }
+    },
+    {
+      "at": "05C03C",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Snapshot the independent endpoint.",
+      "notes": {
+        "05C03C": "On failure return to the unconditional alarm path.",
+        "05C03E": "Activate the selected slot.",
+        "05C043": "Assign effect $2D.",
+        "05C052": "Copy the flags.",
+        "05C057": "Role 4 selects the endpoint.",
+        "05C05C": "Copy the parameter.",
+        "05C061": "Snapshot the angle but no row or parent link.",
+        "05C068": "Copy integer X.",
+        "05C06D": "Copy integer Y.",
+        "05C070": "Success enters with word A and failure with byte A. Both exits force byte A and indexes."
+      }
+    },
+    {
+      "at": "00DB0D",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Confirm the distinct effect directory.",
+      "notes": {
+        "00DB0D": "After the $1818 word load or word-sized stride and TCD, restore byte A and indexes before testing the effect.",
+        "00DB11": "Skip inactive records.",
+        "00DB15": "Clear bit 7 of the visibility field.",
+        "00DB17": "Double the effect ID, independent of its role.",
+        "00DB1B": "$2D selects the word at $F581."
+      }
+    },
+    {
+      "at": "00F686",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Light effect wrapper.",
+      "notes": {
+        "00F686": "Long call to the light controller in bank 1."
+      }
+    },
+    {
+      "at": "01FB67",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Main light state dispatch.",
+      "notes": {
+        "01FB69": "Select initialization, update or retirement."
+      }
+    },
+    {
+      "at": "01FB73",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Decode the body-provided role.",
+      "notes": {
+        "01FB75": "Advance to state two.",
+        "01FB77": "The role is a pre-scaled byte offset.",
+        "01FB79": "The three words select scanner, segment or endpoint."
+      }
+    },
+    {
+      "at": "01FC47",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Active effect dispatch.",
+      "notes": {
+        "01FC49": "Use the update role in +$02."
+      }
+    },
+    {
+      "at": "01FC58",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Check the scanner's raw parent link.",
+      "notes": {
+        "01FC5A": "Load the saved slot address as word X.",
+        "01FC5F": "A zero parent status forces retirement.",
+        "01FC68": "Parent main state 4 also retires the child. There is no type check here.",
+        "01FC6A": "Update the script from the parent's action.",
+        "01FC72": "Skip camera submission on even counter values.",
+        "01FC74": "Submit on the odd pass.",
+        "01FC7A": "Reload the parent link after the call.",
+        "01FC83": "Freeze the animation tick for parent action $0E.",
+        "01FC85": "Otherwise advance the scanner."
+      }
+    },
+    {
+      "at": "01FC8A",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Schedule scanner retirement.",
+      "notes": {
+        "01FC8A": "An absent parent arrives with word X. A retiring parent arrives with byte X. Normalize both paths.",
+        "01FC8E": "Select main state 4.",
+        "01FC90": "Mirror it into the action byte."
+      }
+    },
+    {
+      "at": "05C073",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the required detection direction.",
+      "notes": {
+        "05C075": "Default to the current scan angle.",
+        "05C079": "Nonnegative placement keeps the ordinary target code.",
+        "05C07E": "Index the five inverted values by scan angle minus 14.",
+        "05C081": "Codes for angles 14 through 18 are 2, 1, 0, 31 and 30.",
+        "05C084": "Replace the expected code before aiming.",
+        "05C086": "Compute the current player direction.",
+        "05C08C": "Only a matching direction reaches the range checks.",
+        "05C08E": "Return zero on a mismatch."
+      }
+    },
+    {
+      "at": "05C091",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Invert the rejection result for the caller.",
+      "notes": {
+        "05C091": "Test the placement's two distances and facing.",
+        "05C094": "A nonzero rejection becomes a detection miss.",
+        "05C096": "Return one only for an eligible target."
+      }
+    },
+    {
+      "at": "05C099",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Apply two half-open distance gates and the ordinary side test.",
+      "notes": {
+        "05C09B": "Mask off only the orientation bit.",
+        "05C09E": "Read an unsigned half-range from the three supported rows.",
+        "05C0A2": "Reject X outside [-R,R).",
+        "05C0A6": "Carry set is rejection.",
+        "05C0A8": "Reload the same range for Y.",
+        "05C0AC": "Use the same biased word comparison on Y.",
+        "05C0B0": "The upper Y endpoint is also excluded.",
+        "05C0B6": "BMI still sees the parameter sign after REP.",
+        "05C0BA": "Compare sensor Y against player Y within the admitted range.",
+        "05C0BD": "For ordinary orientation reject a player above or level with the sensor.",
+        "05C0BF": "Positive downward separation passes."
+      }
+    },
+    {
+      "at": "05C0C1",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the inverted side test.",
+      "notes": {
+        "05C0C3": "Compare the same Y words.",
+        "05C0C6": "Inversion rejects only the player below the sensor. Equal Y passes this test, subject to angle.",
+        "05C0CA": "Return zero for accepted range."
+      }
+    },
+    {
+      "at": "05C0CD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return range rejection.",
+      "notes": {
+        "05C0CD": "Both byte and word branches restore byte A.",
+        "05C0CF": "Return one."
+      }
+    },
+    {
+      "at": "02DA99",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the horizontal range comparison.",
+      "notes": {
+        "02DA99": "Save caller status including the byte widths.",
+        "02DA9D": "Use only Y's low byte.",
+        "02DAA0": "Stage radius R.",
+        "02DAA4": "Stage diameter 2R.",
+        "02DAAB": "Player X minus emitter X as a wrapping word.",
+        "02DAAE": "Bias by R after clearing carry.",
+        "02DAB1": "Unsigned comparison against 2R.",
+        "02DAB4": "Equality is already outside.",
+        "02DAB6": "Return clear for inside."
+      }
+    },
+    {
+      "at": "02DAB8",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the vertical range comparison.",
+      "notes": {
+        "02DAB8": "Save status for either return.",
+        "02DABF": "Stage R.",
+        "02DAC3": "Stage 2R.",
+        "02DACA": "Player Y minus emitter Y.",
+        "02DACD": "Add the same positive bias.",
+        "02DAD3": "Reject when the unsigned word is at least 2R."
+      }
+    },
+    {
+      "at": "02DAD5",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore caller status on acceptance.",
+      "notes": {
+        "02DAD5": "PLP restores M and X before setting carry explicitly."
+      }
+    },
+    {
+      "at": "02DAD6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return inside.",
+      "notes": {
+        "02DAD6": "Clear carry after PLP."
+      }
+    },
+    {
+      "at": "02DAD8",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore caller status on rejection.",
+      "notes": {
+        "02DAD8": "Return to the caller's byte widths."
+      }
+    },
+    {
+      "at": "02DAD9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return outside.",
+      "notes": {
+        "02DAD9": "Force carry set."
+      }
+    },
+    {
+      "at": "04D308",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Form the integer aim inputs.",
+      "notes": {
+        "04D308": "Preserve caller status.",
+        "04D30D": "Emitter integer X at absolute $0000.",
+        "04D312": "Emitter Y at $0002.",
+        "04D318": "Player X at $0004.",
+        "04D31E": "Player Y at $0006.",
+        "04D321": "Enter the common selector with word A."
+      }
+    },
+    {
+      "at": "04D326",
+      "count": 64,
+      "m": 16,
+      "x": 8,
+      "role": "Derive the integer selector that both angle checks consume.",
+      "notes": {
+        "04D326": "Use byte indexes with word arithmetic.",
+        "04D328": "Preserve the emitter direct page.",
+        "04D32C": "Set D to zero for the coordinate scratch words.",
+        "04D332": "Compute target X minus source X modulo 65536.",
+        "04D336": "N clear keeps the nonnegative word.",
+        "04D33C": "Store the two's-complement magnitude.",
+        "04D340": "Negative horizontal displacement contributes 32.",
+        "04D347": "Reverse the Y subtraction, source minus target.",
+        "04D34B": "Keep nonnegative values.",
+        "04D351": "Store the negated vertical magnitude.",
+        "04D355": "Negative Y difference contributes 16.",
+        "04D35D": "Keep vertical major on equality.",
+        "04D362": "Swap magnitudes if horizontal is larger.",
+        "04D365": "Keep the minor axis in $08.",
+        "04D369": "A horizontal major contributes 8.",
+        "04D372": "Save eight times minor as a word.",
+        "04D377": "Increment is twice major.",
+        "04D379": "Allow at most four index increments.",
+        "04D37F": "Stop when the current odd multiple of major reaches eight times minor.",
+        "04D386": "Test the next multiple using word wrap.",
+        "04D388": "Increment the selector in this octant.",
+        "04D38A": "Stop after four attempts.",
+        "04D38C": "Restore the original actor direct page.",
+        "04D38F": "Read one of the 64 octant bytes. NativeAim32 uses this ordering.",
+        "04D392": "Restore caller status, so the caller explicitly compares A."
+      }
+    },
+    {
+      "at": "04D393",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the direction code.",
+      "notes": {
+        "04D393": "Both Trapper callers enter with byte registers."
+      }
+    },
+    {
+      "at": "05C0D2",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Check discharge bearing and temporarily substitute a square.",
+      "notes": {
+        "05C0D2": "Use the player's current direction again regardless of the eventual collision target.",
+        "05C0D6": "Save that direction.",
+        "05C0DA": "Ordinary emitters use the code unchanged.",
+        "05C0DE": "Inversion transforms the measured code with XOR $0E, distinct from the detection table.",
+        "05C0E0": "For scan angles 14..18, accepted inverted codes are 0, 1, 30, 31 and 28.",
+        "05C0E6": "A mismatch skips the temporary descriptor and contact routine.",
+        "05C0E8": "Load the incremented discharge step.",
+        "05C0EC": "Keep step minus two if its byte sign is clear.",
+        "05C0EE": "Clamp the first step to index zero.",
+        "05C0F0": "Double the index for word pointers.",
+        "05C0F4": "Read the selected descriptor address from DB:$C642.",
+        "05C0F7": "Temporarily replace the body descriptor.",
+        "05C0FB": "Run the ordinary contact dispatcher with beam geometry.",
+        "05C104": "Restore $C638 before the later weapon and body passes."
+      }
+    },
+    {
+      "at": "04CB31",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Reject an actor without health.",
+      "notes": {
+        "04CB31": "Select word indexes for target addresses.",
+        "04CB35": "Only a nonzero +$27 proceeds.",
+        "04CB37": "Otherwise return through the zero-result helper."
+      }
+    },
+    {
+      "at": "04CB3A",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Select the player or alternate vehicle check.",
+      "notes": {
+        "04CB3C": "Require actor submission.",
+        "04CB41": "A nonzero $1F1D inhibits this contact pass.",
+        "04CB46": "A nonzero $0A62 redirects to the vehicle path.",
+        "04CB4B": "A nonzero $0A60 has the same effect.",
+        "04CB4D": "Otherwise select player base $09D8.",
+        "04CB50": "Run the shared inclusive rectangle check.",
+        "04CB54": "Carry clear ends contact. No fallback to a vehicle occurs on this miss.",
+        "04CB56": "Carry set reaches the player response."
+      }
+    },
+    {
+      "at": "04CB59",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Select the vehicle in place of the player.",
+      "notes": {
+        "04CB5C": "An empty vehicle slot gives no contact.",
+        "04CB61": "A nonzero $0CF8 also blocks it.",
+        "04CB63": "Use the vehicle base for geometry.",
+        "04CB66": "The target is now the vehicle even though the aim calculation used the player.",
+        "04CB6A": "Reject a miss.",
+        "04CB6C": "Send a hit to the vehicle response."
+      }
+    },
+    {
+      "at": "04CB6F",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return a suppressed or missed contact.",
+      "notes": {
+        "04CB6F": "Restore byte indexes.",
+        "04CB71": "Return zero."
+      }
+    },
+    {
+      "at": "04CC5C",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Require an emitter rectangle.",
+      "notes": {
+        "04CC5D": "Read the complete word at actor +$20.",
+        "04CC5F": "Continue only with a nonzero pointer.",
+        "04CC62": "Null returns carry clear."
+      }
+    },
+    {
+      "at": "04CC64",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Require a target rectangle.",
+      "notes": {
+        "04CC64": "Read the target descriptor through the selected slot address.",
+        "04CC67": "A valid pointer admits geometry testing.",
+        "04CC6A": "Null returns a miss."
+      }
+    },
+    {
+      "at": "04CC6C",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "Read integer origins, flags and the first four descriptor bytes.",
+      "notes": {
+        "04CC72": "Save target X.",
+        "04CC78": "Save target Y.",
+        "04CC7D": "Save emitter X.",
+        "04CC82": "Save emitter Y.",
+        "04CC8A": "Stage target flags at $08.",
+        "04CC8F": "Stage emitter flags at $09.",
+        "04CC92": "Y indexes the target rectangle.",
+        "04CC95": "X indexes the current emitter rectangle.",
+        "04CC9B": "Switch D to the scratch area.",
+        "04CC9C": "Read emitter half-width.",
+        "04CCA0": "Sum half-widths as bytes.",
+        "04CCA5": "Zero the upper byte of that sum.",
+        "04CCA7": "Use offset 3 for half-height.",
+        "04CCAB": "Sum the two vertical extents.",
+        "04CCB0": "Both sums are zero-extended byte results."
+      }
+    },
+    {
+      "at": "04CCB2",
+      "count": 42,
+      "m": 8,
+      "x": 16,
+      "role": "Account for horizontal mirroring and inclusive contact.",
+      "notes": {
+        "04CCB2": "Select word A and clear carry before computing the two center offsets.",
+        "04CCBD": "Sign-extend negative target X offsets.",
+        "04CCC4": "V reflects bit 6 of the target flags.",
+        "04CCCA": "Save the signed and optionally negated target offset.",
+        "04CCD7": "Sign-extend the emitter offset independently.",
+        "04CCDE": "V now reflects bit 6 of the emitter flags.",
+        "04CCE4": "Add signed offset to emitter X.",
+        "04CCEA": "Subtract the target's adjusted center.",
+        "04CCEC": "A nonnegative result is already a distance.",
+        "04CCF4": "Save the absolute distance.",
+        "04CCF9": "Subtract distance from the extent sum. Equality leaves carry set.",
+        "04CCFB": "Add one for overlap depth without changing carry.",
+        "04CD06": "Save directed X penetration.",
+        "04CD08": "A horizontal gap skips Y testing."
+      }
+    },
+    {
+      "at": "04CD0A",
+      "count": 46,
+      "m": 16,
+      "x": 16,
+      "role": "Apply vertical flips and return overlap in carry.",
+      "notes": {
+        "04CD15": "Sign-extend the target Y offset.",
+        "04CD1A": "N reads target flag bit 7, selecting Y inversion.",
+        "04CD20": "Save the adjusted target offset.",
+        "04CD2F": "Sign-extend the emitter offset, including the ordinary -1.",
+        "04CD34": "Emitter flag bit 7 converts ordinary -1 to +1. Beam offsets remain zero.",
+        "04CD3B": "Adjust emitter Y.",
+        "04CD41": "Subtract the target Y center.",
+        "04CD43": "Use the magnitude of the signed word result.",
+        "04CD50": "Unsigned half-height sum minus distance determines carry.",
+        "04CD52": "Equality has depth one.",
+        "04CD5D": "Store directed Y penetration.",
+        "04CD5F": "Preserve carry while restoring the accumulator width.",
+        "04CD61": "Restore actor D and both saved indexes.",
+        "04CD64": "Carry set indicates overlap on both axes."
+      }
+    },
+    {
+      "at": "04CD6A",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Trace a player overlap into the initial response.",
+      "notes": {
+        "04CD6E": "Read the emitter's contact value.",
+        "04CD70": "Zero skips damage processing.",
+        "04CD72": "Negative values take the same early return.",
+        "04CD74": "Increment the player response byte.",
+        "04CD77": "Set the player gate used by later contact calls.",
+        "04CD7C": "Copy the base damage to scratch before the later equipment logic.",
+        "04CD7F": "Clear its high byte."
+      }
+    },
+    {
+      "at": "04CE8F",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Observe the alternate target's response.",
+      "notes": {
+        "04CE91": "Reject negative contact values on this branch.",
+        "04CE93": "Increment the vehicle gate, blocking an immediate second vehicle hit.",
+        "04CE98": "Write the vehicle response byte.",
+        "04CE9D": "Compare emitter X to vehicle X as unsigned words.",
+        "04CEA2": "Emitter to the left clears the direction bit.",
+        "04CEA4": "Otherwise set vehicle direction bit 6.",
+        "04CEA7": "Join the damage path."
+      }
+    },
+    {
+      "at": "04CEA9",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Subtract contact power from vehicle health.",
+      "notes": {
+        "04CEA9": "Clear the vehicle direction bit.",
+        "04CEB0": "Power below 8 needs no cap for the signed response byte.",
+        "04CEB7": "Bit 6 determines the sign.",
+        "04CEBC": "Write the signed response.",
+        "04CEC2": "Strip bit 7 of vehicle health.",
+        "04CEC5": "Subtract the original actor power rather than the signed response.",
+        "04CEC7": "Store the result.",
+        "04CECA": "N clear keeps it.",
+        "04CECC": "Clamp a negative byte to zero.",
+        "04CED1": "Set the vehicle's $20 response flag.",
+        "04CED4": "Return with byte indexes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Trapper direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main state byte offset. Initialization 0, processing 2, retirement 4.",
+      "refs": [
+        "05BDBF",
+        "05BDDB",
+        "05BE1A",
+        "05BE71"
+      ]
+    },
+    {
+      "base": "Trapper direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset into ten words. $10 emits segments and $12 waits closed.",
+      "refs": [
+        "05BE3E",
+        "05BE4D",
+        "05BE81",
+        "05BF75",
+        "05BF8D"
+      ]
+    },
+    {
+      "base": "Trapper direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Resume offset for the shared wait. Alarm completion writes zero.",
+      "refs": [
+        "05BDDF",
+        "05BF77",
+        "05BF8B"
+      ]
+    },
+    {
+      "base": "Trapper direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit 7 inverts the sensor. Bits 0 through 6 select rows 0, 1 or 2 on the supported placements.",
+      "refs": [
+        "05BDE1",
+        "05BF55",
+        "05C077",
+        "05C099",
+        "05C0B2",
+        "05C0D8"
+      ]
+    },
+    {
+      "base": "Trapper direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission byte. A zero value starts retirement before aiming.",
+      "refs": [
+        "05BE3A",
+        "04CB3A"
+      ]
+    },
+    {
+      "base": "Trapper direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor address in DB $06. Ordinary $C638 is restored immediately after the discharge call.",
+      "refs": [
+        "05BDF2",
+        "05C0F7",
+        "05C104",
+        "04CC5D"
+      ]
+    },
+    {
+      "base": "Trapper direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Base contact power 1 before other response logic.",
+      "refs": [
+        "02E182",
+        "04CD6E",
+        "04CEC5"
+      ]
+    },
+    {
+      "base": "Trapper direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial health 5. Zero blocks the contact dispatcher.",
+      "refs": [
+        "02E187",
+        "04CB33"
+      ]
+    },
+    {
+      "base": "Trapper direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver index $0C, separate from the contact geometry.",
+      "refs": [
+        "02E18C"
+      ]
+    },
+    {
+      "base": "Trapper direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Countdown in body updates. Starts at 30 and closes for 150 after discharge.",
+      "refs": [
+        "05BE0A",
+        "05BF71",
+        "05BF7D",
+        "05BF9C"
+      ]
+    },
+    {
+      "base": "Trapper direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Angles 14 through 18. The last segment samples the old heading before the contact resets to 16.",
+      "refs": [
+        "05BE06",
+        "05C01D",
+        "05BF6D",
+        "05C073",
+        "05C0E4"
+      ]
+    },
+    {
+      "base": "Trapper direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Zero-based visual row at emission, one-based count during the same update's contact test.",
+      "refs": [
+        "05BE7D",
+        "05C022",
+        "05BF5A",
+        "05C0E8"
+      ]
+    },
+    {
+      "base": "Trapper direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Expected code on detection, then measured and possibly XOR-adjusted code on discharge.",
+      "refs": [
+        "05C075",
+        "05C084",
+        "05C0D6",
+        "05C0E0",
+        "05C0E2"
+      ]
+    },
+    {
+      "base": "Trapper direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Detection enabled while nonzero. Independent of the current sector timer.",
+      "refs": [
+        "05BE02",
+        "05BE44",
+        "05BF69",
+        "05BF89"
+      ]
+    },
+    {
+      "base": "Effect $2D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Initialization role. Scanner 0, segment 2, endpoint 4.",
+      "refs": [
+        "05BFC3",
+        "05C015",
+        "05C057",
+        "01FB77"
+      ]
+    },
+    {
+      "base": "Effect $2D",
+      "offset": "+$1B",
+      "size": 1,
+      "meaning": "Saved scan angle for the two detached roles.",
+      "refs": [
+        "05C01F",
+        "05C061"
+      ]
+    },
+    {
+      "base": "Effect $2D",
+      "offset": "+$1C",
+      "size": 1,
+      "meaning": "The segment's pre-increment row.",
+      "refs": [
+        "05C024"
+      ]
+    },
+    {
+      "base": "Effect $2D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Scanner parent pointer. A raw word from TDC indexes the body using the low RAM mirror.",
+      "refs": [
+        "05BFE9",
+        "05BFEA",
+        "01FC5A",
+        "01FC7A"
+      ]
+    },
+    {
+      "base": "Effect pool",
+      "offset": "$1818",
+      "size": 1280,
+      "meaning": "Forty records of 32 bytes, ending before $1D18.",
+      "refs": [
+        "02D85B",
+        "02D865",
+        "02D869"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E3BA",
+      "size": 5,
+      "meaning": "Record for ID $3D. Bytes $9B, $C6, 1, 5 and $0C map to selector, resource lookup key, contact, health and receiver.",
+      "refs": [
+        "02E172",
+        "02E17F",
+        "02E184",
+        "02E189",
+        "02E18E",
+        "02E193"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C638",
+      "size": 10,
+      "meaning": "Ordinary descriptor pair. Both five-byte records start with signed center (0,-1) and half extents (11,7). The geometric helper reads only bytes 0 through 3 of the selected descriptor.",
+      "refs": [
+        "05BDF2",
+        "05C104",
+        "04CC9C",
+        "04CCA7",
+        "04CD24"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C642",
+      "size": 16,
+      "meaning": "Eight local descriptor pointers. Only indices 0 through 6 are needed by the 8-step maximum. The last word points to $C698 with radius 136, beyond the supported sequences.",
+      "refs": [
+        "05C0F0",
+        "05C0F4"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C652",
+      "size": 80,
+      "meaning": "Eight ten-byte pairs with zero offsets and equal half extents 24 through 136 by 16. Steps 1 and 2 share 24. Last radii for the three placements are 120, 88 and 56.",
+      "refs": [
+        "05C0F4",
+        "04CC9C",
+        "04CCA7"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C6A2",
+      "size": 4,
+      "meaning": "Signed scanner Y words of +55 and -55 pixels.",
+      "refs": [
+        "05BFD5",
+        "05BFE3"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C6A6",
+      "size": 3,
+      "meaning": "Terminal step bytes 8, 6 and 4 for low placement indices 0, 1 and 2.",
+      "refs": [
+        "05BF5E"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C6A9",
+      "size": 3,
+      "meaning": "Half-ranges 128, 96 and 64 pixels. Native axis tests are unsigned comparisons after a word bias.",
+      "refs": [
+        "05C09E",
+        "05C0A8",
+        "02DAB1",
+        "02DAD0"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C6AC",
+      "size": 5,
+      "meaning": "Detection codes 2, 1, 0, 31, 30 in inverted scan order. At fixed heading only 1 and 31 also pass the XOR beam test. After recentering any inverted final step instead needs direction 30.",
+      "refs": [
+        "05C081",
+        "05C0DE",
+        "05BF6D"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$B42C",
+      "size": 64,
+      "meaning": "Eight groups of eight direction codes. Index bits 5 and 4 encode signs, bit 3 is the axis swap and 0 through 4 index the slope.",
+      "refs": [
+        "04D340",
+        "04D355",
+        "04D369",
+        "04D38F"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$0A60",
+      "size": 1,
+      "meaning": "Nonzero redirects the contact test to vehicle geometry.",
+      "refs": [
+        "04CB48",
+        "04CB4B"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$0A62",
+      "size": 1,
+      "meaning": "The player response increments this byte. When nonzero, dispatch takes the vehicle branch.",
+      "refs": [
+        "04CB43",
+        "04CD77"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$0CF8",
+      "size": 1,
+      "meaning": "Vehicle gate checked before overlap and incremented on response.",
+      "refs": [
+        "04CB5E",
+        "04CE93"
+      ]
+    },
+    {
+      "base": "Low RAM mirror",
+      "offset": "$0CEF",
+      "size": 1,
+      "meaning": "Vehicle health. The path masks bit 7 before subtraction.",
+      "refs": [
+        "04CEBF",
+        "04CEC7",
+        "04CECC"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CDA4",
+      "size": 2,
+      "meaning": "The 3000-count field initialized by ID $40 parameter zero, outside the $3D state table.",
+      "refs": [
+        "05C13D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FAA9",
+      "width": 2,
+      "target": "00FC38",
+      "use": "00DD24",
+      "meaning": "Type $3D through $FA2F plus $7A.",
+      "bank": "00"
+    },
+    {
+      "at": "00FAAF",
+      "width": 2,
+      "target": "00FC47",
+      "use": "00DD24",
+      "meaning": "Type $40 through the same directory.",
+      "bank": "00"
+    },
+    {
+      "at": "05C10F",
+      "width": 2,
+      "target": "05C11B",
+      "use": "05C10B",
+      "meaning": "State zero of the other body.",
+      "bank": "05"
+    },
+    {
+      "at": "05C134",
+      "width": 2,
+      "target": "05C138",
+      "use": "05C130",
+      "meaning": "Parameter zero selects the separate timer.",
+      "bank": "05"
+    },
+    {
+      "at": "05BDC5",
+      "width": 2,
+      "target": "05BDD1",
+      "use": "05BDC1",
+      "meaning": "Trapper state 0.",
+      "bank": "05"
+    },
+    {
+      "at": "05BDC7",
+      "width": 2,
+      "target": "05BE32",
+      "use": "05BDC1",
+      "meaning": "Trapper state 2.",
+      "bank": "05"
+    },
+    {
+      "at": "05BDC9",
+      "width": 2,
+      "target": "05BE98",
+      "use": "05BDC1",
+      "meaning": "Trapper state 4.",
+      "bank": "05"
+    },
+    {
+      "at": "05BE94",
+      "width": 2,
+      "target": "05BF52",
+      "use": "05BE4F",
+      "meaning": "Action $10 discharges.",
+      "bank": "05"
+    },
+    {
+      "at": "05BE96",
+      "width": 2,
+      "target": "05BF7D",
+      "use": "05BE4F",
+      "meaning": "Action $12 waits.",
+      "bank": "05"
+    },
+    {
+      "at": "00F581",
+      "width": 2,
+      "target": "00F686",
+      "use": "00DB1B",
+      "meaning": "Effect $2D in the separate effect pool.",
+      "bank": "00"
+    },
+    {
+      "at": "01FB6D",
+      "width": 2,
+      "target": "01FB73",
+      "use": "01FB69",
+      "meaning": "Light setup.",
+      "bank": "01"
+    },
+    {
+      "at": "01FB6F",
+      "width": 2,
+      "target": "01FC47",
+      "use": "01FB69",
+      "meaning": "Light updates.",
+      "bank": "01"
+    },
+    {
+      "at": "01FB7D",
+      "width": 2,
+      "target": "01FB83",
+      "use": "01FB79",
+      "meaning": "Scanner role.",
+      "bank": "01"
+    },
+    {
+      "at": "01FB7F",
+      "width": 2,
+      "target": "01FBA4",
+      "use": "01FB79",
+      "meaning": "Segment role.",
+      "bank": "01"
+    },
+    {
+      "at": "01FB81",
+      "width": 2,
+      "target": "01FBF0",
+      "use": "01FB79",
+      "meaning": "Endpoint role.",
+      "bank": "01"
+    },
+    {
+      "at": "01FC4D",
+      "width": 2,
+      "target": "01FC58",
+      "use": "01FC49",
+      "meaning": "Scanner parent checks.",
+      "bank": "01"
+    },
+    {
+      "at": "06C642",
+      "width": 2,
+      "target": "06C652",
+      "use": "05C0F4",
+      "meaning": "Half extent 24 for steps 1 and 2.",
+      "bank": "06"
+    },
+    {
+      "at": "06C644",
+      "width": 2,
+      "target": "06C65C",
+      "use": "05C0F4",
+      "meaning": "Half extent 40 for step 3.",
+      "bank": "06"
+    },
+    {
+      "at": "06C646",
+      "width": 2,
+      "target": "06C666",
+      "use": "05C0F4",
+      "meaning": "Half extent 56 for step 4.",
+      "bank": "06"
+    },
+    {
+      "at": "06C648",
+      "width": 2,
+      "target": "06C670",
+      "use": "05C0F4",
+      "meaning": "Half extent 72 for step 5.",
+      "bank": "06"
+    },
+    {
+      "at": "06C64A",
+      "width": 2,
+      "target": "06C67A",
+      "use": "05C0F4",
+      "meaning": "Half extent 88 for step 6.",
+      "bank": "06"
+    },
+    {
+      "at": "06C64C",
+      "width": 2,
+      "target": "06C684",
+      "use": "05C0F4",
+      "meaning": "Half extent 104 for step 7.",
+      "bank": "06"
+    },
+    {
+      "at": "06C64E",
+      "width": 2,
+      "target": "06C68E",
+      "use": "05C0F4",
+      "meaning": "Half extent 120 for step 8.",
+      "bank": "06"
+    },
+    {
+      "at": "06C650",
+      "width": 2,
+      "target": "06C698",
+      "use": "05C0F4",
+      "meaning": "Spare radius 136 outside these placements.",
+      "bank": "06"
+    },
+    {
+      "at": "00FC39",
+      "width": 3,
+      "target": "05BDBF",
+      "use": "00FC38",
+      "meaning": "Sensor entry."
+    },
+    {
+      "at": "00FC48",
+      "width": 3,
+      "target": "05C109",
+      "use": "00FC47",
+      "meaning": "Different timer owner."
+    },
+    {
+      "at": "00F687",
+      "width": 3,
+      "target": "01FB67",
+      "use": "00F686",
+      "meaning": "Light controller."
+    },
+    {
+      "at": "05BDD2",
+      "width": 3,
+      "target": "02E15C",
+      "use": "05BDD1",
+      "meaning": "Load body defaults."
+    },
+    {
+      "at": "05BE0D",
+      "width": 2,
+      "target": "05BFA4",
+      "use": "05BE0C",
+      "meaning": "Mandatory scanner.",
+      "bank": "05"
+    },
+    {
+      "at": "05BE49",
+      "width": 2,
+      "target": "05C073",
+      "use": "05BE48",
+      "meaning": "Angle and range gate.",
+      "bank": "05"
+    },
+    {
+      "at": "05BE63",
+      "width": 3,
+      "target": "04CB31",
+      "use": "05BE62",
+      "meaning": "Normal body contact."
+    },
+    {
+      "at": "05BE75",
+      "width": 2,
+      "target": "05C036",
+      "use": "05BE74",
+      "meaning": "Independent endpoint.",
+      "bank": "05"
+    },
+    {
+      "at": "05BF53",
+      "width": 2,
+      "target": "05BFF4",
+      "use": "05BF52",
+      "meaning": "One segment attempt.",
+      "bank": "05"
+    },
+    {
+      "at": "05BF7A",
+      "width": 2,
+      "target": "05C0D2",
+      "use": "05BF79",
+      "meaning": "Contact follows recentering.",
+      "bank": "05"
+    },
+    {
+      "at": "05BFA7",
+      "width": 3,
+      "target": "02D859",
+      "use": "05BFA6",
+      "meaning": "Scanner allocation."
+    },
+    {
+      "at": "05BFF7",
+      "width": 3,
+      "target": "02D859",
+      "use": "05BFF6",
+      "meaning": "Segment allocation."
+    },
+    {
+      "at": "05C039",
+      "width": 3,
+      "target": "02D859",
+      "use": "05C038",
+      "meaning": "Endpoint allocation."
+    },
+    {
+      "at": "05C087",
+      "width": 3,
+      "target": "04D308",
+      "use": "05C086",
+      "meaning": "Detection heading."
+    },
+    {
+      "at": "05C092",
+      "width": 2,
+      "target": "05C099",
+      "use": "05C091",
+      "meaning": "Facing and distance.",
+      "bank": "05"
+    },
+    {
+      "at": "05C0A3",
+      "width": 3,
+      "target": "02DA99",
+      "use": "05C0A2",
+      "meaning": "Check X."
+    },
+    {
+      "at": "05C0AD",
+      "width": 3,
+      "target": "02DAB8",
+      "use": "05C0AC",
+      "meaning": "Check Y."
+    },
+    {
+      "at": "05C0D3",
+      "width": 3,
+      "target": "04D308",
+      "use": "05C0D2",
+      "meaning": "Measure again."
+    },
+    {
+      "at": "05C0FC",
+      "width": 3,
+      "target": "04CB31",
+      "use": "05C0FB",
+      "meaning": "Beam contact."
+    },
+    {
+      "at": "04CB51",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "04CB50",
+      "meaning": "Player geometry."
+    },
+    {
+      "at": "04CB67",
+      "width": 3,
+      "target": "04CC5C",
+      "use": "04CB66",
+      "meaning": "Vehicle geometry."
+    },
+    {
+      "at": "05BE84",
+      "width": 2,
+      "target": "05BEA1",
+      "use": "05BE4F",
+      "meaning": "Starting wait.",
+      "bank": "05"
+    },
+    {
+      "at": "05BE86",
+      "width": 2,
+      "target": "05BEAE",
+      "use": "05BE4F",
+      "meaning": "Increase scan angle.",
+      "bank": "05"
+    },
+    {
+      "at": "05BE88",
+      "width": 2,
+      "target": "05BF7D",
+      "use": "05BE4F",
+      "meaning": "Hold at the first extreme.",
+      "bank": "05"
+    },
+    {
+      "at": "05BE8A",
+      "width": 2,
+      "target": "05BED0",
+      "use": "05BE4F",
+      "meaning": "Return toward center.",
+      "bank": "05"
+    },
+    {
+      "at": "05BE8C",
+      "width": 2,
+      "target": "05BEF2",
+      "use": "05BE4F",
+      "meaning": "Decrease scan angle.",
+      "bank": "05"
+    },
+    {
+      "at": "05BE8E",
+      "width": 2,
+      "target": "05BF7D",
+      "use": "05BE4F",
+      "meaning": "Hold at the opposite extreme.",
+      "bank": "05"
+    },
+    {
+      "at": "05BE90",
+      "width": 2,
+      "target": "05BF14",
+      "use": "05BE4F",
+      "meaning": "Return from the second extreme.",
+      "bank": "05"
+    },
+    {
+      "at": "05BE92",
+      "width": 2,
+      "target": "05BF3B",
+      "use": "05BE4F",
+      "meaning": "Complete a sweep without a hit.",
+      "bank": "05"
+    },
+    {
+      "at": "05BDCB",
+      "width": 2,
+      "target": "05BE1F",
+      "use": "05BDC1",
+      "meaning": "Another resume state restores main state 2 and branches to $BE32.",
+      "bank": "05"
+    },
+    {
+      "at": "05BDCD",
+      "width": 2,
+      "target": "05BE25",
+      "use": "05BDC1",
+      "meaning": "Another resume state restores main state 2 and branches to $BE32.",
+      "bank": "05"
+    },
+    {
+      "at": "05BDCF",
+      "width": 2,
+      "target": "05BE2B",
+      "use": "05BDC1",
+      "meaning": "Another resume state restores main state 2 and branches to $BE32.",
+      "bank": "05"
+    },
+    {
+      "at": "05BE9D",
+      "width": 3,
+      "target": "02D917",
+      "use": "05BE9C",
+      "meaning": "Retirement rearms the source under either branch."
+    },
+    {
+      "at": "04CB57",
+      "width": 2,
+      "target": "04CD6A",
+      "use": "04CB56",
+      "meaning": "Player overlap response.",
+      "bank": "04"
+    },
+    {
+      "at": "04CB6D",
+      "width": 2,
+      "target": "04CE8F",
+      "use": "04CB6C",
+      "meaning": "Vehicle overlap response.",
+      "bank": "04"
+    }
+  ]
+}

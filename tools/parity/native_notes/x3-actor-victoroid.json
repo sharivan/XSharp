@@ -1,0 +1,1394 @@
+{
+  "id": "x3-actor-victoroid",
+  "game": "X3",
+  "title": "Victoroid subtype, evasion and horizontal shot records",
+  "summary": "Static X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. All fifteen physical stage streams yielded eight type-three ID $1E records, each confirmed in its package and original_object registration data. Stage 4 has subtype zero at $3C:DCA0 and $3C:DCA8, coordinates (704,1968) and (928,1952). Stage 11 decimal has subtype one at $3C:F5DC, $F5EC, $F628, $F630, $F731 and $F758. Both use one dispatch word and one five-byte initial-value row. A horizontal child receives selector two at +$0B and the raw body subtype at +$37. The ordinary jump preserves the remaining wait. At recovery it reloads three shots and resumes the inherited arm delay without testing the charge latch again.",
+  "sources": [
+    "docs/enemies/native/review/X3-Victoroid.md",
+    "EnemyExtractor/RomImage.cs",
+    "EnemyExtractor/Data/catalog.json",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/Victoroid.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/VictoroidCustomer.cs",
+    "XSharp.Tests/X3VictoroidReviewTests.cs",
+    "XSharp.Tests/X3VictoroidCombatTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/04.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/11.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "00DD7E",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Stage directory used for the physical placement check.",
+      "notes": {
+        "00DD7E": "Force byte registers.",
+        "00DD83": "Set DB to $3C.",
+        "00DD84": "Read the stage number.",
+        "00DD87": "Form a two-byte displacement.",
+        "00DD89": "Read the selected bank-relative word with byte X.",
+        "00DD8B": "Stages 4 and 11 decimal use rows at $3C:CE53 and $3C:CE61.",
+        "00DD8E": "Save the stream offset."
+      }
+    },
+    {
+      "at": "00DF1E",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Admit an unclaimed marker and copy the original subtype without a mask.",
+      "notes": {
+        "00DF20": "Test the low byte of the current marker.",
+        "00DF23": "An occupied marker skips allocation.",
+        "00DF27": "Y has advanced from one to three for the record pointer.",
+        "00DF29": "Save the original ROM record offset.",
+        "00DF31": "Switch from WRAM to source bank $3C.",
+        "00DF36": "The live allocator takes a low nibble. All eight checked records have first byte $03.",
+        "00DF39": "Double the type for a word table.",
+        "00DF3B": "Type three selects the large enemy pool. Return A in bytes and X in words."
+      }
+    },
+    {
+      "at": "00DF3F",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "The type-three search returns with byte A and word indexes on either exit.",
+      "notes": {
+        "00DF3F": "Failure at $02:D8BC returns Z clear. Skip marker and actor writes. Success at $02:D8C1 sets Z.",
+        "00DF41": "Reassert byte A on success. X still holds the full actor address.",
+        "00DF47": "Temporarily select WRAM bank $7E.",
+        "00DF4A": "Set the marker to one.",
+        "00DF4C": "Restore DB=$3C for the placement fields.",
+        "00DF53": "Copy integer Y low.",
+        "00DF59": "Copy integer Y high.",
+        "00DF5F": "Copy event ID $1E from source byte three.",
+        "00DF65": "Copy all eight bits of source byte four into +$0B.",
+        "00DF6B": "Copy integer X low.",
+        "00DF70": "Retain the high five X bits only.",
+        "00DF72": "Write integer X high.",
+        "00DF75": "Activate the selected slot.",
+        "00DF7C": "Preserve the marker pointer at +$0C."
+      }
+    },
+    {
+      "at": "02D832",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Class allocation dispatch.",
+      "notes": {
+        "02D832": "Select word A and indexes.",
+        "02D834": "Use the doubled type in X. Displacement six is the fourth word."
+      }
+    },
+    {
+      "at": "02D8A7",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Find a free enemy record, testing its entire first word.",
+      "notes": {
+        "02D8A9": "First record at $0D18.",
+        "02D8AF": "A zero word branches to success with X still naming the slot.",
+        "02D8B3": "Advance 64 bytes.",
+        "02D8B7": "The end at $10D8 excludes that address. Capacity is fifteen.",
+        "02D8BA": "Repeat below the limit.",
+        "02D8BE": "Exhaustion returns a nonzero byte."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Common allocation success return.",
+      "notes": {
+        "02D8C1": "Set M and Z together. X stays 16-bit."
+      }
+    },
+    {
+      "at": "00DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Regular enemy pass sets D to each record in turn.",
+      "notes": {
+        "00DCC2": "Seed the same pool base used by the allocator.",
+        "00DCC5": "D becomes the actor base.",
+        "00DCC6": "Use byte registers for dispatch.",
+        "00DCCA": "Skip a zero active byte.",
+        "00DCCC": "Save integer coordinates and invoke the actor.",
+        "00DCD2": "An active global condition transfers to another loop path.",
+        "00DCD7": "Otherwise advance one record.",
+        "00DCDD": "Loop while the new base remains below $10D8.",
+        "00DCCF": "A is a byte. X can still be a word after release or receiver creation. Neither this load nor the loop arithmetic uses X."
+      }
+    },
+    {
+      "at": "00DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select by event ID independently of subtype.",
+      "notes": {
+        "00DD14": "Snapshot integer X.",
+        "00DD18": "Snapshot integer Y.",
+        "00DD1E": "Clear bit 7 in the prior flag byte.",
+        "00DD20": "Read only the ID.",
+        "00DD22": "Compute the word displacement.",
+        "00DD24": "The bank-local directory at $FA2F uses offset $3C for ID $1E."
+      }
+    },
+    {
+      "at": "00FB9D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Both forms use the same enemy veneer.",
+      "notes": {
+        "00FB9D": "Enter the body routine in bank $07.",
+        "00FBA1": "Return with the handler's index width. The next regular record reselects byte registers at $00:DCC6."
+      }
+    },
+    {
+      "at": "07D41D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Body outer dispatch.",
+      "notes": {
+        "07D41D": "Read an even byte offset, not a pointer index.",
+        "07D41F": "Six bank-local words occupy $D423 through $D42E. No local bounds guard.",
+        "07D422": "Long return. Byte indexes are shown for ordinary initialization. Release or receiver creation can return with word indexes."
+      }
+    },
+    {
+      "at": "07D42F",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Shared initialization before the subtype branch.",
+      "notes": {
+        "07D42F": "Initialize one shared five-byte enemy row. The helper leaves byte registers.",
+        "07D435": "Set +$12 to six.",
+        "07D439": "Next outer update uses the active handler.",
+        "07D43D": "Start in action displacement six, the wait.",
+        "07D43F": "Clear the volley-started marker.",
+        "07D441": "Reset the phase byte.",
+        "07D443": "Start with arm zero.",
+        "07D445": "Set facing using a word subtraction.",
+        "07D44B": "Cache the updated attributes.",
+        "07D44F": "Initialize the 48-visit delay.",
+        "07D456": "Store DB-relative bounds pointer $C129.",
+        "07D45C": "Any nonzero +$0B enters the extra setup. Zero skips it."
+      }
+    },
+    {
+      "at": "07D45E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Nonzero subtypes alone request the auxiliary receiver.",
+      "notes": {
+        "07D462": "Keep bits 1 through 3 of the attributes.",
+        "07D464": "Three shifts multiply this field by eight.",
+        "07D469": "Clear the hidden accumulator byte before transferring to 16-bit X.",
+        "07D46D": "Use word argument $01D0.",
+        "07D472": "Invoke the extra setup with word indexes.",
+        "07D476": "Return to byte indexes.",
+        "07D478": "Call the receiver allocator. Only this path links the auxiliary slot."
+      }
+    },
+    {
+      "at": "07D47B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Idle selection on the ordinary zero-subtype path.",
+      "notes": {
+        "07D47B": "Selector zero is the unmodified idle. The auxiliary path can join with 16-bit indexes, unused by this code.",
+        "07D47D": "Adjust only for nonzero subtype.",
+        "07D480": "Commit the selector before returning."
+      }
+    },
+    {
+      "at": "02E15C",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "The common enemy initializer uses (ID minus one) times five, independently of the logic directory.",
+      "notes": {
+        "02E15C": "Widen both register groups.",
+        "02E15E": "Clear a word at +$30.",
+        "02E162": "Discard subtype from the high byte.",
+        "02E165": "Convert ID $1E to row number $1D.",
+        "02E166": "Keep the original row number.",
+        "02E169": "Two shifts form four times the row number.",
+        "02E16C": "Add the saved row to get byte displacement $0091.",
+        "02E16F": "Retain the byte displacement in scratch.",
+        "02E173": "Clear VX.",
+        "02E175": "Clear VY.",
+        "02E177": "Clear both acceleration bytes.",
+        "02E17D": "Set the actor's active outer state.",
+        "02E182": "Store contact damage eight from row byte two.",
+        "02E187": "Store HP thirty from byte three.",
+        "02E18C": "Store receiver two from byte four.",
+        "02E191": "Store the common assembly selector $28.",
+        "02E193": "Fetch row byte one, $20.",
+        "02E196": "Zero-extend that resource index with two XBA operations and a zero load.",
+        "02E19B": "Read $7F:8220 at this index.",
+        "02E19F": "Copy the first runtime resource byte.",
+        "02E1A1": "Read $7F:8320 at the same index.",
+        "02E1A5": "Copy the attribute byte.",
+        "02E1A7": "Reset cached attributes.",
+        "02E1A9": "Return byte A, X and Y."
+      }
+    },
+    {
+      "at": "02E13F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Facing uses the sign of the wrapped word difference.",
+      "notes": {
+        "02E142": "Read the player's integer X.",
+        "02E146": "Compute player X minus actor X in 16 bits.",
+        "02E148": "Narrow A without replacing the word sign.",
+        "02E14A": "Nonnegative wrapped difference includes equality.",
+        "02E14E": "Negative clears bit 6.",
+        "02E150": "Join the status restore."
+      }
+    },
+    {
+      "at": "02E152",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Face right when the subtraction is nonnegative.",
+      "notes": {
+        "02E154": "Set bit 6.",
+        "02E156": "Restore saved status."
+      }
+    },
+    {
+      "at": "02E157",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the byte-mode caller.",
+      "notes": {
+        "02E157": "Resume initialization or the live pass."
+      }
+    },
+    {
+      "at": "07D4A9",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Shared live pass dispatches the action before choosing the collision route.",
+      "notes": {
+        "07D4AB": "Merge the cached bits.",
+        "07D4AD": "Face the player again.",
+        "07D4B3": "Retain the result.",
+        "07D4B5": "Perform the submission test.",
+        "07D4B9": "Check the larger live window.",
+        "07D4BD": "Outside it, skip the action and queue silent removal.",
+        "07D4C1": "Use the even action displacement at +$02.",
+        "07D4C6": "Zero subtype selects the body's weapon scan.",
+        "07D4CA": "Otherwise read the linked receiver's 16-bit slot address.",
+        "07D4CC": "Read +$3A of that slot without a null or occupancy check here.",
+        "07D4D1": "Nonzero clears body attribute bits before contact.",
+        "07D4D3": "Zero skips the clear and proceeds to contact.",
+        "07D4C4": "A is a byte. After a failed release X can be a word. The subtype test is independent of X."
+      }
+    },
+    {
+      "at": "07D4D5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary destruction bypasses player contact on this pass.",
+      "notes": {
+        "07D4D5": "Run the body's weapon check. Its REP #$50 selects word indexes on both ordinary and failed-allocation paths.",
+        "07D4D9": "A result with its sign bit set selects the defeat countdown.",
+        "07D4DB": "A zero result bypasses the attribute clear.",
+        "07D4DF": "Clear bits 1 through 3 of +$11.",
+        "07D4E1": "Check the player or vehicle after the weapon route.",
+        "07D4E5": "Advance the animation after the action examined the old marker."
+      }
+    },
+    {
+      "at": "07D4EA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Offscreen termination.",
+      "notes": {
+        "07D4EC": "Use the defeat outer state.",
+        "07D4EE": "A nonzero inner selector skips the burst countdown."
+      }
+    },
+    {
+      "at": "07D4F1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Lethal weapon response.",
+      "notes": {
+        "07D4F3": "Start a 64-visit countdown.",
+        "07D4F7": "Select outer state four.",
+        "07D4F9": "Zero inner state enables the defeat sequence."
+      }
+    },
+    {
+      "at": "07D504",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Defeat gate.",
+      "notes": {
+        "07D506": "A nonzero +$02 enters release immediately. The zero route performs the defeat sequence reviewed separately."
+      }
+    },
+    {
+      "at": "07D571",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release and rearm.",
+      "notes": {
+        "07D571": "Invoke the common marker-aware release. Both paths eventually reach this call."
+      }
+    },
+    {
+      "at": "07D575",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "The release helper restores byte A while keeping word indexes.",
+      "notes": {
+        "07D575": "Return after $02:D919 widened the indexes and $02:D930 narrowed only A."
+      }
+    },
+    {
+      "at": "07D6DC",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "The wait decrements before testing the charge latch.",
+      "notes": {
+        "07D6DC": "Predecrement remaining wait visits.",
+        "07D6DE": "Only a nonzero remainder can enter the evasion test.",
+        "07D6E2": "At expiry zero subtype always selects an arm volley.",
+        "07D6E6": "Nonzero subtype also selects arms until the volley marker has been set.",
+        "07D6EA": "Only after a volley seed four special releases.",
+        "07D6EE": "Use a delay of sixteen.",
+        "07D6F0": "Clear the action phase.",
+        "07D6F4": "Select the special pose.",
+        "07D6FA": "Enter the Customer-specific action."
+      }
+    },
+    {
+      "at": "07D6FD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait expiry without the special branch.",
+      "notes": {
+        "07D6FF": "Load a three-shot arm budget.",
+        "07D703": "Use a one-visit initial delay.",
+        "07D705": "Set action to arms.",
+        "07D707": "Set arm substate zero."
+      }
+    },
+    {
+      "at": "07D70A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Only ordinary bodies interrupt a nonexpired wait.",
+      "notes": {
+        "07D70C": "Any nonzero subtype bypasses the charge test.",
+        "07D70E": "Read the shared charged-shot ownership byte.",
+        "07D711": "Zero keeps the current countdown.",
+        "07D715": "Select jump action four.",
+        "07D719": "Set pose nine.",
+        "07D71D": "Zero both velocities and both acceleration bytes.",
+        "07D720": "Enter jump phase zero without resetting the remaining wait at +$36."
+      }
+    },
+    {
+      "at": "07D668",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Every jump phase, including launch setup and reset, first runs the signed movement helper.",
+      "notes": {
+        "07D668": "Integrate before reading the phase. At entry all motion fields were just cleared.",
+        "07D66E": "Phase zero sets up takeoff after the stationary integration.",
+        "07D672": "Phase one waits for the pose sign.",
+        "07D676": "Phase two checks the new vertical velocity.",
+        "07D67A": "Phase three requires terrain contact.",
+        "07D67E": "Phase four clears motion after this call's integration.",
+        "07D682": "Later phases wait for bit 7 of +$0F.",
+        "07D686": "Select ordinary idle.",
+        "07D68C": "Reload the arm budget with three.",
+        "07D68E": "Resume the arm action without writing +$36.",
+        "07D690": "The pending arm substate consumes that retained delay."
+      }
+    },
+    {
+      "at": "07D693",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Launch writes a positive-up word and a positive acceleration byte.",
+      "notes": {
+        "07D698": "Set +$0640, or 6.25 pixels up per update.",
+        "07D69E": "Set the amount subtracted per update to $40 subpixels.",
+        "07D6A2": "Set the local terrain flag.",
+        "07D6A6": "Join the common pose and phase update."
+      }
+    },
+    {
+      "at": "07D6A8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "First airborne pose check.",
+      "notes": {
+        "07D6AA": "Wait while bit 7 is clear.",
+        "07D6AE": "Select pose $0B and advance."
+      }
+    },
+    {
+      "at": "07D6B0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The apex test uses the sign of the entire velocity word.",
+      "notes": {
+        "07D6B2": "Read VY in word mode.",
+        "07D6B4": "SEP changes M without changing N.",
+        "07D6B6": "Zero still waits. Only a negative native word advances.",
+        "07D6BA": "Select descent pose $0C."
+      }
+    },
+    {
+      "at": "07D6BC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Descent checks terrain before the pose marker.",
+      "notes": {
+        "07D6BC": "Resolve the moved position against terrain.",
+        "07D6C2": "Check floor bit two.",
+        "07D6C4": "Without contact do not clear +$2F.",
+        "07D6C6": "Clear +$2F on contact even if the pose is still ongoing.",
+        "07D6CA": "A clear marker sign delays recovery.",
+        "07D6CE": "Select pose $0D on a qualifying visit."
+      }
+    },
+    {
+      "at": "07D6D0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery and shared pose transition.",
+      "notes": {
+        "07D6D0": "Phase four invokes motion reset after the common integration.",
+        "07D6D5": "Apply the selected pose before advancing the phase.",
+        "07D6D9": "Increment +$37."
+      }
+    },
+    {
+      "at": "07D81F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reset motion without changing the delay.",
+      "notes": {
+        "07D81F": "Clear horizontal acceleration.",
+        "07D821": "Clear vertical acceleration.",
+        "07D825": "Clear both bytes of horizontal velocity.",
+        "07D827": "Clear both bytes of vertical velocity.",
+        "07D829": "Restore byte A."
+      }
+    },
+    {
+      "at": "07D576",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Arm substate dispatch.",
+      "notes": {
+        "07D576": "Use +$03 as an even offset.",
+        "07D578": "Substate zero handles delays. Substate two examines animation markers.",
+        "07D57B": "The arm caller preserves the index width returned by the child request."
+      }
+    },
+    {
+      "at": "07D580",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The gap after the third arm recovery still counts down before the next idle wait.",
+      "notes": {
+        "07D580": "Consume one stored delay tick, including a delay inherited from evasion.",
+        "07D582": "Keep waiting until zero.",
+        "07D586": "A remaining shot starts a windup.",
+        "07D58A": "With none left, return to the wait action.",
+        "07D58E": "Reload 48 visits.",
+        "07D590": "Return without a new windup."
+      }
+    },
+    {
+      "at": "07D592",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Select the arm's first pose.",
+      "notes": {
+        "07D594": "Park selector one in the hidden high byte.",
+        "07D597": "Arm zero keeps the parked selector.",
+        "07D59B": "Park five instead for the other arm.",
+        "07D59C": "Recover the selected byte.",
+        "07D59D": "Add the Customer bias when needed.",
+        "07D5A0": "Start the pose.",
+        "07D5A6": "Set the marker at windup, before the first release.",
+        "07D5AA": "Select the marker-driven arm substate.",
+        "07D5AC": "Reset its local phase."
+      }
+    },
+    {
+      "at": "07D5AF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "An exact one releases without advancing the phase.",
+      "notes": {
+        "07D5B1": "Zero bypasses both release and phase change.",
+        "07D5B5": "Every other nonzero value goes to phase handling.",
+        "07D5B7": "Attempt one horizontal child. A failed allocation still returns directly.",
+        "07D5BA": "Success returns with byte indexes, failure with word indexes. RTS preserves both possibilities."
+      }
+    },
+    {
+      "at": "07D5BB",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Only the fourth non-release phase marker consumes a shot.",
+      "notes": {
+        "07D5BD": "Phase zero selects the hold.",
+        "07D5C1": "Phase one selects recoil.",
+        "07D5C5": "Phase two selects recovery.",
+        "07D5C7": "Consume one arm slot in the volley.",
+        "07D5CB": "Toggle the arm with XOR one.",
+        "07D5CD": "Save it across later waits.",
+        "07D5D1": "Default the next gap to sixteen.",
+        "07D5D5": "Nonzero subtype keeps sixteen.",
+        "07D5D9": "Ordinary subtype overwrites the gap with 64.",
+        "07D5DD": "Adjust idle for the subtype.",
+        "07D5E0": "Restore idle.",
+        "07D5E4": "Re-enter delay substate zero."
+      }
+    },
+    {
+      "at": "07D5E7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Hold selectors.",
+      "notes": {
+        "07D5EC": "Arm zero keeps two.",
+        "07D5F1": "The other arm parks six before joining the common swap."
+      }
+    },
+    {
+      "at": "07D5F3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Recoil selectors.",
+      "notes": {
+        "07D5F8": "Arm zero keeps three.",
+        "07D5FD": "The other arm parks seven."
+      }
+    },
+    {
+      "at": "07D5FF",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery selectors and common phase change.",
+      "notes": {
+        "07D604": "Arm zero keeps four. Otherwise park eight.",
+        "07D609": "Recover the selected byte for all three transitions.",
+        "07D60A": "Adjust the base selector for the subtype.",
+        "07D60D": "Install the pose.",
+        "07D611": "Advance the phase only here."
+      }
+    },
+    {
+      "at": "07D813",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Pose bias is a zero versus nonzero test.",
+      "notes": {
+        "07D813": "Park the incoming pose in the hidden accumulator byte.",
+        "07D816": "Zero subtype restores it without adjustment.",
+        "07D81A": "Add fifteen for all other subtype values.",
+        "07D81D": "Return the chosen pose in the low byte."
+      }
+    },
+    {
+      "at": "07D784",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal release asks the separate projectile pool for a slot.",
+      "notes": {
+        "07D784": "The allocator returns byte A and word indexes on either exit."
+      }
+    },
+    {
+      "at": "07D788",
+      "count": 39,
+      "m": 8,
+      "x": 16,
+      "role": "A successful child inherits the raw subtype separately from its own action selector.",
+      "notes": {
+        "07D788": "Allocation failure returns before any child write. X remains word-sized on that exit.",
+        "07D78C": "Activate the free slot.",
+        "07D791": "Set the child ID to $0E.",
+        "07D796": "Copy the body resource byte.",
+        "07D79B": "Copy the assembly selector.",
+        "07D7A0": "Child +$0B selects horizontal initialization at displacement two.",
+        "07D7A5": "Copy facing and attributes.",
+        "07D7AA": "Child +$37 receives the entire parent subtype.",
+        "07D7AF": "Two byte shifts compute four times the arm number.",
+        "07D7B1": "The allocator's zero occupancy word left the hidden accumulator byte zero, so TAY can use a word index.",
+        "07D7B6": "With facing bit 6 clear, keep the first three-row group.",
+        "07D7BA": "Otherwise add twelve bytes for the other direction.",
+        "07D7BC": "Transfer the adjusted index to Y.",
+        "07D7C2": "Add the signed integer X displacement modulo 65536.",
+        "07D7C5": "Set child integer X, leaving +$04 untouched here.",
+        "07D7CB": "Add the paired signed Y displacement.",
+        "07D7CE": "Set integer Y without changing +$07 here.",
+        "07D7D1": "Restore both byte widths for the successful exit.",
+        "07D7D5": "Only a successful release reaches this notification.",
+        "07D7D9": "A failed search branches here with word indexes. The successful path has already selected byte indexes."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search eight projectile records by occupancy word.",
+      "notes": {
+        "02D8DE": "Widen both register groups.",
+        "02D8E0": "Start at $1318.",
+        "02D8E6": "A zero header branches with the entire accumulator zero.",
+        "02D8EA": "Each slot spans $40 bytes.",
+        "02D8F1": "Continue below exclusive end $1518.",
+        "02D8F5": "Exhaustion returns a nonzero byte, X still 16-bit."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Successful projectile allocation preserves the zero hidden high byte.",
+      "notes": {
+        "02D8F8": "Narrow only the accumulator.",
+        "02D8FC": "Set default receiver byte three.",
+        "02D8FF": "Force Z set to report success independently of that nonzero value."
+      }
+    },
+    {
+      "at": "00DCB9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The child uses the projectile directory.",
+      "notes": {
+        "00DCBB": "Double child ID $0E to $1C.",
+        "00DCBD": "Read a program-bank word at $F8F4."
+      }
+    },
+    {
+      "at": "00F97F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $0E veneer.",
+      "notes": {
+        "00F97F": "Enter the child dispatcher in bank $04."
+      }
+    },
+    {
+      "at": "04FB24",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Child outer dispatch.",
+      "notes": {
+        "04FB26": "Fresh records use byte displacement zero."
+      }
+    },
+    {
+      "at": "04FB36",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Child initialization has its own three-way dispatch.",
+      "notes": {
+        "04FB38": "Set the local mode byte to four.",
+        "04FB3C": "Use outer state two on the next pass.",
+        "04FB3E": "Reset the action.",
+        "04FB40": "Reset the substate.",
+        "04FB42": "Clear vertical acceleration.",
+        "04FB44": "Clear horizontal acceleration.",
+        "04FB48": "Cache the inherited attributes.",
+        "04FB4C": "Child +$0B is an even byte offset. The horizontal release sets it to two."
+      }
+    },
+    {
+      "at": "04FB81",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize rightward horizontal motion.",
+      "notes": {
+        "04FB83": "Set the contact byte to four.",
+        "04FB85": "Set the health byte to four.",
+        "04FB87": "Set local +$30 to four.",
+        "04FB8B": "Enable the local +$2F flag.",
+        "04FB8F": "Replace the default receiver with one.",
+        "04FB93": "Test facing in byte mode before widening A.",
+        "04FB97": "Clear bit 6 chooses left.",
+        "04FB9F": "The low byte of the word at +$37 is the parent subtype.",
+        "04FBA2": "Zero keeps +$0300.",
+        "04FBA6": "Otherwise raise the speed to +$0400.",
+        "04FBAB": "Join at the velocity store."
+      }
+    },
+    {
+      "at": "04FBAD",
+      "count": 28,
+      "m": 16,
+      "x": 8,
+      "role": "Leftward speed and lifetime use the child's inherited subtype, independent of its fixed selector.",
+      "notes": {
+        "04FBB3": "Mask off the adjacent byte.",
+        "04FBB6": "Zero keeps -$0300.",
+        "04FBBA": "Otherwise subtract $0100 to reach -$0400.",
+        "04FBBF": "Store signed VX.",
+        "04FBC1": "Horizontal shots clear VY.",
+        "04FBC6": "Set the child collision record pointer.",
+        "04FBCC": "Initial lifetime is 96.",
+        "04FBD0": "Zero subtype keeps 96.",
+        "04FBD5": "Subtract sixteen for any nonzero subtype.",
+        "04FBD7": "Commit the shortened lifetime.",
+        "04FBDB": "Install the horizontal projectile pose.",
+        "04FBE1": "Set action displacement two."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "ROM bank $3C",
+      "offset": "Placement +$00",
+      "size": 7,
+      "meaning": "First byte $03 for these records, Y word, ID $1E, subtype, then packed X. X uses thirteen bits. Source bit 15 ends the column group.",
+      "refs": [
+        "00DF34",
+        "00DF50",
+        "00DF5C",
+        "00DF62",
+        "00DF68",
+        "00DF70"
+      ]
+    },
+    {
+      "base": "WRAM bank $7E",
+      "offset": "Marker +$03",
+      "size": 2,
+      "meaning": "Bank-$3C source record offset in a camera marker. The initial byte of the marker records occupancy.",
+      "refs": [
+        "00DF27",
+        "00DF29",
+        "00DF4A"
+      ]
+    },
+    {
+      "base": "Enemy D, 64-byte slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer state displacement. Zero initializes, two updates, four distinguishes retirement from timed defeat via +$02.",
+      "refs": [
+        "07D41D",
+        "07D439",
+        "07D4EC",
+        "07D4F7"
+      ]
+    },
+    {
+      "base": "Enemy D, 64-byte slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Live action offset. Zero arms, two special, four evasion, six wait. Defeat reuses this byte as an exit flag.",
+      "refs": [
+        "07D43D",
+        "07D4BF",
+        "07D715",
+        "07D6FA",
+        "07D4EE",
+        "07D4F9"
+      ]
+    },
+    {
+      "base": "Enemy D, 64-byte slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Arm substate offset zero for a delay or two for pose markers.",
+      "refs": [
+        "07D576",
+        "07D5AA",
+        "07D5E4"
+      ]
+    },
+    {
+      "base": "Enemy D, 64-byte slot",
+      "offset": "+$05 / +$08",
+      "size": 2,
+      "meaning": "Integer X and Y words at stride three. Snapshots use +$22 and +$24. Muzzle arithmetic uses only these integer words.",
+      "refs": [
+        "00DD12",
+        "00DD16",
+        "07D7BF",
+        "07D7C8"
+      ]
+    },
+    {
+      "base": "Enemy D, 64-byte slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID indexes the logic directory directly but the five-byte initial-value table uses ID minus one.",
+      "refs": [
+        "00DF5F",
+        "00DD20",
+        "02E160"
+      ]
+    },
+    {
+      "base": "Enemy D, 64-byte slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Full placement subtype. Zero selects the standard body, nonzero selects the auxiliary route. Passed to shot +$37.",
+      "refs": [
+        "00DF65",
+        "07D45A",
+        "07D4C4",
+        "07D70A",
+        "07D7A8"
+      ]
+    },
+    {
+      "base": "Enemy D, 64-byte slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Arm phases compare the entire byte to one. Jump waits instead inspect bit seven.",
+      "refs": [
+        "07D5AF",
+        "07D5B3",
+        "07D6A8",
+        "07D6C8"
+      ]
+    },
+    {
+      "base": "Enemy D, 64-byte slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit six. Equality sets it. Bits one through three can be cleared on an impact.",
+      "refs": [
+        "02E14E",
+        "02E154",
+        "07D4DF",
+        "07D7B2"
+      ]
+    },
+    {
+      "base": "Enemy D, 64-byte slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Positive-up signed velocity in 1/256 pixel units. Takeoff loads $0640. The falling test uses the sign after movement.",
+      "refs": [
+        "07D698",
+        "07D6B2",
+        "07D827"
+      ]
+    },
+    {
+      "base": "Enemy D, 64-byte slot",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical change subtracted by the signed movement routine. $40 is one quarter pixel per update of velocity.",
+      "refs": [
+        "07D69E",
+        "07D821"
+      ]
+    },
+    {
+      "base": "Enemy D, 64-byte slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Data-bank-relative pointer to two five-byte records at $06:C129. Both center at (0,-9) with radii (19,25) and (19,30).",
+      "refs": [
+        "07D456"
+      ]
+    },
+    {
+      "base": "Enemy D, 64-byte slot",
+      "offset": "+$26",
+      "size": 3,
+      "meaning": "The three bytes give contact damage eight, HP thirty and receiver index two.",
+      "refs": [
+        "02E182",
+        "02E187",
+        "02E18C"
+      ]
+    },
+    {
+      "base": "Enemy D, 64-byte slot",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Local flag set on launch and cleared upon floor contact before checking the end pose.",
+      "refs": [
+        "07D6A2",
+        "07D6C6"
+      ]
+    },
+    {
+      "base": "Enemy D, 64-byte slot",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Alternating arm number. The regular volley uses zero and one. XOR one preserves the alternation across waits.",
+      "refs": [
+        "07D443",
+        "07D5CD",
+        "07D7AD"
+      ]
+    },
+    {
+      "base": "Enemy D, 64-byte slot",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Shared countdown. Wait starts at 48. An evasion preserves the post-decrement value as the subsequent arm delay.",
+      "refs": [
+        "07D44F",
+        "07D6DC",
+        "07D580",
+        "07D5D1",
+        "07D5D9",
+        "07D4F3"
+      ]
+    },
+    {
+      "base": "Enemy D, 64-byte slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Phase within arm animation or evasion. Not the same meaning as the projectile field at this offset.",
+      "refs": [
+        "07D5AC",
+        "07D611",
+        "07D66C",
+        "07D6D9"
+      ]
+    },
+    {
+      "base": "Enemy D, 64-byte slot",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Volley budget. Reloaded to three on the ordinary route and consumed only when an arm finishes recovery.",
+      "refs": [
+        "07D6FF",
+        "07D68C",
+        "07D5C7"
+      ]
+    },
+    {
+      "base": "Enemy D, 64-byte slot",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Set upon entering the first arm windup. Only nonzero subtype tests this byte at expiry.",
+      "refs": [
+        "07D43F",
+        "07D5A6",
+        "07D6E4"
+      ]
+    },
+    {
+      "base": "Enemy D, 64-byte slot",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Address of the nonzero subtype's receiver slot. The active body reads byte +$3A through the address.",
+      "refs": [
+        "07D4CA",
+        "07D4CC"
+      ]
+    },
+    {
+      "base": "Absolute memory",
+      "offset": "$0A55",
+      "size": 1,
+      "meaning": "Nonzero admits an ordinary jump only while the decremented wait remains nonzero.",
+      "refs": [
+        "07D70E"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$E28E + 5 * (ID - 1)",
+      "size": 5,
+      "meaning": "Shared record $E31F has assembly $28, runtime index $20, damage $08, HP $1E, receiver $02.",
+      "refs": [
+        "02E17F",
+        "02E184",
+        "02E189",
+        "02E18E",
+        "02E193"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$C143 + 4 * arm + facing bias",
+      "size": 4,
+      "meaning": "Signed integer X and Y words. Left rows (-49,-18), (-40,-2), (-5,-17). Right bias twelve selects (49,-18), (40,-2), (4,-17). The normal arm toggle uses the first two rows only.",
+      "refs": [
+        "07D7AD",
+        "07D7BA",
+        "07D7C2",
+        "07D7CB"
+      ]
+    },
+    {
+      "base": "Projectile slot X at creation, D on child update",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Own initializer displacement two, independent of the copied body subtype.",
+      "refs": [
+        "07D7A0",
+        "04FB4A"
+      ]
+    },
+    {
+      "base": "Projectile slot X at creation, D on child update",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Raw body subtype. Zero selects three pixels per update and 96 ticks. Nonzero selects four and 80.",
+      "refs": [
+        "07D7AA",
+        "04FB9D",
+        "04FBB1",
+        "04FBCE"
+      ]
+    },
+    {
+      "base": "Projectile slot X at creation, D on child update",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel units. Facing determines the sign.",
+      "refs": [
+        "04FBBF"
+      ]
+    },
+    {
+      "base": "Projectile slot X at creation, D on child update",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Horizontal lifetime starts at $60 with a conditional subtraction of $10.",
+      "refs": [
+        "04FBCC",
+        "04FBD7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3CCE53",
+      "target": "3CDC90",
+      "width": 2,
+      "use": "00DD8B",
+      "meaning": "Stage 4 stream in data bank $3C.",
+      "bank": "3C"
+    },
+    {
+      "at": "3CCE61",
+      "target": "3CF5BE",
+      "width": 2,
+      "use": "00DD8B",
+      "meaning": "Stage 11 decimal stream in data bank $3C.",
+      "bank": "3C"
+    },
+    {
+      "at": "02D83D",
+      "target": "02D8A7",
+      "width": 2,
+      "use": "02D834",
+      "meaning": "Type three enemy pool.",
+      "bank": "02"
+    },
+    {
+      "at": "00FA6B",
+      "target": "00FB9D",
+      "width": 2,
+      "use": "00DD24",
+      "meaning": "Enemy ID $1E at $FA2F + $3C.",
+      "bank": "00"
+    },
+    {
+      "at": "07D423",
+      "target": "07D42F",
+      "width": 2,
+      "use": "07D41F",
+      "meaning": "Outer zero initializes either form.",
+      "bank": "07"
+    },
+    {
+      "at": "07D425",
+      "target": "07D4A9",
+      "width": 2,
+      "use": "07D41F",
+      "meaning": "Outer two runs the action.",
+      "bank": "07"
+    },
+    {
+      "at": "07D427",
+      "target": "07D504",
+      "width": 2,
+      "use": "07D41F",
+      "meaning": "Outer four handles defeat or retirement.",
+      "bank": "07"
+    },
+    {
+      "at": "07D4FC",
+      "target": "07D576",
+      "width": 2,
+      "use": "07D4C1",
+      "meaning": "Arm action.",
+      "bank": "07"
+    },
+    {
+      "at": "07D4FE",
+      "target": "07D614",
+      "width": 2,
+      "use": "07D4C1",
+      "meaning": "Auxiliary special action, outside the ordinary route.",
+      "bank": "07"
+    },
+    {
+      "at": "07D500",
+      "target": "07D668",
+      "width": 2,
+      "use": "07D4C1",
+      "meaning": "Evasion.",
+      "bank": "07"
+    },
+    {
+      "at": "07D502",
+      "target": "07D6DC",
+      "width": 2,
+      "use": "07D4C1",
+      "meaning": "Wait.",
+      "bank": "07"
+    },
+    {
+      "at": "07D57C",
+      "target": "07D580",
+      "width": 2,
+      "use": "07D578",
+      "meaning": "Arm delay.",
+      "bank": "07"
+    },
+    {
+      "at": "07D57E",
+      "target": "07D5AF",
+      "width": 2,
+      "use": "07D578",
+      "meaning": "Arm markers.",
+      "bank": "07"
+    },
+    {
+      "at": "00F8F4",
+      "target": "00F97F",
+      "width": 2,
+      "use": "00DCBD",
+      "meaning": "Enemy projectile ID $0E.",
+      "bank": "00"
+    },
+    {
+      "at": "04FB2A",
+      "target": "04FB36",
+      "width": 2,
+      "use": "04FB26",
+      "meaning": "Projectile initial state.",
+      "bank": "04"
+    },
+    {
+      "at": "04FB52",
+      "target": "04FB81",
+      "width": 2,
+      "use": "04FB4C",
+      "meaning": "Subtype two horizontal launch.",
+      "bank": "04"
+    },
+    {
+      "at": "00DF3C",
+      "target": "02D832",
+      "width": 3,
+      "use": "00DF3B",
+      "meaning": "Allocate by record type."
+    },
+    {
+      "at": "00DCCD",
+      "target": "00DD10",
+      "width": 2,
+      "use": "00DCCC",
+      "meaning": "Enemy dispatch.",
+      "bank": "00"
+    },
+    {
+      "at": "00FB9E",
+      "target": "07D41D",
+      "width": 3,
+      "use": "00FB9D",
+      "meaning": "Both body variants."
+    },
+    {
+      "at": "07D430",
+      "target": "02E15C",
+      "width": 3,
+      "use": "07D42F",
+      "meaning": "Load common row."
+    },
+    {
+      "at": "07D446",
+      "target": "02E13F",
+      "width": 3,
+      "use": "07D445",
+      "meaning": "Face the player."
+    },
+    {
+      "at": "07D479",
+      "target": "07D7DA",
+      "width": 2,
+      "use": "07D478",
+      "meaning": "Nonzero subtype receiver request.",
+      "bank": "07"
+    },
+    {
+      "at": "07D47E",
+      "target": "07D813",
+      "width": 2,
+      "use": "07D47D",
+      "meaning": "Adjust idle.",
+      "bank": "07"
+    },
+    {
+      "at": "07D4D6",
+      "target": "04CB74",
+      "width": 3,
+      "use": "07D4D5",
+      "meaning": "Normal weapon scan."
+    },
+    {
+      "at": "07D572",
+      "target": "02D917",
+      "width": 3,
+      "use": "07D571",
+      "meaning": "Release slot."
+    },
+    {
+      "at": "07D71E",
+      "target": "07D81F",
+      "width": 2,
+      "use": "07D71D",
+      "meaning": "Clear prior motion.",
+      "bank": "07"
+    },
+    {
+      "at": "07D669",
+      "target": "02D7C2",
+      "width": 3,
+      "use": "07D668",
+      "meaning": "Signed velocity update and movement."
+    },
+    {
+      "at": "07D6BD",
+      "target": "04C0F7",
+      "width": 3,
+      "use": "07D6BC",
+      "meaning": "Terrain check."
+    },
+    {
+      "at": "07D6D1",
+      "target": "07D81F",
+      "width": 2,
+      "use": "07D6D0",
+      "meaning": "Recovery reset.",
+      "bank": "07"
+    },
+    {
+      "at": "07D5B8",
+      "target": "07D784",
+      "width": 2,
+      "use": "07D5B7",
+      "meaning": "Horizontal shot.",
+      "bank": "07"
+    },
+    {
+      "at": "07D785",
+      "target": "02D8DE",
+      "width": 3,
+      "use": "07D784",
+      "meaning": "Allocate projectile."
+    },
+    {
+      "at": "00F980",
+      "target": "04FB24",
+      "width": 3,
+      "use": "00F97F",
+      "meaning": "Projectile dispatch."
+    },
+    {
+      "at": "07D454",
+      "target": "06C129",
+      "width": 2,
+      "use": "07D453",
+      "meaning": "Immediate body bounds offset, used through the common data bank.",
+      "bank": "06"
+    },
+    {
+      "at": "04FBC4",
+      "target": "06D29F",
+      "width": 2,
+      "use": "04FBC3",
+      "meaning": "Immediate horizontal shot bounds offset, used through the common data bank.",
+      "bank": "06"
+    }
+  ],
+  "gaps": [
+    "Roster.cs tests subtype == 1. The ROM treats every nonzero byte as the auxiliary form. The observed eight entries contain only zero and one, so this difference predicts no mismatch for those records. Placement alone does not show successful admission during play.",
+    "The signed native movement call precedes the phase switch even in phase four. VictoroidBase.Jump integrates only phases one through three, then clears velocity in phase four. Whether a floor correction leaves residual displacement needs a landing trace. The ownership byte and collision scheduling also need live comparison.",
+    "The bank-$06 assumption follows $00:8038. Facing uses the sign of a wrapped 16-bit difference. A shared return line shows the ordinary byte-index route when both widths are possible. The failed projectile request keeps word indexes until the weapon helper selects word indexes itself. These mixed-width joins do not change instruction lengths.",
+    "The nonzero subtype's detailed armor and grenade paths, special outer states, destruction effects and drop selection are outside this ordinary-body trace. No new live execution was performed."
+  ]
+}

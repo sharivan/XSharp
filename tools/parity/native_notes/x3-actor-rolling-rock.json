@@ -1,0 +1,1549 @@
+{
+  "id": "x3-actor-rolling-rock",
+  "game": "X3",
+  "title": "Rolling rock motion, carrier links and delayed cleanup",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. A scan of the 15 event streams rooted at $3C:CE4B found four type 3 ID $33 records, all in stage 7. Parameters 1, 2, 2 and 0 occur at $3C:EAC4, $3C:EACB, $3C:EB16 and $3C:EB43. The $82 form is created separately by the carrier. Rolling checks walls before the floor, ledge fall reverses that priority, and initial drop checks only the floor. The grounded clamp clears drag at +640 but not at exactly -640. Blink expiry writes mode and substate 4, then still reaches the common post-state checks. Ordinary cleanup follows on the next dispatch if mode 4 survives. Its local clear does not rearm the placement marker.",
+  "sources": [
+    "docs/enemies/native/review/X3-RollingRock.md",
+    "docs/enemies/native/review/X3-GansekiCarrier.md",
+    "XSharp.Enemies.X3/Enemies/Functional/RollingRock.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/GansekiCarrierRock.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/GansekiCarrier.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HangingRock.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharp.Tests/X3RollingRockTests.cs",
+    "XSharp/Engine/Entities/Entity.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Scan ordinary enemy slots in ascending address order.",
+      "notes": {
+        "00DCC2": "Begin with $0D18.",
+        "00DCC5": "Set D to the current enemy.",
+        "00DCC6": "Force byte widths before dispatch.",
+        "00DCCA": "Skip empty slots.",
+        "00DCCC": "Enter with M=X=8.",
+        "00DCD2": "A nonzero update mask changes the scan path.",
+        "00DCD7": "Add 64 bytes.",
+        "00DCDD": "The exclusive limit $10D8 gives 15 slots."
+      }
+    },
+    {
+      "at": "00DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save pre-movement integer coordinates and dispatch by ID.",
+      "notes": {
+        "00DD14": "Save integer X to +$22.",
+        "00DD18": "Save integer Y to +$24.",
+        "00DD1E": "Clear only bit 7 of +$0E.",
+        "00DD20": "Double ID $33 for byte offset $66.",
+        "00DD24": "Fetch a near pointer in the program bank."
+      }
+    },
+    {
+      "at": "00FC06",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call the rock and return to the scan.",
+      "notes": {
+        "00FC06": "ID $33 enters the same controller for placed and carried variants."
+      }
+    },
+    {
+      "at": "02E28B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by the mode byte.",
+      "notes": {
+        "02E28B": "The mode is already a word-table byte offset.",
+        "02E28D": "Call the chosen handler in bank $02."
+      }
+    },
+    {
+      "at": "02E29D",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the actor, choose the initial substate and save distance anchors.",
+      "notes": {
+        "02E29D": "Read common metadata and reset motion.",
+        "02E2A3": "Set embedded priority $0C.",
+        "02E2A7": "Override the default receiver with $0D.",
+        "02E2AB": "Preserve attribute bits.",
+        "02E2AF": "Use active mode 2.",
+        "02E2B3": "Start in substate 6 for placed rocks.",
+        "02E2B5": "Clear the child release flag.",
+        "02E2B9": "Bit 7 clear skips the carried overrides.",
+        "02E2BD": "Use priority 6 when carried.",
+        "02E2C1": "Restore receiver 2.",
+        "02E2C5": "Enter held substate $0C.",
+        "02E2C7": "Clear vertical acceleration.",
+        "02E2C9": "Clear horizontal drag.",
+        "02E2CD": "Clear upward speed.",
+        "02E2CF": "Clear horizontal speed.",
+        "02E2D3": "Cache integer Y.",
+        "02E2D7": "Cache integer X.",
+        "02E2DC": "Install near body pointer $C540.",
+        "02E2E2": "Start selector 1 without advancing motion."
+      }
+    },
+    {
+      "at": "02E15C",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the five-byte actor record with DB assumed to be $06.",
+      "notes": {
+        "02E15E": "Clear +$30 and +$31 together.",
+        "02E162": "Retain the ID byte.",
+        "02E165": "Convert from one-based IDs.",
+        "02E16C": "Add the original index to four times that index.",
+        "02E172": "ID $33 produces displacement $00FA.",
+        "02E173": "Clear horizontal speed.",
+        "02E175": "Clear vertical speed.",
+        "02E177": "Clear both acceleration bytes.",
+        "02E17D": "Set mode 2.",
+        "02E17F": "Read damage 4 at $06:E38A.",
+        "02E184": "Read HP 32 at $06:E38B.",
+        "02E189": "Read receiver 2 at $06:E38C.",
+        "02E18E": "Read the first record byte at $06:E388.",
+        "02E193": "Use the second byte as an unsigned lookup index.",
+        "02E19B": "Read the first runtime mapping.",
+        "02E1A1": "Read the attribute mapping.",
+        "02E1A9": "Restore byte widths."
+      }
+    },
+    {
+      "at": "02E2E7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Mode 6 can rejoin active processing before timer expiry.",
+      "notes": {
+        "02E2E9": "A negative +$33 skips the countdown.",
+        "02E2ED": "A nonzero remaining count jumps directly into active logic.",
+        "02E2EF": "Check the camera range.",
+        "02E2F3": "Skip the flag write outside the range.",
+        "02E2F7": "Store 1 at +$0E.",
+        "02E2F9": "Delegate the remaining mode handling."
+      }
+    },
+    {
+      "at": "02E2FE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Mode 8 resumes immediately.",
+      "notes": {
+        "02E300": "Set active mode 2.",
+        "02E302": "Run that mode on this same dispatch."
+      }
+    },
+    {
+      "at": "02E304",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Mode $0A is distinct from blinking substate $0A.",
+      "notes": {
+        "02E304": "Run the mode helper first.",
+        "02E30A": "A zero +$0E schedules quiet retirement."
+      }
+    },
+    {
+      "at": "02E30D",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Check distance before motion and re-read the substate after its update.",
+      "notes": {
+        "02E30F": "OR the saved attributes into +$11.",
+        "02E315": "Blinking bypasses ordinary submission and the distance test.",
+        "02E317": "Submit before changing position.",
+        "02E31B": "Compare with the saved placement.",
+        "02E31E": "Excess displacement schedules mode 4 with substate 2.",
+        "02E322": "Call one of the seven indexed handlers.",
+        "02E325": "Read the resulting substate even if the mode changed.",
+        "02E329": "Only substate $0A skips the following checks.",
+        "02E32B": "Run the weapon pass.",
+        "02E32F": "A zero result goes to animation.",
+        "02E331": "A negative result schedules a burst.",
+        "02E335": "Clear attribute bits 1 through 3.",
+        "02E337": "Advance the current script.",
+        "02E33B": "Run the contact helper."
+      }
+    },
+    {
+      "at": "02E340",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mark burst-producing removal.",
+      "notes": {
+        "02E340": "Substate zero requests one burst at cleanup.",
+        "02E342": "Share the mode write."
+      }
+    },
+    {
+      "at": "02E344",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule retirement without immediate slot clearing.",
+      "notes": {
+        "02E346": "Distance and mode-$0A exits set substate 2.",
+        "02E34A": "Mode 4 runs on the next enemy dispatch."
+      }
+    },
+    {
+      "at": "02E35B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish defeat from quiet cleanup.",
+      "notes": {
+        "02E35D": "Skip debris for any nonzero substate.",
+        "02E35F": "Issue eight requests once for the zero case.",
+        "02E362": "Clear only local slot words."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release the slot without writing the event marker.",
+      "notes": {
+        "02D92A": "Clear activity and mode.",
+        "02D92C": "Clear substate and its neighbor.",
+        "02D92E": "Clear +$0E and +$0F. The +$35 direction byte survives here."
+      }
+    },
+    {
+      "at": "04CB74",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Identify conditions suppressing the weapon scan.",
+      "notes": {
+        "04CB74": "Widen indexes while keeping A at eight bits.",
+        "04CB7A": "Store the low seven bits of HP.",
+        "04CB7C": "Zero HP skips the scan.",
+        "04CB80": "Nonzero +$30 also bypasses it.",
+        "04CB84": "A zero +$0E bypasses it as well."
+      }
+    },
+    {
+      "at": "02E4D4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Waiting substate 6 starts a latched countdown.",
+      "notes": {
+        "02E4D4": "Test proximity on either axis.",
+        "02E4D7": "Keep waiting if neither test succeeds.",
+        "02E4DB": "Load 24 updates.",
+        "02E4DF": "Switch to warning substate 8."
+      }
+    },
+    {
+      "at": "02E624",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Use a 112-pixel radius on each axis independently.",
+      "notes": {
+        "02E626": "Check player X minus rock X.",
+        "02E62A": "Return success on a horizontal hit.",
+        "02E62E": "Otherwise test player Y minus rock Y.",
+        "02E632": "Either hit suffices.",
+        "02E634": "Return zero for two misses."
+      }
+    },
+    {
+      "at": "02E637",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Report proximity.",
+      "notes": {
+        "02E637": "Return one with Z clear."
+      }
+    },
+    {
+      "at": "02E4E2",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Warn before decrementing and release on the final decrement.",
+      "notes": {
+        "02E4E6": "Counts not divisible by four skip both draws.",
+        "02E4E8": "Advance RNG for smoke.",
+        "02E4EF": "Select one of 16 offsets.",
+        "02E4F2": "Attempt smoke allocation.",
+        "02E4F5": "Draw independently for the chip.",
+        "02E4FF": "Attempt chip allocation.",
+        "02E502": "Decrement even when allocation failed.",
+        "02E504": "A nonzero count delays release.",
+        "02E506": "Patch the foreground first.",
+        "02E50B": "Switch to receiver 2.",
+        "02E50D": "Set velocity or gravity.",
+        "02E510": "Select motion for a later dispatch."
+      }
+    },
+    {
+      "at": "02E63A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Request patch zero at the upper-left map center.",
+      "notes": {
+        "02E642": "Pass X minus 16 pixels.",
+        "02E64B": "Pass Y minus 16 pixels.",
+        "02E655": "Request the patch with A=0.",
+        "02E65B": "Change priority to 6."
+      }
+    },
+    {
+      "at": "02E65E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Decode the low seven bits. The held caller has X=16 but these operations do not read an index.",
+      "notes": {
+        "02E660": "Ignore the carried flag.",
+        "02E664": "Values other than 2 enter the roll initializer.",
+        "02E668": "Set gravity to 32 subpixels per update squared.",
+        "02E66A": "Return without changing horizontal velocity."
+      }
+    },
+    {
+      "at": "02E66C",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Seed a left roll, then arithmetically negate both quantities for a nonzero selector.",
+      "notes": {
+        "02E66E": "Store drag +5.",
+        "02E675": "Store signed speed -16.",
+        "02E67D": "Selector zero leaves both signs intact.",
+        "02E683": "Increment after complementing to obtain -5.",
+        "02E684": "Store the rightward drag.",
+        "02E68D": "Complete two's-complement negation.",
+        "02E68E": "Store speed +16."
+      }
+    },
+    {
+      "at": "02E693",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Select the initial motion script directly from the parameter.",
+      "notes": {
+        "02E699": "Selector 2 takes the drop path.",
+        "02E69D": "Only selector 1 explicitly chooses script 2.",
+        "02E6A1": "All other roll values use script 5."
+      }
+    },
+    {
+      "at": "02E6A3",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start the requested roll without seeding +$35 in this routine.",
+      "notes": {
+        "02E6A3": "Use selector 2 for the right roll.",
+        "02E6A5": "Both rolling cases join this script call.",
+        "02E6AB": "Set rolling substate 2."
+      }
+    },
+    {
+      "at": "02E6AE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the initial vertical drop.",
+      "notes": {
+        "02E6B0": "Set substate 4.",
+        "02E6B4": "Start selector 1."
+      }
+    },
+    {
+      "at": "02D7C2",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Subtract signed acceleration bytes from signed 8.8 velocity words.",
+      "notes": {
+        "02D7C2": "Preserve incoming flags for the shared integration exit.",
+        "02D7C8": "Select the low byte of the gravity and drag pair.",
+        "02D7CE": "Skip sign extension below $80.",
+        "02D7D3": "Form gravity minus old vertical speed.",
+        "02D7D9": "After complement and increment, store old speed minus gravity.",
+        "02D7E4": "Sign-extend drag when bit 7 is set.",
+        "02D7E9": "Form drag minus old X speed.",
+        "02D7EF": "Store old speed minus drag modulo $10000.",
+        "02D7F1": "Join the integrator after its separate PHP entry."
+      }
+    },
+    {
+      "at": "02D78F",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate 24-bit positions. Screen Y increases downward.",
+      "notes": {
+        "02D78F": "Clear carry and keep 16-bit A.",
+        "02D795": "Store fractional X and the low integer byte.",
+        "02D79D": "Negative horizontal velocity uses $FF for the sign byte.",
+        "02D7A0": "Add the sign extension and the low-word carry.",
+        "02D7A2": "Store the high X byte.",
+        "02D7A9": "Subtract positive-up speed from screen Y.",
+        "02D7AB": "Store fractional Y and the low integer byte.",
+        "02D7B4": "Keep sign extension zero for nonnegative speed.",
+        "02D7B6": "Use $FF for a negative vertical speed.",
+        "02D7BB": "Subtract the sign byte with the preceding borrow.",
+        "02D7BE": "Store the high Y byte.",
+        "02D7C0": "Restore the original caller widths."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to this actor's terrain probe.",
+      "notes": {
+        "02D7C1": "All three motion paths enter the movement routine with byte widths."
+      }
+    },
+    {
+      "at": "02E408",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Rolling tests a wall before the floor, including at a corner.",
+      "notes": {
+        "02E408": "Integrate signed acceleration before collision.",
+        "02E40C": "Resolve terrain and populate +$2B.",
+        "02E414": "Either wall bit takes priority.",
+        "02E418": "With no support begin a ledge fall.",
+        "02E41C": "Issue the contact command.",
+        "02E422": "Set vertical probe displacement to 26 pixels.",
+        "02E424": "Probe at horizontal offset zero.",
+        "02E426": "Read material at that offset.",
+        "02E42E": "Any low-seven-bit value other than $3F enters the speed check.",
+        "02E432": "Stop vertical motion.",
+        "02E436": "Stop gravity.",
+        "02E43A": "Set a 64-count expiration.",
+        "02E43E": "Write the weapon guard at +$30.",
+        "02E442": "Enter blinking."
+      }
+    },
+    {
+      "at": "02E445",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Cap nonnegative grounded speed after the displacement has already been applied.",
+      "notes": {
+        "02E449": "Negative speeds use a separate test with 16-bit A.",
+        "02E44F": "Below +640 leave velocity and drag unchanged.",
+        "02E454": "Clamp the speed to +640, including equality.",
+        "02E458": "Zero horizontal drag at that threshold.",
+        "02E45A": "Join the common byte-width exit."
+      }
+    },
+    {
+      "at": "02E45C",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "The negative grounded threshold is strict.",
+      "notes": {
+        "02E45D": "Add 640 to the negative speed for comparison only.",
+        "02E460": "At exactly -640 the result is zero and drag survives.",
+        "02E465": "Store -640 only for a speed below -640.",
+        "02E469": "Clear drag only on this clamp path.",
+        "02E46B": "Normalize A to eight bits for all returns."
+      }
+    },
+    {
+      "at": "02E46E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Leave a ledge without integrating a second time.",
+      "notes": {
+        "02E470": "Enable gravity 32.",
+        "02E472": "Clear drag.",
+        "02E479": "Set upward speed to -128, meaning downward motion.",
+        "02E47B": "Clear horizontal velocity.",
+        "02E47F": "Select substate zero for the next update."
+      }
+    },
+    {
+      "at": "02E367",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Ledge fall tests floor before walls and applies asymmetric air caps.",
+      "notes": {
+        "02E367": "Apply the next acceleration and move.",
+        "02E36B": "Resolve terrain.",
+        "02E373": "Floor wins over simultaneous side flags.",
+        "02E377": "A wall alone goes to the shared bounce.",
+        "02E381": "In the normal speed range skip the downward clamp when speed is at least -1024.",
+        "02E386": "Limit subsequent downward speed to four pixels per update.",
+        "02E38E": "A result below +640 skips the X clamp. No negative X clamp appears here.",
+        "02E393": "Cap positive X speed."
+      }
+    },
+    {
+      "at": "02E398",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Handle a ledge-fall floor contact.",
+      "notes": {
+        "02E39A": "Issue the contact command.",
+        "02E3A0": "Set Y offset 26.",
+        "02E3A2": "Clear the X offset.",
+        "02E3A4": "Probe below the center.",
+        "02E3AC": "Ordinary material continues to rolling.",
+        "02E3B0": "Stop vertical speed on material $3F.",
+        "02E3B4": "Clear gravity.",
+        "02E3B8": "Set count 64.",
+        "02E3BC": "Set the weapon guard.",
+        "02E3C0": "Enter blinking."
+      }
+    },
+    {
+      "at": "02E3C3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary ledge landing differs from an initial drop landing.",
+      "notes": {
+        "02E3C5": "Request vertical shake.",
+        "02E3CB": "Zero upward speed, leaving the gravity byte intact.",
+        "02E3CF": "Submit a burst without choosing another slope direction.",
+        "02E3D4": "Return to rolling."
+      }
+    },
+    {
+      "at": "02E3D7",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Reflect through bitwise complement and choose a new spin from stored state.",
+      "notes": {
+        "02E3D9": "Issue the wall command.",
+        "02E3DF": "Request horizontal shake.",
+        "02E3E5": "Zero drag stays zero.",
+        "02E3E9": "Complement nonzero drag. For example -5 becomes +4.",
+        "02E3F4": "Store the complemented speed, equal to minus the old value minus one.",
+        "02E3F8": "The 16-bit complement set N. SEP changed width without changing that sign flag.",
+        "02E3FA": "Use index 1 for a nonnegative result and 0 for a negative result.",
+        "02E3FB": "Attempt stationary smoke.",
+        "02E402": "Toggle only bit 0 of +$35.",
+        "02E404": "Choose the script by the resulting byte, independently of the speed sign."
+      }
+    },
+    {
+      "at": "02E6B9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the bounce or landing script by the entire spin byte.",
+      "notes": {
+        "02E6BB": "Zero chooses script 5.",
+        "02E6BF": "Every nonzero value uses script 2."
+      }
+    },
+    {
+      "at": "02E6C1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the spin script.",
+      "notes": {
+        "02E6C1": "Load script 5 on the zero path.",
+        "02E6C3": "Both paths run the selector helper."
+      }
+    },
+    {
+      "at": "02E482",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initial drop skips the ledge-fall cap and tests only floor bit 2.",
+      "notes": {
+        "02E482": "Move with accumulated gravity.",
+        "02E486": "Resolve terrain.",
+        "02E48E": "Without floor contact simply return.",
+        "02E492": "Issue the landing command.",
+        "02E498": "Negative parameter bypasses the material test on carried rocks.",
+        "02E49C": "Set the 26-pixel probe depth.",
+        "02E49E": "Center it horizontally.",
+        "02E4A0": "Read the material.",
+        "02E4A8": "A placed rock on ordinary terrain advances to slope selection.",
+        "02E4AC": "Stop vertical speed.",
+        "02E4B0": "Clear gravity.",
+        "02E4B4": "Set 64 updates without the +$30 write used in the other two expiration paths.",
+        "02E4B8": "Enter blinking."
+      }
+    },
+    {
+      "at": "02E4BB",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Convert an ordinary first landing into a roll.",
+      "notes": {
+        "02E4BD": "Request vertical shake.",
+        "02E4C3": "Clear upward velocity.",
+        "02E4C7": "Clear gravity.",
+        "02E4C9": "Select direction and drag.",
+        "02E4CC": "Issue one burst.",
+        "02E4D1": "Enter rolling without assigning the placed-roll starting speed."
+      }
+    },
+    {
+      "at": "02E5D2",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve slope or aim in a fixed order.",
+      "notes": {
+        "02E5D4": "Probe 26 pixels below the center.",
+        "02E5D8": "First X offset is -11.",
+        "02E5DA": "Read material and mask bit 7.",
+        "02E5E2": "Material 5 selects left.",
+        "02E5E6": "Material 6 selects left.",
+        "02E5EA": "Material 7 selects left.",
+        "02E5EE": "Material 8 selects left.",
+        "02E5F2": "Retry at X plus 17.",
+        "02E5F4": "Read the second material.",
+        "02E5FC": "Material 9 selects right.",
+        "02E600": "Material 10 selects right.",
+        "02E604": "Material 11 selects right.",
+        "02E608": "Material 12 selects right.",
+        "02E60A": "Fall back to the player-direction helper.",
+        "02E610": "Unsigned sectors below 16 select right.",
+        "02E612": "Clear spin state for left.",
+        "02E616": "Use drag +5."
+      }
+    },
+    {
+      "at": "02E618",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Set rightward spin or join the common drag store.",
+      "notes": {
+        "02E61A": "Write spin state 1 for right.",
+        "02E61E": "Store -5 on the right or +5 on the left.",
+        "02E620": "Start the script from the spin byte."
+      }
+    },
+    {
+      "at": "02E514",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Test remaining count before decrement. Burst and display are independent.",
+      "notes": {
+        "02E516": "A zero count schedules cleanup before either operation.",
+        "02E51A": "Skip the burst except at counts 64 and 32.",
+        "02E51C": "Issue the eight requests.",
+        "02E523": "Counts from 32 through 64 test the low bit.",
+        "02E527": "Counts from 16 through 31 test the low two bits.",
+        "02E529": "The comparison flags are superseded by AND for the next branch.",
+        "02E52D": "Below 16 only count 8 submits.",
+        "02E52F": "Join submission."
+      }
+    },
+    {
+      "at": "02E531",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Use even counts for the first interval.",
+      "notes": {
+        "02E533": "Odd counts skip submission.",
+        "02E535": "Even counts submit."
+      }
+    },
+    {
+      "at": "02E537",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Submit on multiples of four in the middle interval.",
+      "notes": {
+        "02E539": "Skip the draw unless both low bits are zero.",
+        "02E53B": "Attempt submission on 22 of the 64 positive counts.",
+        "02E53F": "Decrement only after testing this count."
+      }
+    },
+    {
+      "at": "02E542",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule a subsequent quiet cleanup on the zero-count update.",
+      "notes": {
+        "02E544": "Write mode 4.",
+        "02E546": "Write substate 4 as well. The active wrapper now sees a non-blinking substate."
+      }
+    },
+    {
+      "at": "02E6C8",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Measure displacement from the saved integer placement, independent of the camera.",
+      "notes": {
+        "02E6CD": "Subtract the saved X.",
+        "02E6CF": "Skip negation if the wrapped difference is nonnegative.",
+        "02E6D8": "A nonnegative compare result after subtracting 592 takes the distance exit.",
+        "02E6DD": "Subtract the saved Y.",
+        "02E6DF": "Negate only a negative difference.",
+        "02E6E8": "Apply the same limit to Y.",
+        "02E6EC": "Return zero within both limits."
+      }
+    },
+    {
+      "at": "02E6EF",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Return a positive distance result.",
+      "notes": {
+        "02E6F1": "Return 1 to schedule quiet removal."
+      }
+    },
+    {
+      "at": "02E6F4",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Submit two consecutive sets of four fragment requests.",
+      "notes": {
+        "02E6F6": "Set scratch context byte 0 to 2.",
+        "02E6FB": "Set scratch byte 1 to $2B.",
+        "02E700": "First request with selector 0.",
+        "02E706": "Request selector 1.",
+        "02E70C": "Request selector 2.",
+        "02E712": "Request selector 3.",
+        "02E718": "Restart at 0.",
+        "02E71E": "Repeat 1.",
+        "02E724": "Repeat 2.",
+        "02E72A": "Repeat 3. These are requests, not guaranteed allocations."
+      }
+    },
+    {
+      "at": "3CABB9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the carried-rock allocation path.",
+      "notes": {
+        "3CABB9": "Request the child in the enemy pool.",
+        "3CABBC": "Nonzero goes to the empty-carrier path."
+      }
+    },
+    {
+      "at": "3CAF1B",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate ID $33 with parameter $82 and reciprocal 16-bit owner links.",
+      "notes": {
+        "3CAF1D": "Search the enemy pool using word indexes.",
+        "3CAF21": "On exhaustion do not install links.",
+        "3CAF23": "Increment the free slot activity byte.",
+        "3CAF28": "Write ID $33.",
+        "3CAF2D": "Set bit 7 and low selector 2.",
+        "3CAF34": "Copy integer X only.",
+        "3CAF3D": "Store integer Y plus 16, preserving child fractions.",
+        "3CAF41": "Store the owner D at child +$3E.",
+        "3CAF44": "Store the child slot address at owner +$39.",
+        "3CAF48": "Return zero on success."
+      }
+    },
+    {
+      "at": "02D8A7",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Scan enemy slots for a free activity and mode word.",
+      "notes": {
+        "02D8A9": "Begin at $0D18.",
+        "02D8AF": "A zero word leaves X at the free slot.",
+        "02D8B3": "Step 64 bytes.",
+        "02D8BA": "Search below $10D8.",
+        "02D8BE": "Return one after exhaustion."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report successful allocation.",
+      "notes": {
+        "02D8C1": "Set Z and narrow A, retaining the 16-bit X address."
+      }
+    },
+    {
+      "at": "3CAD30",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test release before the shooting check on the loaded patrol path.",
+      "notes": {
+        "3CAD32": "A zero carrier parameter bypasses the range test.",
+        "3CAD34": "Compare horizontal distance with 72 pixels.",
+        "3CAD37": "A nonzero result triggers release."
+      }
+    },
+    {
+      "at": "3CB0DB",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Use the carrier's integer X, not the child's fractional position.",
+      "notes": {
+        "3CB0E0": "Subtract player X.",
+        "3CB0E3": "Negate the difference only if negative.",
+        "3CB0EE": "At 72 pixels or farther return zero in the normal coordinate range.",
+        "3CB0F0": "Return 1 below 72."
+      }
+    },
+    {
+      "at": "3CB0F3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Signal an out-of-range player.",
+      "notes": {
+        "3CB0F3": "Return zero."
+      }
+    },
+    {
+      "at": "3CAD43",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Write to two distinct linked slots.",
+      "notes": {
+        "3CAD45": "Load the rock address.",
+        "3CAD49": "Signal release at rock +$3B.",
+        "3CAD4E": "Load the separate attachment address.",
+        "3CAD52": "Set attachment +$35. This is not the rock's spin byte.",
+        "3CAD57": "Start the carrier transition.",
+        "3CAD5C": "Set the carrier substate to 6."
+      }
+    },
+    {
+      "at": "02E549",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Held child gives mode 4 of its owner priority over the local release flag.",
+      "notes": {
+        "02E54B": "Load the owner pointer from +$3E.",
+        "02E552": "Other owner modes consult +$3B.",
+        "02E557": "Owner substate nonzero cancels the child instead of dropping it.",
+        "02E559": "Owner mode 4 with substate zero releases regardless of +$3B."
+      }
+    },
+    {
+      "at": "02E55B",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Begin falling only when signaled or on the owner-defeat path.",
+      "notes": {
+        "02E55D": "Without the flag remain held.",
+        "02E55F": "The $82 path sets gravity with X still 16-bit.",
+        "02E564": "Select drop substate 4. Motion starts on a later dispatch.",
+        "02E566": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "02E569",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Cancel without scheduling a burst.",
+      "notes": {
+        "02E569": "Narrow indexes.",
+        "02E56D": "Set outer mode 4.",
+        "02E56F": "Set substate 4 for quiet cleanup."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Rock slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte within a 64-byte enemy slot.",
+      "refs": [
+        "00DCC8",
+        "3CAF23",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even outer mode. Values 0, 2 and 4 initialize, update and retire.",
+      "refs": [
+        "02E28B",
+        "02E2AF",
+        "02E34A",
+        "02E544"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even motion offset in mode 2. In mode 4 only zero requests debris.",
+      "refs": [
+        "02E320",
+        "02E325",
+        "02E35D",
+        "02E340",
+        "02E346"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal position. Fraction in 1 over 256 pixels followed by signed integer X.",
+      "refs": [
+        "02D795",
+        "02D7A2",
+        "02E2D5",
+        "3CAF34"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Vertical position. Same layout as X, with downward-positive integer Y.",
+      "refs": [
+        "02D7AB",
+        "02D7BE",
+        "02E2D1",
+        "3CAF3D"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $33 indexes the actor vector by twice the ID and metadata by five times ID minus five.",
+      "refs": [
+        "00DD20",
+        "02E160",
+        "02E16C",
+        "3CAF28"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit 7 selects the held path. Low seven bits determine release motion.",
+      "refs": [
+        "02E2B7",
+        "02E660",
+        "02E496",
+        "3CAF2D"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Draw status participates in weapon eligibility. The common pass clears only bit 7.",
+      "refs": [
+        "00DD1E",
+        "04CB82"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Priority changes from 12 to 6 on release. Held children start at 6.",
+      "refs": [
+        "02E2A3",
+        "02E2BD",
+        "02E65B"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X velocity. Wall reflection maps v to minus v minus one.",
+      "refs": [
+        "02D7EF",
+        "02E3F4",
+        "02E454",
+        "02E465"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward 8.8 speed subtracted from screen Y.",
+      "refs": [
+        "02D7D9",
+        "02D7A9",
+        "02E479"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Signed decrement of upward speed in subpixels per update squared.",
+      "refs": [
+        "02D7C6",
+        "02E668",
+        "02E470",
+        "02E4C7"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Signed decrement of X speed. Under ordinary rolling, +5 accelerates left and -5 accelerates right.",
+      "refs": [
+        "02D7DC",
+        "02E66E",
+        "02E684",
+        "02E3E9"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Near collision descriptor $06:C540. Two five-byte groups have zero offsets and half extents of 23.",
+      "refs": [
+        "02E2D9",
+        "02E2DC"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage from the third metadata byte.",
+      "refs": [
+        "02E17F",
+        "02E182"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP starts at 32, low seven bits used by the weapon pass.",
+      "refs": [
+        "02E184",
+        "02E187",
+        "04CB7A"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver 2 from metadata changes to $0D while embedded.",
+      "refs": [
+        "02E189",
+        "02E18C",
+        "02E2A7",
+        "02E2C1",
+        "02E50B"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed horizontal and vertical material probe offsets in pixels.",
+      "refs": [
+        "02E422",
+        "02E424",
+        "02E5D8",
+        "02E5F2"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Side bits 0 and 1, floor bit 2. Branch order differs by motion.",
+      "refs": [
+        "02E371",
+        "02E375",
+        "02E412",
+        "02E416",
+        "02E48C"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero suppresses the weapon pass. Also used by mode 6.",
+      "refs": [
+        "02E15E",
+        "02E2EB",
+        "02E3BC",
+        "02E43E",
+        "04CB7E"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Spin selector latch. Landing writes 0 or 1, bounce toggles bit 0, script selection tests the entire byte.",
+      "refs": [
+        "02E402",
+        "02E612",
+        "02E61A",
+        "02E6B9"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Unsigned update count shared between warning and blinking.",
+      "refs": [
+        "02E4DB",
+        "02E502",
+        "02E4B4",
+        "02E514",
+        "02E53F"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Initial integer Y, compared before motion.",
+      "refs": [
+        "02E2D3",
+        "02E6DD"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Initial integer X in rock slots only.",
+      "refs": [
+        "02E2D7",
+        "02E6CD"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Held-rock release command from its owner.",
+      "refs": [
+        "02E2B5",
+        "3CAD49",
+        "02E55B"
+      ]
+    },
+    {
+      "base": "Rock slot",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Owner slot address in low RAM. Held state reads its mode and substate.",
+      "refs": [
+        "3CAF41",
+        "02E54B",
+        "02E54D",
+        "02E554"
+      ]
+    },
+    {
+      "base": "Carrier slot",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Child rock address used to signal release.",
+      "refs": [
+        "3CAF44",
+        "3CAD45",
+        "3CAD49"
+      ]
+    },
+    {
+      "base": "Carrier slot",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Separate attachment address. Its flag is distinct from the rock release command.",
+      "refs": [
+        "3CAD4E",
+        "3CAD52"
+      ]
+    },
+    {
+      "base": "$06:E28E + 5 * (ID - 1)",
+      "offset": "+$00",
+      "size": 5,
+      "meaning": "ID $33 metadata at $06:E388. Two lookup keys then contact damage, HP and receiver index.",
+      "refs": [
+        "02E18E",
+        "02E193",
+        "02E17F",
+        "02E184",
+        "02E189"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FA95",
+      "width": 2,
+      "bank": "00",
+      "target": "00FC06",
+      "use": "00DD24",
+      "meaning": "ID $33. Long-call the rock and return to the scan."
+    },
+    {
+      "at": "02E291",
+      "width": 2,
+      "bank": "02",
+      "target": "02E29D",
+      "use": "02E28D",
+      "meaning": "Offset $00. Initialize the actor, choose the initial substate and save distance anchors."
+    },
+    {
+      "at": "02E293",
+      "width": 2,
+      "bank": "02",
+      "target": "02E30D",
+      "use": "02E28D",
+      "meaning": "Offset $02. Check distance before motion and re-read the substate after its update."
+    },
+    {
+      "at": "02E295",
+      "width": 2,
+      "bank": "02",
+      "target": "02E35B",
+      "use": "02E28D",
+      "meaning": "Offset $04. Distinguish defeat from quiet cleanup."
+    },
+    {
+      "at": "02E297",
+      "width": 2,
+      "bank": "02",
+      "target": "02E2E7",
+      "use": "02E28D",
+      "meaning": "Offset $06. Mode 6 can rejoin active processing before timer expiry."
+    },
+    {
+      "at": "02E299",
+      "width": 2,
+      "bank": "02",
+      "target": "02E2FE",
+      "use": "02E28D",
+      "meaning": "Offset $08. Mode 8 resumes immediately."
+    },
+    {
+      "at": "02E29B",
+      "width": 2,
+      "bank": "02",
+      "target": "02E304",
+      "use": "02E28D",
+      "meaning": "Offset $0A. Mode $0A is distinct from blinking substate $0A."
+    },
+    {
+      "at": "02E34D",
+      "width": 2,
+      "bank": "02",
+      "target": "02E367",
+      "use": "02E322",
+      "meaning": "Offset $00. Ledge fall tests floor before walls and applies asymmetric air caps."
+    },
+    {
+      "at": "02E34F",
+      "width": 2,
+      "bank": "02",
+      "target": "02E408",
+      "use": "02E322",
+      "meaning": "Offset $02. Rolling tests a wall before the floor, including at a corner."
+    },
+    {
+      "at": "02E351",
+      "width": 2,
+      "bank": "02",
+      "target": "02E482",
+      "use": "02E322",
+      "meaning": "Offset $04. Initial drop skips the ledge-fall cap and tests only floor bit 2."
+    },
+    {
+      "at": "02E353",
+      "width": 2,
+      "bank": "02",
+      "target": "02E4D4",
+      "use": "02E322",
+      "meaning": "Offset $06. Waiting substate 6 starts a latched countdown."
+    },
+    {
+      "at": "02E355",
+      "width": 2,
+      "bank": "02",
+      "target": "02E4E2",
+      "use": "02E322",
+      "meaning": "Offset $08. Warn before decrementing and release on the final decrement."
+    },
+    {
+      "at": "02E357",
+      "width": 2,
+      "bank": "02",
+      "target": "02E514",
+      "use": "02E322",
+      "meaning": "Offset $0A. Test remaining count before decrement. Burst and display are independent."
+    },
+    {
+      "at": "02E359",
+      "width": 2,
+      "bank": "02",
+      "target": "02E549",
+      "use": "02E322",
+      "meaning": "Offset $0C. Held child gives mode 4 of its owner priority over the local release flag."
+    },
+    {
+      "at": "00DCCD",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD10",
+      "use": "00DCCC",
+      "meaning": "Enter with M=X=8."
+    },
+    {
+      "at": "00FC07",
+      "width": 3,
+      "bank": "02",
+      "target": "02E28B",
+      "use": "00FC06",
+      "meaning": "ID $33 enters the same controller for placed and carried variants."
+    },
+    {
+      "at": "02E29E",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "02E29D",
+      "meaning": "Read common metadata and reset motion."
+    },
+    {
+      "at": "02E31C",
+      "width": 2,
+      "bank": "02",
+      "target": "02E6C8",
+      "use": "02E31B",
+      "meaning": "Compare with the saved placement."
+    },
+    {
+      "at": "02E32C",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "02E32B",
+      "meaning": "Run the weapon pass."
+    },
+    {
+      "at": "02E360",
+      "width": 2,
+      "bank": "02",
+      "target": "02E6F4",
+      "use": "02E35F",
+      "meaning": "Issue eight requests once for the zero case."
+    },
+    {
+      "at": "02E363",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "02E362",
+      "meaning": "Clear only local slot words."
+    },
+    {
+      "at": "02E368",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7C2",
+      "use": "02E367",
+      "meaning": "Apply the next acceleration and move."
+    },
+    {
+      "at": "02E3D0",
+      "width": 2,
+      "bank": "02",
+      "target": "02E6F4",
+      "use": "02E3CF",
+      "meaning": "Submit a burst without choosing another slope direction."
+    },
+    {
+      "at": "02E405",
+      "width": 2,
+      "bank": "02",
+      "target": "02E6B9",
+      "use": "02E404",
+      "meaning": "Choose the script by the resulting byte, independently of the speed sign."
+    },
+    {
+      "at": "02E409",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7C2",
+      "use": "02E408",
+      "meaning": "Integrate signed acceleration before collision."
+    },
+    {
+      "at": "02E483",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7C2",
+      "use": "02E482",
+      "meaning": "Move with accumulated gravity."
+    },
+    {
+      "at": "02E4CA",
+      "width": 2,
+      "bank": "02",
+      "target": "02E5D2",
+      "use": "02E4C9",
+      "meaning": "Select direction and drag."
+    },
+    {
+      "at": "02E4CD",
+      "width": 2,
+      "bank": "02",
+      "target": "02E6F4",
+      "use": "02E4CC",
+      "meaning": "Issue one burst."
+    },
+    {
+      "at": "02E4D5",
+      "width": 2,
+      "bank": "02",
+      "target": "02E624",
+      "use": "02E4D4",
+      "meaning": "Test proximity on either axis."
+    },
+    {
+      "at": "02E507",
+      "width": 2,
+      "bank": "02",
+      "target": "02E63A",
+      "use": "02E506",
+      "meaning": "Patch the foreground first."
+    },
+    {
+      "at": "02E50E",
+      "width": 2,
+      "bank": "02",
+      "target": "02E65E",
+      "use": "02E50D",
+      "meaning": "Set velocity or gravity."
+    },
+    {
+      "at": "02E511",
+      "width": 2,
+      "bank": "02",
+      "target": "02E693",
+      "use": "02E510",
+      "meaning": "Select motion for a later dispatch."
+    },
+    {
+      "at": "02E51D",
+      "width": 2,
+      "bank": "02",
+      "target": "02E6F4",
+      "use": "02E51C",
+      "meaning": "Issue the eight requests."
+    },
+    {
+      "at": "02E560",
+      "width": 2,
+      "bank": "02",
+      "target": "02E65E",
+      "use": "02E55F",
+      "meaning": "The $82 path sets gravity with X still 16-bit."
+    },
+    {
+      "at": "02E621",
+      "width": 2,
+      "bank": "02",
+      "target": "02E6B9",
+      "use": "02E620",
+      "meaning": "Start the script from the spin byte."
+    },
+    {
+      "at": "3CABBA",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CAF1B",
+      "use": "3CABB9",
+      "meaning": "Request the child in the enemy pool."
+    },
+    {
+      "at": "3CAD35",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB0DB",
+      "use": "3CAD34",
+      "meaning": "Compare horizontal distance with 72 pixels."
+    },
+    {
+      "at": "3CAF1E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "3CAF1D",
+      "meaning": "Search the enemy pool using word indexes."
+    }
+  ],
+  "gaps": [
+    "Static controller and placement review only. No gameplay, admission order, actor reuse, animation, collision outcome, queue timing or rendering was tested. The metadata and near data reads assume ordinary DB=$06.",
+    "The native initial rolls choose a script directly without initializing +$35 in the local release path. A wall toggles that byte and selects by zero versus nonzero. Drop landings explicitly set the byte. RollingRock.StartRolling seeds right from direction and toggles that Boolean on impact. The incoming native byte and effects of other helpers need a capture before asserting a first-bounce difference.",
+    "On zero remaining, RollingRock.Blink calls Kill and returns. The native zero path schedules cleanup and the common pass can still call the weapon and contact helpers. A nonzero +$30 suppresses the weapon test. The two ordinary material-$3F paths write 1 there, while the initial-drop expiration branch does not. No actual extra contact or damage is claimed.",
+    "Distance retirement calls RetireForProximity in RollingRock. It sets KilledOnOffscreen and calls Kill. Native mode 4 clears slot words without touching +$0C's marker. Re-entry and other external marker owners were not tested.",
+    "Only selectors 0 through 2 were found in the placed records. The roster keeps others inactive. Other nonnegative low-seven-bit values would select rightward velocity with script 5 in this native release path. No placed case was observed."
+  ]
+}

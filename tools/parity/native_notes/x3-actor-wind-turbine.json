@@ -1,0 +1,1305 @@
+{
+  "id": "x3-actor-wind-turbine",
+  "game": "X3",
+  "title": "Wind Turbine and width-dependent gust release",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The X3/02 package has a single type-3 ID $24, event 78 at (4096,864). Housing activation uses X=4408 and waits for a distance below 160. Gust release has two distinct timings. The height branch reaches $02:F819 with M16. SEP #$10 changes index width only, so the word immediate and indexed-indirect operation fall through to slot clearing on movement update 26 at Y=488. Owner absence or routine 4 instead reaches the same bytes with M8 and schedules release for a later dispatch. The managed gust and its current height test defer both cases. This distinction follows from static decoding of the supplied image.",
+  "sources": [
+    "docs/enemies/native/review/X3-WindTurbine.md",
+    "XSharp.Enemies.X3/Enemies/Functional/WindTurbine.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3ShatterPiece.cs",
+    "XSharp.Tests/X3WindTurbineReviewTests.cs",
+    "tests/XSharp.LevelSmoke/WindTurbineSmoke.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/02.xlevel",
+    "docs/parity/x3-triad-thunder/README.md"
+  ],
+  "blocks": [
+    {
+      "at": "00DCC0",
+      "count": 16,
+      "role": "Ordinary enemy scan. Addresses in bank $00 have the same LoROM bytes in bank $80.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DCC2": "Begin with direct page $0D18.",
+        "00DCC6": "Force byte widths for the occupancy check and actor dispatch.",
+        "00DCCA": "An empty slot bypasses dispatch.",
+        "00DCCC": "Save position and dispatch the resident enemy.",
+        "00DCD2": "A nonzero $1F27 switches to the alternate scan continuation.",
+        "00DCD7": "Add $40 bytes per record.",
+        "00DCDD": "Repeat below $10D8. The ordinary range contains 15 records."
+      }
+    },
+    {
+      "at": "00DD10",
+      "count": 12,
+      "role": "Dispatch the actor by its byte ID.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DD14": "Snapshot the previous integer X.",
+        "00DD18": "Snapshot the previous integer Y.",
+        "00DD1A": "Return to byte A. The alternate path joins without taking the snapshot.",
+        "00DD1E": "Clear only bit 7 of +$0E.",
+        "00DD22": "Double actor ID $24 for a two-byte pointer.",
+        "00DD24": "Program-bank table at $FA2F, entry $FA77."
+      }
+    },
+    {
+      "at": "00FBBB",
+      "count": 2,
+      "role": "Enemy $24 veneer.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00FBBB": "Enter the bank-$07 controller with byte registers.",
+        "00FBBF": "Return to the short-call slot loop."
+      }
+    },
+    {
+      "at": "07E1A9",
+      "count": 3,
+      "role": "Turbine routine selector.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07E1A9": "Read the unsigned routine offset without scaling.",
+        "07E1AB": "Six local words indexed by 0, 2, 4, 6, 8 and $0A. Two entries share a resumption handler.",
+        "07E1AE": "Return to the long-call veneer after the selected routine returns."
+      }
+    },
+    {
+      "at": "07E1BB",
+      "count": 35,
+      "role": "Wait at the event and activate at the fixed housing.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07E1C1": "Subtract the constant housing X of 4408 from integer player X. The event X is not the comparison origin.",
+        "07E1C4": "Skip negating the difference for a nonnegative delta.",
+        "07E1CD": "BPL tests the sign of the comparison result. In stage coordinates a distance of 160 or more returns without initialization.",
+        "07E1D1": "Run the shared initializer after the proximity test succeeds.",
+        "07E1D7": "Select display list offset 8.",
+        "07E1DB": "Install routine 2.",
+        "07E1DD": "Clear the destruction substate.",
+        "07E1E1": "Copy the initialized flags to a mask reapplied by the running handler.",
+        "07E1E8": "Store 4408 in integer X, preserving +$04.",
+        "07E1ED": "Store 912 in integer Y, preserving +$07.",
+        "07E1F2": "Use the contact record at $06:C1B4.",
+        "07E1F8": "Select animation zero.",
+        "07E1FE": "Initialize +$39 to $10.",
+        "07E202": "Initialize +$38 to $B4.",
+        "07E206": "Prime five running updates before the next gust.",
+        "07E208": "Request the first gust immediately. No lift or weapon test occurs on this initialization path."
+      }
+    },
+    {
+      "at": "07E20B",
+      "count": 2,
+      "role": "Shared activation return.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "07E20B": "Waiting joins with M16/X8 and the successful allocation attempt returns M8/X8. Force byte A in either case."
+      }
+    },
+    {
+      "at": "07E20E",
+      "count": 3,
+      "role": "Shared routine 6 and 8 resumption.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07E210": "Replace the primary routine with 2.",
+        "07E212": "Run the normal update immediately without reinitializing the gust timer."
+      }
+    },
+    {
+      "at": "07E214",
+      "count": 2,
+      "role": "Routine $0A.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07E214": "Delegate to the shared special-hit service. This is distinct from local destruction."
+      }
+    },
+    {
+      "at": "07E219",
+      "count": 15,
+      "role": "Running order and collision status.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07E21B": "OR the saved mask into +$11. This preserves bits that are already set.",
+        "07E21D": "Decrement before checking the requested interval.",
+        "07E21F": "A positive or wrapped nonzero byte skips allocation.",
+        "07E221": "Request a gust before the visibility and weapon calls.",
+        "07E226": "Reload six even on allocation failure. Normal attempts fall on running updates 5, 11, 17 and so on.",
+        "07E228": "Update the visibility gate and try to submit the housing.",
+        "07E22C": "Scan weapon records, with no separate body contact call in this routine.",
+        "07E230": "A zero result still goes to lift.",
+        "07E232": "A negative result skips lift and schedules destruction.",
+        "07E236": "Only the nonzero nonnegative return clears bits 1 through 3.",
+        "07E238": "Lift can therefore run even when the visibility gate rejected all weapon checks."
+      }
+    },
+    {
+      "at": "07E23C",
+      "count": 4,
+      "role": "Schedule normal destruction.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07E23E": "Select routine 4 for the next admitted update.",
+        "07E240": "Select its full cleanup path by clearing +$02. Do not clear the updraft bit on this update."
+      }
+    },
+    {
+      "at": "07E243",
+      "count": 22,
+      "role": "Conditional destruction and release.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07E245": "Nonzero +$02 jumps directly to local slot clearing. This skips debris, terrain, snow notification and lift-bit clearing.",
+        "07E249": "Write scratch $0000. The fragment helper replaces this with the display offset.",
+        "07E24E": "Write scratch $0001. The fragment helper replaces it with random orientation bits.",
+        "07E253": "Request fragment index zero.",
+        "07E259": "Request index one without checking the first result.",
+        "07E25F": "Request index two.",
+        "07E265": "Request index three. A failed earlier request does not suppress this call.",
+        "07E269": "Walk the signed explosion offset list.",
+        "07E26C": "Request the terrain patch after the explosion loop.",
+        "07E271": "Write one to the shared shutdown byte.",
+        "07E276": "Clear only bit zero of the player updraft field.",
+        "07E279": "Release directly through $02:D928, bypassing the event-rearm prefix at $02:D917."
+      }
+    },
+    {
+      "at": "07E27E",
+      "count": 21,
+      "role": "Create a linked gust in the small-effect pool.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07E280": "Request the first free effect record as a 16-bit X address.",
+        "07E284": "Nonzero result skips every child write.",
+        "07E286": "Claim the free record by incrementing its first byte.",
+        "07E28B": "Set effect ID $1F.",
+        "07E290": "Copy the initialized +$18 byte.",
+        "07E295": "Copy the current orientation flags before the later weapon check.",
+        "07E29A": "Copy the housing assembly ID.",
+        "07E2A1": "Write only integer X.",
+        "07E2AA": "Write integer housing Y minus eight, starting at 904. Neither fractional byte is overwritten.",
+        "07E2AD": "TDC obtains the current enemy direct-page address.",
+        "07E2AE": "Store the raw 16-bit owner address in child +$1E. There is no generation field here."
+      }
+    },
+    {
+      "at": "07E2B1",
+      "count": 2,
+      "role": "Normalize both allocation outcomes.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "07E2B1": "Success arrives M16/X16. Failure arrives M8/X16. Make both registers byte wide."
+      }
+    },
+    {
+      "at": "07E2B4",
+      "count": 14,
+      "role": "Prepare patch 8.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07E2BC": "Store housing X minus 16 in absolute scratch, giving 4392 before cell alignment.",
+        "07E2C5": "Store housing Y minus 24, giving 888 before alignment.",
+        "07E2C8": "Mask the temporary A only. The full scratch Y word has already been written.",
+        "07E2CF": "Pass patch index 8 to the shared lookup."
+      }
+    },
+    {
+      "at": "07E2D4",
+      "count": 17,
+      "role": "Lift eligibility and flag clear.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07E2DC": "A negative housing Y minus player Y excludes the player below the fan. Equal integer Y is admitted.",
+        "07E2E4": "Take the magnitude of the integer horizontal difference for ordinary level coordinates.",
+        "07E2ED": "BMI after CMP accepts magnitude below 32 in the expected range. No upper height cutoff appears here.",
+        "07E2F3": "Clear only the low bit on rejection."
+      }
+    },
+    {
+      "at": "07E2F7",
+      "count": 8,
+      "role": "Apply updraft.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "07E2FB": "Subtract six pixels directly.",
+        "07E2FE": "Replace the integer player Y word only. Fraction and velocity survive.",
+        "07E305": "Set bit zero in player +$3C."
+      }
+    },
+    {
+      "at": "07E309",
+      "count": 13,
+      "role": "Explosion offset iterator.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07E30E": "Start an eight-bit byte cursor at zero.",
+        "07E311": "Load a two-byte offset pair through DBR=$06.",
+        "07E314": "A zero word at $06:C1C6 terminates the four-entry run.",
+        "07E316": "Preserve X across the explosion helper.",
+        "07E317": "Pass the packed signed X/Y offsets in 16-bit A.",
+        "07E31B": "Restore the byte cursor.",
+        "07E31E": "Advance by two bytes and repeat."
+      }
+    },
+    {
+      "at": "07E320",
+      "count": 1,
+      "role": "Restore the explosion caller status.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "07E320": "Return to the byte widths saved on entry."
+      }
+    },
+    {
+      "at": "07E321",
+      "count": 1,
+      "role": "Explosion helper return.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "07E321": "Resume the destruction handler at its patch call."
+      }
+    },
+    {
+      "at": "02E15C",
+      "count": 38,
+      "role": "Initialize the housing from a five-byte enemy record.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02E15E": "Clear the word beginning at the hit gate.",
+        "02E165": "Subtract one from the masked byte ID.",
+        "02E16C": "Compute five times that value. For $24 the byte offset is $AF.",
+        "02E173": "Clear the velocity and acceleration words through +$1F.",
+        "02E17D": "Select routine 2.",
+        "02E182": "Copy contact damage one from $06:E33F.",
+        "02E187": "Copy HP 32 from $06:E340.",
+        "02E18C": "Copy receiver 2 from $06:E341.",
+        "02E191": "Copy assembly $43 from $06:E33D.",
+        "02E193": "Load lookup index $46. The exchanges around zeroing A form a zero-extended index.",
+        "02E19F": "Copy the runtime byte from $7F:8246.",
+        "02E1A5": "Copy the flags from $7F:8346.",
+        "02E1A7": "Clear the saved flags. The housing copies +$11 back into +$10 after this return.",
+        "02E1A9": "Return to M8/X8."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "role": "Gust and fragment allocation.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "02D85B": "Start at $1818 with both registers wide.",
+        "02D85E": "Check the whole first word, including routine byte +$01.",
+        "02D861": "Zero branches to the success return with X still pointing to the record.",
+        "02D865": "Use a 32-byte stride.",
+        "02D86C": "Scan below $1D18. This is a 40-record pool.",
+        "02D870": "On exhaustion return one with Z clear and 16-bit indexes."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "role": "Free record return.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "02D8C1": "SEP #$22 sets byte A and the zero flag. X remains 16-bit for the caller."
+      }
+    },
+    {
+      "at": "00DB07",
+      "count": 19,
+      "role": "Ordinary effect dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DB0C": "Install each effect slot as the direct page.",
+        "00DB0D": "Use byte registers for the status and ID reads.",
+        "00DB11": "Skip inactive records.",
+        "00DB15": "Clear the previous submission bit.",
+        "00DB19": "Double the effect ID. $1F becomes $3E.",
+        "00DB1B": "The short-call word at $00:F565 selects the gust veneer.",
+        "00DB21": "Advance the direct-page address by $20 bytes.",
+        "00DB27": "Continue below $1D18."
+      }
+    },
+    {
+      "at": "00F645",
+      "count": 2,
+      "role": "Effect $1F veneer.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00F645": "Enter the gust controller with M8/X8."
+      }
+    },
+    {
+      "at": "02F7C7",
+      "count": 3,
+      "role": "Gust routine dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02F7C7": "Read the routine byte as a byte offset.",
+        "02F7C9": "Three bank-$02 words lead to setup, movement and release."
+      }
+    },
+    {
+      "at": "02F7D3",
+      "count": 13,
+      "role": "Gust initialization separate from the first upward displacement.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02F7D7": "Select display offset 4.",
+        "02F7DB": "Install routine 2.",
+        "02F7DF": "Start animation selector one.",
+        "02F7E8": "Set upward speed $1000 in 8.8 units, equivalent to 16 pixels per movement update.",
+        "02F7EA": "Zero horizontal velocity.",
+        "02F7EC": "Restore byte A before returning."
+      }
+    },
+    {
+      "at": "02F7EF",
+      "count": 17,
+      "role": "Gust movement and three retirement tests.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02F7EF": "Run the bounds and submission service before motion.",
+        "02F7F3": "Both the out-of-window return and the gust list at $02:D6B9 leave X8. The animation helper saves and restores status with PHP and PLP.",
+        "02F7F7": "The movement helper also saves and restores status, preserving byte indexes. Apply velocity before the height test.",
+        "02F7FB": "Force M16. No subsequent width change occurs before the height branch.",
+        "02F7FF": "Compare integer Y against $01F8, decimal 504. Equality still takes the owner path.",
+        "02F802": "BMI tests bit 15 of the 16-bit Y minus 504 result. A set sign bit reaches $F819 with M16/X8, skipping $F804 and $F806. Y=488 is the first such value for the ordinary gust, not a separate comparison constant.",
+        "02F804": "Only the non-height path widens indexes.",
+        "02F806": "Select M8 before reading owner status.",
+        "02F808": "Load the saved absolute WRAM owner offset.",
+        "02F80D": "An empty owner reaches $F819 with M8/X16. At this width $F81B loads #$04, $F81D stores +$01 and $F81F returns. Release waits for routine 4.",
+        "02F814": "Owner routine 4 takes the same byte-width delayed path. No actor ID or slot-generation comparison appears.",
+        "02F816": "A nonempty owner outside routine 4 leaves the gust active and returns with X8."
+      }
+    },
+    {
+      "at": "02F819",
+      "count": 3,
+      "role": "Height exit decoded with the actual M16 entry width.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "02F819": "SEP #$10 narrows indexes alone. The height branch retains M16. The two owner branches retain M8 instead.",
+        "02F81B": "With M16 the high immediate byte is $85, which the M8 path would execute as its store opcode.",
+        "02F81E": "The M16 path consumes $60 as the indexed-indirect operand. The M8 path would execute it as RTS. The OR result does not gate the following release call."
+      }
+    },
+    {
+      "at": "02F820",
+      "count": 2,
+      "role": "Immediate height release and ordinary routine 4 share the same entry.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "02F820": "Height fallthrough enters M16/X8. A scheduled routine-4 call enters M8/X8. The common slot clear normalizes A internally and returns with M8.",
+        "02F824": "Return to the short-call dispatcher with the slot already cleared."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "role": "Common local release without event rearming.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "02D928": "Force M16 on both direct and delayed release, so the header clears regardless of incoming A width.",
+        "02D92A": "Clear status and routine in one word store.",
+        "02D92C": "Clear the next substate word.",
+        "02D92E": "Clear the display and animation-flag pair.",
+        "02D930": "Return with byte A. The preceding event flag release is bypassed."
+      }
+    },
+    {
+      "at": "02D78E",
+      "count": 26,
+      "role": "Displacement arithmetic used by the gust.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D78F": "Clear carry and widen A.",
+        "02D795": "Add X velocity to the fractional byte and low integer byte.",
+        "02D79D": "A negative speed uses sign extension in the remaining integer byte.",
+        "02D7A2": "Commit the high X byte.",
+        "02D7A9": "Subtract the vertical speed word. For gusts +$1000 moves upward exactly 16 pixels.",
+        "02D7AB": "Store the fractional and low integer bytes.",
+        "02D7B4": "Skip sign extension for the positive gust word.",
+        "02D7BE": "Store the high Y byte after propagating borrow.",
+        "02D7C0": "Restore the saved status."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "role": "Return to the height check.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D7C1": "The gust next explicitly selects M16."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "role": "Housing and gust share the same bounds gate.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D63B": "Subtract the camera X word.",
+        "02D645": "Reject a biased X coordinate outside the unsigned range 0 through 319.",
+        "02D64A": "Subtract camera Y.",
+        "02D654": "The Y range after adding 32 is 0 through 287 inclusive.",
+        "02D658": "Outside the window only clear +$0E. No release call occurs."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "role": "Submit an in-window slot.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "02D65F": "Write $81 before trying to append to the list.",
+        "02D665": "Use the nonnegative list offset from +$12.",
+        "02D669": "The gust uses 4 and the housing uses 8."
+      }
+    },
+    {
+      "at": "02D6B9",
+      "count": 11,
+      "role": "Gust submission capacity.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D6B9": "Read the independent count at $EB.",
+        "02D6BE": "At 32 or more skip the append without clearing +$0E.",
+        "02D6C5": "Store the direct-page pointer in $07C0 indexed by twice the count.",
+        "02D6CA": "Increment the list count only after the write."
+      }
+    },
+    {
+      "at": "02D6E3",
+      "count": 11,
+      "role": "Housing submission capacity.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D6E3": "Read the independent count at $ED.",
+        "02D6E8": "At 32 or more skip the append without clearing +$0E.",
+        "02D6EF": "Store the direct-page pointer in $0840 indexed by twice the count.",
+        "02D6F4": "Increment the list count only after the write."
+      }
+    },
+    {
+      "at": "04CB74",
+      "count": 21,
+      "role": "Housing weapon scan admission.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "04CB74": "Clear index-width and overflow flags. A remains byte wide.",
+        "04CB7A": "Clear HP bit 7 before testing the remaining value.",
+        "04CB7C": "No HP returns zero.",
+        "04CB80": "Nonzero +$30 blocks the scan.",
+        "04CB84": "An out-of-window slot returns zero, which still admits lift at $07:E230.",
+        "04CB86": "Start the nine-slot weapon scan at $10D8.",
+        "04CB8E": "Skip an inactive weapon.",
+        "04CB93": "Skip a weapon whose +$30 gate is set.",
+        "04CB9A": "Other IDs take the exclusion checks.",
+        "04CB9E": "For weapon $12 skip this slot when housing +$2F is nonzero.",
+        "04CBA0": "Otherwise try the overlap service."
+      }
+    },
+    {
+      "at": "04CBA2",
+      "count": 7,
+      "role": "First eligible weapon overlap.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "04CBA4": "ID $0C exits the scan with zero.",
+        "04CBA8": "ID $15 also returns zero rather than trying the next slot.",
+        "04CBAA": "Run the shared overlap service.",
+        "04CBAE": "Carry clear advances to the next weapon.",
+        "04CBB0": "A hit transfers to receiver processing."
+      }
+    },
+    {
+      "at": "04CBB3",
+      "count": 9,
+      "role": "Weapon stride and zero return.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "04CBB6": "Advance $40 bytes per slot.",
+        "04CBBD": "Repeat below $1318.",
+        "04CBBF": "All no-hit branches restore M8/X8 here.",
+        "04CBC1": "Return zero with the zero flag set."
+      }
+    },
+    {
+      "at": "04CEDC",
+      "count": 30,
+      "role": "Weapon ID and receiver table lookup.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "04CEDC": "Clear the previous special damage byte.",
+        "04CEE0": "Store the 16-bit weapon slot address.",
+        "04CEE9": "Save the zero-extended weapon ID as column.",
+        "04CEF1": "Double receiver 2 for the relative offset word at $06:E4A9.",
+        "04CEF3": "Read $00B8, relative to $06:E4A5.",
+        "04CEF7": "Add the weapon column to the row displacement.",
+        "04CEFD": "Clear the second return flag.",
+        "04CF03": "Record the weapon column.",
+        "04CF08": "Initialize the return code to one.",
+        "04CF0E": "Read one byte from $06:E55D plus the column.",
+        "04CF11": "Nonnegative values go to ordinary damage handling.",
+        "04CF19": "A high-bit entry dispatches through a different table.",
+        "04CF1F": "Rejoin shared hit processing."
+      }
+    },
+    {
+      "at": "04CF5C",
+      "count": 6,
+      "role": "Ordinary lethal hit return code setup.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "04CF5C": "Clear the remaining enemy HP.",
+        "04CF60": "Set weapon routine 6.",
+        "04CF65": "Set the result byte to $FF.",
+        "04CF68": "Continue through shared finalization."
+      }
+    },
+    {
+      "at": "04CFBF",
+      "count": 18,
+      "role": "Restore weapon-hit result flags at the call boundary.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "04CFC2": "Preserve the result byte under the auxiliary flag and X.",
+        "04CFC8": "Call the common hit helper.",
+        "04CFD2": "Copy two result words to the weapon record.",
+        "04CFDB": "Restore both byte widths.",
+        "04CFDE": "A zero auxiliary byte skips the overflow flag set.",
+        "04CFE2": "Pull the original result last. Its Z and N flags feed the turbine branches."
+      }
+    },
+    {
+      "at": "02D96D",
+      "count": 24,
+      "role": "Select one debris subtype and orientation before allocation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02D974": "Keep argument bit 7 separately. The four turbine requests leave this clear.",
+        "02D97B": "Keep the low two bits as a per-actor index.",
+        "02D986": "Use actor ID times four plus the fragment index.",
+        "02D98E": "Overwrite scratch byte zero with +$12.",
+        "02D991": "Draw orientation before testing the effect pool.",
+        "02D997": "Save the two high random bits in scratch byte one.",
+        "02D99A": "For ID $24 the four entries at $06:A72F are 2, 3, 4 and 5.",
+        "02D99E": "All four values are nonnegative, so all four calls reach the allocation path.",
+        "02D9A0": "Negative table entries would restore status and reject that request."
+      }
+    },
+    {
+      "at": "02D9A3",
+      "count": 2,
+      "role": "Continue a supported debris request.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "02D9A3": "Reapply argument bit 7.",
+        "02D9A6": "Jump to the common effect producer."
+      }
+    },
+    {
+      "at": "02D9C1",
+      "count": 33,
+      "role": "Produce the shared debris record.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "02D9C5": "Save the selected subtype.",
+        "02D9CA": "Set effect ID $2B independently of the earlier scratch write at the housing.",
+        "02D9CD": "Request a slot from the same 40-record pool as gusts.",
+        "02D9D1": "Failure leaves no new child and returns carry set.",
+        "02D9D5": "Mark the record occupied.",
+        "02D9DA": "Copy the assembly and then +$18 from the parent.",
+        "02D9E5": "Copy the saved display offset.",
+        "02D9EB": "Write effect ID $2B.",
+        "02D9F1": "Write subtype 2 through 5 for this actor.",
+        "02D9FB": "XOR the random orientation bits with the parent flags.",
+        "02DA00": "Clear the scratch word at $000C.",
+        "02DA05": "Copy integer X.",
+        "02DA0A": "Copy integer Y.",
+        "02DA12": "Publish the record address in scratch.",
+        "02DA15": "Restore the caller widths."
+      }
+    },
+    {
+      "at": "02DA16",
+      "count": 2,
+      "role": "Debris success.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02DA16": "Return carry clear."
+      }
+    },
+    {
+      "at": "02DA18",
+      "count": 1,
+      "role": "Debris failure.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "02DA18": "Restore the saved status on allocation failure."
+      }
+    },
+    {
+      "at": "02DA19",
+      "count": 2,
+      "role": "Failed debris result.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02DA19": "Return carry set. The turbine still tries the next index."
+      }
+    },
+    {
+      "at": "02DED5",
+      "count": 23,
+      "role": "Unpack a signed explosion pair.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "02DED8": "Save the pair in scratch before masking A.",
+        "02DEE1": "Sign-extend the low X byte only when its high bit is set.",
+        "02DEE9": "Store housing X plus the signed displacement.",
+        "02DEEF": "Move the high Y byte into the low byte.",
+        "02DEF6": "A nonnegative Y offset skips sign extension.",
+        "02DEFF": "Store housing Y plus the signed displacement.",
+        "02DF05": "Set the helper parameter word.",
+        "02DF08": "Request an effect at the computed location."
+      }
+    },
+    {
+      "at": "02C411",
+      "count": 24,
+      "role": "Resolve the stage-specific patch pointer.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "02C418": "Double the byte patch ID. ID 8 gives offset $10.",
+        "02C41F": "Switch data bank to $05 for the patch directory.",
+        "02C423": "Use page zero for the scratch destination.",
+        "02C42C": "Double the stage byte. Stage 2 gives index 4.",
+        "02C42F": "Add the stage displacement $30 to the patch offset $10.",
+        "02C433": "The word at $05:E779 resolves to $05:EA64.",
+        "02C436": "Save that patch address in page-zero scratch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Turbine direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Unscaled routine offset. The ordinary sequence is zero, two, four.",
+      "refs": [
+        "07E1A9",
+        "07E1DB",
+        "07E23E"
+      ]
+    },
+    {
+      "base": "Turbine direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Destruction gate. The lethal path clears it. A nonzero value bypasses all local effects and notifications.",
+      "refs": [
+        "07E240",
+        "07E243",
+        "07E245"
+      ]
+    },
+    {
+      "base": "Turbine direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer housing X, hardcoded to 4408 on activation. The preceding fraction survives.",
+      "refs": [
+        "07E1E8",
+        "07E29F",
+        "07E2DE"
+      ]
+    },
+    {
+      "base": "Turbine direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer housing Y, set to 912. Used for both lift and gust position.",
+      "refs": [
+        "07E1ED",
+        "07E2A4",
+        "07E2D6"
+      ]
+    },
+    {
+      "base": "Turbine direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Saved OR mask seeded from +$11 after the shared initializer.",
+      "refs": [
+        "07E1E1",
+        "07E219",
+        "07E21B"
+      ]
+    },
+    {
+      "base": "Turbine direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Orientation and attribute flags copied to the gust before weapon effects. Positive weapon status clears bits 1 through 3.",
+      "refs": [
+        "07E21B",
+        "07E236",
+        "07E293"
+      ]
+    },
+    {
+      "base": "Turbine direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Display-list byte offset 8, also inherited by debris.",
+      "refs": [
+        "07E1D7",
+        "02D98C",
+        "02D9E5"
+      ]
+    },
+    {
+      "base": "Turbine direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact data pointer in the expected bank $06. The first record is centered with half extents 24 and 16.",
+      "refs": [
+        "07E1EF",
+        "07E1F2"
+      ]
+    },
+    {
+      "base": "Turbine direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage one from the shared table. The local update only calls the weapon scan.",
+      "refs": [
+        "02E182",
+        "07E22C"
+      ]
+    },
+    {
+      "base": "Turbine direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "32 initial HP. The scan clears bit 7 before testing the low seven bits.",
+      "refs": [
+        "02E187",
+        "04CB78",
+        "04CB7A"
+      ]
+    },
+    {
+      "base": "Turbine direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon receiver 2. Its row displacement is relative to $06:E4A5.",
+      "refs": [
+        "02E18C",
+        "04CEEC",
+        "04CEF3"
+      ]
+    },
+    {
+      "base": "Turbine direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Running countdown, 5 initially and 6 after each periodic request, including failed ones.",
+      "refs": [
+        "07E206",
+        "07E21D",
+        "07E226"
+      ]
+    },
+    {
+      "base": "Gust direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Routine offset 0, 2 or 4. Owner loss installs 4 through the byte-width interpretation of $02:F819. Height exit skips that write.",
+      "refs": [
+        "02F7C7",
+        "02F7DB",
+        "02F80D",
+        "02F814",
+        "02F819",
+        "02F820"
+      ]
+    },
+    {
+      "base": "Gust direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y begins at 904. Equality with 504 remains eligible for owner checks. The next upward move reaches 488.",
+      "refs": [
+        "07E2AA",
+        "02F7FD",
+        "02F7FF",
+        "02F802"
+      ]
+    },
+    {
+      "base": "Gust direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity in units of 1/256 pixel per movement update. Subtraction gives an upward displacement of 16 pixels.",
+      "refs": [
+        "02F7E8",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Gust direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Raw owner address copied from D. Only the active byte and routine 4 are checked. Reuse by another active actor is not distinguished by ID.",
+      "refs": [
+        "07E2AD",
+        "07E2AE",
+        "02F808",
+        "02F80A",
+        "02F80F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Integer player X, read separately for proximity and lift eligibility.",
+      "refs": [
+        "07E1BD",
+        "07E2E1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Integer player Y. Lift subtracts six and preserves the preceding fractional byte.",
+      "refs": [
+        "07E2D9",
+        "07E2F7",
+        "07E2FE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A14",
+      "size": 1,
+      "meaning": "Updraft bit zero. The negative weapon status skips its normal update until full destruction clears it.",
+      "refs": [
+        "07E232",
+        "07E276",
+        "07E2F3",
+        "07E305"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Shutdown notification written as one on the full destruction route.",
+      "refs": [
+        "07E271"
+      ]
+    },
+    {
+      "base": "Table $06:E28E",
+      "offset": "+5 * (ID - 1)",
+      "size": 5,
+      "meaning": "Entry $06:E33D contains assembly $43, runtime index $46, damage 1, HP 32 and receiver 2.",
+      "refs": [
+        "02E165",
+        "02E16C",
+        "02E17F",
+        "02E184",
+        "02E189",
+        "02E18E",
+        "02E193"
+      ]
+    },
+    {
+      "base": "Offset list $06:C1BE",
+      "offset": "+2 * index",
+      "size": 2,
+      "meaning": "Signed byte pairs (-16,-16), (16,-4), (-20,8) and (24,16). A zero word follows the fourth pair.",
+      "refs": [
+        "07E311",
+        "07E314",
+        "02DEE7",
+        "02DEFD"
+      ]
+    },
+    {
+      "base": "Fragment lookup $06:A69F",
+      "offset": "+4 * ID + index",
+      "size": 1,
+      "meaning": "Four entries at $06:A72F select subtypes 2 through 5. The RNG draw precedes the slot allocation.",
+      "refs": [
+        "02D986",
+        "02D991",
+        "02D99A",
+        "02D9CD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FA77",
+      "use": "00DD24",
+      "width": 2,
+      "bank": "00",
+      "target": "00FBBB",
+      "meaning": "Offset $48. Enemy $24 veneer in the low program-bank mirror."
+    },
+    {
+      "at": "07E1AF",
+      "use": "07E1AB",
+      "width": 2,
+      "bank": "07",
+      "target": "07E1BB",
+      "meaning": "Offset $00. Wait and initialize."
+    },
+    {
+      "at": "07E1B1",
+      "use": "07E1AB",
+      "width": 2,
+      "bank": "07",
+      "target": "07E219",
+      "meaning": "Offset $02. Run the fan."
+    },
+    {
+      "at": "07E1B3",
+      "use": "07E1AB",
+      "width": 2,
+      "bank": "07",
+      "target": "07E243",
+      "meaning": "Offset $04. Conditional destruction."
+    },
+    {
+      "at": "07E1B5",
+      "use": "07E1AB",
+      "width": 2,
+      "bank": "07",
+      "target": "07E20E",
+      "meaning": "Offset $06. Resume and update."
+    },
+    {
+      "at": "07E1B7",
+      "use": "07E1AB",
+      "width": 2,
+      "bank": "07",
+      "target": "07E20E",
+      "meaning": "Offset $08. Same resumption."
+    },
+    {
+      "at": "07E1B9",
+      "use": "07E1AB",
+      "width": 2,
+      "bank": "07",
+      "target": "07E214",
+      "meaning": "Offset $0A. Special-hit delegate."
+    },
+    {
+      "at": "00F565",
+      "use": "00DB1B",
+      "width": 2,
+      "bank": "00",
+      "target": "00F645",
+      "meaning": "Offset $3E. Effect $1F veneer."
+    },
+    {
+      "at": "02F7CD",
+      "use": "02F7C9",
+      "width": 2,
+      "bank": "02",
+      "target": "02F7D3",
+      "meaning": "Offset $00. Initialize gust."
+    },
+    {
+      "at": "02F7CF",
+      "use": "02F7C9",
+      "width": 2,
+      "bank": "02",
+      "target": "02F7EF",
+      "meaning": "Offset $02. Rise and test height and owner."
+    },
+    {
+      "at": "02F7D1",
+      "use": "02F7C9",
+      "width": 2,
+      "bank": "02",
+      "target": "02F820",
+      "meaning": "Offset $04. Scheduled release. The height exit also falls through here."
+    },
+    {
+      "at": "02D670",
+      "use": "02D669",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6B9",
+      "meaning": "Offset $04. Gust submission list."
+    },
+    {
+      "at": "02D674",
+      "use": "02D669",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6E3",
+      "meaning": "Offset $08. Housing submission list."
+    },
+    {
+      "at": "05E779",
+      "use": "02C433",
+      "width": 2,
+      "bank": "05",
+      "target": "05EA64",
+      "meaning": "Offset $40. Stage 2, patch 8 in DBR $05."
+    },
+    {
+      "at": "00DCCD",
+      "use": "00DCCC",
+      "width": 2,
+      "target": "00DD10",
+      "meaning": "Enemy dispatch.",
+      "bank": "00"
+    },
+    {
+      "at": "00FBBC",
+      "use": "00FBBB",
+      "width": 3,
+      "target": "07E1A9",
+      "meaning": "Wind turbine body."
+    },
+    {
+      "at": "07E1D2",
+      "use": "07E1D1",
+      "width": 3,
+      "target": "02E15C",
+      "meaning": "Five-byte initializer."
+    },
+    {
+      "at": "07E209",
+      "use": "07E208",
+      "width": 2,
+      "target": "07E27E",
+      "meaning": "First gust attempt.",
+      "bank": "07"
+    },
+    {
+      "at": "07E215",
+      "use": "07E214",
+      "width": 3,
+      "target": "02DDF6",
+      "meaning": "Special-hit delegate."
+    },
+    {
+      "at": "07E222",
+      "use": "07E221",
+      "width": 2,
+      "target": "07E27E",
+      "meaning": "Periodic gust attempt.",
+      "bank": "07"
+    },
+    {
+      "at": "07E229",
+      "use": "07E228",
+      "width": 3,
+      "target": "02D636",
+      "meaning": "Housing bounds and submission."
+    },
+    {
+      "at": "07E22D",
+      "use": "07E22C",
+      "width": 3,
+      "target": "04CB74",
+      "meaning": "Weapon scan."
+    },
+    {
+      "at": "07E239",
+      "use": "07E238",
+      "width": 2,
+      "target": "07E2D4",
+      "meaning": "Lift check.",
+      "bank": "07"
+    },
+    {
+      "at": "07E26A",
+      "use": "07E269",
+      "width": 2,
+      "target": "07E309",
+      "meaning": "Explosion list.",
+      "bank": "07"
+    },
+    {
+      "at": "07E26D",
+      "use": "07E26C",
+      "width": 2,
+      "target": "07E2B4",
+      "meaning": "Terrain patch.",
+      "bank": "07"
+    },
+    {
+      "at": "07E27A",
+      "use": "07E279",
+      "width": 3,
+      "target": "02D928",
+      "meaning": "Release the housing."
+    },
+    {
+      "at": "07E281",
+      "use": "07E280",
+      "width": 3,
+      "target": "02D859",
+      "meaning": "Gust allocation."
+    },
+    {
+      "at": "07E2D0",
+      "use": "07E2CF",
+      "width": 3,
+      "target": "02C411",
+      "meaning": "Patch lookup."
+    },
+    {
+      "at": "07E318",
+      "use": "07E317",
+      "width": 3,
+      "target": "02DED5",
+      "meaning": "Signed explosion location."
+    },
+    {
+      "at": "00F646",
+      "use": "00F645",
+      "width": 3,
+      "target": "02F7C7",
+      "meaning": "Gust controller."
+    },
+    {
+      "at": "02F7F0",
+      "use": "02F7EF",
+      "width": 3,
+      "target": "02D636",
+      "meaning": "Gust bounds check."
+    },
+    {
+      "at": "02F7F8",
+      "use": "02F7F7",
+      "width": 3,
+      "target": "02D78E",
+      "meaning": "Gust displacement."
+    },
+    {
+      "at": "02F821",
+      "use": "02F820",
+      "width": 3,
+      "target": "02D928",
+      "meaning": "Release the gust."
+    },
+    {
+      "at": "04CBB1",
+      "use": "04CBB0",
+      "width": 2,
+      "target": "04CEDC",
+      "meaning": "Weapon receiver entry.",
+      "bank": "04"
+    },
+    {
+      "at": "02D992",
+      "use": "02D991",
+      "width": 3,
+      "target": "04BE35",
+      "meaning": "Fragment RNG draw."
+    },
+    {
+      "at": "02D9CE",
+      "use": "02D9CD",
+      "width": 3,
+      "target": "02D859",
+      "meaning": "Fragment allocation."
+    },
+    {
+      "at": "07E254",
+      "use": "07E253",
+      "width": 3,
+      "target": "02D96D",
+      "meaning": "Fragment request 0."
+    },
+    {
+      "at": "07E25A",
+      "use": "07E259",
+      "width": 3,
+      "target": "02D96D",
+      "meaning": "Fragment request 1."
+    },
+    {
+      "at": "07E260",
+      "use": "07E25F",
+      "width": 3,
+      "target": "02D96D",
+      "meaning": "Fragment request 2."
+    },
+    {
+      "at": "07E266",
+      "use": "07E265",
+      "width": 3,
+      "target": "02D96D",
+      "meaning": "Fragment request 3."
+    }
+  ],
+  "gaps": [
+    "WindTurbineGust.OnThink sets retiring for either cause. WindTurbineEmitsIndependentRisingEffectsAndReleasesAfterCrossingTheCutoff expects survival through movement 26 and removal on the next update. The native height path calls $02:D928 in movement 26. The owner-loss path alone has the byte-width store and short return. The value read by the incidental ORA and any visible effect of already submitted display pointers were not measured.",
+    "For authored placements XSharp uses a relative cutoff and an entity reference. The native test uses absolute $01F8 and a raw owner pointer. No live slot-reuse trace was made. The nonzero destruction substate and special-hit entries are decoded without claiming a normal-stage trigger.",
+    "The package establishes placement, not camera admission timing. No emulator, managed tests or builds were run. The patch lookup is verified through the address selection, without a fresh replay of map writes or snow shutdown. Absolute bank-$06 data accesses use the startup convention, while the patch helper explicitly selects bank $05."
+  ]
+}

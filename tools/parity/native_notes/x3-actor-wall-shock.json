@@ -1,0 +1,1026 @@
+{
+  "id": "x3-actor-wall-shock",
+  "game": "X3",
+  "title": "Wall Shock placement, patrol reversals and retirement",
+  "sources": [
+    "docs/enemies/native/review/X3-WallShock.md",
+    "docs/enemies/native/direct-control-source.json",
+    "docs/enemies/native/conversion-progress.json",
+    "XSharp.Enemies.X3/Enemies/Functional/WallShock.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharpShared/Engine/Enemies/Native/NativeAim32.cs",
+    "XSharp.Tests/X3WallShockReviewTests.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "docs/levels/x3-event-review.md"
+  ],
+  "blocks": [
+    {
+      "at": "80DD7E",
+      "m": 16,
+      "x": 8,
+      "role": "Locate the stage stream and initialize the WRAM marker directory.",
+      "notes": {
+        "80DD7E": "Normalize to byte registers after setting direct page zero.",
+        "80DD83": "Set DBR to $3C.",
+        "80DD84": "Load the selected directory number. Directory five contains these placements.",
+        "80DD87": "Double for a word table.",
+        "80DD8B": "Row five reads $3C:CE55, selecting $3C:E06A.",
+        "80DD8E": "Save the stream pointer.",
+        "80DD93": "The WRAM column directory begins at $F800.",
+        "80DD98": "Marker records begin at $FA02.",
+        "80DD9C": "Start the previous column at $FFFF.",
+        "80DD9E": "Widen both register classes for the row parser."
+      },
+      "count": 17
+    },
+    {
+      "at": "80DDCD",
+      "m": 16,
+      "x": 16,
+      "role": "Build the five-byte marker from a seven-byte placement.",
+      "notes": {
+        "80DDCD": "Preserve the current bank $3C record address in X.",
+        "80DDD4": "Save the first byte. All nine Wall Shock records begin with $03.",
+        "80DDDA": "Save the integer Y word.",
+        "80DDE6": "Switch to WRAM bank $7E.",
+        "80DDF1": "Preserve an existing marker byte of $87.",
+        "80DDF6": "Otherwise clear the leading word before writing the coordinates.",
+        "80DDFC": "Write Y at marker offset one.",
+        "80DE03": "Write the ROM record address at marker offset three.",
+        "80DE07": "The next marker is five bytes later.",
+        "80DE09": "Restore the stream bank.",
+        "80DE10": "Read at the packed high X byte.",
+        "80DE17": "Bit 7 clear continues the current column with another seven-byte record.",
+        "80DE19": "Otherwise read another column identifier."
+      },
+      "count": 39
+    },
+    {
+      "at": "80DF1E",
+      "m": 16,
+      "x": 16,
+      "role": "Use an admitted marker to select the type-three allocator.",
+      "notes": {
+        "80DF23": "Already marked records bypass this allocation.",
+        "80DF27": "Y has advanced from one to three. Read the bank-relative event pointer.",
+        "80DF29": "Save the stream address.",
+        "80DF31": "Select bank $3C for the source event.",
+        "80DF36": "Mask the low nibble. The nine records have value three.",
+        "80DF39": "Double the type to obtain offset six.",
+        "80DF3B": "Dispatch the pool search with M16/X16."
+      },
+      "count": 18
+    },
+    {
+      "at": "02D832",
+      "m": 16,
+      "x": 16,
+      "role": "Select the actor pool.",
+      "notes": {
+        "02D832": "Force both widths to 16 bits.",
+        "02D834": "Type three reads the fourth word at $02:D83D. No bounds check appears in this dispatch."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D8A7",
+      "m": 16,
+      "x": 16,
+      "role": "Find a free actor record in ascending address order.",
+      "notes": {
+        "02D8A9": "Start at $0D18.",
+        "02D8AC": "Read the whole occupancy word.",
+        "02D8AF": "Zero branches to success. A zero first byte alone does not suffice.",
+        "02D8B3": "Advance by $40 bytes.",
+        "02D8BA": "Repeat below $10D8, an exclusive bound giving 15 slots.",
+        "02D8BE": "Exhaustion returns A equal to one and Z clear.",
+        "02D8C0": "Return with M8/X16."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "role": "Return the free record address.",
+      "notes": {
+        "02D8C1": "Set Z and restore byte A while retaining word X.",
+        "02D8C3": "Return the slot base in X."
+      },
+      "count": 2
+    },
+    {
+      "at": "80DF3F",
+      "m": 8,
+      "x": 16,
+      "role": "Copy the placement into the selected slot without replacing its fractions.",
+      "notes": {
+        "80DF3F": "A failed allocation skips both marker and actor writes.",
+        "80DF47": "Use bank $7E for the marker.",
+        "80DF4A": "Mark the placement active.",
+        "80DF4C": "Return to the source bank.",
+        "80DF4D": "Skip the type byte.",
+        "80DF53": "Copy low integer Y to slot +$08, leaving +$07 untouched.",
+        "80DF59": "Copy high Y to +$09.",
+        "80DF5F": "Set actor ID $32.",
+        "80DF65": "Copy subtype zero.",
+        "80DF6B": "Copy integer X low byte, leaving +$04 untouched.",
+        "80DF70": "Strip the three placement flags from the upper X byte.",
+        "80DF72": "Store the remaining five X bits.",
+        "80DF75": "Set active byte to one. The adjacent phase remains zero.",
+        "80DF7C": "Save the bank $7E marker offset for retirement."
+      },
+      "count": 32
+    },
+    {
+      "at": "80DCC0",
+      "m": 8,
+      "x": 8,
+      "role": "Visit active records in the ordinary actor pass.",
+      "notes": {
+        "80DCC2": "Start at $0D18.",
+        "80DCC5": "Make the actor record the direct page.",
+        "80DCC6": "Force M8/X8 at each record, including after wide-index retirement.",
+        "80DCCA": "A zero active byte skips dispatch.",
+        "80DCCC": "Call the ordinary coordinate snapshot and dispatcher.",
+        "80DCD2": "A nonzero $1F27 changes the continuation to the restricted loop.",
+        "80DCD7": "Advance by $40 using the direct page, independent of the returned X value.",
+        "80DCDD": "Continue while the next base is below $10D8.",
+        "80DCDF": "Restore byte widths on exit."
+      },
+      "count": 16
+    },
+    {
+      "at": "80DCE2",
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish restricted dispatch from normal initialization.",
+      "notes": {
+        "80DCE7": "Select the record.",
+        "80DCE8": "Narrow A and indices.",
+        "80DCEC": "Skip empty records.",
+        "80DCEE": "A new positive $01 slot skips actor logic. Its visibility can be refreshed separately.",
+        "80DCF0": "High-bit slots use the dispatcher without a coordinate snapshot.",
+        "80DCF3": "Continue at the mode check."
+      },
+      "count": 9
+    },
+    {
+      "at": "80DD10",
+      "m": 8,
+      "x": 8,
+      "role": "Convert the actor ID to a program-bank directory offset.",
+      "notes": {
+        "80DD14": "Save the prior integer X at +$22.",
+        "80DD18": "Save integer Y at +$24.",
+        "80DD1A": "Both scheduler entries converge with byte A after this instruction.",
+        "80DD1E": "Clear bit 7 of the previous visibility field.",
+        "80DD20": "Read the actor ID.",
+        "80DD22": "Double the byte. ID $32 gives $64.",
+        "80DD24": "Resolve the word at $80:FA2F plus $64 with no local bounds check."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FC01",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the Wall Shock controller.",
+      "notes": {
+        "80FC01": "Call bank $05 with the slot as direct page.",
+        "80FC05": "Return through the scheduler call. RTS has no width-dependent operand."
+      },
+      "count": 2
+    },
+    {
+      "at": "05BB08",
+      "m": 8,
+      "x": 8,
+      "role": "Select initialization, active update or retirement.",
+      "notes": {
+        "05BB08": "Read the even primary offset using X8 from the scheduler.",
+        "05BB0A": "Offsets zero, two and four address three words at $05:BB0E.",
+        "05BB0D": "Return to the bank $80 stub. The removal branch returns with X16."
+      },
+      "count": 3
+    },
+    {
+      "at": "05BB14",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a patrol centered on integer spawn Y.",
+      "notes": {
+        "05BB14": "Populate the five-byte descriptor and zero both speeds.",
+        "05BB1A": "Set visibility service index four.",
+        "05BB1C": "Widen A only for the patrol words.",
+        "05BB24": "Store spawn Y minus 40 pixels.",
+        "05BB2C": "Store spawn Y plus 40 pixels.",
+        "05BB31": "Select the bank $06 contact record $C536.",
+        "05BB37": "Set primary phase two.",
+        "05BB39": "Select aim for the next active call.",
+        "05BB3D": "Write one to the low byte of +$30.",
+        "05BB41": "Install selector zero.",
+        "05BB45": "Return without aiming, moving or contacting a target."
+      },
+      "count": 23
+    },
+    {
+      "at": "02E15C",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the exact Wall Shock descriptor and initialize shared fields.",
+      "notes": {
+        "02E15E": "Clear +$30 and +$31.",
+        "02E162": "Exclude subtype when loading the ID word.",
+        "02E165": "Subtract one from $32.",
+        "02E16C": "Multiply by five using four times the index plus itself. The result is $00F5.",
+        "02E173": "Clear VX, VY and the acceleration pair in three word writes.",
+        "02E179": "Use byte stores with word X.",
+        "02E17D": "Set primary phase two.",
+        "02E182": "Load +$26 from $06:E385, giving two.",
+        "02E187": "Load +$27 from $06:E386, giving five.",
+        "02E18C": "Load +$28 from $06:E387, giving $0E.",
+        "02E191": "Assign group $80 from $06:E383.",
+        "02E193": "Read key $A8 from $06:E384.",
+        "02E19A": "The XBA sequence zero-extends the byte into the word index.",
+        "02E19F": "Copy the dynamic byte from $7F:82A8.",
+        "02E1A5": "Copy the dynamic byte from $7F:83A8.",
+        "02E1A7": "Clear +$10.",
+        "02E1A9": "Return to byte widths."
+      },
+      "count": 38
+    },
+    {
+      "at": "05BB46",
+      "m": 8,
+      "x": 8,
+      "role": "Sample visibility before motion and contact after it.",
+      "notes": {
+        "05BB46": "Update the draw flag using the pre-motion origin.",
+        "05BB4A": "Compare player distances separately.",
+        "05BB4D": "Zero schedules removal before substate dispatch.",
+        "05BB4F": "Use the even secondary offset.",
+        "05BB51": "The two words at $05:BB62 select aim or patrol.",
+        "05BB54": "Check player or vehicle contact after the state handler. No separate weapon pass occurs here.",
+        "05BB58": "Advance animation after contact.",
+        "05BB5C": "Return without restarting animation on a reversal."
+      },
+      "count": 8
+    },
+    {
+      "at": "05BB5D",
+      "m": 8,
+      "x": 8,
+      "role": "Defer removal for one actor dispatch.",
+      "notes": {
+        "05BB5F": "Write phase four. The next dispatch skips the range test even if the player has returned.",
+        "05BB61": "Do not step motion or the animation on this branch."
+      },
+      "count": 3
+    },
+    {
+      "at": "05BB66",
+      "m": 8,
+      "x": 8,
+      "role": "Latch aim once and choose upward velocity outside the downward sectors.",
+      "notes": {
+        "05BB68": "Advance to patrol before querying the player.",
+        "05BB6A": "Get the integer direction code.",
+        "05BB70": "Codes 24 through 31 select upward travel.",
+        "05BB74": "Of the remaining codes, 8 through 23 select downward travel.",
+        "05BB7B": "Store native positive $0120, or 288 subpixels upward per movement.",
+        "05BB7F": "Return before integration."
+      },
+      "count": 12
+    },
+    {
+      "at": "05BB80",
+      "m": 8,
+      "x": 8,
+      "role": "Latch downward velocity.",
+      "notes": {
+        "05BB85": "The native negative word $FEE0 yields 288 subpixels downward when subtracted from Y.",
+        "05BB89": "The next patrol call performs the first displacement."
+      },
+      "count": 5
+    },
+    {
+      "at": "05BB8A",
+      "m": 8,
+      "x": 8,
+      "role": "Reverse before integrating, with different equality rules at the two limits.",
+      "notes": {
+        "05BB8E": "Compare integer Y with the upper bound. SEP changes width while preserving N.",
+        "05BB92": "A negative difference reverses. Exact equality continues toward smaller Y.",
+        "05BB98": "Compare with the lower bound.",
+        "05BB9C": "A negative difference continues unchanged. Exact equality reverses here.",
+        "05BBA2": "Complement and increment the signed velocity word.",
+        "05BBA6": "Store the reversed velocity without clamping position or changing the animation.",
+        "05BBAA": "Integrate the full coordinate once.",
+        "05BBAE": "Return to the shared contact and animation path."
+      },
+      "count": 18
+    },
+    {
+      "at": "05BBAF",
+      "m": 8,
+      "x": 8,
+      "role": "Reject removal while the horizontal distance is small.",
+      "notes": {
+        "05BBB4": "Subtract the integer player X from the actor X.",
+        "05BBB7": "Nonnegative differences bypass negation.",
+        "05BBB9": "Complement all 16 bits and increment for negative X.",
+        "05BBBD": "Compare against 336 pixels.",
+        "05BBC2": "Only a nonnegative comparison result proceeds to the Y test.",
+        "05BBC4": "Otherwise return one immediately."
+      },
+      "count": 11
+    },
+    {
+      "at": "05BBC6",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the asymmetric vertical test after the horizontal gate.",
+      "notes": {
+        "05BBCB": "Form actor Y minus player Y as a word.",
+        "05BBCE": "A nonnegative difference reaches the comparison unchanged.",
+        "05BBD0": "Only the low twelve bits are inverted. For example, minus 336 becomes $F150 after increment.",
+        "05BBD4": "Compare against $0150. The next branch uses N, not unsigned carry.",
+        "05BBD9": "A negative comparison result retains the actor.",
+        "05BBDB": "Return zero to schedule removal when both gates pass."
+      },
+      "count": 12
+    },
+    {
+      "at": "05BBDE",
+      "m": 8,
+      "x": 8,
+      "role": "Keep the current active phase.",
+      "notes": {
+        "05BBDE": "Return one with Z clear to permit the active substate."
+      },
+      "count": 2
+    },
+    {
+      "at": "05BBE1",
+      "m": 8,
+      "x": 8,
+      "role": "Release the marker and record.",
+      "notes": {
+        "05BBE1": "Call the linked retirement service without a second visibility or range check."
+      },
+      "count": 1
+    },
+    {
+      "at": "05BBE5",
+      "m": 8,
+      "x": 16,
+      "role": "Return after retirement.",
+      "notes": {
+        "05BBE5": "The retirement service leaves M8/X16. The scheduler normalizes indices for the next record."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D917",
+      "m": 8,
+      "x": 8,
+      "role": "Rearm one linked placement and free the actor slot.",
+      "notes": {
+        "02D919": "Read the marker offset as a word.",
+        "02D91D": "An unlinked actor skips the WRAM write.",
+        "02D923": "Install bank $7E temporarily.",
+        "02D924": "Clear only the first byte of the linked five-byte marker.",
+        "02D927": "Restore DBR.",
+        "02D92A": "Clear occupancy and primary phase together.",
+        "02D92C": "Clear the next word without touching either position fraction.",
+        "02D92E": "Clear visibility and animation flags.",
+        "02D930": "Narrow A only.",
+        "02D932": "Return with X16."
+      },
+      "count": 16
+    },
+    {
+      "at": "04D308",
+      "m": 8,
+      "x": 8,
+      "role": "Stage four integer coordinates for the one-time direction decision.",
+      "notes": {
+        "04D308": "Save the M8/X8 caller status.",
+        "04D30D": "Save source X in absolute scratch.",
+        "04D312": "Save source Y.",
+        "04D318": "Save player X.",
+        "04D31E": "Save player Y.",
+        "04D321": "Jump over the alternate entry into the integer selector."
+      },
+      "count": 11
+    },
+    {
+      "at": "04D326",
+      "m": 16,
+      "x": 8,
+      "role": "Select a direction using the wrapped minor-to-major ratio.",
+      "notes": {
+        "04D326": "Use byte X and Y while A remains a word.",
+        "04D328": "Preserve the actor direct page.",
+        "04D32C": "Make scratch page zero the direct page.",
+        "04D332": "Compute player X minus actor X.",
+        "04D336": "Nonnegative horizontal delta omits the sign contribution.",
+        "04D33C": "Save the negated magnitude when negative.",
+        "04D340": "Negative X contributes $20.",
+        "04D347": "Compute actor Y minus player Y, reversing the vertical convention.",
+        "04D34B": "Nonnegative vertical delta skips negation.",
+        "04D351": "Save the vertical magnitude.",
+        "04D355": "Negative Y contributes $10.",
+        "04D35D": "If vertical magnitude is at least horizontal, keep this order. Ties do not swap.",
+        "04D362": "Save the larger horizontal magnitude as major.",
+        "04D365": "Store the smaller vertical magnitude as minor.",
+        "04D369": "Swapping contributes eight to the table index.",
+        "04D372": "Store eight times the minor as a wrapped word.",
+        "04D377": "Store twice the major as a wrapped word.",
+        "04D379": "Permit at most four increments.",
+        "04D37F": "Stop when the unsigned accumulator reaches the scaled minor, including equality.",
+        "04D386": "Save the next odd multiple of the major, wrapping at 16 bits.",
+        "04D388": "Increment the direction index within this row.",
+        "04D38A": "Repeat with the remaining budget.",
+        "04D38C": "Recover the actor direct page.",
+        "04D38F": "Read one byte from $06:B42C plus X. Each of eight rows has stride eight and reachable columns 0 through 4.",
+        "04D392": "Restore the caller status without overwriting the returned direction."
+      },
+      "count": 64
+    },
+    {
+      "at": "04D393",
+      "m": 8,
+      "x": 8,
+      "role": "Return the direction to Wall Shock.",
+      "notes": {
+        "04D393": "The caller compares the result in byte mode."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D812",
+      "m": 8,
+      "x": 8,
+      "role": "Integrate native vertical speed while preserving the low fraction.",
+      "notes": {
+        "02D812": "Preserve caller status.",
+        "02D815": "Read the fraction and low integer Y together.",
+        "02D818": "Subtract signed velocity from the low word of the 24-bit position.",
+        "02D81A": "Save the result including the fractional byte.",
+        "02D820": "For a negative speed extend the sign through the final subtraction.",
+        "02D824": "For nonnegative speed subtract zero plus any borrow.",
+        "02D826": "Save high integer Y.",
+        "02D828": "Restore status."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D829",
+      "m": 8,
+      "x": 8,
+      "role": "Return after the positive speed path.",
+      "notes": {
+        "02D829": "The caller resumes in M8/X8."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D82A",
+      "m": 8,
+      "x": 8,
+      "role": "Sign extend a downward speed.",
+      "notes": {
+        "02D82C": "Subtract $FF and propagate the low-word borrow.",
+        "02D82E": "Save the high Y byte.",
+        "02D830": "Restore caller status."
+      },
+      "count": 4
+    },
+    {
+      "at": "02D831",
+      "m": 8,
+      "x": 8,
+      "role": "Return after the negative speed path.",
+      "notes": {
+        "02D831": "Return to the patrol handler with the full position updated."
+      },
+      "count": 1
+    },
+    {
+      "at": "04CB31",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the shared contact gate.",
+      "notes": {
+        "04CB31": "Widen indices only.",
+        "04CB35": "The descriptor initializes +$27 to five. Nonzero enters the visibility test.",
+        "04CB37": "A zero field bypasses the normal check."
+      },
+      "count": 4
+    },
+    {
+      "at": "04CB3A",
+      "m": 8,
+      "x": 16,
+      "role": "Select the player contact test when both routing bytes are clear.",
+      "notes": {
+        "04CB3C": "Zero visibility suppresses the contact check, using the submission before patrol motion.",
+        "04CB41": "A nonzero global guard also suppresses it.",
+        "04CB46": "Nonzero $0A62 redirects to the vehicle test.",
+        "04CB4B": "The second routing byte $0A60 can also redirect.",
+        "04CB4D": "Choose the player record at $09D8.",
+        "04CB50": "Test the current post-motion contact box.",
+        "04CB54": "A miss skips the hit path.",
+        "04CB56": "Continue to the ordinary hit service, which reads +$26 at $04:CD6E."
+      },
+      "count": 12
+    },
+    {
+      "at": "04CB59",
+      "m": 8,
+      "x": 16,
+      "role": "Test the occupied vehicle as an alternate target.",
+      "notes": {
+        "04CB5C": "Require a live vehicle byte at $0CC8.",
+        "04CB61": "Reject a nonzero vehicle guard at $0CF8.",
+        "04CB63": "Use X equal to the vehicle base.",
+        "04CB66": "Test the same actor bounds against the vehicle.",
+        "04CB6A": "A miss bypasses the hit service.",
+        "04CB6C": "Enter the vehicle hit path, which reads +$26 at $04:CE8F."
+      },
+      "count": 8
+    },
+    {
+      "at": "04CB6F",
+      "m": 8,
+      "x": 16,
+      "role": "Return without submitting a hit.",
+      "notes": {
+        "04CB6F": "Restore byte indices.",
+        "04CB71": "Return zero."
+      },
+      "count": 3
+    }
+  ],
+  "fields": [
+    {
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active marker. A normal stream allocation changes zero to one. The normal pass tests this byte while allocation tests the word spanning +$00 and +$01.",
+      "refs": [
+        "80DF75",
+        "02D8AC",
+        "80DCC8",
+        "80DCEA",
+        "02D92A"
+      ],
+      "base": "Wall Shock direct page"
+    },
+    {
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset into three words in bank $05. Zero initializes, two updates and four releases the linked record.",
+      "refs": [
+        "05BB08",
+        "05BB37",
+        "05BB5F",
+        "02D92A"
+      ],
+      "base": "Wall Shock direct page"
+    },
+    {
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even active substate offset. Zero aims once, two patrols.",
+      "refs": [
+        "05BB39",
+        "05BB4F",
+        "05BB68"
+      ],
+      "base": "Wall Shock direct page"
+    },
+    {
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X word. The event stores only thirteen bits and leaves fractional +$04 untouched.",
+      "refs": [
+        "80DF6B",
+        "80DF72",
+        "80DD12",
+        "05BBB2",
+        "04D30B"
+      ],
+      "base": "Wall Shock direct page"
+    },
+    {
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Y fraction in 1/256 pixel units. The stream writer begins its Y copy at +$08, leaving this byte for the first movement to consume.",
+      "refs": [
+        "80DF53",
+        "02D815",
+        "02D81A"
+      ],
+      "base": "Wall Shock direct page"
+    },
+    {
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y word used for spawn limits, direction and both pre-motion comparisons.",
+      "refs": [
+        "80DF53",
+        "80DF59",
+        "05BB1F",
+        "05BB27",
+        "05BB8C",
+        "05BB96",
+        "05BBC9"
+      ],
+      "base": "Wall Shock direct page"
+    },
+    {
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor ID $32. The actor directory doubles the raw ID. The descriptor instead subtracts one before multiplying by five.",
+      "refs": [
+        "80DF5F",
+        "80DD20",
+        "02E160"
+      ],
+      "base": "Wall Shock direct page"
+    },
+    {
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype zero in all nine matched placements. The descriptor masks this byte out of the ID word.",
+      "refs": [
+        "80DF65",
+        "02E162"
+      ],
+      "base": "Wall Shock direct page"
+    },
+    {
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional offset into bank $7E. It addresses the first byte of the marker, rather than the seven-byte bank $3C source.",
+      "refs": [
+        "80DF7C",
+        "02D91B",
+        "02D924"
+      ],
+      "base": "Wall Shock direct page"
+    },
+    {
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility byte. Bit 7 is cleared before dispatch. The active phase resubmits before motion and contact tests the resulting byte.",
+      "refs": [
+        "80DD1E",
+        "05BB46",
+        "04CB3A",
+        "02D92E"
+      ],
+      "base": "Wall Shock direct page"
+    },
+    {
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Visibility service index set to four on initialization.",
+      "refs": [
+        "05BB1A"
+      ],
+      "base": "Wall Shock direct page"
+    },
+    {
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed native velocity in 1/256 pixel units. Positive $0120 moves up and negative $FEE0 moves down.",
+      "refs": [
+        "02E175",
+        "05BB7B",
+        "05BB85",
+        "05BBA6",
+        "02D818"
+      ],
+      "base": "Wall Shock direct page"
+    },
+    {
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Near pointer $C536 in the bank $06 collision layout. Player contact uses center (0,-1) and half extents (12,11). The second five-byte half is zero.",
+      "refs": [
+        "05BB31",
+        "04CB50",
+        "04CB66"
+      ],
+      "base": "Wall Shock direct page"
+    },
+    {
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y captured by the normal pass before ID dispatch. The restricted entry at $80:DD1A bypasses these two writes.",
+      "refs": [
+        "80DD14",
+        "80DD18"
+      ],
+      "base": "Wall Shock direct page"
+    },
+    {
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact amount two from descriptor byte two, used by both player and vehicle damage paths.",
+      "refs": [
+        "02E17F",
+        "02E182",
+        "04CB56",
+        "04CB6C"
+      ],
+      "base": "Wall Shock direct page"
+    },
+    {
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial value five, also tested for nonzero before the contact checks.",
+      "refs": [
+        "02E187",
+        "04CB33"
+      ],
+      "base": "Wall Shock direct page"
+    },
+    {
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Descriptor byte $0E copied at initialization. No direct Wall Shock weapon pass is called.",
+      "refs": [
+        "02E18C"
+      ],
+      "base": "Wall Shock direct page"
+    },
+    {
+      "offset": "+$30",
+      "size": 2,
+      "meaning": "Shared initializer clears the word. Wall Shock then writes one into its low byte. The role of this flag is unresolved here.",
+      "refs": [
+        "02E15E",
+        "05BB3D"
+      ],
+      "base": "Wall Shock direct page"
+    },
+    {
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Upper integer Y limit, spawn Y minus 40. Equality does not cause reversal.",
+      "refs": [
+        "05BB24",
+        "05BB8E"
+      ],
+      "base": "Wall Shock direct page"
+    },
+    {
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Lower integer Y limit, spawn Y plus 40. Equality reverses before movement.",
+      "refs": [
+        "05BB2C",
+        "05BB98"
+      ],
+      "base": "Wall Shock direct page"
+    },
+    {
+      "offset": "$E383",
+      "size": 5,
+      "meaning": "ID $32 descriptor at $E28E plus $F5. Byte order is group, lookup key, contact amount, initial +$27 and initial +$28.",
+      "refs": [
+        "02E17F",
+        "02E184",
+        "02E189",
+        "02E18E",
+        "02E193"
+      ],
+      "base": "ROM bank $06"
+    },
+    {
+      "offset": "$B42C",
+      "size": 64,
+      "meaning": "The direction lookup uses eight rows at byte stride eight. The last three columns in each row are not reached by the four-step loop. All 64 bytes match WallShock.OctantCodes.",
+      "refs": [
+        "04D379",
+        "04D388",
+        "04D38F"
+      ],
+      "base": "ROM bank $06"
+    },
+    {
+      "offset": "+$00",
+      "size": 5,
+      "meaning": "One status byte, a little-endian Y word and an offset into bank $3C. The selected slot retains the address of this marker.",
+      "refs": [
+        "80DDF6",
+        "80DDFC",
+        "80DE03",
+        "80DF27",
+        "80DF4A",
+        "02D924"
+      ],
+      "base": "Bank $7E marker array beginning at $FA02"
+    },
+    {
+      "offset": "+$00",
+      "size": 7,
+      "meaning": "Type byte, Y word, ID, subtype, then packed X. The low 13 X bits set position. Bit 15 indicates the last event in a column.",
+      "refs": [
+        "80DDD4",
+        "80DDDA",
+        "80DE14",
+        "80DF36",
+        "80DF5F",
+        "80DF65",
+        "80DF70"
+      ],
+      "base": "Bank $3C event record"
+    }
+  ],
+  "pointers": [
+    {
+      "at": "3CCE55",
+      "target": "3CE06A",
+      "use": "80DD8B",
+      "meaning": "Level five uses offset ten into the bank $3C event directory at $CE4B.",
+      "width": 2,
+      "bank": "3C"
+    },
+    {
+      "at": "02D83D",
+      "target": "02D8A7",
+      "use": "02D834",
+      "meaning": "Type three selects the program-bank word at $D837 plus six.",
+      "width": 2,
+      "bank": "02"
+    },
+    {
+      "at": "80FA93",
+      "target": "80FC01",
+      "use": "80DD24",
+      "meaning": "Program bank $80, address $FA2F plus twice actor ID $32.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "05BB0E",
+      "target": "05BB14",
+      "use": "05BB0A",
+      "meaning": "Primary offset zero initializes the actor.",
+      "width": 2,
+      "bank": "05"
+    },
+    {
+      "at": "05BB10",
+      "target": "05BB46",
+      "use": "05BB0A",
+      "meaning": "Primary offset two runs the active handler.",
+      "width": 2,
+      "bank": "05"
+    },
+    {
+      "at": "05BB12",
+      "target": "05BBE1",
+      "use": "05BB0A",
+      "meaning": "Primary offset four releases the record.",
+      "width": 2,
+      "bank": "05"
+    },
+    {
+      "at": "05BB62",
+      "target": "05BB66",
+      "use": "05BB51",
+      "meaning": "Active offset zero latches velocity.",
+      "width": 2,
+      "bank": "05"
+    },
+    {
+      "at": "05BB64",
+      "target": "05BB8A",
+      "use": "05BB51",
+      "meaning": "Active offset two performs the patrol.",
+      "width": 2,
+      "bank": "05"
+    },
+    {
+      "at": "80DF3C",
+      "target": "02D832",
+      "use": "80DF3B",
+      "meaning": "Choose a free slot by event type.",
+      "width": 3
+    },
+    {
+      "at": "80DCCD",
+      "target": "80DD10",
+      "use": "80DCCC",
+      "meaning": "Record integer origins before actor dispatch.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80DCF1",
+      "target": "80DD1A",
+      "use": "80DCF0",
+      "meaning": "Restricted dispatcher bypasses the coordinate snapshot.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80FC02",
+      "target": "05BB08",
+      "use": "80FC01",
+      "meaning": "Long call from the selected actor veneer.",
+      "width": 3
+    },
+    {
+      "at": "05BB15",
+      "target": "02E15C",
+      "use": "05BB14",
+      "meaning": "Read the five-byte descriptor.",
+      "width": 3
+    },
+    {
+      "at": "05BB42",
+      "target": "04B967",
+      "use": "05BB41",
+      "meaning": "Initialize selector zero.",
+      "width": 3
+    },
+    {
+      "at": "05BB47",
+      "target": "02D636",
+      "use": "05BB46",
+      "meaning": "Submit before motion.",
+      "width": 3
+    },
+    {
+      "at": "05BB4B",
+      "target": "05BBAF",
+      "use": "05BB4A",
+      "meaning": "Compare against the integer player origin.",
+      "width": 2,
+      "bank": "05"
+    },
+    {
+      "at": "05BB55",
+      "target": "04CB31",
+      "use": "05BB54",
+      "meaning": "Resolve contact after motion.",
+      "width": 3
+    },
+    {
+      "at": "05BB59",
+      "target": "04B94A",
+      "use": "05BB58",
+      "meaning": "Advance animation without resetting on reversal.",
+      "width": 3
+    },
+    {
+      "at": "05BB6B",
+      "target": "04D308",
+      "use": "05BB6A",
+      "meaning": "Compute aim from integer origins.",
+      "width": 3
+    },
+    {
+      "at": "05BBAB",
+      "target": "02D812",
+      "use": "05BBAA",
+      "meaning": "Subtract velocity from 24-bit Y.",
+      "width": 3
+    },
+    {
+      "at": "05BBE2",
+      "target": "02D917",
+      "use": "05BBE1",
+      "meaning": "Clear the placement link and retire.",
+      "width": 3
+    },
+    {
+      "at": "04CB51",
+      "target": "04CC5C",
+      "use": "04CB50",
+      "meaning": "Test against the player.",
+      "width": 3
+    },
+    {
+      "at": "04CB67",
+      "target": "04CC5C",
+      "use": "04CB66",
+      "meaning": "Test against the vehicle.",
+      "width": 3
+    }
+  ],
+  "gaps": [
+    "The package scan proves recorded placements in the 14 checked exports. It does not prove every camera approach, slot allocation, marker reactivation or a simultaneous live population. Alternate configurations and other revisions were not run.",
+    "WallShock.cs uses the reviewed comparison order and NativeAim32.Select matches the wrapped integer ratio. Existing reversal tests start with integer coordinates. Actual slot history, fractional Y on reuse and transfer to the host placement adapter still require a runtime trace.",
+    "For ordinary stage deltas a negative actor-minus-player Y remains retained even beyond 336 pixels. Exhaustively checking negative word inputs shows that the masked inversion and N test accept magnitudes 28673 through 29007 for removal if X also passes. Such offsets are not established for these placements.",
+    "The implementation falls back to coincident coordinates when there is no player. The ROM reads the fixed player words. Empty-player behavior, simultaneous attackers, rendering and complete stage parity have not been confirmed."
+  ],
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Type 3 ID $32 reaches $05:BB08 through $80:FA93 and $80:FC01. Nine subtype-zero rows in the 14 local X3 level packages occur in 05.xlevel. Parsing the 151 records at $3C:E06A independently confirmed the nine row indices, IDs, coordinates and flags. Decimal indices and pixel coordinates are 71 at $3C:E276 (2376,2352), 84 at $3C:E2D6 (2584,2224), 88 at $3C:E2F4 (2696,2288), 94 at $3C:E31F (2744,2416), 100 at $3C:E34C (2856,2432), 120 at $3C:E3DC (3016,2320), 142 at $3C:E47C (3256,1232), 146 at $3C:E49A (3304,1136), 147 at $3C:E4A1 (3304,1328). The producer copies whole coordinates only. The reused slot Y fraction can shift the first reversal by one movement. Over all 256 fractions, upward motion first reverses on movement 37 for fractions 0..127 or 38 for 128..255. Downward motion first reverses on movement 37 for 0..159 or 36 for 160..255. These are one-based movement calls after the separate aim update. A reversal requires integer Y below the upper limit or at least the lower limit. A failed player-range test schedules removal before movement, contact or animation. The removal routine rearms the placement when a marker is linked."
+}

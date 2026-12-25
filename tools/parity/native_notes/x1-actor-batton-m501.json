@@ -1,0 +1,1474 @@
+{
+  "id": "x1-actor-batton-m501",
+  "game": "X1",
+  "title": "Batton M-501 return gates and extra-life selection",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Of 87 type 3 ID $2D placements in the 13 primary ROM streams, only stage 03 index 17 has subtype zero. Its record at $85:8A90 places the M-501 at (1232,569). The lethal branch releases the placement before reading that surviving subtype and requesting row six. For the 256 possible selector input bytes, $00..$7F give no item and $80..$FF request an extra life. Even a winning draw needs a free pickup slot. The return path also distinguishes HP loss, timeout and leaving the home envelope. Only an ordinary return that qualifies four terrain probes and then sees exactly $08 can fold. Resistance changes at that contact, while the closed collision pointer is restored only at script completion.",
+  "sources": [
+    "docs/enemies/native/review/X1-BattonM501.md",
+    "docs/enemies/native/batton-damage-source.json",
+    "MegaEDXCore/Research/mmx1-item-drops.json",
+    "XSharp.LevelSandbox/Assets/Levels/X1/03.xlevel",
+    "XSharp.Enemies.X1/Roster.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/BattonM501.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/BattonControl.cs",
+    "XSharp.Enemies.Common/ContentEnemy.cs",
+    "XSharp.Enemies.Common/Native/OriginalAnimatedEnemy.cs",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "XSharp/Engine/RNG.cs",
+    "XSharpShared/Engine/Enemies/X1/X1ItemDrops.cs",
+    "XSharp/Engine/NativeX1ItemDrops.cs",
+    "XSharp.Tests/X1BattonM501ReviewTests.cs",
+    "XSharp.Tests/CommonEnemyIntegrationTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DB92",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the stage 03 stream.",
+      "notes": {
+        "80DB95": "Load DB=$85 for the stage directory after SEP #$30.",
+        "80DB99": "Double the stage for a word offset.",
+        "80DB9D": "Stage 03 reads $8A0B at $85:82C8.",
+        "80DBA0": "Store the stream cursor."
+      }
+    },
+    {
+      "at": "80DD78",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Populate the allocated slot after camera admission.",
+      "notes": {
+        "80DD78": "Use a 16-bit source index and byte stores.",
+        "80DD7E": "Copy Y low from source +1.",
+        "80DD84": "Complete Y=$0239.",
+        "80DD8A": "Copy ID $2D.",
+        "80DD90": "Copy subtype zero.",
+        "80DD96": "Copy X low.",
+        "80DD9D": "Keep the low 13 bits of the packed X word, giving $04D0.",
+        "80DDA0": "Activate the slot.",
+        "80DDA7": "Keep the placement link, $FA57 for index 17."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Visit ordinary enemy slots.",
+      "notes": {
+        "80D502": "First slot base.",
+        "80D505": "Install D.",
+        "80D506": "Force eight-bit registers for dispatch.",
+        "80D50A": "Skip inactive entries.",
+        "80D50C": "Call the enemy dispatcher.",
+        "80D512": "Use a $40-byte stride.",
+        "80D518": "Stop before $1228, after fifteen slots.",
+        "80D51A": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the enemy ID after preserving position.",
+      "notes": {
+        "80D54A": "Save integer X.",
+        "80D54E": "Save integer Y.",
+        "80D554": "Clear just bit 7 of the current visibility byte.",
+        "80D556": "Load ID $2D.",
+        "80D558": "Convert to byte offset $5A.",
+        "80D55A": "Resolve $80:F94D in the program bank."
+      }
+    },
+    {
+      "at": "80FAA8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the shared Batton controller.",
+      "notes": {
+        "80FAA8": "Both variants use this long target, with slot D preserved.",
+        "80FAAC": "Return to the slot scanner."
+      }
+    },
+    {
+      "at": "87A07F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the state before weapon collision and test for lethal damage.",
+      "notes": {
+        "87A07F": "Read an even state offset.",
+        "87A081": "Call the selected state through four program-bank words.",
+        "87A086": "Raw health zero skips both contact passes.",
+        "87A088": "Run the weapon pass before refreshing visibility.",
+        "87A08C": "A zero return selects the no-hit path.",
+        "87A092": "Nonzero remaining health selects hit feedback.",
+        "87A094": "Request the destruction effect before releasing the slot.",
+        "87A098": "Release the placement and clear selected slot words. X returns wide."
+      }
+    },
+    {
+      "at": "87A09C",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Select the other drop row for any nonzero subtype.",
+      "notes": {
+        "87A09C": "Return the index registers to bytes.",
+        "87A09E": "Read the surviving full subtype without AND #$01.",
+        "87A0A0": "Only exactly zero takes row 6.",
+        "87A0A4": "Pass row 1 for any other byte."
+      }
+    },
+    {
+      "at": "87A0A7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request the M-501 drop once and exit.",
+      "notes": {
+        "87A0A7": "Load argument six, distinct from the resulting item number.",
+        "87A0A9": "The selection service advances the random state before checking item capacity.",
+        "87A0AD": "Skip contact and ordinary retirement."
+      }
+    },
+    {
+      "at": "87A0AF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Mask feedback bits on a surviving hit.",
+      "notes": {
+        "87A0B3": "Clear bits 1 through 3 of the actor attributes.",
+        "87A0B5": "Continue to the contact gate."
+      }
+    },
+    {
+      "at": "87A0B7",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Restore attributes and detect actual player HP loss.",
+      "notes": {
+        "87A0BB": "Merge saved attribute bits.",
+        "87A0BF": "Zero in the scratch byte bypasses the contact path.",
+        "87A0C6": "Save player HP masked to seven bits.",
+        "87A0C8": "Zero player HP takes the return branch without a contact call and leaves the next gate zero.",
+        "87A0CA": "Attempt contact.",
+        "87A0D3": "Compare the new seven-bit HP with the saved value.",
+        "87A0D5": "BPL skips return if HP did not decrease. The difference of two seven-bit values fits a signed byte.",
+        "87A0DB": "Skip script selection unless bit 1 is set.",
+        "87A0DF": "Select script 2.",
+        "87A0E5": "Enter return state.",
+        "87A0E9": "Seed the next retarget counter at one.",
+        "87A0EB": "Reset only the return substate here.",
+        "87A0F2": "Store upward velocity $0280. The existing VX survives and this branch performs no movement."
+      }
+    },
+    {
+      "at": "87A0F6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh visibility, then test the larger active rectangle.",
+      "notes": {
+        "87A0F6": "Refresh +$0E after both contact checks.",
+        "87A0FA": "Test the outer rectangle separately.",
+        "87A0FE": "Carry clear retains the actor.",
+        "87A100": "Release the linked placement on retirement."
+      }
+    },
+    {
+      "at": "87A104",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Leave the shared controller.",
+      "notes": {
+        "87A104": "RTL accepts either index width. Release may have left X wide, while the drop path restores byte indices."
+      }
+    },
+    {
+      "at": "87A10D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the bit-zero-clear variant.",
+      "notes": {
+        "87A111": "Bit zero set takes the separate Bone initializer.",
+        "87A113": "Run the default enemy setup for ID $2D.",
+        "87A117": "Override its resistance byte with zero.",
+        "87A119": "Join the common initializer."
+      }
+    },
+    {
+      "at": "87A136",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the Batton counters, HP, home and closed collision pointer.",
+      "notes": {
+        "87A13A": "Cache the attribute bits masked by $0E.",
+        "87A13E": "Start with two HP.",
+        "87A142": "Enable the first player HP comparison with $FF.",
+        "87A146": "Set the actor byte at +$26 to one.",
+        "87A14A": "Set +$12 to four.",
+        "87A14C": "Clear the outside-home latch.",
+        "87A150": "Seed the variant counter at eight.",
+        "87A154": "Set +$2F to one.",
+        "87A158": "The first pursuit step will retarget.",
+        "87A15A": "Compute the retarget period.",
+        "87A162": "Initialize the timer word.",
+        "87A166": "Save home X.",
+        "87A16A": "Save home Y.",
+        "87A16E": "Mask the low nibble of the subtype. The overlapping high byte belongs to the placement link.",
+        "87A171": "A nonzero low nibble chooses the alternate collision record.",
+        "87A176": "Install $CEFB for the placed M-501.",
+        "87A178": "Join the first script request."
+      }
+    },
+    {
+      "at": "87A180",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Begin the closed script.",
+      "notes": {
+        "87A184": "Select script zero. The generic initializer already set state two."
+      }
+    },
+    {
+      "at": "87A189",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Wake on integer horizontal distance below 128.",
+      "notes": {
+        "87A189": "X=2 selects $86:E47D.",
+        "87A18B": "Y=0 disables the vertical test.",
+        "87A18D": "Run the integer-word range check.",
+        "87A191": "A miss advances the current script.",
+        "87A195": "Enter opening and flight state.",
+        "87A197": "Use opening phase zero.",
+        "87A19D": "The Bone branch does not select the opening script here.",
+        "87A1A1": "The M-501 starts script one immediately.",
+        "87A1A5": "Return without another script step."
+      }
+    },
+    {
+      "at": "87A1A8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the waiting script.",
+      "notes": {
+        "87A1A8": "Advance the existing script on a miss or the alternate wake branch."
+      }
+    },
+    {
+      "at": "87A1AD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select opening or pursuit.",
+      "notes": {
+        "87A1AF": "The two words at $A1B3 use phase offsets zero and two."
+      }
+    },
+    {
+      "at": "87A1B7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the opening completion flag.",
+      "notes": {
+        "87A1B9": "If bit 7 is clear, continue the script.",
+        "87A1BD": "The shared alternate opening latch can skip a second script.",
+        "87A1C3": "The M-501 takes the direct flight setup path."
+      }
+    },
+    {
+      "at": "87A1D0",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Arm flight without moving.",
+      "notes": {
+        "87A1D2": "Select pursuit phase two.",
+        "87A1D6": "Enable resistance row one.",
+        "87A1DD": "Store 600 as a 16-bit timeout.",
+        "87A1E4": "The collision pointer again depends on the low nibble.",
+        "87A1E9": "Install $CF05, ten bytes beyond the M-501 closed record.",
+        "87A1EB": "Join the velocity reset."
+      }
+    },
+    {
+      "at": "87A1F3",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Reset both motion words on flight entry.",
+      "notes": {
+        "87A1F3": "Clear VX in word mode.",
+        "87A1F5": "Clear VY.",
+        "87A1FB": "Start script two.",
+        "87A1FF": "Skip the ordinary advance and return."
+      }
+    },
+    {
+      "at": "87A202",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance an incomplete opening.",
+      "notes": {
+        "87A202": "Advance the script before returning.",
+        "87A206": "The flight entry jumps directly to this RTS."
+      }
+    },
+    {
+      "at": "87A207",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Check the home envelope before the timer or movement.",
+      "notes": {
+        "87A20B": "Only the M-501 calls the flag helper here.",
+        "87A20D": "Invoke its script-flag helper.",
+        "87A215": "Stage horizontal distance 296.",
+        "87A21A": "Stage home X.",
+        "87A220": "Store vertical threshold 192.",
+        "87A225": "Stage home Y.",
+        "87A22A": "Test integer displacements.",
+        "87A22E": "Act on the returned Z flag.",
+        "87A231": "Stay in pursuit on zero.",
+        "87A235": "A forced return skips both timer decrement and movement."
+      }
+    },
+    {
+      "at": "87A238",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Count pursuit updates and periodically select a sector.",
+      "notes": {
+        "87A23A": "Decrement the full timeout word.",
+        "87A23E": "Expiration wins over a simultaneous retarget and movement.",
+        "87A240": "Decrement the byte retarget counter.",
+        "87A242": "Nonzero reuses both speeds.",
+        "87A246": "Reload the slot-derived period.",
+        "87A24A": "Clear VX.",
+        "87A24C": "Clear VY.",
+        "87A250": "Calculate the aim sector.",
+        "87A254": "Save the sector.",
+        "87A258": "Four bytes per sector, signed X then signed Y.",
+        "87A25B": "Offsets below $40 set the facing bit.",
+        "87A261": "Otherwise clear bit 6.",
+        "87A263": "Join the vector lookup."
+      }
+    },
+    {
+      "at": "87A266",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Set facing for low sectors and halve signed VX.",
+      "notes": {
+        "87A26A": "Set bit 6.",
+        "87A26E": "Load signed X from the bank $86 vector record.",
+        "87A271": "Skip sign extension for nonnegative values.",
+        "87A274": "Reinstate the high bits after logical shift for the bounded negative vector.",
+        "87A277": "Join the VX write."
+      }
+    },
+    {
+      "at": "87A27A",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Store VX and halve signed VY.",
+      "notes": {
+        "87A27A": "Only nonnegative X needs this shift.",
+        "87A27B": "Commit VX.",
+        "87A27D": "Fetch the Y word from the same record.",
+        "87A280": "Use a plain shift for nonnegative Y.",
+        "87A283": "Restore the high bits for negative Y.",
+        "87A286": "Join the Y write."
+      }
+    },
+    {
+      "at": "87A289",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Move with the newly chosen or retained velocities.",
+      "notes": {
+        "87A289": "Shift nonnegative Y.",
+        "87A28A": "Commit VY.",
+        "87A28E": "Integrate both axes with the current signed words.",
+        "87A292": "Advance the active script.",
+        "87A296": "Join the subtype-specific tail."
+      }
+    },
+    {
+      "at": "87A299",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Timeout enters ordinary vertical return.",
+      "notes": {
+        "87A29B": "Clear the whole VX word.",
+        "87A2A0": "Store $0280 upward without integrating yet.",
+        "87A2A6": "Select return.",
+        "87A2A8": "Reset its phase.",
+        "87A2AE": "The M-501 skips the alternate effect allocation."
+      }
+    },
+    {
+      "at": "87A2BB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return from pursuit.",
+      "notes": {
+        "87A2BB": "Select byte A for the state caller. The forced path jumps here in word mode."
+      }
+    },
+    {
+      "at": "87A2BE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the three return phases.",
+      "notes": {
+        "87A2C0": "Phase offsets zero, two and four select ascent, folding and cooldown."
+      }
+    },
+    {
+      "at": "87A2CA",
+      "count": 55,
+      "m": 8,
+      "x": 8,
+      "role": "Move vertically, qualify the first terrain test and recognize a pure ceiling contact.",
+      "notes": {
+        "87A2CE": "Skip the M-501 flag helper for the alternate variant.",
+        "87A2D0": "Check the script flag.",
+        "87A2D3": "Subtract VY from position regardless of stored VX.",
+        "87A2DB": "M-501 skips the alternate effect countdown.",
+        "87A2DF": "A pending alternate counter needs no effect.",
+        "87A2E3": "Reset that alternate counter.",
+        "87A2E5": "Only the alternate variant calls the effect helper.",
+        "87A2EA": "Bit 7 in +$3B skips all terrain tests on forced return.",
+        "87A2EE": "Once clear, skip the four point probes on later updates.",
+        "87A2F2": "Set vertical offset to -16.",
+        "87A2F4": "Set horizontal offset zero.",
+        "87A2F6": "Test above the moved origin.",
+        "87A2FC": "Any nonzero sample postpones full collision.",
+        "87A300": "Set vertical offset +16.",
+        "87A302": "Test below.",
+        "87A308": "A nonzero result exits the probe sequence.",
+        "87A30C": "Select horizontal +16.",
+        "87A30E": "Restore vertical zero.",
+        "87A310": "Test right.",
+        "87A316": "Stop on a nonzero result.",
+        "87A31A": "Set horizontal -16.",
+        "87A31C": "Test left.",
+        "87A322": "Stop on a nonzero result.",
+        "87A326": "Latch all four clear samples.",
+        "87A328": "Run the full collision pass immediately, including the first clear update.",
+        "87A330": "Require exactly $08, so additional bits do not satisfy this comparison.",
+        "87A334": "Select folding.",
+        "87A336": "Clear the probe latch.",
+        "87A33C": "The alternate variant takes another branch.",
+        "87A340": "Start M-501 script three.",
+        "87A344": "Clear resistance now, before the hitbox pointer changes.",
+        "87A346": "Skip a second advance."
+      }
+    },
+    {
+      "at": "87A354",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Finish a continuing return step.",
+      "notes": {
+        "87A354": "Advance the return script.",
+        "87A358": "Return after either an advance or the successful fold request."
+      }
+    },
+    {
+      "at": "87A359",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Wait to restore the closed hitbox until folding finishes.",
+      "notes": {
+        "87A35B": "Continue while bit 7 is clear.",
+        "87A35F": "Enter cooldown.",
+        "87A366": "Store 60 updates.",
+        "87A36D": "A nonzero low nibble selects the alternate record.",
+        "87A372": "Restore the closed M-501 pointer now.",
+        "87A374": "Join the script advance."
+      }
+    },
+    {
+      "at": "87A384",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Advance the folding script.",
+      "notes": {
+        "87A384": "Restore byte A. An unfinished script can enter directly at $A386.",
+        "87A386": "Run the script step."
+      }
+    },
+    {
+      "at": "87A38B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Expire the 60-update cooldown and restart waiting.",
+      "notes": {
+        "87A38D": "Count down in word arithmetic.",
+        "87A391": "Nonzero only advances the script.",
+        "87A395": "Select waiting state.",
+        "87A397": "Reset phase.",
+        "87A39B": "Restart script zero.",
+        "87A3A1": "Force the next pursuit to retarget immediately.",
+        "87A3A3": "Recalculate the period. The saved home words are not rewritten.",
+        "87A3A6": "Skip another script step."
+      }
+    },
+    {
+      "at": "87A3A9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Complete cooldown processing.",
+      "notes": {
+        "87A3A9": "Advance the waiting script while time remains."
+      }
+    },
+    {
+      "at": "87A3AE",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the retarget period from slot address and stage time.",
+      "notes": {
+        "87A3B0": "Read D and shift right five times.",
+        "87A3B7": "Add the stage clock. Masking to two bits discards the adjacent high byte.",
+        "87A3BA": "For D=$0E68+$40*n the slot contribution modulo four alternates between three and one.",
+        "87A3BE": "Add twenty to obtain 20 through 23 updates.",
+        "87A3C3": "Store the period.",
+        "87A3C5": "Clear the previous aim sector."
+      }
+    },
+    {
+      "at": "87A3EC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Compare nonnegative horizontal displacement against the home bound.",
+      "notes": {
+        "87A3F1": "Subtract home X from current integer X.",
+        "87A3F4": "Borrow selects the magnitude calculation.",
+        "87A3F9": "Reject a distance of 296 or greater.",
+        "87A3FB": "Otherwise examine the vertical gate."
+      }
+    },
+    {
+      "at": "87A3FE",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Handle left movement and bypass the Y check for the placed M-501.",
+      "notes": {
+        "87A400": "Complement and increment to obtain magnitude.",
+        "87A407": "Reject magnitude 296 and above.",
+        "87A40D": "Only bit 7 enables the Y limit.",
+        "87A40F": "The actual M-501 subtype is zero, so Y cannot force this return."
+      }
+    },
+    {
+      "at": "87A42E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Report an in-range position.",
+      "notes": {
+        "87A430": "Return zero with Z set for the subsequent BEQ."
+      }
+    },
+    {
+      "at": "87A433",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Report an out-of-range position.",
+      "notes": {
+        "87A435": "Return one with Z clear."
+      }
+    },
+    {
+      "at": "87A438",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Handle a pursuit-limit return.",
+      "notes": {
+        "87A438": "Consume Z directly from the long distance check.",
+        "87A43C": "Select return state.",
+        "87A43E": "Clear the phase.",
+        "87A442": "Set the negative latch that bypasses terrain.",
+        "87A446": "Clear VX.",
+        "87A44B": "Set upward speed $0280 without a movement call.",
+        "87A44F": "Return a nonzero result for the early exit."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the default setup for ID $2D.",
+      "notes": {
+        "828283": "The caller immediately replaces the default resistance row three with zero.",
+        "828289": "The table index is twice ID minus two, here $58.",
+        "828292": "Select resource $4B from the adjacent byte.",
+        "828297": "Cache the resource binding.",
+        "82827F": "Start waiting state two.",
+        "82828D": "Select assembly $4C from $86:A63C.",
+        "82829D": "Set object attributes.",
+        "82829F": "Clear the collision gate.",
+        "8282A3": "Clear VX.",
+        "8282A5": "Clear VY.",
+        "8282A7": "Clear both acceleration bytes."
+      }
+    },
+    {
+      "at": "82FC41",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Test the M-501 wake range.",
+      "notes": {
+        "82FC46": "Subtract player integer X.",
+        "82FC49": "Borrow requires two's complement before comparing.",
+        "82FC4F": "Read threshold 128 at DB:$E47B+2.",
+        "82FC52": "Reject equality or greater.",
+        "82FC56": "Index Y zero bypasses the vertical comparison."
+      }
+    },
+    {
+      "at": "82FC69",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Accept the horizontal wake.",
+      "notes": {
+        "82FC6B": "Return zero with Z set."
+      }
+    },
+    {
+      "at": "82FC6E",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Reject the wake.",
+      "notes": {
+        "82FC70": "Return one."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the gates before the controller-owned weapon test.",
+      "notes": {
+        "849B43": "Use word X for the attack pool.",
+        "849B49": "Keep the low seven HP bits.",
+        "849B4B": "No remaining HP exits.",
+        "849B4F": "A blocked actor skips testing.",
+        "849B53": "Zero visibility also skips the test. The dispatcher cleared bit 7 before this call.",
+        "849B55": "Start at $1228.",
+        "849B5D": "Skip an unused attack slot.",
+        "849B62": "Skip a blocked attack.",
+        "849B64": "Test overlap.",
+        "849B68": "Carry clear advances the scan.",
+        "849B6A": "Enter damage handling on an accepted overlap."
+      }
+    },
+    {
+      "at": "849B6D",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Advance through the eight weapon slots.",
+      "notes": {
+        "849B70": "Advance $40 bytes.",
+        "849B77": "Continue below $1428."
+      }
+    },
+    {
+      "at": "849B79",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return from the no-hit path.",
+      "notes": {
+        "849B79": "Return both widths to bytes.",
+        "849B7B": "Zero selects the no-hit branch."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Release the event link before the drop selector.",
+      "notes": {
+        "828393": "Install WRAM bank $7E.",
+        "828394": "Release the claim byte, here $FA57.",
+        "828397": "Restore DB before returning to the bank-relative weight table.",
+        "82838B": "Read the placement pointer using 16-bit X.",
+        "82838D": "Skip a null link."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Preserve the subtype and death coordinates across the clear.",
+      "notes": {
+        "82839A": "Clear activation and major state.",
+        "82839C": "Clear phase and terrain latch.",
+        "82839E": "Clear presentation status. The placement parameter at +$0B and integer X/Y survive.",
+        "8283A2": "Return with X still wide."
+      }
+    },
+    {
+      "at": "84A37F",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of eight outcomes by subtraction.",
+      "notes": {
+        "84A37F": "Three byte shifts multiply six by eight.",
+        "84A383": "Index starts at $2F after DEC.",
+        "84A384": "Draw one byte even if no item can be allocated.",
+        "84A388": "Increment before the first read.",
+        "84A38A": "With DB=$86 the first subtraction reads $BB9F+$30=$BBCF.",
+        "84A38D": "Continue without borrow, including equality. Row six stops at index $30 or $35.",
+        "84A390": "Reduce the winning index to the column number.",
+        "84A394": "Jump through an eight-word bank-$84 table after doubling the column."
+      }
+    },
+    {
+      "at": "849086",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the shared game random state once.",
+      "notes": {
+        "849089": "Read the 16-bit state.",
+        "849091": "Exchange bytes so the upper byte of the product is available in byte mode.",
+        "849094": "Commit that upper byte.",
+        "849098": "Add the previous low byte with carry clear.",
+        "84908E": "Add the original to its doubled word.",
+        "84909B": "Commit and return the new low byte.",
+        "84909E": "Restore caller status, leaving X unchanged."
+      }
+    },
+    {
+      "at": "84909F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the draw.",
+      "notes": {
+        "84909F": "The row selector resumes in byte mode."
+      }
+    },
+    {
+      "at": "84A3BF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Column zero finishes without allocating an item.",
+      "notes": {
+        "84A3C7": "Both referenced bytes read $F0 in this revision, so this path returns immediately.",
+        "84A3C9": "Only the unequal branch increments the separate byte.",
+        "84A3CC": "Return without entering an allocator."
+      }
+    },
+    {
+      "at": "84A3B9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Column five requests an extra life.",
+      "notes": {
+        "84A3B9": "Tail jump to the life allocation path."
+      }
+    },
+    {
+      "at": "84A3F7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt one life allocation.",
+      "notes": {
+        "84A3F7": "Call the 16-slot item allocator. It returns byte A and word X."
+      }
+    },
+    {
+      "at": "84A3FB",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the selected pickup without copying fractional coordinates.",
+      "notes": {
+        "84A3FB": "With Z clear the pool was full. Return without retrying.",
+        "84A3FD": "Increment the slot's active byte.",
+        "84A402": "Install pickup kind four, distinct from drop column five.",
+        "84A409": "Copy the retired bat's integer X.",
+        "84A40E": "Copy integer Y. No persistent parent address is written here.",
+        "84A411": "Return to byte A."
+      }
+    },
+    {
+      "at": "84A420",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Rejoin the Batton death tail.",
+      "notes": {
+        "84A420": "Narrow X even when allocation failed."
+      }
+    },
+    {
+      "at": "8282B9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first vacant 48-byte item slot.",
+      "notes": {
+        "8282BB": "Start at $1628.",
+        "8282BE": "Check the activation word, not just its low byte.",
+        "8282C1": "A free word branches to the success return.",
+        "8282C5": "Advance $30 bytes.",
+        "8282CC": "Continue while below $1928.",
+        "8282D0": "Failure returns one with Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report the item slot through X.",
+      "notes": {
+        "82833B": "Set M and Z while keeping 16-bit X."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Batton direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte in the fifteen-slot enemy pool, from $0E68 through $11E8 in $40-byte steps.",
+      "refs": [
+        "80DDA0",
+        "80D508",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main even offset. Zero initializes, two waits, four opens and pursues, six returns.",
+      "refs": [
+        "87A07F",
+        "87A195",
+        "87A2A6",
+        "87A395",
+        "87A43C"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even phase within pursuit or return. Both start at zero. Return also uses two for folding and four for cooldown.",
+      "refs": [
+        "87A1AD",
+        "87A1D2",
+        "87A2BE",
+        "87A334",
+        "87A35F"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Terrain-clear latch. Four zero samples set it, and accepting exactly $08 resets it.",
+      "refs": [
+        "87A2EC",
+        "87A326",
+        "87A336"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. The initial snapshot becomes home X. The drop uses the final X even after release.",
+      "refs": [
+        "80DD96",
+        "80DD9D",
+        "87A164",
+        "84A407"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, independent of fractional +$07.",
+      "refs": [
+        "80DD7E",
+        "80DD84",
+        "87A168",
+        "84A40C"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $2D for both Batton variants.",
+      "refs": [
+        "80DD8A",
+        "80D556",
+        "828285"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Source subtype. Initialization checks bit zero, collision pointers use the low nibble, the vertical bound checks bit 7 and the death test uses the entire byte.",
+      "refs": [
+        "80DD90",
+        "87A10D",
+        "87A16C",
+        "87A40B",
+        "87A09E"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Placement link in bank $7E, set during admission and dereferenced during ordinary or lethal retirement.",
+      "refs": [
+        "80DDA7",
+        "82838B"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility gate. The dispatcher clears bit 7 before the weapon pass. The actor calls the visibility refresh later.",
+      "refs": [
+        "80D554",
+        "849B51",
+        "87A0F6"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script status. Bit 7 permits opening and closing transitions. Contact recovery separately checks bit 1.",
+      "refs": [
+        "87A0D7",
+        "87A1B7",
+        "87A359"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute byte. Facing uses bit 6. Hit feedback temporarily removes bits 1 through 3.",
+      "refs": [
+        "87A0B3",
+        "87A0BB",
+        "87A261",
+        "87A26A"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 VX. Contact preserves it while vertical-only motion ignores it. Flight entry, timeout and the home-bound exit clear it.",
+      "refs": [
+        "87A1F3",
+        "87A27B",
+        "87A29B",
+        "87A446"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 VY, positive upward. Each return trigger stores $0280, equivalent to 2.5 pixels upward on the next vertical move.",
+      "refs": [
+        "87A0F2",
+        "87A28A",
+        "87A2A0",
+        "87A44B"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $86 collision pointer. The M-501 switches between $CEFB and $CF05, a ten-byte stride.",
+      "refs": [
+        "87A176",
+        "87A1E9",
+        "87A372"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Starts at two HP. The lethal test masks off bit 7.",
+      "refs": [
+        "87A13E",
+        "87A084",
+        "87A08E"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Resistance selector. Zero at rest and on folding, one during pursuit.",
+      "refs": [
+        "87A117",
+        "87A1D6",
+        "87A344"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed horizontal then vertical sample offsets in pixels. Order is above, below, right, left at distance 16.",
+      "refs": [
+        "87A2F2",
+        "87A2F4",
+        "87A300",
+        "87A30C",
+        "87A30E",
+        "87A31A"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Collision byte compared with $08 by equality, not a mask.",
+      "refs": [
+        "87A32C",
+        "87A32E",
+        "87A330"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Little-endian update count. Starts at 600 on flight entry and 60 once folding completes.",
+      "refs": [
+        "87A1DD",
+        "87A23A",
+        "87A366",
+        "87A38D"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Initially $FF. Holds the low seven player HP bits before contact and gates the next check.",
+      "refs": [
+        "87A142",
+        "87A0BD",
+        "87A0C6",
+        "87A0D3"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Saved actor attribute bits masked with $0E.",
+      "refs": [
+        "87A13A",
+        "87A0B7"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Countdown to next vector selection. One forces selection on the next eligible pursuit update.",
+      "refs": [
+        "87A158",
+        "87A240",
+        "87A246",
+        "87A3A1"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Period in updates, 20 + (((D >> 5) + stage clock) & 3).",
+      "refs": [
+        "87A244",
+        "87A3C3"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Last aim sector before scaling to the table byte offset.",
+      "refs": [
+        "87A254",
+        "87A3C5"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Zero on M-501 initialization. The home-limit return sets $80 to bypass collision and folding.",
+      "refs": [
+        "87A14C",
+        "87A2E8",
+        "87A442"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Home integer X recorded on spawn. Re-entering the waiting state does not recapture it.",
+      "refs": [
+        "87A166",
+        "87A218"
+      ]
+    },
+    {
+      "base": "Batton direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Home integer Y staged for the optional vertical test. The placed M-501 does not enable that test.",
+      "refs": [
+        "87A16A",
+        "87A223",
+        "87A40F"
+      ]
+    },
+    {
+      "base": "Vector table, four-byte stride",
+      "offset": "$86:EE37",
+      "size": 4,
+      "meaning": "Signed X and Y words per aim sector. The 32 reviewed records range from -512 to 512 before signed halving.",
+      "refs": [
+        "87A258",
+        "87A26E",
+        "87A27D"
+      ]
+    },
+    {
+      "base": "Bank $86 drop table at $BB9F + 8*argument",
+      "offset": "$86:BBCF",
+      "size": 8,
+      "meaning": "Drop weights for argument six. Only column zero and column five are nonzero, each $80. Column five is the life attempt.",
+      "refs": [
+        "87A0A7",
+        "84A383",
+        "84A38A",
+        "84A394"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Shared random state. The selector consumes one new low byte, even on the no-item and allocation-failure paths.",
+      "refs": [
+        "849089",
+        "849094",
+        "84909B"
+      ]
+    },
+    {
+      "base": "Item slot selected by X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pickup kind four is written only after an item slot is found. No parent link is established by this sequence.",
+      "refs": [
+        "84A402",
+        "84A409",
+        "84A40E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8582C8",
+      "width": 2,
+      "bank": "85",
+      "target": "858A0B",
+      "use": "80DB9D",
+      "meaning": "Stage 03 stream in DB=$85. Zero-based record 17 begins at $85:8A90."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Ordinary active-slot dispatch."
+    },
+    {
+      "at": "80F94D",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAA8",
+      "use": "80D55A",
+      "meaning": "Program-bank word selected by twice $2D at $F8F3+$5A."
+    },
+    {
+      "at": "80FAA9",
+      "width": 3,
+      "bank": "87",
+      "target": "87A07F",
+      "use": "80FAA8",
+      "meaning": "Shared controller entry for ID $2D."
+    },
+    {
+      "at": "87A105",
+      "width": 2,
+      "bank": "87",
+      "target": "87A10D",
+      "use": "87A081",
+      "meaning": "State zero initializes the slot."
+    },
+    {
+      "at": "87A107",
+      "width": 2,
+      "bank": "87",
+      "target": "87A189",
+      "use": "87A081",
+      "meaning": "State two polls for the player."
+    },
+    {
+      "at": "87A109",
+      "width": 2,
+      "bank": "87",
+      "target": "87A1AD",
+      "use": "87A081",
+      "meaning": "State four dispatches the opening or pursuit."
+    },
+    {
+      "at": "87A10B",
+      "width": 2,
+      "bank": "87",
+      "target": "87A2BE",
+      "use": "87A081",
+      "meaning": "State six dispatches vertical return."
+    },
+    {
+      "at": "87A114",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "87A113",
+      "meaning": "M-501 setup."
+    },
+    {
+      "at": "87A18E",
+      "width": 3,
+      "bank": "82",
+      "target": "82FC41",
+      "use": "87A18D",
+      "meaning": "Range helper with byte indices two and zero."
+    },
+    {
+      "at": "87A1B3",
+      "width": 2,
+      "bank": "87",
+      "target": "87A1B7",
+      "use": "87A1AF",
+      "meaning": "Opening phase."
+    },
+    {
+      "at": "87A1B5",
+      "width": 2,
+      "bank": "87",
+      "target": "87A207",
+      "use": "87A1AF",
+      "meaning": "Active pursuit phase."
+    },
+    {
+      "at": "87A22B",
+      "width": 3,
+      "bank": "87",
+      "target": "87A3EC",
+      "use": "87A22A",
+      "meaning": "Compare against home before reducing the timeout."
+    },
+    {
+      "at": "87A22F",
+      "width": 2,
+      "bank": "87",
+      "target": "87A438",
+      "use": "87A22E",
+      "meaning": "Branch directly on the previously returned zero flag."
+    },
+    {
+      "at": "87A2C4",
+      "width": 2,
+      "bank": "87",
+      "target": "87A2CA",
+      "use": "87A2C0",
+      "meaning": "Vertical return phase."
+    },
+    {
+      "at": "87A2C6",
+      "width": 2,
+      "bank": "87",
+      "target": "87A359",
+      "use": "87A2C0",
+      "meaning": "Folding phase."
+    },
+    {
+      "at": "87A2C8",
+      "width": 2,
+      "bank": "87",
+      "target": "87A38B",
+      "use": "87A2C0",
+      "meaning": "Cooldown phase."
+    },
+    {
+      "at": "87A2D4",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "87A2D3",
+      "meaning": "Vertical-only integration even with nonzero VX."
+    },
+    {
+      "at": "87A329",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "87A328",
+      "meaning": "Full collision sweep after successful probes."
+    },
+    {
+      "at": "87A089",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "87A088",
+      "meaning": "Actor-owned weapon pass."
+    },
+    {
+      "at": "87A099",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "87A098",
+      "meaning": "Clear the linked placement before reading the subtype for item selection."
+    },
+    {
+      "at": "87A0AA",
+      "width": 3,
+      "bank": "84",
+      "target": "84A37F",
+      "use": "87A0A9",
+      "meaning": "Drop selector for the lethal branch."
+    },
+    {
+      "at": "84A385",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "84A384",
+      "meaning": "Single random-state advance before testing the row."
+    },
+    {
+      "at": "84A397",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3BF",
+      "use": "84A394",
+      "meaning": "Column zero ends without an item."
+    },
+    {
+      "at": "84A3A1",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3B9",
+      "use": "84A394",
+      "meaning": "Column five selects a life request."
+    },
+    {
+      "at": "84A3BA",
+      "width": 2,
+      "bank": "84",
+      "target": "84A3F7",
+      "use": "84A3B9",
+      "meaning": "Life request target in bank $84."
+    },
+    {
+      "at": "84A3F8",
+      "width": 3,
+      "bank": "82",
+      "target": "8282B9",
+      "use": "84A3F7",
+      "meaning": "Item slot search."
+    }
+  ],
+  "gaps": [
+    "The placed M-501 appears as original_object ID 45, subid zero in stage 03. Roster.cs maps it to BattonM501. Camera admission, slot assignment, live terrain and hit scheduling were not observed. The actual nonzero subtypes $01 and $81 both select Bone. No mixed hypothetical subtype is claimed as placed.",
+    "BattonM501.OnSpawn sets LifeUpDropOdd to 100, giving TotalDropOdd 100. CommonEnemyIntegrationTests asserts those weights. Enemy.DropItems reads the current ushort RNG.Value without advancing it and uses a strict less-than test, which excludes the exact $FFFF endpoint with those weights. Reachability of that endpoint is not established. X1ItemDrops.GetWeights lacks argument six, and NativeX1ItemDrops handles Life before its recovery-slot reservation. The ROM split is by input byte, not a measured drop frequency.",
+    "BattonControl probes left, right, above, below and uses BlockedUp. The native path checks above, below, right, left and requires the collision byte to equal $08. Whether this changes an observed collision needs a controlled scene. The C# callback test invokes OnContactDamage directly and cannot establish that the native HP-loss gate fired.",
+    "This review uses the normal $86 data bank and byte-mode actor dispatch. State-specific code focuses on subtype zero. The alternate child-effect path is bypassed by that subtype. Shared collision internals, page rendering and the live frame order are outside this static check."
+  ]
+}

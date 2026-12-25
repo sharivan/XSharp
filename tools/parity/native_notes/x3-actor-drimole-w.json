@@ -1,0 +1,1973 @@
+{
+  "id": "x3-actor-drimole-w",
+  "game": "X3",
+  "title": "Drimole-W patrol, independent lob effect and projectile retirement",
+  "summary": "X3 USA LoROM B226F7EC59283B05C1E276E2F433893F45027CAC. Body ID $0C dispatches through $00:FA47 and projectile $07 through $00:F8E6. X3/07 has five packaged type-3 ID $0C records, including index 61 at (2928,1712). The lob attempts a separate small effect $10 before allocating the actual projectile. That effect starts in phase one with a local marker-driven release and survives a failed projectile request. Both use the same signed muzzle offsets and retain their own slot fractions. The two allocations cannot substitute for each other. DrimoleW.Launch only asks X3ProjectileSlots for the lob. The reviewed DrimoleWDrillingEffect handles impact and chip events, leaving the independent effect request unrepresented on this path. The existing projectile-source receipt ends its launch range immediately before $07:A8AE. Its older unported-lob wording no longer describes the current DrimoleWShot.Lobbed branch.",
+  "sources": [
+    "docs/enemies/native/review/X3-DrimoleW.md",
+    "docs/enemies/native/projectile-source.json",
+    "XSharp.Enemies.X3/Enemies/Functional/DrimoleW.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/DrimoleWDrillingEffect.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3ProjectileSlots.cs",
+    "XSharp.Tests/X3DrimoleWReviewTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/07.xlevel"
+  ],
+  "gaps": [
+    "Static review only. Five source placements do not prove spawn order or full-scene parity. Absolute table reads assume the usual X3 data bank $06. Actor records use 64 bytes and small effects use 32. Neither the lifetime in frames of effect $10 nor contention with other actors was measured.",
+    "On the drill's terminal countdown pass the native subroutine returns to $08:BF28, where the outer handler still calls the weapon scan and animation service before next-pass cleanup. DrimoleWShot.UpdateController returns at retirement before its local CheckFirstX3Weapon and ShowPose calls. Other engine passes and eligibility conditions may alter the result. Actual last-tick contacts remain untested.",
+    "The body reads the global weapon ID at $07:A770 on the destruction pass. The managed controller selects its drop row from the attacker in OnTakeDamagePost. Whether another hit can change the global ID between those operations remains open. The allocation effects on tracking, hit responses and subsequent event ordering require a trace."
+  ],
+  "pointers": [
+    {
+      "at": "00FB44",
+      "use": "00FB43",
+      "width": 3,
+      "bank": "07",
+      "target": "07A5B3",
+      "meaning": "Preserve D across the direct long call."
+    },
+    {
+      "at": "00F95D",
+      "use": "00F95C",
+      "width": 3,
+      "bank": "08",
+      "target": "08BE75",
+      "meaning": "Use the shot slot as D."
+    },
+    {
+      "at": "00F600",
+      "use": "00F5FF",
+      "width": 3,
+      "bank": "02",
+      "target": "02F263",
+      "meaning": "Enter the shared phase dispatcher."
+    },
+    {
+      "at": "07A5CA",
+      "use": "07A5C9",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "meaning": "$02:E15C uses five bytes per ID starting at $06:E28E + 5*(ID-1). ID $0C has contact 4, HP 18 and receiver 2."
+    },
+    {
+      "at": "07A5E6",
+      "use": "07A5E5",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Initialize selector zero."
+    },
+    {
+      "at": "07A5EA",
+      "use": "07A5E9",
+      "width": 3,
+      "bank": "02",
+      "target": "02E13F",
+      "meaning": "Face the player, setting bit 6 on equal integer X."
+    },
+    {
+      "at": "07A616",
+      "use": "07A615",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDF6",
+      "meaning": "The state source is outside this review."
+    },
+    {
+      "at": "07A61F",
+      "use": "07A61E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Submit or reject the current position."
+    },
+    {
+      "at": "07A62C",
+      "use": "07A62B",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "meaning": "Scan incoming weapons."
+    },
+    {
+      "at": "07A638",
+      "use": "07A637",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "meaning": "Check the player."
+    },
+    {
+      "at": "07A63C",
+      "use": "07A63B",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "meaning": "Advance the selected animation on this pass."
+    },
+    {
+      "at": "07A655",
+      "use": "07A654",
+      "width": 2,
+      "bank": "07",
+      "target": "07A78E",
+      "meaning": "Test height and select an attack if aligned."
+    },
+    {
+      "at": "07A65E",
+      "use": "07A65D",
+      "width": 2,
+      "bank": "07",
+      "target": "07A7D7",
+      "meaning": "Sample four pixels below the origin."
+    },
+    {
+      "at": "07A667",
+      "use": "07A666",
+      "width": 2,
+      "bank": "07",
+      "target": "07A7D7",
+      "meaning": "Probe support at Y+18."
+    },
+    {
+      "at": "07A66E",
+      "use": "07A66D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7F3",
+      "meaning": "Integrate horizontal position once."
+    },
+    {
+      "at": "07A698",
+      "use": "07A697",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Reset selector $0C before decrementing the timer."
+    },
+    {
+      "at": "07A6A4",
+      "use": "07A6A3",
+      "width": 2,
+      "bank": "07",
+      "target": "07A8AE",
+      "meaning": "Attempt effect $10 first. This call restores the original status even on failure."
+    },
+    {
+      "at": "07A6A7",
+      "use": "07A6A6",
+      "width": 2,
+      "bank": "07",
+      "target": "07A840",
+      "meaning": "Always attempt projectile $07 subtype two. The first allocation does not gate this call."
+    },
+    {
+      "at": "07A6B0",
+      "use": "07A6AF",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Install selector $0B."
+    },
+    {
+      "at": "07A6BD",
+      "use": "07A6BC",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Select its initial pose."
+    },
+    {
+      "at": "07A6DA",
+      "use": "07A6D9",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Later stages select $0C before decrementing."
+    },
+    {
+      "at": "07A6E8",
+      "use": "07A6E7",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Restart the patrol selector."
+    },
+    {
+      "at": "07A6EE",
+      "use": "07A6ED",
+      "width": 2,
+      "bank": "07",
+      "target": "07A7EC",
+      "meaning": "Request the first drill."
+    },
+    {
+      "at": "07A6F7",
+      "use": "07A6F6",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Select $0D then advance the stage."
+    },
+    {
+      "at": "07A707",
+      "use": "07A706",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Select $09."
+    },
+    {
+      "at": "07A70F",
+      "use": "07A70E",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Select $0C before counting down."
+    },
+    {
+      "at": "07A717",
+      "use": "07A716",
+      "width": 2,
+      "bank": "07",
+      "target": "07A7EC",
+      "meaning": "A fresh allocation is attempted even if the first failed."
+    },
+    {
+      "at": "07A720",
+      "use": "07A71F",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Select $0E."
+    },
+    {
+      "at": "07A730",
+      "use": "07A72F",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Install $0A."
+    },
+    {
+      "at": "07A74B",
+      "use": "07A74A",
+      "width": 2,
+      "bank": "07",
+      "target": "07A7EC",
+      "meaning": "First independent allocation."
+    },
+    {
+      "at": "07A752",
+      "use": "07A751",
+      "width": 2,
+      "bank": "07",
+      "target": "07A7EC",
+      "meaning": "Attempt the lower muzzle regardless of the previous result."
+    },
+    {
+      "at": "07A757",
+      "use": "07A756",
+      "width": 3,
+      "bank": "02",
+      "target": "02D96D",
+      "meaning": "Request fragment index zero."
+    },
+    {
+      "at": "07A75D",
+      "use": "07A75C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D96D",
+      "meaning": "Request index one."
+    },
+    {
+      "at": "07A763",
+      "use": "07A762",
+      "width": 3,
+      "bank": "02",
+      "target": "02D96D",
+      "meaning": "Request index two."
+    },
+    {
+      "at": "07A769",
+      "use": "07A768",
+      "width": 3,
+      "bank": "02",
+      "target": "02D96D",
+      "meaning": "Request index three."
+    },
+    {
+      "at": "07A76D",
+      "use": "07A76C",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "meaning": "Invoke the common destruction service."
+    },
+    {
+      "at": "07A786",
+      "use": "07A785",
+      "width": 3,
+      "bank": "04",
+      "target": "04D5E5",
+      "meaning": "Resolve the drop."
+    },
+    {
+      "at": "07A78A",
+      "use": "07A789",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "meaning": "$02:D917 rearms the optional placement and clears the slot header, leaving wide indexes."
+    },
+    {
+      "at": "07A791",
+      "use": "07A790",
+      "width": 3,
+      "bank": "02",
+      "target": "02DAB8",
+      "meaning": "The unsigned 16-bit test is (player Y - actor Y + 16) below 32."
+    },
+    {
+      "at": "07A798",
+      "use": "07A797",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE35",
+      "meaning": "Request one value."
+    },
+    {
+      "at": "07A7B0",
+      "use": "07A7AF",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Select $0C."
+    },
+    {
+      "at": "07A7B4",
+      "use": "07A7B3",
+      "width": 3,
+      "bank": "02",
+      "target": "02E13F",
+      "meaning": "Face the current player."
+    },
+    {
+      "at": "07A7E8",
+      "use": "07A7E7",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE4F",
+      "meaning": "Return the material byte through the map sampler."
+    },
+    {
+      "at": "07A7EF",
+      "use": "07A7EE",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "meaning": "Search the eight projectile slots $1318 through $14D8 at stride $40."
+    },
+    {
+      "at": "07A83A",
+      "use": "07A839",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "meaning": "Call the shared command service only on success."
+    },
+    {
+      "at": "07A843",
+      "use": "07A842",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "meaning": "Search the projectile pool again."
+    },
+    {
+      "at": "07A8AA",
+      "use": "07A8A9",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "meaning": "Only successful allocation reaches this notification."
+    },
+    {
+      "at": "07A8B2",
+      "use": "07A8B1",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "meaning": "Search 40 small slots beginning at $1818, stride $20 and exclusive bound $1D18."
+    },
+    {
+      "at": "07A904",
+      "use": "07A903",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Initialize selector zero on the effect record."
+    },
+    {
+      "at": "02F2D3",
+      "use": "02F2D2",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "meaning": "Jump to $02:D928 to clear local words +$00, +$02 and +$0E. There is no projectile validity test here."
+    },
+    {
+      "at": "02F2D7",
+      "use": "02F2D6",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "meaning": "Advance its animation state."
+    },
+    {
+      "at": "02F2DB",
+      "use": "02F2DA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Submit through the bounds helper and return directly to the wrapper."
+    },
+    {
+      "at": "08BECF",
+      "use": "08BECE",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Initialize selector one."
+    },
+    {
+      "at": "08BF00",
+      "use": "08BEFF",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Initialize selector three."
+    },
+    {
+      "at": "08BF18",
+      "use": "08BF17",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7C2",
+      "meaning": "Apply acceleration before position updates."
+    },
+    {
+      "at": "08BF1C",
+      "use": "08BF1B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Test the new position."
+    },
+    {
+      "at": "08BF29",
+      "use": "08BF28",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "meaning": "The weapon scan is still called after a returning action requests removal. Its own gates include HP, +$30 and +$0E."
+    },
+    {
+      "at": "08BF2D",
+      "use": "08BF2C",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "meaning": "The common animation advance also runs before returning."
+    },
+    {
+      "at": "08BF41",
+      "use": "08BF40",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "meaning": "Test the player after the just-completed slow movement."
+    },
+    {
+      "at": "08BF4B",
+      "use": "08BF4A",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "meaning": "Select the second pose sequence."
+    },
+    {
+      "at": "08BF68",
+      "use": "08BF67",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "meaning": "Use the taller player-contact record."
+    },
+    {
+      "at": "08BF6C",
+      "use": "08BF6B",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "meaning": "Resolve terrain on both axes."
+    },
+    {
+      "at": "08BF77",
+      "use": "08BF76",
+      "width": 2,
+      "bank": "08",
+      "target": "08C026",
+      "meaning": "Request the attached impact effect."
+    },
+    {
+      "at": "08BF97",
+      "use": "08BF96",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "meaning": "Check the player before decrementing."
+    },
+    {
+      "at": "08BFAC",
+      "use": "08BFAB",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "meaning": "Invoke the command service."
+    },
+    {
+      "at": "08BFB6",
+      "use": "08BFB5",
+      "width": 2,
+      "bank": "08",
+      "target": "08BFDF",
+      "meaning": "Request a chip at 40, 32, 24, 16 and 8."
+    },
+    {
+      "at": "08BFBC",
+      "use": "08BFBB",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "meaning": "Correct on both axes first."
+    },
+    {
+      "at": "08BFC6",
+      "use": "08BFC5",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "meaning": "Otherwise invoke the player check."
+    },
+    {
+      "at": "08BFD7",
+      "use": "08BFD6",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "meaning": "Request a common destruction effect for a lob impact."
+    },
+    {
+      "at": "08BFDB",
+      "use": "08BFDA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "meaning": "Release the record via $02:D933, which preserves coordinate fractions."
+    },
+    {
+      "at": "08C029",
+      "use": "08C028",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "meaning": "Search the same small pool as the lob effect."
+    },
+    {
+      "at": "02F71A",
+      "use": "02F719",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "meaning": "Submit at the fixed position."
+    },
+    {
+      "at": "02F72C",
+      "use": "02F72B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "meaning": "Clear the small record through the common release entry."
+    },
+    {
+      "at": "00FA47",
+      "use": "00DD24",
+      "width": 2,
+      "bank": "00",
+      "target": "00FB43",
+      "meaning": "Body ID $0C."
+    },
+    {
+      "at": "00F8E6",
+      "use": "00DCBD",
+      "width": 2,
+      "bank": "00",
+      "target": "00F95C",
+      "meaning": "Projectile ID $07."
+    },
+    {
+      "at": "00F547",
+      "use": "00DB1B",
+      "width": 2,
+      "bank": "00",
+      "target": "00F5FF",
+      "meaning": "Small effect ID $10."
+    },
+    {
+      "at": "02F2AC",
+      "use": "02F2A9",
+      "width": 2,
+      "bank": "02",
+      "target": "02F2CE",
+      "meaning": "Effect $10 state zero."
+    },
+    {
+      "at": "07A5BB",
+      "use": "07A5B7",
+      "width": 2,
+      "bank": "07",
+      "target": "07A5C7",
+      "meaning": "Body phase $00, Initialize the patrol and choose a signed horizontal velocity."
+    },
+    {
+      "at": "07A5BD",
+      "use": "07A5B7",
+      "width": 2,
+      "bank": "07",
+      "target": "07A61A",
+      "meaning": "Body phase $02, Check the draw window before the active action. Evaluate weapons after that action."
+    },
+    {
+      "at": "07A5BF",
+      "use": "07A5B7",
+      "width": 2,
+      "bank": "07",
+      "target": "07A736",
+      "meaning": "Body phase $04, Destruction requests two drills before fragments, the common destruction call and the eventual drop."
+    },
+    {
+      "at": "07A5C1",
+      "use": "07A5B7",
+      "width": 2,
+      "bank": "07",
+      "target": "07A609",
+      "meaning": "Body phase $06, Resume from phase six."
+    },
+    {
+      "at": "07A5C3",
+      "use": "07A5B7",
+      "width": 2,
+      "bank": "07",
+      "target": "07A60F",
+      "meaning": "Body phase $08, Resume from phase eight."
+    },
+    {
+      "at": "07A5C5",
+      "use": "07A5B7",
+      "width": 2,
+      "bank": "07",
+      "target": "07A615",
+      "meaning": "Body phase $0A, Phase ten delegates to the shared actor service."
+    },
+    {
+      "at": "07A64E",
+      "use": "07A628",
+      "width": 2,
+      "bank": "07",
+      "target": "07A654",
+      "meaning": "Body action $00, Patrol only while the attack check fails and the two forward samples permit movement."
+    },
+    {
+      "at": "07A650",
+      "use": "07A628",
+      "width": 2,
+      "bank": "07",
+      "target": "07A691",
+      "meaning": "Body action $02, Lob stage zero requests two records in separate pools."
+    },
+    {
+      "at": "07A652",
+      "use": "07A628",
+      "width": 2,
+      "bank": "07",
+      "target": "07A6C3",
+      "meaning": "Body action $04, Dispatch paired-drill stages only at a terminal pose."
+    },
+    {
+      "at": "08BE7B",
+      "use": "08BE77",
+      "width": 2,
+      "bank": "08",
+      "target": "08BE87",
+      "meaning": "Shot phase $00, Initialize a projectile on a separate pass from motion."
+    },
+    {
+      "at": "08BE7D",
+      "use": "08BE77",
+      "width": 2,
+      "bank": "08",
+      "target": "08BF17",
+      "meaning": "Shot phase $02, Active projectile pass applies movement, checks bounds, then dispatches a subtype-specific action."
+    },
+    {
+      "at": "08BE7F",
+      "use": "08BE77",
+      "width": 2,
+      "bank": "08",
+      "target": "08BFD2",
+      "meaning": "Shot phase $04, Final projectile dispatch."
+    },
+    {
+      "at": "08BE81",
+      "use": "08BE77",
+      "width": 2,
+      "bank": "08",
+      "target": "08BF04",
+      "meaning": "Shot phase $06, Resume mode six."
+    },
+    {
+      "at": "08BE83",
+      "use": "08BE77",
+      "width": 2,
+      "bank": "08",
+      "target": "08BF0A",
+      "meaning": "Shot phase $08, Resume mode eight."
+    },
+    {
+      "at": "08BE85",
+      "use": "08BE77",
+      "width": 2,
+      "bank": "08",
+      "target": "08BF10",
+      "meaning": "Shot phase $0A, Resume mode ten."
+    },
+    {
+      "at": "08BE97",
+      "use": "08BE93",
+      "width": 2,
+      "bank": "08",
+      "target": "08BE9B",
+      "meaning": "Shot subtype $00, Initialize the drill receiver and select launch speed."
+    },
+    {
+      "at": "08BE99",
+      "use": "08BE93",
+      "width": 2,
+      "bank": "08",
+      "target": "08BED3",
+      "meaning": "Shot subtype $02, Initialize the lob while preserving its computed horizontal launch speed."
+    },
+    {
+      "at": "08BF38",
+      "use": "08BF25",
+      "width": 2,
+      "bank": "08",
+      "target": "08BF40",
+      "meaning": "Active shot action $00, Perform the drill's first 16 movements without a terrain test."
+    },
+    {
+      "at": "08BF3A",
+      "use": "08BF25",
+      "width": 2,
+      "bank": "08",
+      "target": "08BF67",
+      "meaning": "Active shot action $02, Fast flight checks the player before correcting terrain."
+    },
+    {
+      "at": "08BF3C",
+      "use": "08BF25",
+      "width": 2,
+      "bank": "08",
+      "target": "08BF96",
+      "meaning": "Active shot action $04, On the last drilling update, signal the impact and return to the outer weapon scan."
+    },
+    {
+      "at": "08BF3E",
+      "use": "08BF25",
+      "width": 2,
+      "bank": "08",
+      "target": "08BFBB",
+      "meaning": "Active shot action $06, A lob prioritizes any terrain side over player contact."
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset. Two is active, four retires on the next pass.",
+      "refs": [
+        "07A5B5",
+        "07A5DF",
+        "07A642",
+        "07A649"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Patrol zero, lob two or drills four. Reused on retirement to distinguish death from culling.",
+      "refs": [
+        "07A626",
+        "07A644",
+        "07A64B",
+        "07A738",
+        "07A7A1",
+        "07A7A7"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Cached flags and live flags, one byte apiece. Bit 6 of the second byte selects facing and muzzle bank within each offset array.",
+      "refs": [
+        "07A5EF",
+        "07A685",
+        "07A687",
+        "07A7B9",
+        "07A806",
+        "07A812"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 patrol velocity. Both obstruction and a facing change negate it.",
+      "refs": [
+        "07A5FF",
+        "07A67D",
+        "07A7CB"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed X and Y material offsets in whole pixels.",
+      "refs": [
+        "07A7D7",
+        "07A7DB",
+        "07A7E5"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Byte patrol remainder. Reflection subtracts it from 40 modulo 256.",
+      "refs": [
+        "07A5D3",
+        "07A671",
+        "07A68E",
+        "07A7D4"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Marker-dependent reload countdown. Initial value one, subsequent values 48 or 32.",
+      "refs": [
+        "07A7AB",
+        "07A69B",
+        "07A6AB",
+        "07A6F2",
+        "07A712"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Attack stage. Drill muzzle selection doubles stage zero or two to obtain offset zero or four.",
+      "refs": [
+        "07A6C7",
+        "07A733",
+        "07A748",
+        "07A74F",
+        "07A80E"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 admits a timer or stage action.",
+      "refs": [
+        "07A691",
+        "07A6C3"
+      ]
+    },
+    {
+      "base": "Small effect",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "The pre-lob effect starts at one to bypass standard descriptor setup.",
+      "refs": [
+        "07A8C1",
+        "02F263"
+      ]
+    },
+    {
+      "base": "Small effect",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "For effect $10 the body explicitly sets state zero to select marker-based retirement.",
+      "refs": [
+        "07A8C4",
+        "02F2A7"
+      ]
+    },
+    {
+      "base": "Small effect",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type $10 for the lob's separate effect or $16 for the wall impact.",
+      "refs": [
+        "07A8BC",
+        "08C033",
+        "00DB17"
+      ]
+    },
+    {
+      "base": "Small effect",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "For $16 only, low WRAM pointer to its parent drill. The $10 path does not need a projectile link.",
+      "refs": [
+        "08C068",
+        "02F71F"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode zero initializes, two updates, four retires.",
+      "refs": [
+        "08BE75",
+        "08BE8D",
+        "08BFA0",
+        "08BFCD"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active action zero, two or four for slow, fast and drilling. Six for a lob. At cleanup only zero requests an explosion.",
+      "refs": [
+        "08BF23",
+        "08BEE3",
+        "08BF50",
+        "08BF93",
+        "08BFD2"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Byte offset into the initialization table, zero for drill and two for lob.",
+      "refs": [
+        "07A80B",
+        "07A861",
+        "08BE91"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed. The body computes the lob's whole word before its first update.",
+      "refs": [
+        "07A899",
+        "08BEB9",
+        "08BF62",
+        "08BF8D"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward 8.8 speed. The lob starts at +1280 subpixels.",
+      "refs": [
+        "08BEBB",
+        "08BEEA"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical then horizontal acceleration bytes. The lob clears horizontal acceleration explicitly.",
+      "refs": [
+        "08BEC4",
+        "08BEF5",
+        "08BEF7"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Incoming weapon gate. Clear for a drill and nonzero for a lob.",
+      "refs": [
+        "08BEA3",
+        "08BEDB",
+        "08BF28"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Counts 16 slow movements, then 48 boring passes after a wall hit.",
+      "refs": [
+        "08BEC8",
+        "08BF44",
+        "08BF7B",
+        "08BF9A"
+      ]
+    },
+    {
+      "base": "Projectile",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Cleared at projectile initialization. Set to two on the terminal drilling pass, releasing the wall impact.",
+      "refs": [
+        "08BE8F",
+        "08BFA6",
+        "02F721"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$BD2F",
+      "size": 16,
+      "meaning": "Four signed X,Y word pairs in order left upper, left lower, right upper and right lower.",
+      "refs": [
+        "07A826",
+        "07A82F"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$BD3F",
+      "size": 8,
+      "meaning": "Two signed X,Y word pairs used by the lob and its prelaunch effect.",
+      "refs": [
+        "07A875",
+        "07A89F",
+        "07A8ED",
+        "07A8F6"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "at": "00DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select a body routine from the occupied enemy slot, with byte registers before the table jump.",
+      "notes": {
+        "00DD20": "Read ID $0C.",
+        "00DD24": "Index $00:FA2F by twice the ID."
+      }
+    },
+    {
+      "at": "00FB43",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Forward the body update.",
+      "notes": {
+        "00FB43": "Preserve D across the direct long call."
+      }
+    },
+    {
+      "at": "00DCB9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select a projectile routine from the projectile slot.",
+      "notes": {
+        "00DCB9": "Read projectile ID $07.",
+        "00DCBD": "The doubled ID indexes words in $00:F8D8."
+      }
+    },
+    {
+      "at": "00F95C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the independent projectile controller.",
+      "notes": {
+        "00F95C": "Use the shot slot as D."
+      }
+    },
+    {
+      "at": "00DB17",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch an occupied small effect after clearing its submission flag.",
+      "notes": {
+        "00DB17": "Read the effect ID.",
+        "00DB1B": "The doubled byte indexes $00:F527."
+      }
+    },
+    {
+      "at": "00F5FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect $10 wrapper.",
+      "notes": {
+        "00F5FF": "Enter the shared phase dispatcher."
+      }
+    },
+    {
+      "at": "07A5B3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Body root. Both registers are byte-sized after SEP.",
+      "notes": {
+        "07A5B5": "Phase is already a byte offset.",
+        "07A5B7": "Six words start at $07:A5BB."
+      }
+    },
+    {
+      "at": "07A5C7",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the patrol and choose a signed horizontal velocity.",
+      "notes": {
+        "07A5C9": "$02:E15C uses five bytes per ID starting at $06:E28E + 5*(ID-1). ID $0C has contact 4, HP 18 and receiver 2.",
+        "07A5CF": "Store local class 6.",
+        "07A5D3": "Seed 40 remaining steps.",
+        "07A5D5": "Clear attack stage.",
+        "07A5D7": "Clear +$2F and vertical acceleration.",
+        "07A5DF": "Enter active phase two.",
+        "07A5E1": "Set patrol action zero.",
+        "07A5E5": "Initialize selector zero.",
+        "07A5E9": "Face the player, setting bit 6 on equal integer X.",
+        "07A5EF": "Cache flags.",
+        "07A5F5": "Branch using the byte BIT result before widening A.",
+        "07A5FA": "Keep -288 subpixels for left."
+      }
+    },
+    {
+      "at": "07A5FC",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Store the initial motion and collision descriptor.",
+      "notes": {
+        "07A5FC": "Right-facing speed is +288 subpixels per update.",
+        "07A5FF": "Store signed 8.8 velocity.",
+        "07A604": "The body record at $06:BD25 is centered with 16-pixel half extents."
+      }
+    },
+    {
+      "at": "07A609",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume from phase six.",
+      "notes": {
+        "07A60B": "Restore phase two and run it immediately."
+      }
+    },
+    {
+      "at": "07A60F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume from phase eight.",
+      "notes": {
+        "07A611": "Restore phase two and run it immediately."
+      }
+    },
+    {
+      "at": "07A615",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Phase ten delegates to the shared actor service.",
+      "notes": {
+        "07A615": "The state source is outside this review."
+      }
+    },
+    {
+      "at": "07A61A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Check the draw window before the active action. Evaluate weapons after that action.",
+      "notes": {
+        "07A61C": "Restore cached flag bits.",
+        "07A61E": "Submit or reject the current position.",
+        "07A624": "Invisible actors take the silent exit before moving.",
+        "07A628": "Dispatch the current action via $07:A64E.",
+        "07A62B": "Scan incoming weapons.",
+        "07A62F": "No reported hit continues to player contact.",
+        "07A631": "A negative result selects destruction and skips player contact.",
+        "07A635": "Clear the selected low flag bits after a surviving hit.",
+        "07A637": "Check the player.",
+        "07A63B": "Advance the selected animation on this pass."
+      }
+    },
+    {
+      "at": "07A640",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule destruction.",
+      "notes": {
+        "07A642": "Enter phase four.",
+        "07A644": "Zero selects the launch and drop path."
+      }
+    },
+    {
+      "at": "07A647",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule silent removal.",
+      "notes": {
+        "07A649": "Enter the same phase four.",
+        "07A64B": "Nonzero action skips the destruction sequence."
+      }
+    },
+    {
+      "at": "07A654",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Patrol only while the attack check fails and the two forward samples permit movement.",
+      "notes": {
+        "07A654": "Test height and select an attack if aligned.",
+        "07A659": "A newly chosen attack consumes the action pass without movement.",
+        "07A65D": "Sample four pixels below the origin.",
+        "07A662": "Reverse on either low material bit.",
+        "07A666": "Probe support at Y+18.",
+        "07A66B": "Missing support also reverses.",
+        "07A66D": "Integrate horizontal position once.",
+        "07A671": "Count only completed moves.",
+        "07A673": "A nonzero remainder continues patrol.",
+        "07A67D": "Negate the signed word.",
+        "07A685": "Flip facing and synchronize the cache at +$10.",
+        "07A68E": "Store (40 - previous remainder) modulo 256. An immediate obstruction at 40 yields zero."
+      }
+    },
+    {
+      "at": "07A691",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Lob stage zero requests two records in separate pools.",
+      "notes": {
+        "07A693": "Wait for bit 7 of the pose flags.",
+        "07A697": "Reset selector $0C before decrementing the timer.",
+        "07A69D": "Continue waiting unless the byte reaches zero.",
+        "07A6A1": "A later stage returns to patrol.",
+        "07A6A3": "Attempt effect $10 first. This call restores the original status even on failure.",
+        "07A6A6": "Always attempt projectile $07 subtype two. The first allocation does not gate this call.",
+        "07A6AB": "Set the 48-count reload even if neither slot was obtained.",
+        "07A6AF": "Install selector $0B.",
+        "07A6B5": "Mark the launch stage consumed."
+      }
+    },
+    {
+      "at": "07A6B8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Finish a lob or return from a deferred countdown.",
+      "notes": {
+        "07A6B8": "Restore patrol.",
+        "07A6BC": "Select its initial pose.",
+        "07A6C0": "Clear the stage."
+      }
+    },
+    {
+      "at": "07A6C3",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch paired-drill stages only at a terminal pose.",
+      "notes": {
+        "07A6C5": "Skip the entire stage machine while bit 7 is clear.",
+        "07A6C9": "Stage zero launches the upper drill without decrementing +$36.",
+        "07A6CD": "Stage one waits on its timer.",
+        "07A6D1": "Stage two counts down to the lower drill.",
+        "07A6D5": "Stage three prepares the final reload.",
+        "07A6D9": "Later stages select $0C before decrementing.",
+        "07A6DF": "Keep waiting until expiration.",
+        "07A6E1": "Return to patrol and clear the stage.",
+        "07A6E7": "Restart the patrol selector."
+      }
+    },
+    {
+      "at": "07A6ED",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Upper launch.",
+      "notes": {
+        "07A6ED": "Request the first drill.",
+        "07A6F2": "Load 32 regardless of allocation.",
+        "07A6F6": "Select $0D then advance the stage."
+      }
+    },
+    {
+      "at": "07A6FC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First reload.",
+      "notes": {
+        "07A6FE": "Retain the stage until the timer expires.",
+        "07A702": "Restore 32.",
+        "07A706": "Select $09."
+      }
+    },
+    {
+      "at": "07A70C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Lower launch.",
+      "notes": {
+        "07A70E": "Select $0C before counting down.",
+        "07A714": "Wait for expiration.",
+        "07A716": "A fresh allocation is attempted even if the first failed.",
+        "07A71B": "Reset the timer to 32.",
+        "07A71F": "Select $0E."
+      }
+    },
+    {
+      "at": "07A725",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Final reload and shared stage increment.",
+      "notes": {
+        "07A727": "Keep the stage while time remains.",
+        "07A72B": "Reset 32.",
+        "07A72F": "Install $0A.",
+        "07A733": "All four successful stage transitions increment the stage byte."
+      }
+    },
+    {
+      "at": "07A736",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Destruction requests two drills before fragments, the common destruction call and the eventual drop.",
+      "notes": {
+        "07A738": "A nonzero action skips directly to release.",
+        "07A73C": "Restore cached flags.",
+        "07A740": "Set scratch bytes $00 and $01 before the requests.",
+        "07A748": "Use the upper muzzle.",
+        "07A74A": "First independent allocation.",
+        "07A74F": "Switch the stage to two.",
+        "07A751": "Attempt the lower muzzle regardless of the previous result.",
+        "07A756": "Request fragment index zero.",
+        "07A75C": "Request index one.",
+        "07A762": "Request index two.",
+        "07A768": "Request index three.",
+        "07A76C": "Invoke the common destruction service.",
+        "07A770": "Read the current global weapon ID at drop time.",
+        "07A773": "Use its byte at $06:BC26 + X.",
+        "07A776": "Zero selects default row four.",
+        "07A779": "One selects row seven.",
+        "07A77B": "Other nonzero entries choose row eight."
+      }
+    },
+    {
+      "at": "07A77F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "First drop override.",
+      "notes": {
+        "07A77F": "Select row seven."
+      }
+    },
+    {
+      "at": "07A783",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Roll the chosen drop and release the body. Silent retirement enters at $A789.",
+      "notes": {
+        "07A783": "Default to row four.",
+        "07A785": "Resolve the drop.",
+        "07A789": "$02:D917 rearms the optional placement and clears the slot header, leaving wide indexes."
+      }
+    },
+    {
+      "at": "07A78D",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after body cleanup.",
+      "notes": {
+        "07A78D": "RTS is independent of register width."
+      }
+    },
+    {
+      "at": "07A78E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Admit attacks by integer height.",
+      "notes": {
+        "07A790": "The unsigned 16-bit test is (player Y - actor Y + 16) below 32.",
+        "07A794": "Carry clear admits -16 through +15. Otherwise return before drawing a random value."
+      }
+    },
+    {
+      "at": "07A797",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Select attack by one random bit.",
+      "notes": {
+        "07A797": "Request one value.",
+        "07A79D": "Even selects paired drills.",
+        "07A7A1": "Odd selects action two, the lob."
+      }
+    },
+    {
+      "at": "07A7A5",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the attack and reorient patrol velocity only if facing changed.",
+      "notes": {
+        "07A7A7": "Set action four for the paired drills.",
+        "07A7AB": "Seed timer one.",
+        "07A7AF": "Select $0C.",
+        "07A7B3": "Face the current player.",
+        "07A7BD": "Unchanged bit 6 leaves velocity and remainder intact.",
+        "07A7C1": "Cache the new flags.",
+        "07A7CB": "Store negated horizontal speed.",
+        "07A7D4": "Reflect the byte remainder around 40."
+      }
+    },
+    {
+      "at": "07A7D7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Construct signed leading-edge offsets.",
+      "notes": {
+        "07A7D7": "Store caller-supplied Y displacement.",
+        "07A7DB": "Default to -24 pixels horizontally.",
+        "07A7E1": "Keep it for left-facing patrol.",
+        "07A7E5": "Otherwise use +24.",
+        "07A7E7": "Return the material byte through the map sampler."
+      }
+    },
+    {
+      "at": "07A7EC",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a 64-byte drill record and place it using stage and facing.",
+      "notes": {
+        "07A7EE": "Search the eight projectile slots $1318 through $14D8 at stride $40.",
+        "07A7F2": "Failure skips all writes and the success notification.",
+        "07A7F4": "Claim the returned record.",
+        "07A7F9": "Use projectile ID seven.",
+        "07A7FE": "Copy parent +$18.",
+        "07A803": "Copy +$16.",
+        "07A808": "Copy cached flags to projectile +$11.",
+        "07A80B": "Subtype zero denotes a drill.",
+        "07A810": "Double stage zero or two to select byte offset zero or four.",
+        "07A811": "Y is wide. The successful allocator loaded a zero header word before replacing only A's low byte, leaving the hidden accumulator byte zero.",
+        "07A818": "Left uses the first two signed pairs.",
+        "07A81C": "Right adds eight bytes to the muzzle index.",
+        "07A826": "Add signed X from $06:BD2F + Y, giving -11, -13, +11 or +13.",
+        "07A829": "Store only integer X.",
+        "07A82F": "Add Y offset -11 for upper or -2 for lower.",
+        "07A832": "Retain the record's Y fraction as well.",
+        "07A839": "Call the shared command service only on success.",
+        "07A83D": "Both allocation routines converge here on failure and restore byte indexes."
+      }
+    },
+    {
+      "at": "07A83F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the shared return.",
+      "notes": {
+        "07A83F": "Both failure paths leave the stage progression to the caller."
+      }
+    },
+    {
+      "at": "07A840",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the lob independently from the prior small effect.",
+      "notes": {
+        "07A842": "Search the projectile pool again.",
+        "07A846": "Failure leaves any previously allocated effect intact.",
+        "07A848": "Claim a fresh slot.",
+        "07A84D": "ID seven shares the drill dispatcher.",
+        "07A852": "Copy parent +$18.",
+        "07A857": "Copy parent +$16.",
+        "07A85C": "Transfer the cached flags.",
+        "07A861": "Set subtype two.",
+        "07A864": "Use the first four-byte displacement pair by default.",
+        "07A86D": "The bit test precedes REP. Left keeps index zero.",
+        "07A86F": "Right uses byte index four.",
+        "07A875": "Signed X at $06:BD3F is +6 for left or -6 for right.",
+        "07A878": "Keep the original fractional byte.",
+        "07A87C": "Subtract player X from muzzle X.",
+        "07A87F": "Negative differences use the lower bound.",
+        "07A884": "Keep differences below +64.",
+        "07A886": "Otherwise clamp to +64."
+      }
+    },
+    {
+      "at": "07A88B",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "Complete the asymmetric clamp and build the signed horizontal launch speed.",
+      "notes": {
+        "07A88E": "Negative differences at least -80 remain unchanged.",
+        "07A890": "Clamp more negative values to -80.",
+        "07A893": "Complement the clamped word without adding one.",
+        "07A896": "Three shifts multiply by eight.",
+        "07A899": "The resulting 8.8 speed ranges from -520 to +632 subpixels. Delta zero gives -8.",
+        "07A89F": "Both lob pairs have Y displacement -11.",
+        "07A8A2": "Write integer Y alone.",
+        "07A8A9": "Only successful allocation reaches this notification."
+      }
+    },
+    {
+      "at": "07A8AE",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a separate ID $10 small effect before the lob. This lies just beyond the projectile-source launch span.",
+      "notes": {
+        "07A8AE": "Save the caller's status.",
+        "07A8B1": "Search 40 small slots beginning at $1818, stride $20 and exclusive bound $1D18.",
+        "07A8B5": "On exhaustion skip all effect initialization and return normally.",
+        "07A8B7": "Mark the effect occupied.",
+        "07A8BC": "Set effect ID $10.",
+        "07A8C1": "Write phase one to bypass the generic phase-zero descriptor setup.",
+        "07A8C4": "Clear the substate and adjacent byte.",
+        "07A8CA": "Clear effect +$18.",
+        "07A8CF": "Write flags $34.",
+        "07A8D4": "Set local selector family $17.",
+        "07A8D9": "Store class two.",
+        "07A8E3": "Left keeps the first source pair.",
+        "07A8E5": "Right advances four bytes.",
+        "07A8ED": "Read the same signed X displacement as the lob.",
+        "07A8F0": "Preserve this effect's independent fraction.",
+        "07A8F6": "Use the same -11 Y displacement.",
+        "07A8F9": "Store only the integer Y word.",
+        "07A8FC": "Save the actor direct page.",
+        "07A8FE": "Move the allocated effect address into D.",
+        "07A903": "Initialize selector zero on the effect record.",
+        "07A907": "Restore the body direct page."
+      }
+    },
+    {
+      "at": "07A908",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore status on either allocation outcome.",
+      "notes": {
+        "07A908": "Failure arrives with wide indexes, success with byte indexes. PLP restores the byte-mode caller in both cases."
+      }
+    },
+    {
+      "at": "07A909",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the independent projectile request.",
+      "notes": {
+        "07A909": "The caller has no success test between these two calls."
+      }
+    },
+    {
+      "at": "02F263",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared effect root reached through $00:F5FF.",
+      "notes": {
+        "02F265": "The lob effect arrives with +$01 equal to one, bypassing the generic descriptor path."
+      }
+    },
+    {
+      "at": "02F2A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the already initialized effect.",
+      "notes": {
+        "02F2A7": "Its +$02 byte is zero.",
+        "02F2A9": "Offset zero selects the first word at $02:F2AC."
+      }
+    },
+    {
+      "at": "02F2CE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retire this effect on its own terminal marker.",
+      "notes": {
+        "02F2D0": "With bit 7 clear continue to the update.",
+        "02F2D2": "Jump to $02:D928 to clear local words +$00, +$02 and +$0E. There is no projectile validity test here."
+      }
+    },
+    {
+      "at": "02F2D6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue a live effect.",
+      "notes": {
+        "02F2D6": "Advance its animation state.",
+        "02F2DA": "Submit through the bounds helper and return directly to the wrapper."
+      }
+    },
+    {
+      "at": "08BE75",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile ID seven, dispatched through the direct-page mode.",
+      "notes": {
+        "08BE77": "Six words include initialization, motion, cleanup and three return-to-motion paths."
+      }
+    },
+    {
+      "at": "08BE87",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a projectile on a separate pass from motion.",
+      "notes": {
+        "08BE89": "Set local class six.",
+        "08BE8D": "Select active mode two.",
+        "08BE8F": "Clear the drill completion marker.",
+        "08BE91": "Read subtype as an unscaled byte offset.",
+        "08BE93": "Zero selects the drill. Two selects the lob."
+      }
+    },
+    {
+      "at": "08BE9B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the drill receiver and select launch speed.",
+      "notes": {
+        "08BE9D": "Contact damage two.",
+        "08BEA1": "Health eight.",
+        "08BEA3": "Enable incoming weapon checks.",
+        "08BEA7": "Receiver row $0D.",
+        "08BEAF": "Test facing from the preceding byte BIT.",
+        "08BEB1": "Left uses -80 subpixels."
+      }
+    },
+    {
+      "at": "08BEB6",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Finish drill initialization.",
+      "notes": {
+        "08BEB6": "Right uses +80 subpixels.",
+        "08BEB9": "Store launch speed.",
+        "08BEBB": "Clear vertical velocity.",
+        "08BEC0": "Select the paired records at $06:D1CB, half sizes 9 by 7 and 9 by 2.",
+        "08BEC4": "Clear vertical acceleration.",
+        "08BEC8": "Count 16 slow movements.",
+        "08BECA": "Clear +$2F.",
+        "08BECE": "Initialize selector one."
+      }
+    },
+    {
+      "at": "08BED3",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the lob while preserving its computed horizontal launch speed.",
+      "notes": {
+        "08BED5": "Contact damage and HP are both one.",
+        "08BEDB": "Inhibit incoming weapons via +$30.",
+        "08BEDF": "Store receiver $0D anyway.",
+        "08BEE3": "Select active substate six.",
+        "08BEEA": "Start with +1280 subpixels upward.",
+        "08BEEF": "Use the two 4 by 4 half-extent records at $06:D1D5.",
+        "08BEF5": "Set downward acceleration magnitude 64.",
+        "08BEF7": "Clear horizontal acceleration.",
+        "08BEFB": "Set +$2F to one.",
+        "08BEFF": "Initialize selector three."
+      }
+    },
+    {
+      "at": "08BF04",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume mode six.",
+      "notes": {
+        "08BF06": "Return to mode two and process movement."
+      }
+    },
+    {
+      "at": "08BF0A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume mode eight.",
+      "notes": {
+        "08BF0C": "Return to mode two and process movement."
+      }
+    },
+    {
+      "at": "08BF10",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume mode ten.",
+      "notes": {
+        "08BF12": "Return to mode two and process movement."
+      }
+    },
+    {
+      "at": "08BF17",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Active projectile pass applies movement, checks bounds, then dispatches a subtype-specific action.",
+      "notes": {
+        "08BF17": "Apply acceleration before position updates.",
+        "08BF1B": "Test the new position.",
+        "08BF21": "Outside the window skips the action and both post-action calls.",
+        "08BF25": "Use +$02 as a byte offset into four words.",
+        "08BF28": "The weapon scan is still called after a returning action requests removal. Its own gates include HP, +$30 and +$0E.",
+        "08BF2C": "The common animation advance also runs before returning."
+      }
+    },
+    {
+      "at": "08BF31",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule silent offscreen removal.",
+      "notes": {
+        "08BF33": "Set mode four.",
+        "08BF35": "Nonzero action suppresses the cleanup explosion."
+      }
+    },
+    {
+      "at": "08BF40",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Perform the drill's first 16 movements without a terrain test.",
+      "notes": {
+        "08BF40": "Test the player after the just-completed slow movement.",
+        "08BF46": "Stay slow until the timer reaches zero.",
+        "08BF4A": "Select the second pose sequence.",
+        "08BF50": "Enter accelerated flight for the next action.",
+        "08BF58": "Right selects positive speed.",
+        "08BF5A": "Left sets -512 subpixels."
+      }
+    },
+    {
+      "at": "08BF5F",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Complete the speed switch.",
+      "notes": {
+        "08BF5F": "Right sets +512 subpixels.",
+        "08BF62": "Replace stored speed only after the sixteenth move."
+      }
+    },
+    {
+      "at": "08BF67",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Fast flight checks the player before correcting terrain.",
+      "notes": {
+        "08BF67": "Use the taller player-contact record.",
+        "08BF6B": "Resolve terrain on both axes.",
+        "08BF73": "Only low bits 0 and 1 begin drilling."
+      }
+    },
+    {
+      "at": "08BF76",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Begin drilling after correction.",
+      "notes": {
+        "08BF76": "Request the attached impact effect.",
+        "08BF7B": "Initialize 48 drilling updates.",
+        "08BF83": "Choose the facing-specific slow speed.",
+        "08BF85": "Use -80 for left."
+      }
+    },
+    {
+      "at": "08BF8A",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Commit the drilling phase.",
+      "notes": {
+        "08BF8A": "Use +80 for right.",
+        "08BF8D": "Restore slow movement.",
+        "08BF93": "Change the action to four."
+      }
+    },
+    {
+      "at": "08BF96",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "On the last drilling update, signal the impact and return to the outer weapon scan.",
+      "notes": {
+        "08BF96": "Check the player before decrementing.",
+        "08BF9C": "A surviving count continues the periodic requests.",
+        "08BFA0": "Set mode four for the next dispatch.",
+        "08BFA2": "Also set +$02 to four to suppress explosion.",
+        "08BFA6": "Signal completion to effect $16 through +$3B.",
+        "08BFA8": "RTS returns to $08:BF28 even on expiration."
+      }
+    },
+    {
+      "at": "08BFA9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Nonterminal drilling updates.",
+      "notes": {
+        "08BFAB": "Invoke the command service.",
+        "08BFB3": "Skip the chip request unless the remaining count is divisible by eight.",
+        "08BFB5": "Request a chip at 40, 32, 24, 16 and 8.",
+        "08BFB8": "Rejoin the common return."
+      }
+    },
+    {
+      "at": "08BFBA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after drilling.",
+      "notes": {
+        "08BFBA": "The outer update resumes at $08:BF28."
+      }
+    },
+    {
+      "at": "08BFBB",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "A lob prioritizes any terrain side over player contact.",
+      "notes": {
+        "08BFBB": "Correct on both axes first.",
+        "08BFC3": "Any low-nibble flag skips player contact.",
+        "08BFC5": "Otherwise invoke the player check.",
+        "08BFC9": "A zero result keeps the lob alive.",
+        "08BFCD": "Request removal.",
+        "08BFCF": "Zero action selects the explosion path."
+      }
+    },
+    {
+      "at": "08BFD2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Final projectile dispatch.",
+      "notes": {
+        "08BFD4": "A nonzero action bypasses the explosion.",
+        "08BFD6": "Request a common destruction effect for a lob impact.",
+        "08BFDA": "Release the record via $02:D933, which preserves coordinate fractions."
+      }
+    },
+    {
+      "at": "08C026",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Link the wall impact to the drilling projectile by its direct-page address.",
+      "notes": {
+        "08C028": "Search the same small pool as the lob effect.",
+        "08C02C": "Failure leaves the drilling countdown independent of the effect.",
+        "08C02E": "Mark the allocated effect active.",
+        "08C033": "Select effect $16.",
+        "08C047": "Write subtype $0F.",
+        "08C04A": "The default X adjustment is +22 pixels.",
+        "08C056": "Keep the positive offset for right.",
+        "08C058": "Use -22 for left.",
+        "08C05F": "Store adjusted integer X.",
+        "08C064": "Copy integer Y.",
+        "08C067": "Get the owner's D while A is wide.",
+        "08C068": "Save the owner's address in effect +$1E.",
+        "08C06D": "Restore byte indexes even if allocation failed."
+      }
+    },
+    {
+      "at": "02F717",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The impact update reads the drill marker after the bounds call.",
+      "notes": {
+        "02F719": "Submit at the fixed position.",
+        "02F71F": "Use the stored owner address as a 16-bit index.",
+        "02F721": "Read owner +$3B without separately checking whether that slot is occupied.",
+        "02F728": "Release only on equality with two."
+      }
+    },
+    {
+      "at": "02F72B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Finish a signaled impact.",
+      "notes": {
+        "02F72B": "Clear the small record through the common release entry."
+      }
+    }
+  ]
+}

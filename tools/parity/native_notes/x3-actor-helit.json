@@ -1,0 +1,2231 @@
+{
+  "id": "x3-actor-helit",
+  "game": "X3",
+  "title": "Helit flight, child dispatch and missile impact ordering",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. All 50 direct type 3 ID $0D records in the 15 bank $3C event streams match the package rows and have subtype zero. Stream numbers in decimal and counts are 1 (6), 2 (12), 6 (17), 11 (9) and 14 (6). Stream 14 is the alternate route packaged inside stage 11. Direct placements select vertical flight and missiles that skip descent. The terrain and turn discrepancy is conditional on bit 7 being set by another source. No such original-game source was established. With bit 7 set, terrain can write $04/$00 and a successful turn on that update can then overwrite the action with $02. Unless contact changes it again, $04/$02 releases the missile without a blast. The slotted C# implementation retains a pending explosion for that combination.",
+  "sources": [
+    "docs/enemies/native/review/X3-Helit.md",
+    "docs/enemies/native/projectile-source.json",
+    "docs/enemies/native/x3-weapon-scan.md",
+    "XSharp.Enemies.X3/Enemies/Functional/Helit.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HelitRotor.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3ProjectileSlots.cs",
+    "XSharp.Tests/X3HelitReviewTests.cs",
+    "tests/XSharp.LevelSmoke/LevelAnimationSmoke.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "tools/parity/test_native_event_handlers.py",
+    "docs/levels/native-stage-variants.md",
+    "docs/enemies/native/review/X3-WildTank.md",
+    "docs/bosses/review/X3-VoltCatfish.md",
+    "docs/parity/native-code/x3/x3-event-0c.md",
+    "docs/parity/native-code/x3/x3-event-20.md",
+    "XSharp.LevelSandbox/Assets/Levels/X3/01.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/02.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/06.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/11.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "00DF1E",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve a camera marker to its bank $3C event record.",
+      "notes": {
+        "00DF23": "Skip an occupied marker. This portion is entered with Y=1 and DBR $7E.",
+        "00DF27": "Read the event address word at marker +3.",
+        "00DF29": "Save the record address in direct-page scratch.",
+        "00DF31": "Set DBR to $3C for the ROM record.",
+        "00DF36": "Use the low nibble. Every direct Helit row has raw byte $03.",
+        "00DF39": "Double type three to obtain allocator offset six.",
+        "00DF3B": "Dispatch allocation. The type-three return has byte A and word indexes."
+      }
+    },
+    {
+      "at": "00DF3F",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Copy subtype unchanged into the allocated body.",
+      "notes": {
+        "00DF3F": "On failure bypass the marker and all slot writes.",
+        "00DF47": "Temporarily use bank $7E for the occupied flag.",
+        "00DF4A": "Mark this placement active.",
+        "00DF4C": "Return to bank $3C.",
+        "00DF4D": "Start at record offset one.",
+        "00DF53": "Transfer low integer Y.",
+        "00DF59": "Transfer high integer Y.",
+        "00DF5F": "Store ID $0D from record offset three.",
+        "00DF62": "Read raw subtype at offset four.",
+        "00DF65": "Store that byte unchanged at +$0B. No high bit is synthesized.",
+        "00DF6B": "Transfer low integer X.",
+        "00DF70": "Mask the position flags only on the X high byte.",
+        "00DF75": "Activate the body.",
+        "00DF7C": "Retain the bank $7E marker offset for release."
+      }
+    },
+    {
+      "at": "00DF7F",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Advance past the five-byte marker after allocation.",
+      "notes": {
+        "00DF7F": "Normalize word A, including the byte-width failure path.",
+        "00DF81": "Restore the marker data bank.",
+        "00DF85": "Advance five bytes in WRAM, independently of the seven-byte ROM stride.",
+        "00DF8C": "Stop at the marker-list limit.",
+        "00DF98": "Stop outside the remaining admission interval.",
+        "00DF9A": "Read the next candidate with Y=1."
+      }
+    },
+    {
+      "at": "00DF9D",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the incoming bank.",
+      "notes": {
+        "00DF9D": "Balance the outer scanner bank save."
+      }
+    },
+    {
+      "at": "02D832",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Select the pool by doubled type.",
+      "notes": {
+        "02D834": "The bank-two word at $D837 + 6 selects the enemy allocator."
+      }
+    },
+    {
+      "at": "02D8A7",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Find a free body slot.",
+      "notes": {
+        "02D8A9": "Start at $0D18.",
+        "02D8AF": "A zero header word selects this slot.",
+        "02D8B3": "Advance by $40 bytes.",
+        "02D8BA": "Stop before $10D8.",
+        "02D8BE": "Failure returns byte one and Z clear."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the selected slot with Z set.",
+      "notes": {
+        "02D8C1": "Set M and Z while keeping word X for the slot stores."
+      }
+    },
+    {
+      "at": "00DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Normal enemy scan with body direct page.",
+      "notes": {
+        "00DCC2": "Begin at $0D18.",
+        "00DCC6": "Force byte A and indexes for each slot.",
+        "00DCCA": "Skip a zero active byte.",
+        "00DCCC": "Dispatch the current slot.",
+        "00DCD2": "A nonzero $1F27 switches to the alternate scan continuation.",
+        "00DCD7": "Advance by $40 bytes.",
+        "00DCDD": "The exclusive $10D8 bound gives fifteen normal slots."
+      }
+    },
+    {
+      "at": "00DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save pre-update coordinates and dispatch the enemy ID.",
+      "notes": {
+        "00DD14": "Save integer X.",
+        "00DD18": "Save integer Y.",
+        "00DD1E": "Clear only bit 7 of the previous submission byte.",
+        "00DD22": "Double the byte ID. Helit $0D gives $1A.",
+        "00DD24": "Index a bank-zero word at $FA2F+$1A."
+      }
+    },
+    {
+      "at": "00FB48",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter Helit through the event veneer.",
+      "notes": {
+        "00FB48": "Call bank $07 with D pointing at the actor.",
+        "00FB4C": "Return to the slot loop."
+      }
+    },
+    {
+      "at": "07A90A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a body mode.",
+      "notes": {
+        "07A90A": "Force byte registers at entry.",
+        "07A90E": "Use +$01 as an even byte offset into six program-bank words.",
+        "07A911": "Return through the long-call veneer. The release route may leave indexes wide, which does not affect RTL."
+      }
+    },
+    {
+      "at": "07A91E",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a descending body and attach its rotor.",
+      "notes": {
+        "07A91E": "Install the type descriptor and normal mode.",
+        "07A924": "Set submission selector six.",
+        "07A928": "Begin with 64 approach ticks.",
+        "07A92C": "Set the +$2F flag used by the weapon filter.",
+        "07A92E": "Clear the separate height choice.",
+        "07A930": "Reset the launch counter.",
+        "07A934": "Start with a clear escape direction latch.",
+        "07A936": "Clear braking.",
+        "07A938": "Clear the reload delay.",
+        "07A93A": "Face using integer player X. Equality sets bit 6.",
+        "07A940": "Cache the resulting attributes.",
+        "07A946": "Select script six.",
+        "07A94F": "Store -$0130 in upward-positive units, descending 304 subpixels per step.",
+        "07A951": "Clear both X speed bytes.",
+        "07A953": "Clear both acceleration bytes.",
+        "07A958": "Point at the ordinary contact box in bank $06.",
+        "07A95C": "Try to attach the rotor once. Failure still reaches the action setup.",
+        "07A965": "A clear placement sign bit keeps action zero.",
+        "07A969": "A set sign bit selects horizontal approach."
+      }
+    },
+    {
+      "at": "07A96C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Handle alternate mode six.",
+      "notes": {
+        "07A96E": "A negative +$33 calls the shared service immediately.",
+        "07A972": "Otherwise a nonzero decremented timer rejoins the normal action.",
+        "07A974": "Delegate the timed response."
+      }
+    },
+    {
+      "at": "07A979",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Rejoin normal operation.",
+      "notes": {
+        "07A97B": "Restore mode two.",
+        "07A97D": "Continue the active pass immediately."
+      }
+    },
+    {
+      "at": "07A97F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Handle the drill interruption.",
+      "notes": {
+        "07A97F": "Delegate this entire update without entering the normal action."
+      }
+    },
+    {
+      "at": "07A984",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Order action, animation, weapon contact, player contact and submission.",
+      "notes": {
+        "07A986": "OR the cached attributes into the live byte.",
+        "07A98A": "Set +$2F before the action. The shared field filter tests this byte.",
+        "07A98E": "Use the four-word action table.",
+        "07A991": "Advance after the action, including a selector change.",
+        "07A995": "Scan weapons before replacing the previous submission.",
+        "07A999": "Zero goes straight to player contact.",
+        "07A99B": "A negative result takes the lethal path and skips the player.",
+        "07A99F": "Clear attribute bits 1 through 3 on the remaining result.",
+        "07A9A1": "Check player contact.",
+        "07A9A5": "Submit the current position.",
+        "07A9AB": "Nonzero submission keeps the selected state.",
+        "07A9AF": "Outside the draw window, choose mode four.",
+        "07A9B1": "Action four skips debris."
+      }
+    },
+    {
+      "at": "07A9B4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select a destructive retirement.",
+      "notes": {
+        "07A9B6": "Set mode four.",
+        "07A9B8": "Action zero enables the one-time fragment sequence."
+      }
+    },
+    {
+      "at": "07A9C3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Step the vertical approach before testing the countdown.",
+      "notes": {
+        "07A9C3": "Integrate the stored speeds.",
+        "07A9C7": "Probe with the temporary terrain descriptor.",
+        "07A9CA": "Resample facing after the movement.",
+        "07A9D0": "Save the new attributes.",
+        "07A9D4": "Only a counter already zero triggers a new speed decision.",
+        "07A9D6": "The 1-to-0 update still uses the previous direction.",
+        "07A9D8": "Check firing height on every approach update."
+      }
+    },
+    {
+      "at": "07A9DA",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Retarget the vertical pass and count a fresh shot attempt.",
+      "notes": {
+        "07A9DC": "Reload 64 on entry at zero.",
+        "07A9E3": "Default to descending.",
+        "07A9EE": "Keep descending if body Y plus 12 is numerically less than player Y in unsigned words.",
+        "07A9F6": "Negate to climb at equality or above.",
+        "07A9F8": "Normalize byte A, including the earlier byte countdown branch.",
+        "07A9FA": "Check the current two-row firing band.",
+        "07AA01": "No count change means no attempt.",
+        "07AA05": "Arm the two-update delay first.",
+        "07AA07": "Request a missile.",
+        "07AA0A": "Request a separate stationary effect regardless of missile success.",
+        "07AA15": "Remember the vertical approach.",
+        "07AA19": "Switch to reload even on allocation failure."
+      }
+    },
+    {
+      "at": "07AA1C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Hold position between horizontal launches.",
+      "notes": {
+        "07AA1E": "Before the first launch, run movement.",
+        "07AA22": "Only a zero on entry permits the second attempt.",
+        "07AA24": "The preceding 32 nonzero visits hold position.",
+        "07AA26": "Skip motion and facing while waiting."
+      }
+    },
+    {
+      "at": "07AA28",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Convert descent to horizontal velocity at counter expiry.",
+      "notes": {
+        "07AA28": "Move in the current direction first.",
+        "07AA2C": "Resolve terrain before the counter check.",
+        "07AA31": "Once the counter is already zero, proceed to the distance gate.",
+        "07AA33": "Refresh facing during descent only.",
+        "07AA39": "Cache the attributes.",
+        "07AA3D": "The decrement reaching zero sets speed on this same update.",
+        "07AA44": "Start with leftward -$0160.",
+        "07AA46": "Stop vertical motion.",
+        "07AA4D": "Unsigned equality keeps leftward speed even though the facing helper sets right on a tie.",
+        "07AA55": "A strictly smaller body X selects +$0160.",
+        "07AA57": "The distance test waits for the next movement."
+      }
+    },
+    {
+      "at": "07AA59",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start the first horizontal attempt.",
+      "notes": {
+        "07AA5B": "Check integer X distance after movement with facing unchanged.",
+        "07AA60": "A zero launch count means no target yet.",
+        "07AA64": "Set the later hold to 32.",
+        "07AA66": "Skip the second-launch height increment."
+      }
+    },
+    {
+      "at": "07AA68",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Share the horizontal firing tail.",
+      "notes": {
+        "07AA68": "Only the second horizontal attempt increments the height byte.",
+        "07AA6A": "Advance the launch count to two.",
+        "07AA6E": "Arm the two-update delay.",
+        "07AA70": "Try projectile $08.",
+        "07AA73": "Independently try effect $10.",
+        "07AA7E": "Remember action two.",
+        "07AA82": "Select reload.",
+        "07AA84": "Restore byte A on joins from both accumulator widths."
+      }
+    },
+    {
+      "at": "07AA87",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Delay the reload script.",
+      "notes": {
+        "07AA89": "An already empty delay allows the script-end test.",
+        "07AA8D": "A remaining delay returns.",
+        "07AA91": "The decrement to zero starts script zero.",
+        "07AA95": "Do not check its end marker until another dispatch."
+      }
+    },
+    {
+      "at": "07AA97",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Resume flight or prepare departure.",
+      "notes": {
+        "07AA99": "Wait for bit 7 of the current flags.",
+        "07AA9D": "Restore selector six.",
+        "07AAA5": "Exactly two attempts enter escape setup.",
+        "07AAA9": "Otherwise resume the saved action on the next update."
+      }
+    },
+    {
+      "at": "07AAAD",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the two departure variants.",
+      "notes": {
+        "07AAAD": "Four byte clears reset both speed words.",
+        "07AAB7": "Default upward acceleration to 16.",
+        "07AABB": "A clear placement sign skips the horizontal override.",
+        "07AABD": "Horizontal departure samples facing again.",
+        "07AAC7": "Left keeps the cleared direction latch.",
+        "07AAC9": "Right sets the direction latch.",
+        "07AACD": "Start horizontal acceleration at 48.",
+        "07AACF": "Start vertical acceleration at zero on this variant.",
+        "07AAD3": "Hold for 40 updates.",
+        "07AAD7": "Select action six."
+      }
+    },
+    {
+      "at": "07AADA",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Run the horizontal acceleration phase.",
+      "notes": {
+        "07AADC": "Each nonzero visit only decrements the delay.",
+        "07AAE0": "Vertical departures use the opposite acceleration routine with zero horizontal acceleration.",
+        "07AAE4": "A set latch also selects braking.",
+        "07AAE6": "Accelerate in the chosen direction and integrate.",
+        "07AAE9": "Reduce the horizontal increment after movement.",
+        "07AAEB": "Retain acceleration mode until the decrement produces zero.",
+        "07AAEF": "Use eight for braking from the next moving update.",
+        "07AAF1": "Set the braking latch.",
+        "07AAF3": "Join the post-integration cap."
+      }
+    },
+    {
+      "at": "07AAF5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply braking or vertical-only motion.",
+      "notes": {
+        "07AAF5": "Apply the opposite horizontal increment before movement.",
+        "07AAF8": "Increase the vertical increment for next time.",
+        "07AAFA": "Clamp only after position has changed.",
+        "07AAFD": "Return without touching the delay."
+      }
+    },
+    {
+      "at": "07AAFF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Consume one departure delay update.",
+      "notes": {
+        "07AAFF": "The transition to zero does not move."
+      }
+    },
+    {
+      "at": "07AB02",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Request debris once for a lethal hit.",
+      "notes": {
+        "07AB04": "A nonzero action takes the immediate release path.",
+        "07AB06": "Make the following dispatch release the body.",
+        "07AB0A": "Write the first request parameter.",
+        "07AB0F": "Write the second request parameter.",
+        "07AB14": "Request fragment selector three.",
+        "07AB1A": "Request selector four.",
+        "07AB20": "Request selector five.",
+        "07AB24": "Request the blast independently of fragment capacity.",
+        "07AB28": "Keep the slot until a later dispatch."
+      }
+    },
+    {
+      "at": "07AB2A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Release without an item roll.",
+      "notes": {
+        "07AB2A": "Clear the body and its optional placement link through the common release routine."
+      }
+    },
+    {
+      "at": "07AB2F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Test the negative half of the firing band.",
+      "notes": {
+        "07AB34": "Snapshot attempts before testing this row.",
+        "07AB3B": "Compute body Y minus player Y.",
+        "07AB3F": "Add 12 modulo 65536.",
+        "07AB42": "Separate by the sign bit of the word difference.",
+        "07AB47": "Among negative results only $FFFF passes.",
+        "07AB49": "Accept minus one."
+      }
+    },
+    {
+      "at": "07AB4B",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Accept zero as the other firing row.",
+      "notes": {
+        "07AB4E": "Reject positive differences of one or more.",
+        "07AB52": "Increment attempts even on a consecutive matching row after reload.",
+        "07AB54": "Restore the saved widths."
+      }
+    },
+    {
+      "at": "07AB55",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the height gate.",
+      "notes": {
+        "07AB55": "The caller compares the new and saved counts."
+      }
+    },
+    {
+      "at": "07AB56",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Evaluate the half-open horizontal window.",
+      "notes": {
+        "07AB59": "Use a radius of 96 integer pixels.",
+        "07AB5B": "The helper compares unsigned player X minus body X plus 96 against 192.",
+        "07AB5F": "Carry set rejects the sample. The accepted interval is [-96,96).",
+        "07AB61": "Increment the first horizontal attempt.",
+        "07AB63": "Restore status."
+      }
+    },
+    {
+      "at": "07AB64",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the distance gate.",
+      "notes": {
+        "07AB64": "The caller uses the counter instead of the restored flags."
+      }
+    },
+    {
+      "at": "07AB65",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Limit stored departure speeds.",
+      "notes": {
+        "07AB6D": "The vertical comparison is unsigned.",
+        "07AB72": "Cap upward speed at $0200.",
+        "07AB79": "The masked latch selects the left or right speed range.",
+        "07AB7D": "A negative rightward speed becomes zero.",
+        "07AB82": "Keep nonnegative speeds below $0200.",
+        "07AB87": "Store the positive limit.",
+        "07AB89": "Skip the leftward branch."
+      }
+    },
+    {
+      "at": "07AB8B",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Constrain leftward velocity.",
+      "notes": {
+        "07AB8D": "Nonnegative values take the zero clamp.",
+        "07AB92": "Negative words $FE00..$FFFF already fit.",
+        "07AB97": "Use -$0200 for a larger magnitude."
+      }
+    },
+    {
+      "at": "07AB9B",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Prevent a reversal in the stored speed.",
+      "notes": {
+        "07AB9B": "Clear the horizontal speed word.",
+        "07AB9D": "Restore flags after both cap paths."
+      }
+    },
+    {
+      "at": "07AB9E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the cap.",
+      "notes": {
+        "07AB9E": "The just-integrated displacement remains unchanged."
+      }
+    },
+    {
+      "at": "07AB9F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate left when the latch is clear.",
+      "notes": {
+        "07ABA4": "A nonzero direction takes the positive X helper.",
+        "07ABA6": "Subtract the horizontal increment, add the upward increment and integrate.",
+        "07ABAA": "Join the saved-status restore."
+      }
+    },
+    {
+      "at": "07ABAC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate right.",
+      "notes": {
+        "07ABAC": "Add both increments and integrate.",
+        "07ABB0": "Restore status."
+      }
+    },
+    {
+      "at": "07ABB1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from forward acceleration.",
+      "notes": {
+        "07ABB1": "The caller now reduces the horizontal increment."
+      }
+    },
+    {
+      "at": "07ABB2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Brake a leftward departure.",
+      "notes": {
+        "07ABB7": "A set latch selects the other sign.",
+        "07ABB9": "Add horizontal acceleration to a negative speed.",
+        "07ABBD": "Join the common restore."
+      }
+    },
+    {
+      "at": "07ABBF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Brake a rightward departure.",
+      "notes": {
+        "07ABBF": "Subtract the horizontal increment before integrating.",
+        "07ABC3": "Restore status."
+      }
+    },
+    {
+      "at": "07ABC4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from braking.",
+      "notes": {
+        "07ABC4": "Continue to the common cap."
+      }
+    },
+    {
+      "at": "07ABC5",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Substitute the terrain box only during the approach probe.",
+      "notes": {
+        "07ABCB": "Use bank $06 descriptor $BD51 temporarily.",
+        "07ABCF": "Resolve terrain before testing the result.",
+        "07ABD7": "Only bit 2 triggers reflection.",
+        "07ABE1": "Store the two's complement of Y speed without a local sign check.",
+        "07ABE3": "Normalize A from either path.",
+        "07ABE8": "Restore ordinary descriptor $BD47 before contact processing.",
+        "07ABEA": "Restore caller widths."
+      }
+    },
+    {
+      "at": "07ABEB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the approach.",
+      "notes": {
+        "07ABEB": "The caller subsequently tests the corrected integer position."
+      }
+    },
+    {
+      "at": "07ABEC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request one missile slot.",
+      "notes": {
+        "07ABEC": "Save the byte-width caller status.",
+        "07ABED": "Scan $1318..$14D8 in $40-byte steps for a zero header word. Returns byte A, word X and Z set on success."
+      }
+    },
+    {
+      "at": "07ABF1",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Populate projectile $08 without writing its fraction bytes.",
+      "notes": {
+        "07ABF1": "Failure bypasses all child stores.",
+        "07ABF3": "Widen registers and clear carry for the Y offset.",
+        "07ABFA": "Set integer Y ten pixels below the owner.",
+        "07ABFF": "Copy integer X.",
+        "07AC03": "Store the direct-page owner address at +$3E.",
+        "07AC0A": "Write projectile ID eight.",
+        "07AC0D": "Activate the chosen slot.",
+        "07AC12": "Copy the complete placement byte.",
+        "07AC17": "Copy the separate turn-height choice.",
+        "07AC1A": "Reset mode, action and nested state.",
+        "07AC25": "Copy the assembly byte.",
+        "07AC2A": "Copy the live attributes including facing.",
+        "07AC2F": "Copy the resource base byte.",
+        "07AC32": "Restore the saved byte indexes."
+      }
+    },
+    {
+      "at": "07AC33",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Rejoin either firing site.",
+      "notes": {
+        "07AC33": "No allocator result is tested before the independent effect call."
+      }
+    },
+    {
+      "at": "07AC34",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request the rotor once.",
+      "notes": {
+        "07AC35": "Search the separate pool from $1818 in $20-byte steps for a zero header word. Returns byte A and word X, with Z set on success."
+      }
+    },
+    {
+      "at": "07AC39",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Link effect five to its owner.",
+      "notes": {
+        "07AC39": "No slot skips all writes.",
+        "07AC3F": "Copy integer Y only.",
+        "07AC44": "Copy integer X only.",
+        "07AC48": "Save D at effect +$1A, distinct from the missile owner field.",
+        "07AC4F": "Assign effect five.",
+        "07AC52": "Activate the slot.",
+        "07AC57": "Copy the subtype.",
+        "07AC5A": "Start at mode zero with both local states clear.",
+        "07AC65": "Copy the body assembly.",
+        "07AC6A": "Copy facing once.",
+        "07AC6F": "Initialize the resource base.",
+        "07AC72": "Restore status."
+      }
+    },
+    {
+      "at": "07AC73",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resume initialization.",
+      "notes": {
+        "07AC73": "The owner proceeds regardless of rotor allocation."
+      }
+    },
+    {
+      "at": "07AC74",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Try the stationary launch effect.",
+      "notes": {
+        "07AC77": "Use the effect allocator independently of projectile availability."
+      }
+    },
+    {
+      "at": "07AC7B",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize effect $10 directly in mode one.",
+      "notes": {
+        "07AC7B": "Skip initialization on failure.",
+        "07AC81": "Assign the generic effect ID.",
+        "07AC84": "Activate the slot.",
+        "07AC87": "Clear the base byte.",
+        "07AC8C": "Bypass the generic mode-zero constructor.",
+        "07AC8F": "Clear the action to use the stationary entry.",
+        "07AC97": "Set fixed attributes.",
+        "07AC9C": "Select assembly $17.",
+        "07ACA1": "Select submission index two.",
+        "07ACAB": "Use body integer Y plus ten.",
+        "07ACB0": "Use body integer X.",
+        "07ACB5": "Temporarily change D to the new effect.",
+        "07ACBA": "Select script zero on the effect itself.",
+        "07ACBE": "Restore the owner direct page.",
+        "07ACBF": "Restore byte widths."
+      }
+    },
+    {
+      "at": "07ACC0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the firing tail.",
+      "notes": {
+        "07ACC0": "Reload is unconditional."
+      }
+    },
+    {
+      "at": "02E15C",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Read the actor definition with word arithmetic and byte fields.",
+      "notes": {
+        "02E15C": "Widen both register groups.",
+        "02E165": "Subtract one from the zero-extended ID.",
+        "02E16C": "Compute 5 * (ID - 1). ID $0D selects byte offset $003C.",
+        "02E173": "Clear horizontal, vertical and acceleration words.",
+        "02E17D": "Install mode two with byte A.",
+        "02E17F": "Read two damage points from $06:E2CC.",
+        "02E184": "Read five HP at $06:E2CD.",
+        "02E189": "Read receiver three at $06:E2CE.",
+        "02E18E": "Read assembly $16 at record start $06:E2CA.",
+        "02E193": "Resource ID four supplies the two WRAM lookup indexes.",
+        "02E19F": "Set base byte from $7F:8204.",
+        "02E1A5": "Set attributes from $7F:8304.",
+        "02E1A9": "Return with both widths eight bits."
+      }
+    },
+    {
+      "at": "00DC59",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Normal projectile pool traversal.",
+      "notes": {
+        "00DC5B": "Begin at $1318.",
+        "00DC63": "Skip inactive records.",
+        "00DC65": "Run the active record.",
+        "00DC6B": "A nonzero $1F26 selects an alternate continuation.",
+        "00DC70": "Step $40 bytes.",
+        "00DC76": "Stop at exclusive $1518 after eight possible slots."
+      }
+    },
+    {
+      "at": "00DCA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Index the projectile veneer table.",
+      "notes": {
+        "00DCAD": "Snapshot integer X.",
+        "00DCB1": "Snapshot integer Y.",
+        "00DCB7": "Clear bit 7, retaining the low submission bit.",
+        "00DCBB": "Double projectile ID eight.",
+        "00DCBD": "Use bank-zero word $F8E8."
+      }
+    },
+    {
+      "at": "00F961",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the Helit missile.",
+      "notes": {
+        "00F961": "Transfer to bank four with the projectile direct page."
+      }
+    },
+    {
+      "at": "04EEF5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch six missile modes.",
+      "notes": {
+        "04EEF5": "Force byte widths.",
+        "04EEF9": "Use the even mode offset in the $EEFD table."
+      }
+    },
+    {
+      "at": "04EF09",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize without a movement step.",
+      "notes": {
+        "04EF0B": "Choose submission index six.",
+        "04EF11": "Install receiver three.",
+        "04EF15": "Start with six HP.",
+        "04EF19": "Set contact damage three.",
+        "04EF1D": "Start the lateral countdown at 120.",
+        "04EF21": "Set the field-interaction flag.",
+        "04EF25": "Preserve inherited facing.",
+        "04EF29": "Select script two.",
+        "04EF32": "Store -$0100 for one pixel downward per descent update.",
+        "04EF34": "Clear horizontal velocity.",
+        "04EF3B": "Use descriptor $06:D1EF.",
+        "04EF41": "Set active mode.",
+        "04EF43": "Enter the turn test on the next call."
+      }
+    },
+    {
+      "at": "04EF46",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Handle interrupted mode six.",
+      "notes": {
+        "04EF48": "A negative response byte enters shared handling.",
+        "04EF4C": "While the timer remains nonzero, continue the ordinary pass.",
+        "04EF4E": "Run the shared response."
+      }
+    },
+    {
+      "at": "04EF53",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return to active mode.",
+      "notes": {
+        "04EF55": "Restore mode two.",
+        "04EF57": "Continue the same pass."
+      }
+    },
+    {
+      "at": "04EF59",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Delegate drill stun.",
+      "notes": {
+        "04EF59": "No normal missile action on this entry."
+      }
+    },
+    {
+      "at": "04EF5E",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Apply camera and contact precedence after the action.",
+      "notes": {
+        "04EF60": "Replace attributes from the cache.",
+        "04EF64": "Call the action even when it will change mode.",
+        "04EF67": "Advance animation before testing removal.",
+        "04EF6B": "Check the larger 64-pixel margin.",
+        "04EF6F": "Outside it, force silent release before either contact.",
+        "04EF71": "Enter the weapon pass without a local recheck of mode four.",
+        "04EF75": "Zero proceeds to player contact.",
+        "04EF77": "A lethal result overwrites action with zero.",
+        "04EF7B": "Clear attribute mask $0E for other nonzero results.",
+        "04EF7D": "Check player contact.",
+        "04EF81": "An accepted contact also selects destructive retirement.",
+        "04EF83": "Otherwise submit against the narrower 32-pixel margin.",
+        "04EF89": "A nonzero result leaves the current mode and action untouched.",
+        "04EF8D": "Select mode four.",
+        "04EF8F": "Action four suppresses the explosion.",
+        "04EF91": "Return after the override."
+      }
+    },
+    {
+      "at": "04EF93",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Override any same-update turn on accepted contact.",
+      "notes": {
+        "04EF95": "Set mode four.",
+        "04EF97": "Select the blast action even if the turn had already written two."
+      }
+    },
+    {
+      "at": "04EF9E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Check the first turn threshold after descent and terrain.",
+      "notes": {
+        "04EFA2": "Use only placement bit 7.",
+        "04EFA5": "Clear bypasses descent and immediately chooses the normal speed.",
+        "04EFA7": "Integrate before the height sample.",
+        "04EFAB": "The terrain helper restores M16. It can set mode four without ending this action.",
+        "04EFB3": "Use the second threshold only when +$35 is nonzero.",
+        "04EFBA": "If the unsigned missile Y is less than player Y, keep the current action.",
+        "04EFBC": "Equality turns."
+      }
+    },
+    {
+      "at": "04EFBE",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Turn the second horizontal missile earlier.",
+      "notes": {
+        "04EFC1": "Add 24 to the integer missile Y as a word.",
+        "04EFC7": "Wait if the adjusted Y is still below the player value.",
+        "04EFCC": "Use -$0240 before the facing correction.",
+        "04EFCE": "Join the horizontal transition."
+      }
+    },
+    {
+      "at": "04EFD0",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Write action two even if terrain already selected retirement.",
+      "notes": {
+        "04EFD3": "Store -$0260 on the ordinary path.",
+        "04EFD5": "Clear both vertical velocity bytes.",
+        "04EFDB": "Store action two without writing mode. A preceding $04/$00 becomes $04/$02.",
+        "04EFE1": "A clear facing bit keeps the negative sign.",
+        "04EFEB": "Negate for rightward travel.",
+        "04EFED": "Normalize M on paths arriving in either width."
+      }
+    },
+    {
+      "at": "04EFF0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Count lateral updates before displacement.",
+      "notes": {
+        "04EFF2": "Tick 120 selects retirement with no motion.",
+        "04EFF4": "Integrate on the other 119 updates.",
+        "04EFF8": "This caller enters the same terrain helper with byte A.",
+        "04EFFB": "No turn store follows a lateral terrain hit."
+      }
+    },
+    {
+      "at": "04EFFD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select natural expiry.",
+      "notes": {
+        "04EFFF": "Write mode four.",
+        "04F001": "Write action zero, subject to the later camera checks."
+      }
+    },
+    {
+      "at": "04F004",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request an explosion only for retirement action zero.",
+      "notes": {
+        "04F006": "Every nonzero action skips the blast, including two from a coincident terrain hit and turn.",
+        "04F008": "Request one explosion.",
+        "04F00C": "Advance the action to one.",
+        "04F00E": "Keep the slot for the next dispatch."
+      }
+    },
+    {
+      "at": "04F010",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Release the projectile.",
+      "notes": {
+        "04F010": "Free immediately for any nonzero retirement action."
+      }
+    },
+    {
+      "at": "04F015",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Test all four low terrain flags under byte A.",
+      "notes": {
+        "04F015": "Save the caller status. Descent enters with M16 and lateral motion with M8.",
+        "04F018": "Resolve terrain before examining the result.",
+        "04F020": "Either vertical flag requests impact.",
+        "04F024": "Without any horizontal or vertical flag preserve the state.",
+        "04F028": "Set mode four.",
+        "04F02A": "Set action zero before returning to the caller.",
+        "04F02C": "Restore the original widths."
+      }
+    },
+    {
+      "at": "04F02D",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Resume the calling action.",
+      "notes": {
+        "04F02D": "RTS is width independent. Descent resumes with M16 and still checks the turn threshold."
+      }
+    },
+    {
+      "at": "00DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Traverse the ordinary effect slots.",
+      "notes": {
+        "00DB09": "Begin at $1818.",
+        "00DB11": "Skip a zero active byte.",
+        "00DB15": "Clear the high submission bit.",
+        "00DB19": "Double the effect ID.",
+        "00DB1B": "Call through the bank-zero word table at $F527.",
+        "00DB21": "Step $20 bytes.",
+        "00DB27": "Exclusive end $1D18 gives forty slots."
+      }
+    },
+    {
+      "at": "00F5C8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the rotor effect.",
+      "notes": {
+        "00F5C8": "Effect five uses its own bank-two handler."
+      }
+    },
+    {
+      "at": "02F07C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select rotor initialization, tracking or removal.",
+      "notes": {
+        "02F07C": "Normalize widths.",
+        "02F080": "Use three word entries at $F083."
+      }
+    },
+    {
+      "at": "02F089",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the independently advancing rotor.",
+      "notes": {
+        "02F08B": "Use submission index two.",
+        "02F08F": "Select script one.",
+        "02F095": "Enter owner tracking.",
+        "02F097": "Submit directly without an animation advance here."
+      }
+    },
+    {
+      "at": "02F09B",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Track the linked body before checking its mode.",
+      "notes": {
+        "02F09D": "Read the saved owner word into X.",
+        "02F0A2": "Copy integer Y.",
+        "02F0A7": "Copy integer X, retaining fractions and original attributes.",
+        "02F0AE": "A zero owner header releases immediately after the copies.",
+        "02F0B5": "Only mode four marks the rotor for later retirement.",
+        "02F0B9": "Set mode four but continue this dispatch.",
+        "02F0BD": "Advance the last pose even on that transition.",
+        "02F0C1": "Submit once more."
+      }
+    },
+    {
+      "at": "02F0C5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the rotor.",
+      "notes": {
+        "02F0C5": "Long jump from mode four or an absent owner. The latter has X16. The jump has fixed width."
+      }
+    },
+    {
+      "at": "00F5FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the independent launch effect.",
+      "notes": {
+        "00F5FF": "Effect $10 reaches the generic handler in bank two."
+      }
+    },
+    {
+      "at": "02F263",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Skip the generic constructor.",
+      "notes": {
+        "02F265": "Helit already wrote mode one, so this path jumps to action dispatch."
+      }
+    },
+    {
+      "at": "02F2A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the stationary action.",
+      "notes": {
+        "02F2A9": "Action zero reads the first word at $F2AC."
+      }
+    },
+    {
+      "at": "02F2CE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Release on the effect terminal marker.",
+      "notes": {
+        "02F2D0": "A clear bit 7 keeps the effect active.",
+        "02F2D2": "A set bit 7 releases the effect immediately."
+      }
+    },
+    {
+      "at": "02F2D6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance without following an owner.",
+      "notes": {
+        "02F2D6": "Advance the independent script.",
+        "02F2DA": "Submit without applying a movement step."
+      }
+    },
+    {
+      "at": "02D917",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the optional body placement link and the local slot.",
+      "notes": {
+        "02D91B": "Fetch the placement word from +$0C.",
+        "02D91D": "Zero skips the external clear.",
+        "02D923": "Set DBR to $7E temporarily.",
+        "02D924": "Zero the pointed byte.",
+        "02D928": "Common slot release also reached directly by effects with either index width.",
+        "02D92A": "Clear the active and mode bytes together.",
+        "02D92C": "Clear action and nested state.",
+        "02D92E": "Clear submission and flags."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the projectile slot without erasing its coordinates.",
+      "notes": {
+        "02D935": "Clear the header word.",
+        "02D937": "Clear both state bytes.",
+        "02D939": "Clear the submission word.",
+        "02D93B": "Clear the additional word at +$2C. Fraction bytes +$04 and +$07 are preserved."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Helit direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte tested before the body dispatcher.",
+      "refs": [
+        "00DCC8",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even routine offset. Zero initializes, two runs actions and four retires. The other three entries handle interruptions.",
+      "refs": [
+        "07A90C",
+        "02E17D",
+        "07A97B",
+        "07A9AF",
+        "07A9B6"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active offsets 0 height, 2 horizontal, 4 reload and 6 escape. During retirement zero requests debris and any nonzero value releases the body.",
+      "refs": [
+        "07A95F",
+        "07A969",
+        "07A98C",
+        "07AA19",
+        "07AA82",
+        "07AAA9",
+        "07AAD7",
+        "07AB02"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Saved approach action restored on completion of the first reload.",
+      "refs": [
+        "07A961",
+        "07AA15",
+        "07AA7E",
+        "07AAA7"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X. The preceding fraction is outside the child coordinate store.",
+      "refs": [
+        "00DD12",
+        "07AA48",
+        "07ABFD",
+        "07AC42"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer world Y. The firing test uses both accepted rows after movement and terrain.",
+      "refs": [
+        "00DD16",
+        "07A9E5",
+        "07AB38",
+        "07ABF5",
+        "07AC3D"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type $0D. The dispatch index uses ID times two, while initialization uses 5 times ID minus five.",
+      "refs": [
+        "00DD20",
+        "02E160",
+        "02E16C"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement byte. Bit 7 selects horizontal approach and missile descent. The complete byte is copied to children.",
+      "refs": [
+        "07A963",
+        "07AAB9",
+        "07AADE",
+        "07AC10",
+        "07AC55"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional runtime pointer to a bank $7E placement byte cleared on body release.",
+      "refs": [
+        "02D91B",
+        "02D924"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission indicator. The dispatcher clears bit 7 before the action. The next submission happens after both contact calls.",
+      "refs": [
+        "00DD1E",
+        "07A9A5",
+        "07A9A9"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags. Bit 7 allows reload completion only after the two-tick delay.",
+      "refs": [
+        "07AA97",
+        "07AA99"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Cached attributes ORed back into +$11 each active pass.",
+      "refs": [
+        "07A940",
+        "07A984",
+        "07A986",
+        "07A9D0",
+        "07AA39",
+        "07AAC3"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Live attributes with right-facing bit 6 copied into both children on allocation.",
+      "refs": [
+        "07A93E",
+        "07AAC1",
+        "07AAC5",
+        "07AC28",
+        "07AC68"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel units. Approach magnitude $0160. Departure stored magnitude limited to $0200.",
+      "refs": [
+        "07A951",
+        "07AA44",
+        "07AA55",
+        "07AB87",
+        "07AB97",
+        "07AB9B"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed in 1/256 pixel units, positive upward. Descent starts at -$0130.",
+      "refs": [
+        "07A94F",
+        "07A9F6",
+        "07AA46",
+        "07AB72",
+        "07ABE1"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Upward departure increment, initially 16 or zero, incremented after integration.",
+      "refs": [
+        "07AAB7",
+        "07AACF",
+        "07AAF8"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal departure increment. Starts at 48 and becomes eight for braking.",
+      "refs": [
+        "07AACD",
+        "07AAE9",
+        "07AAEF"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Runtime pointer in DBR $06. $BD47 is the ordinary contact record and $BD51 is used for approach terrain only.",
+      "refs": [
+        "07A958",
+        "07ABCB",
+        "07ABE8"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain flags. Bit 2 triggers the approach vertical reflection.",
+      "refs": [
+        "07ABD3",
+        "07ABD5"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Flag set before the action. The shared weapon scan consults it for column $12.",
+      "refs": [
+        "07A92C",
+        "07A98A"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Separate turn-height choice incremented only upon the second horizontal launch.",
+      "refs": [
+        "07A92E",
+        "07AA68",
+        "07AC15"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Number of attempts. Incremented before allocation even when no projectile can be created.",
+      "refs": [
+        "07A930",
+        "07AB52",
+        "07AB61",
+        "07AA6A",
+        "07AAA1"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Attempt count saved immediately before each vertical height test.",
+      "refs": [
+        "07A932",
+        "07AB34",
+        "07A9FF"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Countdown reused for the 64-tick approach, the 32-tick horizontal hold and 40-tick escape delay. The vertical direction is reconsidered on entry at zero.",
+      "refs": [
+        "07A928",
+        "07A9D2",
+        "07A9DC",
+        "07AA20",
+        "07AA3B",
+        "07AA64",
+        "07AAD3",
+        "07AAFF"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Escape direction latch. One selects right acceleration and positive speed bounds.",
+      "refs": [
+        "07A934",
+        "07AAC9",
+        "07AB74",
+        "07ABA2",
+        "07ABB5"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Braking latch. Set when the horizontal increment first decreases to zero.",
+      "refs": [
+        "07A936",
+        "07AAE2",
+        "07AAF1"
+      ]
+    },
+    {
+      "base": "Helit direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Two-update reload countdown, independent of the approach hold.",
+      "refs": [
+        "07A938",
+        "07AA05",
+        "07AA6E",
+        "07AA87",
+        "07AA8B"
+      ]
+    },
+    {
+      "base": "$06:E28E + 5 * (ID - 1)",
+      "offset": "+$00",
+      "size": 5,
+      "meaning": "Actor $0D uses $06:E2CA. Byte columns give assembly $16, resource 4, damage 2, HP 5 and receiver 3.",
+      "refs": [
+        "02E17F",
+        "02E184",
+        "02E189",
+        "02E18E",
+        "02E193"
+      ]
+    },
+    {
+      "base": "Missile direct page at $1318 + $40*n",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode four enters retirement. Terrain and weapon contact write this byte separately from action.",
+      "refs": [
+        "07AC1A",
+        "04EF41",
+        "04EF8D",
+        "04EF95",
+        "04F028"
+      ]
+    },
+    {
+      "base": "Missile direct page at $1318 + $40*n",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action zero tests the turn and two moves laterally. Under mode four, any nonzero action skips the explosion, including a same-update turn.",
+      "refs": [
+        "07AC1D",
+        "04EF62",
+        "04EFDB",
+        "04F02A",
+        "04F004",
+        "04F00C"
+      ]
+    },
+    {
+      "base": "Missile direct page at $1318 + $40*n",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Inherited placement bit 7 enables the descent probe.",
+      "refs": [
+        "07AC12",
+        "04EFA0",
+        "04EFA2"
+      ]
+    },
+    {
+      "base": "Missile direct page at $1318 + $40*n",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Prior submission has its high bit cleared before the weapon scan. New submission is checked after both contacts.",
+      "refs": [
+        "00DCB7",
+        "04EF71",
+        "04EF83",
+        "04EF87"
+      ]
+    },
+    {
+      "base": "Missile direct page at $1318 + $40*n",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed lateral velocity. Magnitude $0260 normally or $0240 for the adjusted turn.",
+      "refs": [
+        "04EF34",
+        "04EFCC",
+        "04EFD3",
+        "04EFEB"
+      ]
+    },
+    {
+      "base": "Missile direct page at $1318 + $40*n",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity -$0100 during descent and zero after turning.",
+      "refs": [
+        "04EF32",
+        "04EFD5"
+      ]
+    },
+    {
+      "base": "Missile direct page at $1318 + $40*n",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Any low-nibble bit selects terrain impact. The turn comparisons still execute after a descent probe.",
+      "refs": [
+        "04F01C",
+        "04F01E",
+        "04F022",
+        "04EFAB"
+      ]
+    },
+    {
+      "base": "Missile direct page at $1318 + $40*n",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Nonzero adds 24 integer pixels to the descent comparison and selects the slower lateral speed.",
+      "refs": [
+        "07AC17",
+        "04EFAE",
+        "04EFC1",
+        "04EFCC"
+      ]
+    },
+    {
+      "base": "Missile direct page at $1318 + $40*n",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "The 120-count lifetime is decremented only in lateral action two.",
+      "refs": [
+        "04EF1D",
+        "04EFF0"
+      ]
+    },
+    {
+      "base": "Missile direct page at $1318 + $40*n",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Runtime copy of the owner direct-page base. No dereference in the reviewed missile action code.",
+      "refs": [
+        "07AC02",
+        "07AC03"
+      ]
+    },
+    {
+      "base": "Rotor slot at $1818 + $20*n",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Owner direct-page address for the rotor. Follows integer position only and tests the owner header and mode.",
+      "refs": [
+        "07AC47",
+        "07AC48",
+        "02F09D",
+        "02F0AB",
+        "02F0B0"
+      ]
+    },
+    {
+      "base": "Small effect direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Effect five changes from zero to two to four. Launch effect $10 instead starts at one and bypasses its constructor.",
+      "refs": [
+        "07AC5A",
+        "07AC8C",
+        "02F095",
+        "02F0B9",
+        "02F263"
+      ]
+    },
+    {
+      "base": "Body or missile direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X word followed by integer Y word, saved before the normal action dispatch.",
+      "refs": [
+        "00DD14",
+        "00DD18",
+        "00DCAD",
+        "00DCB1"
+      ]
+    },
+    {
+      "base": "Bank $3C event record",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Subtype byte copied intact. All 50 direct Helit rows supply zero, so the sign tests select the vertical body and immediate missile turn.",
+      "refs": [
+        "00DF62",
+        "00DF65",
+        "07A963",
+        "07AC12",
+        "04EFA2"
+      ]
+    },
+    {
+      "base": "Low direct-page scratch",
+      "offset": "+$18",
+      "size": 2,
+      "meaning": "Event address word taken from the camera marker. The reader selects data bank $3C explicitly.",
+      "refs": [
+        "00DF29",
+        "00DF31",
+        "00DF34",
+        "00DF62"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FA49",
+      "width": 2,
+      "bank": "00",
+      "target": "00FB48",
+      "use": "00DD24",
+      "meaning": "Enemy table $FA2F + 2*$0D."
+    },
+    {
+      "at": "00F8E8",
+      "width": 2,
+      "bank": "00",
+      "target": "00F961",
+      "use": "00DCBD",
+      "meaning": "Projectile table $F8D8 + 2*8."
+    },
+    {
+      "at": "00F531",
+      "width": 2,
+      "bank": "00",
+      "target": "00F5C8",
+      "use": "00DB1B",
+      "meaning": "Effect table $F527 + 2*5."
+    },
+    {
+      "at": "00F547",
+      "width": 2,
+      "bank": "00",
+      "target": "00F5FF",
+      "use": "00DB1B",
+      "meaning": "Effect table $F527 + 2*$10."
+    },
+    {
+      "at": "02F2AC",
+      "width": 2,
+      "bank": "02",
+      "target": "02F2CE",
+      "use": "02F2A9",
+      "meaning": "Action zero of the launch effect."
+    },
+    {
+      "at": "07A912",
+      "width": 2,
+      "bank": "07",
+      "target": "07A91E",
+      "use": "07A90E",
+      "meaning": "Initialize. Byte offset $00."
+    },
+    {
+      "at": "07A914",
+      "width": 2,
+      "bank": "07",
+      "target": "07A984",
+      "use": "07A90E",
+      "meaning": "Run active actions. Byte offset $02."
+    },
+    {
+      "at": "07A916",
+      "width": 2,
+      "bank": "07",
+      "target": "07AB02",
+      "use": "07A90E",
+      "meaning": "Retire. Byte offset $04."
+    },
+    {
+      "at": "07A918",
+      "width": 2,
+      "bank": "07",
+      "target": "07A96C",
+      "use": "07A90E",
+      "meaning": "Handle the timed response. Byte offset $06."
+    },
+    {
+      "at": "07A91A",
+      "width": 2,
+      "bank": "07",
+      "target": "07A979",
+      "use": "07A90E",
+      "meaning": "Restore normal operation. Byte offset $08."
+    },
+    {
+      "at": "07A91C",
+      "width": 2,
+      "bank": "07",
+      "target": "07A97F",
+      "use": "07A90E",
+      "meaning": "Process drill stun. Byte offset $0A."
+    },
+    {
+      "at": "07A9BB",
+      "width": 2,
+      "bank": "07",
+      "target": "07A9C3",
+      "use": "07A98E",
+      "meaning": "Match height. Byte offset $00."
+    },
+    {
+      "at": "07A9BD",
+      "width": 2,
+      "bank": "07",
+      "target": "07AA1C",
+      "use": "07A98E",
+      "meaning": "Approach horizontally. Byte offset $02."
+    },
+    {
+      "at": "07A9BF",
+      "width": 2,
+      "bank": "07",
+      "target": "07AA87",
+      "use": "07A98E",
+      "meaning": "Reload. Byte offset $04."
+    },
+    {
+      "at": "07A9C1",
+      "width": 2,
+      "bank": "07",
+      "target": "07AADA",
+      "use": "07A98E",
+      "meaning": "Depart. Byte offset $06."
+    },
+    {
+      "at": "04EEFD",
+      "width": 2,
+      "bank": "04",
+      "target": "04EF09",
+      "use": "04EEF9",
+      "meaning": "Initialize. Byte offset $00."
+    },
+    {
+      "at": "04EEFF",
+      "width": 2,
+      "bank": "04",
+      "target": "04EF5E",
+      "use": "04EEF9",
+      "meaning": "Run active actions. Byte offset $02."
+    },
+    {
+      "at": "04EF01",
+      "width": 2,
+      "bank": "04",
+      "target": "04F004",
+      "use": "04EEF9",
+      "meaning": "Retire. Byte offset $04."
+    },
+    {
+      "at": "04EF03",
+      "width": 2,
+      "bank": "04",
+      "target": "04EF46",
+      "use": "04EEF9",
+      "meaning": "Handle the timed response. Byte offset $06."
+    },
+    {
+      "at": "04EF05",
+      "width": 2,
+      "bank": "04",
+      "target": "04EF53",
+      "use": "04EEF9",
+      "meaning": "Restore normal operation. Byte offset $08."
+    },
+    {
+      "at": "04EF07",
+      "width": 2,
+      "bank": "04",
+      "target": "04EF59",
+      "use": "04EEF9",
+      "meaning": "Process drill stun. Byte offset $0A."
+    },
+    {
+      "at": "04EF9A",
+      "width": 2,
+      "bank": "04",
+      "target": "04EF9E",
+      "use": "04EF64",
+      "meaning": "Test for turn. Byte offset $00."
+    },
+    {
+      "at": "04EF9C",
+      "width": 2,
+      "bank": "04",
+      "target": "04EFF0",
+      "use": "04EF64",
+      "meaning": "Advance lateral flight. Byte offset $02."
+    },
+    {
+      "at": "02F083",
+      "width": 2,
+      "bank": "02",
+      "target": "02F089",
+      "use": "02F080",
+      "meaning": "Initialize rotor. Byte offset $00."
+    },
+    {
+      "at": "02F085",
+      "width": 2,
+      "bank": "02",
+      "target": "02F09B",
+      "use": "02F080",
+      "meaning": "Follow the owner. Byte offset $02."
+    },
+    {
+      "at": "02F087",
+      "width": 2,
+      "bank": "02",
+      "target": "02F0C5",
+      "use": "02F080",
+      "meaning": "Release. Byte offset $04."
+    },
+    {
+      "at": "00FB49",
+      "width": 3,
+      "target": "07A90A",
+      "use": "00FB48",
+      "meaning": "Call Helit."
+    },
+    {
+      "at": "00F962",
+      "width": 3,
+      "target": "04EEF5",
+      "use": "00F961",
+      "meaning": "Call the missile."
+    },
+    {
+      "at": "00F5C9",
+      "width": 3,
+      "target": "02F07C",
+      "use": "00F5C8",
+      "meaning": "Call the rotor."
+    },
+    {
+      "at": "00F600",
+      "width": 3,
+      "target": "02F263",
+      "use": "00F5FF",
+      "meaning": "Call the independent launch effect."
+    },
+    {
+      "at": "07A91F",
+      "width": 3,
+      "target": "02E15C",
+      "use": "07A91E",
+      "meaning": "Resolve the type descriptor."
+    },
+    {
+      "at": "07A95D",
+      "width": 2,
+      "bank": "07",
+      "target": "07AC34",
+      "use": "07A95C",
+      "meaning": "Attach the rotor."
+    },
+    {
+      "at": "07A9C8",
+      "width": 2,
+      "bank": "07",
+      "target": "07ABC5",
+      "use": "07A9C7",
+      "meaning": "Use the temporary terrain box."
+    },
+    {
+      "at": "07A9FB",
+      "width": 2,
+      "bank": "07",
+      "target": "07AB2F",
+      "use": "07A9FA",
+      "meaning": "Check the firing band."
+    },
+    {
+      "at": "07AA08",
+      "width": 2,
+      "bank": "07",
+      "target": "07ABEC",
+      "use": "07AA07",
+      "meaning": "Try the vertical shot."
+    },
+    {
+      "at": "07AA0B",
+      "width": 2,
+      "bank": "07",
+      "target": "07AC74",
+      "use": "07AA0A",
+      "meaning": "Try the independent effect."
+    },
+    {
+      "at": "07AA5C",
+      "width": 2,
+      "bank": "07",
+      "target": "07AB56",
+      "use": "07AA5B",
+      "meaning": "Check horizontal distance."
+    },
+    {
+      "at": "07AA71",
+      "width": 2,
+      "bank": "07",
+      "target": "07ABEC",
+      "use": "07AA70",
+      "meaning": "Try a horizontal shot."
+    },
+    {
+      "at": "07AA74",
+      "width": 2,
+      "bank": "07",
+      "target": "07AC74",
+      "use": "07AA73",
+      "meaning": "Try the effect after that request."
+    },
+    {
+      "at": "07AAE7",
+      "width": 2,
+      "bank": "07",
+      "target": "07AB9F",
+      "use": "07AAE6",
+      "meaning": "Apply forward acceleration."
+    },
+    {
+      "at": "07AAF6",
+      "width": 2,
+      "bank": "07",
+      "target": "07ABB2",
+      "use": "07AAF5",
+      "meaning": "Apply braking or vertical movement."
+    },
+    {
+      "at": "07AAFB",
+      "width": 2,
+      "bank": "07",
+      "target": "07AB65",
+      "use": "07AAFA",
+      "meaning": "Limit the stored speeds."
+    },
+    {
+      "at": "07AB2B",
+      "width": 3,
+      "target": "02D917",
+      "use": "07AB2A",
+      "meaning": "Release the body."
+    },
+    {
+      "at": "07ABEE",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "07ABED",
+      "meaning": "Allocate an enemy projectile."
+    },
+    {
+      "at": "07AC36",
+      "width": 3,
+      "target": "02D859",
+      "use": "07AC35",
+      "meaning": "Allocate a small rotor."
+    },
+    {
+      "at": "07AC78",
+      "width": 3,
+      "target": "02D859",
+      "use": "07AC77",
+      "meaning": "Allocate a stationary effect."
+    },
+    {
+      "at": "04EFAC",
+      "width": 2,
+      "bank": "04",
+      "target": "04F015",
+      "use": "04EFAB",
+      "meaning": "Probe after descent with M16."
+    },
+    {
+      "at": "04EFF9",
+      "width": 2,
+      "bank": "04",
+      "target": "04F015",
+      "use": "04EFF8",
+      "meaning": "Probe after lateral movement with M8."
+    },
+    {
+      "at": "04F011",
+      "width": 3,
+      "target": "02D933",
+      "use": "04F010",
+      "meaning": "Release the missile."
+    },
+    {
+      "at": "02F0C6",
+      "width": 3,
+      "target": "02D928",
+      "use": "02F0C5",
+      "meaning": "Release the rotor."
+    },
+    {
+      "at": "02F2D3",
+      "width": 3,
+      "target": "02D928",
+      "use": "02F2D2",
+      "meaning": "Release the stationary effect."
+    },
+    {
+      "at": "07A956",
+      "width": 2,
+      "bank": "06",
+      "target": "06BD47",
+      "use": "07A955",
+      "meaning": "Immediate descriptor word stored at +$20 for DBR $06."
+    },
+    {
+      "at": "07ABC9",
+      "width": 2,
+      "bank": "06",
+      "target": "06BD51",
+      "use": "07ABC8",
+      "meaning": "Immediate descriptor word stored at +$20 for DBR $06."
+    },
+    {
+      "at": "07ABE6",
+      "width": 2,
+      "bank": "06",
+      "target": "06BD47",
+      "use": "07ABE5",
+      "meaning": "Immediate descriptor word stored at +$20 for DBR $06."
+    },
+    {
+      "at": "04EF39",
+      "width": 2,
+      "bank": "06",
+      "target": "06D1EF",
+      "use": "04EF38",
+      "meaning": "Immediate descriptor word stored at +$20 for DBR $06."
+    },
+    {
+      "at": "00DF3C",
+      "width": 3,
+      "target": "02D832",
+      "use": "00DF3B",
+      "meaning": "Route the event to its type-specific pool."
+    },
+    {
+      "at": "02D83D",
+      "width": 2,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "02D834",
+      "meaning": "Type three at byte offset six takes the body allocator."
+    }
+  ],
+  "gaps": [
+    "Static analysis. The directory at $3C:CE4B supplies one word per stream. The 15 raw streams were parsed by block using seven-byte records and compared to events/native.json and the alternate events/vile-alive.json for stream 14. All matching ID, type, subtype, coordinates, flags and match fields agree. The first Helit records in decimal streams 1, 2, 6, 11 and 14 are $3C:D2E6, $3C:D528, $3C:E4E6, $3C:F739 and $3C:FDA4 respectively. Stage 2 index 3 is (720,816), matching the packaged smoke setup. The counts describe the two alternative routes separately. No emulator or game was run.",
+    "The high-bit variants in X3HelitReviewTests use an explicitly supplied $80 or $83. They establish a test setup, not a direct stage spawn. A targeted check of 51 JSL $02:D8A7 byte-pattern matches found no immediate ID $0D store in the nearby actor initialization sequences. Two literal ID $0D stores use different pools. $07:D2D3 follows projectile allocation at $07:D2CA, and $13:F211 follows effect allocation at $13:F1FB. Neither initializes the Helit body. The stage helper at $03:C84F reads an ID table at $06:E02B whose first sixteen bytes do not contain $0D. The actor copy at $07:F86D assigns subtype one. These checks cannot exclude every indirect factory, scripted table such as the writer at $04:BAE4 or external mutation after placement. No route enabling the descending missile was verified.",
+    "With native slots, HelitMissile.CheckTerrainContact calls Impact, which sets pendingExplosion. The subsequent turn sets lateral but leaves pendingExplosion true. ThinkOriginalControl also skips the weapon and player pass while pending. The original reaches $04:EF71 and $04:EF7D after a terrain flag if the outer camera check passes. A contact can still set $04/$00 at $04:EF93. These are conditional code differences. A live collision and its corrected Y were not measured.",
+    "A focused test can place an in-window descending missile on a floor with no player overlap or shots. For first and second launch, compare corrected missile Y plus 0 or 24 against player Y, first one below and then equal. Observe mode, action, explosion request and slot occupancy over the next two updates. Repeat with a simultaneous accepted contact and with X at camera left plus 288.",
+    "The body negates stored vertical speed on floor bit 2 alone. Helit.MoveApproach also requires vy < 0. Whether the resolver can report that bit while rising remains unproven. The original copies the whole subtype while the managed placement retains its high bit for approach. No other subtype bit is tested by the reviewed missile path.",
+    "The projectile catalog records an older implementation boundary. The present C# files contain active body, missile and rotor logic. This review does not validate the external effect scheduler, precise terrain snaps, shared damage or stun resolution, or rendering."
+  ]
+}

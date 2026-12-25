@@ -1,0 +1,1250 @@
+{
+  "id": "x1-actor-slide-cannon",
+  "game": "X1",
+  "title": "Slide Cannon patrol, rider contact and laser retirement",
+  "summary": "X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The eight stage 7 type 2 owners use parameter one. The platform and gun advance separate regular $3F slots. Contact precedes each slide timer test. Only a shallow top overlap sets the rider bit and only a moving visit adds the change in the stored integer coordinates to the player. The platform suppresses underside damage with bit 7. The gun commits to its firing animation before requesting a slot, so exhaustion costs the shot while preserving patrol timing. The state handler runs before owner validation. On a successful launch the hostile $13 record has no owner check in the reviewed flight controller. It can retire on contact before moving or on a zero display result after moving, in addition to its 96-visit timeout.",
+  "sources": [
+    "docs/enemies/native/review/X1-SlideCannon.md",
+    "docs/enemies/native/review/X1-SlideCannonBase.md",
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "XSharp.Enemies.Common/ContentEnemy.cs",
+    "XSharp.Tests/X1SlideCannonReviewTests.cs",
+    "XSharp.Tests/X1SlideCannonBaseReviewTests.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/SlideCannon.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/SlideCannonBase.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/X1SlideCannonControl.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary regular-actor pass over fifteen $40-byte records.",
+      "notes": {
+        "80D502": "First record at $0E68.",
+        "80D505": "Set D to the current actor address.",
+        "80D506": "Force A and both indexes to byte width before dispatch.",
+        "80D50A": "Skip unoccupied slots.",
+        "80D50C": "Use the entry that saves the old integer coordinates.",
+        "80D512": "Advance one $40-byte record.",
+        "80D518": "Stop at the exclusive end $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Capture both integer coordinates before motion and resolve the actor ID.",
+      "notes": {
+        "80D54A": "Save the pre-step horizontal pixel word for rider displacement.",
+        "80D54E": "Save the corresponding vertical pixel word.",
+        "80D550": "Restore byte A.",
+        "80D554": "Clear the prior display bit.",
+        "80D558": "Double regular ID $3F to byte index $7E.",
+        "80D55A": "The word at $F8F3 + $7E resolves to the bank-$80 veneer."
+      }
+    },
+    {
+      "at": "80FB02",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared gun and platform veneer.",
+      "notes": {
+        "80FB02": "Pass the same direct page to bank $87."
+      }
+    },
+    {
+      "at": "87B216",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Run a role state before combat, presentation and owner validation.",
+      "notes": {
+        "87B216": "Read a byte offset in the five-word state table.",
+        "87B218": "Dispatch in bank $87. A firing request or rider move occurs before the owner check.",
+        "87B21D": "The platform skips the center terrain probe.",
+        "87B21F": "Sample terrain at the gun after the state handler.",
+        "87B225": "A nonzero sample excludes incoming shots.",
+        "87B227": "Zero reopens the scan for this update.",
+        "87B229": "Continue to the common weapon test."
+      }
+    },
+    {
+      "at": "87B22C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the hit gate and branch on the surviving low seven HP bits.",
+      "notes": {
+        "87B22E": "Set the shot exclusion byte on a blocked gun.",
+        "87B232": "A zero status bypasses the weapon scan.",
+        "87B234": "The shared scan tests +$30 before walking weapon slots.",
+        "87B238": "A zero result uses the saved attribute bits.",
+        "87B23E": "Surviving HP selects the masked attribute path.",
+        "87B240": "Run the destruction service.",
+        "87B244": "Go directly to this record release. No sibling pointer is consulted."
+      }
+    },
+    {
+      "at": "87B246",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Surviving hit response.",
+      "notes": {
+        "87B24A": "Clear attribute bits 1 through 3, retaining the facing bit.",
+        "87B24C": "Join the role-specific contact test."
+      }
+    },
+    {
+      "at": "87B24E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Present the actor before checking the external event link.",
+      "notes": {
+        "87B252": "OR the cached attribute bits back into the current flags.",
+        "87B256": "A nonzero role skips the player damage service.",
+        "87B258": "Process gun contact independently of the center terrain gate.",
+        "87B25C": "Run the camera-relative display service.",
+        "87B260": "Widen indexes only. The owner fields remain byte reads.",
+        "87B262": "Load the 16-bit owner slot address, distinct from the sibling.",
+        "87B267": "An unoccupied owner forces release.",
+        "87B26C": "Check the referenced type 2 ID against $1E.",
+        "87B26E": "Matching ID and nonzero occupancy suffice. No generation or location is compared."
+      }
+    },
+    {
+      "at": "87B270",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Release the current record on owner failure or destruction.",
+      "notes": {
+        "87B270": "Restore byte indexes. The destruction branch can already have byte indexes.",
+        "87B272": "Clear the current direct-page record."
+      }
+    },
+    {
+      "at": "87B276",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Return after either owner outcome.",
+      "notes": {
+        "87B276": "Select byte indexes also on the matching-owner branch."
+      }
+    },
+    {
+      "at": "87B283",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the common actor and the platform-specific selectors.",
+      "notes": {
+        "87B283": "The common setup writes state offset two, so the next visit enters the wait.",
+        "87B28B": "Save bits 1 through 3 from the initialized attributes.",
+        "87B28D": "Clear the two adjacent local bytes.",
+        "87B293": "A zero facing parameter bypasses the bit set.",
+        "87B299": "A nonzero parameter sets bit 6 for firing direction.",
+        "87B29D": "Set HP to six.",
+        "87B2A1": "Set contact damage to two. The role gate skips this service on the platform.",
+        "87B2A5": "Set the display selector.",
+        "87B2A9": "Role zero chooses the gun selectors.",
+        "87B2AD": "Exclude the platform from incoming weapon checks.",
+        "87B2AF": "Idle selector zero for the platform.",
+        "87B2B3": "Flash selector four for the platform.",
+        "87B2B5": "Join the shared clock initialization."
+      }
+    },
+    {
+      "at": "87B2B8",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Gun selectors and common role-dependent collision lookup.",
+      "notes": {
+        "87B2BA": "Set the gun control byte to one.",
+        "87B2BC": "The gun rests on selector one.",
+        "87B2C0": "The gun flashes on selector five.",
+        "87B2C2": "Clear the pending reversal.",
+        "87B2C4": "Clear stop parity so the first completed flash selects the long stop.",
+        "87B2CD": "Mask out the adjacent selector before testing the role.",
+        "87B2D2": "Use $86:D1BC for the platform under the normal $86 data bank.",
+        "87B2D4": "Skip the gun box."
+      }
+    },
+    {
+      "at": "87B2D7",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Choose the gun box and initial horizontal speed.",
+      "notes": {
+        "87B2DA": "Use $86:D1C1 for the gun.",
+        "87B2E1": "Only the low parameter byte controls the sign.",
+        "87B2E6": "Positive one pixel per moving step in signed 8.8.",
+        "87B2E8": "Join the first wait setup."
+      }
+    },
+    {
+      "at": "87B2EB",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Set leftward motion if selected, then seed the initial wait.",
+      "notes": {
+        "87B2EE": "Negative one pixel per moving step.",
+        "87B2F4": "Set 90 remaining visits without consuming a wait tick here.",
+        "87B2F8": "Start the role-specific rest selector."
+      }
+    },
+    {
+      "at": "87B2FD",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "State $02. Resolve contact before reducing the dwell timer.",
+      "notes": {
+        "87B2FD": "Refresh the contact byte even on the wait-expiry visit.",
+        "87B302": "If the timer survives, leave the stored speed unchanged.",
+        "87B306": "The first wait expires without reversing.",
+        "87B310": "Subsequent waits negate the 16-bit speed while leaving facing untouched.",
+        "87B314": "Consume the pending reversal.",
+        "87B318": "Select sliding for the next actor visit.",
+        "87B31C": "Load 69. The final visit reaches zero before movement."
+      }
+    },
+    {
+      "at": "87B31F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "State $04. Test the old platform position, move, then apply actual displacement to a rider.",
+      "notes": {
+        "87B31F": "Resolve platform contact before motion and reset the gun contact marker.",
+        "87B324": "Timer expiry skips movement and the rider translation service.",
+        "87B326": "Integrate horizontal speed on the other 68 visits.",
+        "87B32C": "Exclude bit 7 from the carry decision.",
+        "87B32E": "A zero low-seven-bit result skips rider translation.",
+        "87B330": "Apply the post-step minus pre-step integer coordinate pair to the player.",
+        "87B334": "Return without processing a stop."
+      }
+    },
+    {
+      "at": "87B337",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate expiry path guarded by the pending reversal byte.",
+      "notes": {
+        "87B339": "Ordinary wait expiry cleared +$34, so normal sliding enters the flash path.",
+        "87B33D": "If +$34 is already nonzero, retain state $04 rather than entering the wait.",
+        "87B341": "Reload 30 for that alternate slide path.",
+        "87B345": "Restore the rest selector.",
+        "87B349": "Skip the flash initializer."
+      }
+    },
+    {
+      "at": "87B34C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start the three-visit flash from normal slide expiry.",
+      "notes": {
+        "87B34E": "Select state $06.",
+        "87B352": "Load three.",
+        "87B356": "The first flash pose is requested on the stationary slide-expiry visit."
+      }
+    },
+    {
+      "at": "87B35B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "State $06. Resolve contact and alternate selectors.",
+      "notes": {
+        "87B35B": "Refresh contact on each flash visit.",
+        "87B360": "Zero ends the flash and selects a stop.",
+        "87B366": "Odd remaining count selects the flash pose.",
+        "87B36A": "Even remaining count selects the resting pose.",
+        "87B36E": "Return without changing stop parity."
+      }
+    },
+    {
+      "at": "87B371",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Odd flash visit.",
+      "notes": {
+        "87B373": "Request the role-specific flash selector.",
+        "87B377": "Return with one flash visit remaining."
+      }
+    },
+    {
+      "at": "87B37A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Select the long or short stop. Commit gun firing before checking projectile availability.",
+      "notes": {
+        "87B37C": "Preselect the normal waiting state.",
+        "87B382": "Toggle the one-bit stop history.",
+        "87B384": "Even-numbered stops select the short wait for both roles.",
+        "87B388": "On odd stops the platform waits directly.",
+        "87B38C": "The gun enters firing state $08.",
+        "87B390": "Start selector two before the allocation request.",
+        "87B394": "Request one shot. No retry or result test follows.",
+        "87B397": "Both allocation outcomes mark the reversal pending."
+      }
+    },
+    {
+      "at": "87B39A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Long platform stop.",
+      "notes": {
+        "87B39C": "Set 82 visits.",
+        "87B39E": "Join the common rest selector."
+      }
+    },
+    {
+      "at": "87B3A1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Short stop and reversal latch.",
+      "notes": {
+        "87B3A3": "Load 30 for both roles on an even stop.",
+        "87B3A7": "Restart the resting selector for either ordinary dwell.",
+        "87B3AD": "Defer direction reversal until wait expiry, including after the gun firing animation."
+      }
+    },
+    {
+      "at": "87B3B0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "State $08. Test the existing marker before advancing the gun animation.",
+      "notes": {
+        "87B3B2": "A clear sign bit takes the advance path.",
+        "87B3B6": "The terminal marker starts 63 remaining wait visits.",
+        "87B3BA": "Return to state $02 without decrementing the new timer.",
+        "87B3BE": "Restore the gun rest selector.",
+        "87B3C2": "Skip animation advance on the transition visit."
+      }
+    },
+    {
+      "at": "87B3C5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the gun while firing.",
+      "notes": {
+        "87B3C5": "A newly set marker will be read on the next actor visit."
+      }
+    },
+    {
+      "at": "87B3CA",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Shared solid-contact gate for wait, slide and flash.",
+      "notes": {
+        "87B3CC": "Write exactly $80. This clears all stale rider bits and suppresses the underside damage branch.",
+        "87B3D0": "The gun returns with only bit 7 set.",
+        "87B3D2": "Only the platform calls the solid resolver."
+      }
+    },
+    {
+      "at": "82D7D0",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Platform occupancy test. Preserve the byte-mode caller status.",
+      "notes": {
+        "82D7D3": "Use a 16-bit player slot address.",
+        "82D7DA": "Skip contact when the low seven player HP bits are zero.",
+        "82D7DF": "Intersect the platform box and the player box. The shared helper returns overlap words and carry.",
+        "82D7E3": "Carry set selects resolution.",
+        "82D7E5": "Restore byte indexes on the no-contact path."
+      }
+    },
+    {
+      "at": "82D7E6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No solid contact.",
+      "notes": {
+        "82D7E6": "Leave the original $80 marker unchanged."
+      }
+    },
+    {
+      "at": "82D7E7",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Handle side contact when the vertical overlap word is at least eight.",
+      "notes": {
+        "82D7F0": "Save the player horizontal change in scratch.",
+        "82D7F9": "Vertical overlap below eight selects vertical resolution.",
+        "82D804": "Cap horizontal overlap at seven before the subtraction.",
+        "82D809": "Use the capped overlap minus one as the side correction.",
+        "82D80D": "The signed horizontal overlap selects correction direction.",
+        "82D81A": "Adjust the player X word immediately.",
+        "82D81E": "Set the side flag in the player contact word.",
+        "82D821": "Return without setting the rider bit."
+      }
+    },
+    {
+      "at": "82D823",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve shallow vertical overlap on top of the platform.",
+      "notes": {
+        "82D829": "A nonnegative signed Y overlap selects the underside.",
+        "82D82E": "Set bit 0 in the platform contact word, retaining bit 7. This is the carry condition used by the slide.",
+        "82D830": "Choose player contact bit 2.",
+        "82D839": "Cap the overlap word at three.",
+        "82D83E": "Negating the decremented result gives 1 minus the capped overlap.",
+        "82D843": "Join the vertical correction."
+      }
+    },
+    {
+      "at": "82D845",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the underside and commit vertical correction.",
+      "notes": {
+        "82D849": "The Slide Cannon platform entered with bit 7 set, bypassing the conditional damage service.",
+        "82D850": "For other callers, a clear tested bit also bypasses damage.",
+        "82D854": "Set the damage argument for the unmasked path.",
+        "82D857": "Conditional service outside the ordinary platform path.",
+        "82D863": "Limit downward correction to three.",
+        "82D86C": "Write the corrected player Y.",
+        "82D870": "Set the selected vertical contact flag.",
+        "82D873": "Restore the caller status."
+      }
+    },
+    {
+      "at": "82D874",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the platform helper.",
+      "notes": {
+        "82D874": "Resume the actor with byte widths."
+      }
+    },
+    {
+      "at": "82C70E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Translate the player by the platform displacement after motion.",
+      "notes": {
+        "82C714": "Subtract the integer X snapshot saved by the normal dispatch.",
+        "82C71A": "Add the difference to player X, preserving any preceding collision correction.",
+        "82C720": "Compute the Y difference independently.",
+        "82C726": "Apply that difference to player Y. The routine never reads the stored speed.",
+        "82C72B": "Recover caller status."
+      }
+    },
+    {
+      "at": "82C72C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the slide state.",
+      "notes": {
+        "82C72C": "Resume after the only rider translation call in these states."
+      }
+    },
+    {
+      "at": "87B3D7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a hostile projectile slot.",
+      "notes": {
+        "87B3D7": "Allocator returns byte A and a word X address on success."
+      }
+    },
+    {
+      "at": "87B3DB",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the hostile record and branch on fixed facing.",
+      "notes": {
+        "87B3DB": "Failure jumps directly to width restoration without publishing or issuing a command.",
+        "87B3DD": "Increment occupancy on the selected zero header.",
+        "87B3E2": "Assign hostile ID $13.",
+        "87B3E7": "Copy the gun presentation byte.",
+        "87B3EE": "Copy attributes ORed with the cached bits.",
+        "87B3F3": "Inherit the gun selector used by the later projectile cleanup test.",
+        "87B3F8": "Choose projectile animation selector three.",
+        "87B3FD": "Clear the initial scan control byte. Projectile initialization writes one before normal motion.",
+        "87B404": "Bit 6 clear selects left. Stored patrol velocity is not consulted.",
+        "87B40B": "Write positive two pixels per visit in signed 8.8.",
+        "87B411": "Prepare positive 23 pixels of muzzle displacement.",
+        "87B414": "Join common placement."
+      }
+    },
+    {
+      "at": "87B417",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Left-facing launch.",
+      "notes": {
+        "87B41C": "Write negative two pixels per visit.",
+        "87B422": "Prepare negative 23 pixels of muzzle displacement."
+      }
+    },
+    {
+      "at": "87B425",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Write projectile integer coordinates and collision pointer.",
+      "notes": {
+        "87B42B": "Write gun X plus the signed muzzle displacement.",
+        "87B430": "Copy gun Y without vertical displacement.",
+        "87B436": "Set the collision descriptor to $86:D1C6 under the normal data bank.",
+        "87B43C": "Issue the launch command only after a successful allocation."
+      }
+    },
+    {
+      "at": "87B440",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Join success and failure exits.",
+      "notes": {
+        "87B440": "Restore both widths to eight bits. Allocation failure arrives with byte A and wide indexes."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Check eight $40-byte hostile slots in ascending order.",
+      "notes": {
+        "82835A": "Start at $1428.",
+        "82835D": "Read the first word, covering occupancy and primary state.",
+        "828360": "A zero header qualifies for allocation.",
+        "828364": "Step by 64 bytes.",
+        "82836B": "Stop at exclusive end $1628.",
+        "82836F": "Return Z clear on exhaustion."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Success preserves the 16-bit slot index.",
+      "notes": {
+        "82833B": "Set M and Z for the caller."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary hostile projectile scan.",
+      "notes": {
+        "80D4A5": "Use the same base address as the allocator.",
+        "80D4A9": "Set both widths to eight bits.",
+        "80D4AD": "Skip zero occupancy.",
+        "80D4AF": "Save the pre-step coordinates and dispatch this projectile.",
+        "80D4BB": "Repeat below $1628."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Hostile projectile dispatch.",
+      "notes": {
+        "80D4ED": "Snapshot integer X.",
+        "80D4F1": "Snapshot integer Y.",
+        "80D4F7": "Clear the previous display bit.",
+        "80D4FB": "Double ID $13 to offset $26.",
+        "80D4FD": "Select the word at $F793 + $26 = $F7B9."
+      }
+    },
+    {
+      "at": "80F853",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Hostile ID $13 veneer.",
+      "notes": {
+        "80F853": "Execute the shared projectile controller."
+      }
+    },
+    {
+      "at": "83A652",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Two-state projectile dispatch.",
+      "notes": {
+        "83A652": "Read the byte offset from the hostile record.",
+        "83A654": "Select initialization or flight via a bank-$83 word."
+      }
+    },
+    {
+      "at": "83A65C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize without a horizontal step.",
+      "notes": {
+        "83A65E": "Select flight for the next visit.",
+        "83A660": "Set projectile HP/status to two.",
+        "83A664": "Set the control byte to one, bypassing the optional shot scan during ordinary flight.",
+        "83A668": "Set contact damage to two.",
+        "83A66C": "Set display selector two.",
+        "83A66E": "Run the display service once at the initial coordinates.",
+        "83A674": "Start a 96-visit timer.",
+        "83A678": "Use the constructor-supplied animation selector."
+      }
+    },
+    {
+      "at": "83A67D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Predecrement projectile lifetime.",
+      "notes": {
+        "83A67F": "Only surviving visits examine contact and move.",
+        "83A681": "The 96th flight visit reaches the conditional destruction path before movement."
+      }
+    },
+    {
+      "at": "83A684",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Flight can end before the lifetime limit.",
+      "notes": {
+        "83A686": "Nonzero control skips incoming-weapon processing.",
+        "83A688": "Optional scan for a cleared control byte.",
+        "83A68C": "Run player contact before horizontal integration.",
+        "83A690": "A nonzero contact result also selects conditional destruction before movement.",
+        "83A692": "Move by the signed horizontal speed.",
+        "83A696": "Advance animation.",
+        "83A69A": "Run the camera-relative display service after movement.",
+        "83A6A0": "A nonzero display byte retains the projectile.",
+        "83A6A2": "A zero display byte releases directly without the selector comparison."
+      }
+    },
+    {
+      "at": "83A6A5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional destruction and final release.",
+      "notes": {
+        "83A6A7": "Compare the inherited selector to $28.",
+        "83A6A9": "Other values skip the destruction service. The regular $3F lookup gives $69 under DBR $86.",
+        "83A6AB": "Call destruction only for the matching shared variant.",
+        "83A6AF": "Release this projectile, clearing its own record."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Regular initialization selects the inherited actor descriptor.",
+      "notes": {
+        "82827F": "Set the next state offset to two.",
+        "828283": "Seed the common control byte before any role override.",
+        "828289": "Regular ID $3F produces ($3F - 1) * 2 = $7C.",
+        "82828A": "Read $86:A660 under DBR $86. The selector byte is $69.",
+        "82828D": "Save that selector, later copied to the projectile.",
+        "82828F": "The neighboring byte selects a shared cache entry.",
+        "828297": "Write the first presentation byte.",
+        "82829D": "Write the initial attributes before the facing override.",
+        "82829F": "Initially enable the incoming scan.",
+        "8282A3": "Clear three successive motion words before selecting the patrol speed."
+      }
+    },
+    {
+      "at": "849CE5",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Vertical overlap result from the common box tester. D has been temporarily set to zero. The sign comes from the platform center minus the player center, including box offsets.",
+      "notes": {
+        "849CE5": "A nonnegative difference bypasses negation.",
+        "849CE7": "Record a negative difference for the orientation test.",
+        "849CED": "Store the absolute center distance.",
+        "849CF2": "Subtract it from the sum of half heights, preserving carry for acceptance.",
+        "849CF5": "The magnitude used for platform resolution includes one extra pixel.",
+        "849CF9": "A negative original difference keeps positive overlap. Otherwise negate the overlap for the top-contact path.",
+        "849CFF": "Store the signed vertical overlap in scratch.",
+        "849D01": "Return with byte A and wide indexes.",
+        "849D03": "Restore the platform direct page."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Regular $3F direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset in the bank-$87 dispatch. The initializer sets two, slide sets four, flash six and gun firing eight.",
+      "refs": [
+        "87B216",
+        "82827F",
+        "87B318",
+        "87B34E",
+        "87B38C"
+      ]
+    },
+    {
+      "base": "Regular $3F direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement parameter. Nonzero sets facing bit 6 and initially selects positive motion.",
+      "refs": [
+        "87B291",
+        "87B2DC"
+      ]
+    },
+    {
+      "base": "Regular $3F direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 seen at the start of the firing visit returns the gun to waiting.",
+      "refs": [
+        "87B3B0",
+        "87B3B2"
+      ]
+    },
+    {
+      "base": "Regular $3F direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 controls shot direction independently of the signed patrol speed.",
+      "refs": [
+        "87B299",
+        "87B400",
+        "87B402"
+      ]
+    },
+    {
+      "base": "Regular $3F direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Regular descriptor selector copied into the hostile child.",
+      "refs": [
+        "82828D",
+        "87B3F1"
+      ]
+    },
+    {
+      "base": "Regular $3F direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed. Reversed only at the expiry of a pending wait.",
+      "refs": [
+        "87B2E6",
+        "87B2EE",
+        "87B310"
+      ]
+    },
+    {
+      "base": "Regular $3F direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor pointer, interpreted with DBR $86.",
+      "refs": [
+        "87B2D2",
+        "87B2DA"
+      ]
+    },
+    {
+      "base": "Regular $3F direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y words captured by normal dispatch for displacement calculation.",
+      "refs": [
+        "80D54A",
+        "80D54E",
+        "82C714",
+        "82C720"
+      ]
+    },
+    {
+      "base": "Regular $3F direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Starts at six. The low seven bits are the post-hit survival test.",
+      "refs": [
+        "87B29D",
+        "87B23A",
+        "87B23C"
+      ]
+    },
+    {
+      "base": "Regular $3F direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Reset to $80 on contact entry. Top overlap sets bit 0 by a word TSB. Sliding tests the low seven bits of the first byte only.",
+      "refs": [
+        "87B3CC",
+        "82D82E",
+        "82D849",
+        "87B32A",
+        "87B32C"
+      ]
+    },
+    {
+      "base": "Regular $3F direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero excludes incoming weapon scans. Constant for the platform and sampled from terrain for the gun.",
+      "refs": [
+        "87B227",
+        "87B22E",
+        "87B2AD"
+      ]
+    },
+    {
+      "base": "Regular $3F direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Visit countdown. Wait 90 initially, slide 69, flash 3, long platform dwell 82, short dwell 30, post-marker gun dwell 63.",
+      "refs": [
+        "87B2F4",
+        "87B31C",
+        "87B352",
+        "87B39C",
+        "87B3A3",
+        "87B3B6"
+      ]
+    },
+    {
+      "base": "Regular $3F direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Pending reversal. Normal wait expiry clears it before sliding. If set at slide expiry, the controller takes an alternate 30-visit slide branch.",
+      "refs": [
+        "87B2C2",
+        "87B314",
+        "87B337",
+        "87B3AD"
+      ]
+    },
+    {
+      "base": "Regular $3F direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Stop parity toggled at flash expiry. A new value of one selects the long stop.",
+      "refs": [
+        "87B2C4",
+        "87B37E",
+        "87B382"
+      ]
+    },
+    {
+      "base": "Regular $3F direct page",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Low-WRAM address of the external type 2 owner. Checked after state execution and display on the ordinary path.",
+      "refs": [
+        "87B262",
+        "87B264",
+        "87B269"
+      ]
+    },
+    {
+      "base": "Regular $3F direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Role. Zero denotes gun and nonzero denotes platform. The owner emits one for the platform.",
+      "refs": [
+        "87B21B",
+        "87B254",
+        "87B386",
+        "87B3CE"
+      ]
+    },
+    {
+      "base": "Regular $3F direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Rest and flash selector bytes respectively. Platform uses 0 and 4, gun uses 1 and 5.",
+      "refs": [
+        "87B2AF",
+        "87B2B3",
+        "87B2BC",
+        "87B2C0"
+      ]
+    },
+    {
+      "base": "Regular $3F direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Saved attribute bits 1 through 3 used for restoration and projectile initialization.",
+      "refs": [
+        "87B28B",
+        "87B24E",
+        "87B3EA"
+      ]
+    },
+    {
+      "base": "Hostile $13 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Animation selector three for this launch.",
+      "refs": [
+        "87B3F8",
+        "83A676"
+      ]
+    },
+    {
+      "base": "Hostile $13 direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "A zero display result after motion selects direct retirement.",
+      "refs": [
+        "83A69E",
+        "83A6A0"
+      ]
+    },
+    {
+      "base": "Hostile $13 direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Inherited selector. Only $28 enables the additional destruction call on expiry or contact.",
+      "refs": [
+        "87B3F3",
+        "83A6A5",
+        "83A6A7"
+      ]
+    },
+    {
+      "base": "Hostile $13 direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 speed, positive or negative two pixels per step.",
+      "refs": [
+        "87B40B",
+        "87B41C"
+      ]
+    },
+    {
+      "base": "Hostile $13 direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Pointer to the centered collision descriptor at $86:D1C6.",
+      "refs": [
+        "87B436"
+      ]
+    },
+    {
+      "base": "Hostile $13 direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Cleared by launch and overwritten with one by initialization, normally bypassing the optional weapon scan.",
+      "refs": [
+        "87B3FD",
+        "83A664",
+        "83A684"
+      ]
+    },
+    {
+      "base": "Hostile $13 direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "96 flight visits. Only the first 95 are eligible for a movement step.",
+      "refs": [
+        "83A674",
+        "83A67D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player X in pixels. Side correction and rider translation use separate writes.",
+      "refs": [
+        "82D81A",
+        "82C71A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player Y in pixels. Vertical correction precedes translation.",
+      "refs": [
+        "82D86C",
+        "82C726"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Vertical overlap magnitude on successful intersection, equal to summed half heights minus absolute center distance plus one.",
+      "refs": [
+        "849CF5",
+        "82D7F3",
+        "82D833",
+        "82D85D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Signed vertical overlap. A negative value selects the top-contact path when magnitude is below eight.",
+      "refs": [
+        "849CFF",
+        "82D826",
+        "82D829"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F971",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB02",
+      "use": "80D55A",
+      "meaning": "Regular-actor word $F8F3 + 2 * $3F."
+    },
+    {
+      "at": "87B279",
+      "width": 2,
+      "bank": "87",
+      "target": "87B283",
+      "use": "87B218",
+      "meaning": "Offset $00 initializes either role."
+    },
+    {
+      "at": "87B27B",
+      "width": 2,
+      "bank": "87",
+      "target": "87B2FD",
+      "use": "87B218",
+      "meaning": "Offset $02 waits and consumes reversal."
+    },
+    {
+      "at": "87B27D",
+      "width": 2,
+      "bank": "87",
+      "target": "87B31F",
+      "use": "87B218",
+      "meaning": "Offset $04 slides and carries the rider."
+    },
+    {
+      "at": "87B27F",
+      "width": 2,
+      "bank": "87",
+      "target": "87B35B",
+      "use": "87B218",
+      "meaning": "Offset $06 alternates the stop selectors."
+    },
+    {
+      "at": "87B281",
+      "width": 2,
+      "bank": "87",
+      "target": "87B3B0",
+      "use": "87B218",
+      "meaning": "Offset $08 waits for the gun marker. Five words end immediately before initialization."
+    },
+    {
+      "at": "80F7B9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F853",
+      "use": "80D4FD",
+      "meaning": "Hostile word $F793 + 2 * $13."
+    },
+    {
+      "at": "83A658",
+      "width": 2,
+      "bank": "83",
+      "target": "83A65C",
+      "use": "83A654",
+      "meaning": "Projectile state $00 initializes."
+    },
+    {
+      "at": "83A65A",
+      "width": 2,
+      "bank": "83",
+      "target": "83A67D",
+      "use": "83A654",
+      "meaning": "Projectile state $02 advances flight. Two words precede the initializer."
+    },
+    {
+      "at": "80FB03",
+      "width": 3,
+      "target": "87B216",
+      "use": "80FB02",
+      "meaning": "Shared actor entry."
+    },
+    {
+      "at": "87B284",
+      "width": 3,
+      "target": "82827D",
+      "use": "87B283",
+      "meaning": "Initialize regular slot fields and select the actor descriptor."
+    },
+    {
+      "at": "87B2FE",
+      "width": 2,
+      "bank": "87",
+      "target": "87B3CA",
+      "use": "87B2FD",
+      "meaning": "Wait-state contact refresh."
+    },
+    {
+      "at": "87B320",
+      "width": 2,
+      "bank": "87",
+      "target": "87B3CA",
+      "use": "87B31F",
+      "meaning": "Slide-state contact refresh before the timer test."
+    },
+    {
+      "at": "87B327",
+      "width": 3,
+      "target": "82823E",
+      "use": "87B326",
+      "meaning": "Horizontal fixed-point integration."
+    },
+    {
+      "at": "87B331",
+      "width": 3,
+      "target": "82C70E",
+      "use": "87B330",
+      "meaning": "Translate the rider by actual displacement."
+    },
+    {
+      "at": "87B35C",
+      "width": 2,
+      "bank": "87",
+      "target": "87B3CA",
+      "use": "87B35B",
+      "meaning": "Flash-state contact refresh."
+    },
+    {
+      "at": "87B395",
+      "width": 2,
+      "bank": "87",
+      "target": "87B3D7",
+      "use": "87B394",
+      "meaning": "Request one projectile on the gun long stop."
+    },
+    {
+      "at": "87B3D3",
+      "width": 3,
+      "target": "82D7D0",
+      "use": "87B3D2",
+      "meaning": "Platform solid-contact resolver."
+    },
+    {
+      "at": "82D7E0",
+      "width": 3,
+      "target": "849C0E",
+      "use": "82D7DF",
+      "meaning": "Player overlap result used for side versus vertical contact."
+    },
+    {
+      "at": "87B3D8",
+      "width": 3,
+      "target": "828358",
+      "use": "87B3D7",
+      "meaning": "Find an empty hostile slot."
+    },
+    {
+      "at": "80F854",
+      "width": 3,
+      "target": "83A652",
+      "use": "80F853",
+      "meaning": "Shared flight controller for hostile ID $13."
+    },
+    {
+      "at": "83A68D",
+      "width": 3,
+      "target": "849B03",
+      "use": "83A68C",
+      "meaning": "Contact before displacement."
+    },
+    {
+      "at": "83A693",
+      "width": 3,
+      "target": "82823E",
+      "use": "83A692",
+      "meaning": "Move the shot."
+    },
+    {
+      "at": "83A69B",
+      "width": 3,
+      "target": "8280B4",
+      "use": "83A69A",
+      "meaning": "Display test before the direct retirement branch."
+    },
+    {
+      "at": "83A6B0",
+      "width": 3,
+      "target": "8283A3",
+      "use": "83A6AF",
+      "meaning": "Release the hostile slot."
+    },
+    {
+      "at": "87B2D0",
+      "width": 2,
+      "bank": "86",
+      "target": "86D1BC",
+      "use": "87B2CF",
+      "meaning": "Platform, half extents 33 and 9. Immediate pointer word stored in +$20. Absolute descriptor reads assume DBR $86."
+    },
+    {
+      "at": "87B2D8",
+      "width": 2,
+      "bank": "86",
+      "target": "86D1C1",
+      "use": "87B2D7",
+      "meaning": "Gun, half extents 13 and 9. Immediate pointer word stored in +$20. Absolute descriptor reads assume DBR $86."
+    },
+    {
+      "at": "87B434",
+      "width": 2,
+      "bank": "86",
+      "target": "86D1C6",
+      "use": "87B433",
+      "meaning": "Projectile, half extents 5 and 5. Immediate pointer word stored in +$20. Absolute descriptor reads assume DBR $86."
+    }
+  ],
+  "gaps": [
+    "The reviewed C# gun starts a platform from a standalone placement. The coverage report leaves the native type 2 owner route open. Admission under pool pressure and late invalidation timing have not been observed in play.",
+    "The C# platform uses solid-sprite physics with the actual displacement. Native overlap magnitude below eight, the signed side choice, the top correction and rider carry are separate checks. Equivalence at those boundaries needs a runtime comparison.",
+    "The alternate slide-expiry branch with +$34 already set retains state four and reloads 30. Ordinary reviewed state transitions clear that byte before sliding. Its reachability from external writes is unknown.",
+    "The native projectile collision descriptor has half extents 5 by 5. EnemyShot.Configure obtains its box from the source projectile frame. Existing Slide Cannon documentation reports a 16 by 8 host box. This review did not measure live collision or visual behavior.",
+    "The descriptor bank assumes normal X1 DBR $86. The local ROM and control flow were checked statically. No other revision or runtime behavior was verified."
+  ]
+}

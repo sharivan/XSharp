@@ -1,0 +1,1817 @@
+{
+  "id": "x1-actor-batton-bone",
+  "game": "X1",
+  "title": "Batton Bone opening latch and shared effect countdown",
+  "summary": "X1 USA 1.0, header $00, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The bank $85 stage streams for $00..$0C contain 87 type-three records with ID $2D. Exactly 86 select Bone. Parameter $01 appears 61 times in stage $03, 12 in $0A and four in $0B. All nine stage $08 entries use $81, including index 14 at $85:9A87 (1637, 1104). The one zero-parameter sibling is at $85:8A90. The bit-7 vertical limit therefore distinguishes the stage $08 placements. Bone has an eight-count effect clock separate from its 20..23-update aim clock. It attempts an independent $10/$0C effect after movement, on timer expiry and during ascent. The range-exit update bypasses that clock. A full effect pool loses the attempt. On normal cooldown the local controller resets aim but retains the first-opening latch. Weapon contact tests the incoming +$0E byte after dispatch has cleared bit 7. The following visibility pass writes $81 or zero before a separate, wider live-area test. Queue saturation does not cancel $81. An actor that was visible can receive a last hit outside the live area, while a survivor already outside the smaller rectangle can skip contact on the next call. The placement counts describe ROM records, not simultaneous live actors.",
+  "sources": [
+    "docs/enemies/native/review/X1-BattonBone.md",
+    "XSharp.Enemies.X1/Roster.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/BattonBone.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/BattonControl.cs",
+    "XSharp.Enemies.Common/Native/OriginalAnimatedEnemy.cs",
+    "XSharpShared/Engine/Enemies/Native/NativeSpriteAnimation.cs",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "XSharp.Tests/BattonPlacementTests.cs",
+    "XSharp.Tests/X1BattonBoneReviewTests.cs",
+    "XSharp.Tests/X1BattonLemonContactTests.cs",
+    "docs/enemies/native/batton-damage-source.json",
+    "docs/enemies/native/review/X1-BattonM501.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary enemy pass establishes the direct page used by the Batton controller.",
+      "notes": {
+        "80D502": "Start at $0E68.",
+        "80D505": "D selects the enemy record.",
+        "80D506": "Normalize register widths to eight bits before dispatch.",
+        "80D50A": "Skip an inactive record.",
+        "80D50C": "Dispatch this actor before advancing the pool cursor.",
+        "80D512": "The stride is $40 bytes.",
+        "80D518": "The exclusive end at $1228 gives fifteen enemy slots."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Use the actor ID to reach the Batton veneer.",
+      "notes": {
+        "80D54A": "Save the integer X word at +$22.",
+        "80D54E": "Save integer Y at +$24.",
+        "80D550": "Return to byte A. X and Y are already bytes on this pass.",
+        "80D554": "Clear bit 7 of +$0E before the controller tests weapons.",
+        "80D556": "Load the enemy selector from +$0A.",
+        "80D558": "ID $2D gives byte offset $5A.",
+        "80D55A": "Indirect jump via the program-bank word at $80:F94D."
+      }
+    },
+    {
+      "at": "80FAA8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $2D has one long call for both variants.",
+      "notes": {
+        "80FAA8": "The parameter in +$0B distinguishes the observed variants inside the controller.",
+        "80FAAC": "Return to the scanner. The next occupied slot starts with another width reset."
+      }
+    },
+    {
+      "at": "87A07F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Run the current state, then resolve weapon contact before camera retirement.",
+      "notes": {
+        "87A07F": "Load an unscaled even offset from the enemy record.",
+        "87A081": "Four adjacent program-bank words select initialization, waiting, pursuit or return.",
+        "87A086": "A zero HP byte bypasses both contact passes.",
+        "87A088": "The shared weapon service scans the moved actor before the current presentation and proximity calls.",
+        "87A08C": "A zero result goes to the ordinary attribute restoration path.",
+        "87A090": "Test only the low seven HP bits after a reported hit.",
+        "87A092": "Nonzero remaining HP reaches the surviving-hit path.",
+        "87A094": "Invoke the death-effect service.",
+        "87A098": "Release the placement and clear the live slot. This helper returns with 16-bit indexes."
+      }
+    },
+    {
+      "at": "87A09C",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "The drop selector is read after the slot clear.",
+      "notes": {
+        "87A09C": "Restore 8-bit indexes after the placement service.",
+        "87A09E": "The service preserves +$0B. This test reads the whole parameter byte.",
+        "87A0A0": "Only a zero parameter selects the sibling row.",
+        "87A0A2": "Both placed Bone values $01 and $81 select row one.",
+        "87A0A4": "Jump to the shared drop call."
+      }
+    },
+    {
+      "at": "87A0A7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the lethal branch without a second camera retirement.",
+      "notes": {
+        "87A0A7": "The zero-parameter sibling enters here with row six.",
+        "87A0A9": "Bone enters here with row one. A row selects a distribution, not a guaranteed item.",
+        "87A0AD": "Bypass the later body contact and presentation path."
+      }
+    },
+    {
+      "at": "87A0AF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Surviving hits clear the saved attribute bits for this pass.",
+      "notes": {
+        "87A0B3": "Clear bits 1 through 3 of +$11 using mask $F1.",
+        "87A0B5": "Continue at the common player contact gate."
+      }
+    },
+    {
+      "at": "87A0B7",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Compare player HP around the body-contact call.",
+      "notes": {
+        "87A0BB": "When no hit was reported, merge the saved bits in +$36 into +$11.",
+        "87A0BF": "Zero at +$35 bypasses the body check.",
+        "87A0C6": "Save the low seven bits of the current player HP byte.",
+        "87A0C8": "A zero snapshot enters the return setup directly.",
+        "87A0CA": "Run the player-contact helper separately from the weapon scan.",
+        "87A0D3": "Compare the new seven-bit HP value against the saved one.",
+        "87A0D5": "A nonnegative difference bypasses the return setup. Both operands are in 0..127."
+      }
+    },
+    {
+      "at": "87A0D7",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Body-triggered return preserves the old horizontal velocity.",
+      "notes": {
+        "87A0DB": "Skip the optional selector change if flag bit 1 is clear.",
+        "87A0DF": "Select script two on the flagged path.",
+        "87A0E5": "Request return state $06.",
+        "87A0E9": "Reset the aim countdown to one.",
+        "87A0EB": "Clear return phase, leaving the local opening latch and stored X velocity untouched.",
+        "87A0ED": "Use a word store for upward speed.",
+        "87A0F2": "Set +$1C to $0280. The first vertical integration occurs on a later return dispatch."
+      }
+    },
+    {
+      "at": "87A0F6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Update presentation before testing the wider live area.",
+      "notes": {
+        "87A0F6": "Refresh the actor visibility byte and queue eligible presentation.",
+        "87A0FA": "Test the current integer origin against the foreground camera.",
+        "87A0FE": "Carry clear stays live.",
+        "87A100": "Carry set invokes the rearming release service."
+      }
+    },
+    {
+      "at": "87A104",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common long return.",
+      "notes": {
+        "87A104": "The in-range path has byte indexes. The release path can arrive with 16-bit indexes. RTL has no width-dependent operand."
+      }
+    },
+    {
+      "at": "87A10D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Bit zero selects the Bone initialization path.",
+      "notes": {
+        "87A10F": "Test only the low bit. The observed parameters are $00, $01 and $81.",
+        "87A111": "An odd parameter selects the explicit Bone path at $87:A11C.",
+        "87A113": "The sibling loads the generic enemy record.",
+        "87A117": "Clear the closed sibling resistance selector.",
+        "87A119": "Rejoin the common HP and timer setup."
+      }
+    },
+    {
+      "at": "87A11C",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize Bone and the persistent per-slot countdowns.",
+      "notes": {
+        "87A11E": "Use assembly selector $4B.",
+        "87A124": "Copy the resident resource slot byte for index $4A.",
+        "87A12A": "Copy the matching attribute byte.",
+        "87A12C": "Clear the contact-inhibit byte.",
+        "87A130": "Select waiting state $02.",
+        "87A134": "Use resistance row one while still closed.",
+        "87A13A": "Save bits 1..3 for the no-hit path.",
+        "87A13E": "Both variants start with two HP.",
+        "87A142": "Seed the body check with a nonzero sentinel.",
+        "87A146": "Set contact damage to one.",
+        "87A14C": "Clear the opening latch only on this initialization path in the reviewed controller.",
+        "87A150": "Seed the Bone effect countdown with eight.",
+        "87A158": "Seed the independent aim countdown with one.",
+        "87A15A": "Compute the interval from the direct-page address and logic counter."
+      }
+    },
+    {
+      "at": "87A15D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Store the integer home position and select the closed collision record.",
+      "notes": {
+        "87A15D": "Use word loads and stores while indexes remain bytes.",
+        "87A162": "Initialize the shared timer word to one.",
+        "87A166": "Copy the integer X word into the home field.",
+        "87A16A": "Copy the integer Y word.",
+        "87A16E": "Here the test uses the low nibble rather than bit zero alone.",
+        "87A171": "A nonzero low nibble selects the Bone closed record.",
+        "87A176": "The zero-nibble sibling uses $CEFB.",
+        "87A178": "Skip the Bone pointer write."
+      }
+    },
+    {
+      "at": "87A17B",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Closed Bone uses record $86:CF0F.",
+      "notes": {
+        "87A17E": "Store the record offset as a word. Under DBR $86 the first four bytes give center (0,-4) and half extents (7,12).",
+        "87A180": "Restore byte A.",
+        "87A184": "Select the closed script without an explicit advance in this initialization branch."
+      }
+    },
+    {
+      "at": "87A189",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Waiting compares horizontal integer separation only.",
+      "notes": {
+        "87A189": "X is the word-table byte offset two, selecting 128 at $86:E47D.",
+        "87A18B": "Y zero suppresses the second distance test.",
+        "87A18D": "The proximity helper subtracts integer X words and tests the absolute difference.",
+        "87A191": "Separation at least 128 advances the existing script without changing state.",
+        "87A195": "Inside the threshold request state four.",
+        "87A197": "Start the opening phase at zero.",
+        "87A19D": "Odd parameters reach the existing-script advance even on a successful wake.",
+        "87A1A1": "Only the sibling selects script one here.",
+        "87A1A5": "The sibling skips the advance."
+      }
+    },
+    {
+      "at": "87A1A8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bone wake advances the outgoing script.",
+      "notes": {
+        "87A1A8": "This call runs for a successful Bone wake as well as an unsuccessful proximity test.",
+        "87A1AC": "Return to the common weapon gate."
+      }
+    },
+    {
+      "at": "87A1AD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Pursuit is split into opening and active flight.",
+      "notes": {
+        "87A1AF": "Use +$02 as an unscaled byte offset into two program-bank words."
+      }
+    },
+    {
+      "at": "87A1B7",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "The first Bone opening selects script one and immediately advances it.",
+      "notes": {
+        "87A1B9": "While flag bit 7 is clear, advance the current script.",
+        "87A1BD": "Any nonzero +$3B skips this extra opening, even if it was left over from an earlier cycle.",
+        "87A1C3": "The sibling also skips the Bone-only branch.",
+        "87A1C7": "Latch the first opening with value one.",
+        "87A1C9": "A still holds one when selecting the new script.",
+        "87A1CD": "Jump to the advance call at $87:A202 on the same pass."
+      }
+    },
+    {
+      "at": "87A1D0",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Start active flight and install a 600-update timer.",
+      "notes": {
+        "87A1D2": "Set pursuit phase two.",
+        "87A1D6": "Select resistance row one.",
+        "87A1D8": "Use word A for the timer and collision pointer.",
+        "87A1DD": "Write $0258. The first decrement comes on an active pursuit pass.",
+        "87A1E4": "A nonzero low nibble selects the Bone flight box.",
+        "87A1E9": "Zero selects the sibling flight record.",
+        "87A1EB": "Both variants then clear both velocity words."
+      }
+    },
+    {
+      "at": "87A1EE",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Bone changes to the flight record before the first movement.",
+      "notes": {
+        "87A1F1": "Store $CF19. The record is ten bytes after the closed record, with center (0,-7) and half extents (7,10).",
+        "87A1F3": "Clear horizontal velocity.",
+        "87A1F5": "Clear vertical velocity.",
+        "87A1F7": "Return to byte A.",
+        "87A1FB": "Select script two.",
+        "87A1FF": "Skip $87:A202. No flight movement or effect countdown occurs in this entry branch."
+      }
+    },
+    {
+      "at": "87A202",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the current opening script or return after flight entry.",
+      "notes": {
+        "87A202": "The script service decrements the remaining byte immediately, including after the first Bone selector-one call.",
+        "87A206": "Flight entry joins here after selecting script two."
+      }
+    },
+    {
+      "at": "87A207",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Pursuit checks home distance before timer, aim and emission.",
+      "notes": {
+        "87A20B": "Bone parameters skip the sibling callback.",
+        "87A215": "Write the horizontal distance threshold, $0128 or 296 integer pixels.",
+        "87A21A": "Pass the saved home X.",
+        "87A220": "Set the optional vertical distance threshold to $00C0 or 192 pixels.",
+        "87A225": "Pass home Y.",
+        "87A22A": "Return zero for in-range, one for a crossed limit.",
+        "87A22E": "Call the return helper with the distance result still in Z.",
+        "87A231": "A zero result reaches the 16-bit timer.",
+        "87A233": "The limit exit widens A and goes straight to the width cleanup.",
+        "87A235": "This exit skips movement and also skips the +$3A decrement."
+      }
+    },
+    {
+      "at": "87A238",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Count pursuit updates and retarget on expiration of an independent byte.",
+      "notes": {
+        "87A23A": "Decrement the word timer before testing the aim byte.",
+        "87A23E": "Zero selects timeout return. SEP changed the width without replacing Z.",
+        "87A240": "Decrement the current aim countdown.",
+        "87A242": "A nonzero remainder integrates the previous velocities.",
+        "87A246": "Reload the period of 20..23 from +$38.",
+        "87A24A": "Clear both velocity words before calculating a new sector.",
+        "87A250": "Use the integer actor-to-player aim helper at $84:A07C.",
+        "87A254": "Save the unscaled sector.",
+        "87A258": "Two shifts give a four-byte velocity-record offset.",
+        "87A25B": "For a sector below sixteen, set facing bit $40.",
+        "87A261": "For the upper half clear that bit.",
+        "87A263": "Both paths read the same velocity table."
+      }
+    },
+    {
+      "at": "87A266",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Read the horizontal signed velocity for the selected sector.",
+      "notes": {
+        "87A26A": "Set facing bit $40 for the lower half.",
+        "87A26C": "Use word A with byte X.",
+        "87A26E": "Read the signed horizontal component at $86:EE37 + 4*sector under the normal data bank.",
+        "87A271": "Nonnegative words need only a logical shift.",
+        "87A274": "For the checked range -512..512, the OR after LSR produces signed floor division by two.",
+        "87A277": "Join the word store."
+      }
+    },
+    {
+      "at": "87A27A",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Read the vertical component two bytes after the horizontal word.",
+      "notes": {
+        "87A27A": "Halve a nonnegative horizontal value.",
+        "87A27B": "Store the signed X speed.",
+        "87A27D": "Read the signed upward component.",
+        "87A280": "A nonnegative word uses the single shift branch.",
+        "87A283": "Supply high bits after shifting negative values.",
+        "87A286": "Join the Y velocity store."
+      }
+    },
+    {
+      "at": "87A289",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate and then run the Bone countdown.",
+      "notes": {
+        "87A289": "Shift the nonnegative vertical component.",
+        "87A28A": "Store upward speed.",
+        "87A28C": "Use byte A on both movement paths.",
+        "87A28E": "Integrate both coordinates. The no-retarget branch also joins here.",
+        "87A292": "Advance the current script.",
+        "87A296": "The next countdown sees the updated integer position."
+      }
+    },
+    {
+      "at": "87A299",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Pursuit timeout requests upward return without integrating it yet.",
+      "notes": {
+        "87A299": "Enter from the timer check with byte A, then widen for word velocities.",
+        "87A29B": "Clear horizontal speed.",
+        "87A2A0": "Use positive $0280 as upward speed.",
+        "87A2A6": "Select return state six.",
+        "87A2A8": "Clear the phase. Fall through to the same Bone countdown as a movement update."
+      }
+    },
+    {
+      "at": "87A2AA",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "One Bone-only countdown runs after movement or pursuit timeout.",
+      "notes": {
+        "87A2AE": "Even parameters bypass this clock.",
+        "87A2B0": "Decrement the same +$3A used during ascent.",
+        "87A2B2": "A nonzero remainder skips allocation.",
+        "87A2B6": "Reload eight before attempting allocation, including when the pool will be full.",
+        "87A2B8": "Attempt one type $10, parameter $0C effect.",
+        "87A2BB": "The range exit arrives here with 16-bit A. This block reaches it with 8-bit A. SEP normalizes both."
+      }
+    },
+    {
+      "at": "87A2BE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return selects upward motion, closing or cooldown.",
+      "notes": {
+        "87A2C0": "Dispatch phase bytes $00, $02 and $04 via the words at $87:A2C4..A2C9."
+      }
+    },
+    {
+      "at": "87A2CA",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Return continues the existing Bone clock after moving vertically.",
+      "notes": {
+        "87A2CE": "Odd parameters bypass the sibling callback.",
+        "87A2D3": "Integrate only the vertical velocity. No horizontal displacement is applied by this helper.",
+        "87A2DB": "Even parameters skip the spawn countdown.",
+        "87A2DD": "Decrement the same byte without reloading it on state entry.",
+        "87A2DF": "A nonzero result skips the attempt.",
+        "87A2E3": "Reset the period before requesting a slot.",
+        "87A2E5": "Copy the position after vertical movement and before the world-contact decision."
+      }
+    },
+    {
+      "at": "87A2E8",
+      "count": 42,
+      "m": 8,
+      "x": 8,
+      "role": "Normal return requires four empty samples before testing for an exact ceiling result.",
+      "notes": {
+        "87A2EA": "A negative +$3B bypasses terrain but does not suppress the preceding Bone countdown.",
+        "87A2EE": "A nonzero +$03 goes straight to the world response.",
+        "87A2F6": "Sample (0,-16) relative to the actor.",
+        "87A2FC": "A nonzero result keeps the actor rising.",
+        "87A302": "Sample (0,+16).",
+        "87A308": "Stop on a nonzero material.",
+        "87A310": "Sample (+16,0).",
+        "87A316": "Stop on a nonzero material.",
+        "87A31C": "Sample (-16,0).",
+        "87A322": "Only four zero values allow the latch to change.",
+        "87A326": "Remember clear terrain for later calls.",
+        "87A328": "Run the world response using the active collision record.",
+        "87A32E": "Compare the entire contact byte with $08.",
+        "87A330": "A combination such as $09 does not satisfy this equality.",
+        "87A334": "Enter closing phase two.",
+        "87A336": "Clear the terrain latch.",
+        "87A33C": "An odd parameter selects the Bone branch.",
+        "87A344": "The sibling clears resistance after its selector change.",
+        "87A346": "Return without an extra advance."
+      }
+    },
+    {
+      "at": "87A349",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Bone remains vulnerable while closing.",
+      "notes": {
+        "87A34B": "Set resistance row one at the exact ceiling transition.",
+        "87A34D": "Use the same accumulator value for selector one.",
+        "87A351": "Skip the ordinary script advance on this transition."
+      }
+    },
+    {
+      "at": "87A354",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue ascent or return after a selector change.",
+      "notes": {
+        "87A354": "Advance while waiting for terrain or on the range-exit path.",
+        "87A358": "The two closing transitions enter directly here."
+      }
+    },
+    {
+      "at": "87A359",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Closing ends when script flag bit 7 is set.",
+      "notes": {
+        "87A35B": "While clear, advance at $87:A386.",
+        "87A35F": "Select cooldown phase four.",
+        "87A366": "Set the word timer to sixty.",
+        "87A36D": "A nonzero low nibble reinstalls the Bone closed record.",
+        "87A372": "The sibling reinstalls its own closed record.",
+        "87A374": "Join the width cleanup."
+      }
+    },
+    {
+      "at": "87A377",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Restore closed Bone geometry and advance the selected script.",
+      "notes": {
+        "87A37A": "Write $CF0F at the start of cooldown.",
+        "87A37C": "Restore byte A.",
+        "87A380": "Select script zero for Bone.",
+        "87A384": "The sibling can arrive here with word A. This path has byte A.",
+        "87A386": "Advance the current script, including immediately after Bone selected zero."
+      }
+    },
+    {
+      "at": "87A38B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Cooldown resets the aim clock without clearing the opening latch.",
+      "notes": {
+        "87A38D": "Decrement the shared word timer on each cooldown pass.",
+        "87A391": "Continue advancing while nonzero.",
+        "87A395": "Return to waiting state two.",
+        "87A397": "Clear the local phase.",
+        "87A39B": "Restart script zero.",
+        "87A3A1": "Seed the next aim countdown to one.",
+        "87A3A3": "Recalculate +$38 and clear +$39. The helper writes neither +$3A nor +$3B.",
+        "87A3A6": "Skip the advance on this last pass. The local path retains the nonzero opening latch."
+      }
+    },
+    {
+      "at": "87A3A9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary cooldown progress.",
+      "notes": {
+        "87A3A9": "Advance until the timer expires.",
+        "87A3AD": "Return to the common contact logic."
+      }
+    },
+    {
+      "at": "87A3AE",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Aim cadence depends on the enemy slot and logic counter.",
+      "notes": {
+        "87A3B0": "Read the enemy direct-page address as a word.",
+        "87A3B1": "Five logical shifts divide the address by 32.",
+        "87A3B7": "Add the logic counter word.",
+        "87A3BA": "Keep the low two bits. A $40 slot stride changes the contribution by two modulo four.",
+        "87A3BE": "Add twenty, giving a period in 20..23.",
+        "87A3C3": "Store a byte, leaving the separate effect timer at +$3A intact.",
+        "87A3C5": "Forget the preceding aim sector."
+      }
+    },
+    {
+      "at": "87A3C8",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a short-lived effect without retaining a parent reference.",
+      "notes": {
+        "87A3C8": "Widen indexes for access to the low WRAM slot pool.",
+        "87A3CA": "Request a free $20-byte record. Returns byte A, 16-bit indexes and Z set on success.",
+        "87A3CE": "Pool exhaustion skips all child writes. The caller already reloaded eight.",
+        "87A3D0": "Activate the vacant slot by incrementing its low byte.",
+        "87A3D5": "Set effect ID $10 at child +$0A.",
+        "87A3DA": "Set child parameter $0C.",
+        "87A3DD": "Use word operations for the coordinate copies.",
+        "87A3E1": "Copy the integer X word, excluding fractional +$04.",
+        "87A3E6": "Copy integer Y. No velocity, owner pointer or +$02 reset is written by this routine."
+      }
+    },
+    {
+      "at": "87A3E9",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Normalize both effect allocation outcomes.",
+      "notes": {
+        "87A3E9": "Success arrives with 16-bit A and indexes. Failure arrives with 8-bit A and 16-bit indexes. Both return with byte registers."
+      }
+    },
+    {
+      "at": "87A3EC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Use unsigned magnitude for the horizontal home limit.",
+      "notes": {
+        "87A3F1": "Subtract saved X from current integer X with 16-bit A.",
+        "87A3F4": "A borrow selects the negation path.",
+        "87A3F9": "An unsigned magnitude of 296 or greater returns one.",
+        "87A3FB": "A smaller nonnegative delta reaches the vertical gate."
+      }
+    },
+    {
+      "at": "87A3FE",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Check vertical distance only for bit-7 placements.",
+      "notes": {
+        "87A400": "Complement and increment to obtain the horizontal magnitude after borrow.",
+        "87A407": "Reject the negative side at the same inclusive threshold.",
+        "87A409": "Restore byte A to test the subtype.",
+        "87A40F": "Bit 7 clear returns zero without testing Y. The nine stage $08 Bone records all set it.",
+        "87A411": "Use word A for integer Y.",
+        "87A416": "Subtract home Y.",
+        "87A419": "Borrow uses the opposite-side magnitude.",
+        "87A41E": "A nonnegative delta of at least 192 exits pursuit.",
+        "87A420": "Otherwise report an in-range actor."
+      }
+    },
+    {
+      "at": "87A423",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the symmetric vertical limit or return zero.",
+      "notes": {
+        "87A425": "Negate the wrapped difference after borrow.",
+        "87A42C": "An upward displacement of at least 192 also exits.",
+        "87A42E": "The no-Y branch arrives with byte A. The arithmetic branches have word A.",
+        "87A430": "Return zero and set Z for the caller."
+      }
+    },
+    {
+      "at": "87A433",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Report a crossed home limit.",
+      "notes": {
+        "87A433": "Restore byte A.",
+        "87A435": "Return one with Z clear."
+      }
+    },
+    {
+      "at": "87A438",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Range exit combines an upward return with a terrain bypass.",
+      "notes": {
+        "87A438": "An in-range result returns immediately without disturbing Z.",
+        "87A43C": "Set state six.",
+        "87A43E": "Select return phase zero.",
+        "87A442": "Write $80 to the same byte used as the opening latch. Its sign suppresses terrain resolution.",
+        "87A446": "Clear the horizontal velocity word.",
+        "87A44B": "Write positive $0280 upward speed.",
+        "87A44F": "Return nonzero so the caller bypasses the movement and effect counter.",
+        "87A451": "The unchanged in-range result uses this return too."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "The effect pool is separate from the parent enemy pool.",
+      "notes": {
+        "8282D3": "The Bone caller already widened indexes. Use word A for the free test.",
+        "8282D5": "Search from $1928 upward.",
+        "8282D8": "Both activity and phase must be zero. This test does not include child +$02.",
+        "8282DB": "A zero word selects this record without writing it.",
+        "8282DF": "Advance by 32 bytes.",
+        "8282E6": "Exclusive limit $1D08 gives 31 records.",
+        "8282EA": "Return one with Z clear on exhaustion."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free effect record.",
+      "notes": {
+        "82833B": "Set M and Z while retaining the selected address in 16-bit X."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "The ordinary effect pass dispatches the new record independently.",
+      "notes": {
+        "80D35D": "Start at the first effect address.",
+        "80D360": "D now refers to the effect rather than the enemy.",
+        "80D361": "Select byte widths.",
+        "80D365": "Skip inactive slots.",
+        "80D369": "Clear flag bit 7 before dispatch.",
+        "80D36B": "Read the effect type.",
+        "80D36D": "Double type $10 to $20.",
+        "80D36F": "The word at $80:F3EF selects $80:F4A7.",
+        "80D375": "Advance by $20 bytes.",
+        "80D37B": "Use the same exclusive limit as the allocator."
+      }
+    },
+    {
+      "at": "80F4A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect type $10 veneer.",
+      "notes": {
+        "80F4A7": "Call the common effect routine with child direct page.",
+        "80F4AB": "Return to the effect pass."
+      }
+    },
+    {
+      "at": "82ED9E",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Parameter $0C selects a four-byte metadata record on first dispatch.",
+      "notes": {
+        "82EDA0": "A nonzero child phase skips setup.",
+        "82EDA2": "Mark the effect initialized.",
+        "82EDA4": "Read the child parameter supplied by the Bone.",
+        "82EDA8": "After two shifts, $0C selects byte offset $30.",
+        "82EDA9": "Under DBR $86 the parameter record is $86:DD51. No parent address is read.",
+        "82EDB1": "Set child +$18 using the resident resource lookup.",
+        "82EDB7": "Retain only bits 4..6 before merging attributes.",
+        "82EDBF": "Merge the low attribute nibble.",
+        "82EDC4": "Set the presentation index from record byte three.",
+        "82EDC9": "Copy record byte one to +$16.",
+        "82EDCE": "Tail-call the script initializer using record byte two. No collision or movement pass runs here."
+      }
+    },
+    {
+      "at": "82EDD2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subsequent effect dispatch uses child +$02.",
+      "notes": {
+        "82EDD4": "For a zero phase offset, the first word at $82:EDD7 selects $82:EDDF. The Bone spawner does not force +$02 to zero."
+      }
+    },
+    {
+      "at": "82EDDF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The ordinary effect path tests completion before advancing.",
+      "notes": {
+        "82EDE1": "A clear sign bit on +$0F keeps the effect active.",
+        "82EDE3": "A set sign bit retires directly. The child has no tracked placement to rearm in this spawner."
+      }
+    },
+    {
+      "at": "82EDE7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary child progress does not follow the parent.",
+      "notes": {
+        "82EDE7": "Advance the effect script once.",
+        "82EDEF": "Only parameter $1D takes the alternate branch.",
+        "82EDF1": "The Bone parameter $0C reaches the ordinary presentation service at its own stored position."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Effect completion and rearming actor retirement share a final clear.",
+      "notes": {
+        "828398": "The direct child call enters with byte A and indexes. The actor rearm route instead reaches this instruction with 16-bit indexes.",
+        "82839A": "Zero activity and phase together.",
+        "82839C": "Zero substate and the next byte. A reused record retired here starts with +$02 clear.",
+        "82839E": "Clear flags +$0E and +$0F.",
+        "8283A0": "Return with byte A. X width is unchanged."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Both lethal and out-of-range parent exits can rearm the placement.",
+      "notes": {
+        "828389": "Use 16-bit X for a bank-local address.",
+        "82838B": "Read the parent placement pointer.",
+        "82838D": "An unlinked actor jumps directly to the final clear.",
+        "828393": "Select bank $7E for the claim byte.",
+        "828394": "Clear only that byte before clearing the actor record.",
+        "828397": "Restore DBR. The following common clear leaves parameter +$0B intact."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "The weapon pass stops at the first accepted overlap.",
+      "notes": {
+        "849B43": "Use 16-bit indexes while A remains a byte.",
+        "849B49": "Remove the high HP flag.",
+        "849B4B": "No remaining HP returns zero.",
+        "849B4F": "Nonzero receiver +$30 also returns zero.",
+        "849B53": "A zero receiver +$0E skips all shot records.",
+        "849B55": "The first player shot starts at $1228.",
+        "849B58": "The first probe arrives with byte A and loop-back arrives with word A. SEP selects byte A for both.",
+        "849B5D": "Skip inactive records.",
+        "849B62": "Skip shots with a nonzero +$30 byte.",
+        "849B64": "Test the two collision records.",
+        "849B68": "Carry clear advances to the next candidate.",
+        "849B6A": "Carry set transfers directly to damage resolution. This is a jump rather than a call that resumes the scan."
+      }
+    },
+    {
+      "at": "849B6D",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Advance through eight candidate player slots.",
+      "notes": {
+        "849B6D": "Use word A and clear carry.",
+        "849B70": "Each shot record occupies $40 bytes.",
+        "849B77": "Repeat below $1428. At $84:9B58 SEP restores the byte accumulator."
+      }
+    },
+    {
+      "at": "849B79",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Return zero after exhaustion or an early receiver rejection.",
+      "notes": {
+        "849B79": "The exhausted loop has word A. Early gates have byte A. SEP normalizes both and narrows X.",
+        "849B7B": "Return zero for the no-hit branch at $87:A08C."
+      }
+    },
+    {
+      "at": "849E10",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve a Bone hit using the selected resistance row and attack column.",
+      "notes": {
+        "849E10": "Use word A and the 16-bit shot index.",
+        "849E12": "Save the selected shot address.",
+        "849E18": "Mask the shot field at +$0A to one column byte.",
+        "849E20": "Keep the low resistance row byte from +$28.",
+        "849E23": "Multiply the row by two to index relative words.",
+        "849E25": "Row one reads $0046 at $86:EF39 with DBR $86.",
+        "849E29": "Add the selected attack column to the row displacement.",
+        "849E2D": "Switch to byte loads.",
+        "849E35": "Keep the attack column in $1F1D.",
+        "849E40": "Read the value at $86:EF7D plus the column for Bone. Column zero returns two.",
+        "849E43": "A clear sign bit selects the ordinary damage path. Special entries are outside this review."
+      }
+    },
+    {
+      "at": "849E69",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "The ordinary path subtracts damage from masked HP.",
+      "notes": {
+        "849E6B": "Keep the low seven HP bits.",
+        "849E6E": "Subtract the byte from the same resistance row.",
+        "849E71": "A negative result follows the lethal path.",
+        "849E73": "Zero also follows that path, including a two-HP Bone hit by column zero.",
+        "849E75": "A positive result is stored as remaining HP."
+      }
+    },
+    {
+      "at": "849E94",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "A lethal result leaves a flag in the high HP bit.",
+      "notes": {
+        "849E94": "Clear the entire HP byte first.",
+        "849E98": "Set the hit result byte to $FF.",
+        "849E9D": "Write six to the shot phase.",
+        "849EA2": "Set bit 7 in receiver HP. The caller masks it when distinguishing lethal from surviving hits."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "The final live-area test uses the actor origin and unsigned comparisons.",
+      "notes": {
+        "82806E": "Widen A for integer coordinates.",
+        "828073": "Subtract foreground X.",
+        "82807A": "Adding 64 before comparing with 384 accepts ordinary relative X in [-64,320).",
+        "82807D": "Reject immediately if the horizontal bound fails.",
+        "828080": "Repeat for integer Y.",
+        "828089": "The vertical range is [-64,288). Carry set indicates an out-of-range origin.",
+        "82808C": "Restore byte A without changing carry."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "A direct script advance consumes one count immediately.",
+      "notes": {
+        "848EEC": "Save caller context and select byte registers for the countdown.",
+        "848EEE": "Decrement the current duration, including when Bone has just selected its opening script.",
+        "848EF0": "A nonzero result skips the cursor advance."
+      }
+    },
+    {
+      "at": "848F38",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "The selector service installs the duration before that explicit advance.",
+      "notes": {
+        "848F38": "Store the script cursor as a word. Selector setup arrives with word indexes. The separate script advance can also reach this instruction with byte indexes.",
+        "848F3A": "Select byte A and byte indexes.",
+        "848F3E": "Copy the current duration to +$13.",
+        "848F44": "Load the associated flags into +$0F."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Visibility refresh uses a smaller rectangle than actor retirement.",
+      "notes": {
+        "8280B4": "Use the current integer actor origin in word A.",
+        "8280B9": "Subtract foreground integer X.",
+        "8280C0": "After adding 32 the unsigned threshold $0140 accepts relative X in [-32,288).",
+        "8280C3": "Horizontal rejection clears the visibility byte immediately.",
+        "8280C8": "Subtract foreground integer Y.",
+        "8280CF": "Adding 16 before comparing to 256 accepts relative Y in [-16,240).",
+        "8280D2": "Only an in-range actor reaches the visibility write.",
+        "8280D6": "Clear the whole byte. An actor can still be inside the wider retirement rectangle here."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "A visible Bone becomes eligible for the next ordinary weapon pass before queue admission.",
+      "notes": {
+        "8280D9": "The successful coordinate test arrives with word A and byte indexes.",
+        "8280DD": "Store $81 before checking capacity. The next ordinary enemy dispatch clears bit 7 and can leave bit 0 for the weapon gate.",
+        "8280DF": "Set both widths to eight bits.",
+        "8280E1": "Read the presentation selector. Initialization set it to $04.",
+        "8280E3": "A nonnegative byte is used unchanged. Negative selectors instead use $0A.",
+        "8280E7": "Selector four indexes the word at $82:80EE."
+      }
+    },
+    {
+      "at": "828135",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Presentation queue saturation does not undo the visibility write.",
+      "notes": {
+        "828135": "This queue uses the byte count at $00EA.",
+        "82813A": "A count of 32 or more leaves the list alone. The $81 already stored at +$0E remains.",
+        "82813C": "Scale the entry count by two.",
+        "828141": "Store the actor direct-page address at $09E0 plus the scaled index.",
+        "828146": "Increment the count only for an admitted entry."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary table byte offset. Even values $00, $02, $04 and $06 select initialization, waiting, pursuit and return.",
+      "refs": [
+        "87A07F",
+        "87A130",
+        "87A195",
+        "87A0E5",
+        "87A2A6",
+        "87A395",
+        "87A43C"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary byte offset. Pursuit uses zero and two. Return uses zero, two and four.",
+      "refs": [
+        "87A197",
+        "87A1AD",
+        "87A1D2",
+        "87A2BE",
+        "87A334",
+        "87A35F",
+        "87A397"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Terrain-clear latch. A nonzero value skips the four probes until the exact ceiling transition clears it.",
+      "refs": [
+        "87A2EC",
+        "87A326",
+        "87A336"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Little-endian integer X. Used for home capture, distance comparisons and position copies to the effect pool.",
+      "refs": [
+        "87A164",
+        "87A3DF",
+        "87A3EE"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Little-endian integer Y. Fractional +$07 is excluded from the effect spawn coordinate and home distance.",
+      "refs": [
+        "87A168",
+        "87A3E4",
+        "87A413"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "The parent ID is $2D. Do not confuse this field with child +$0A or the weapon attack column.",
+      "refs": [
+        "80D556"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placed values are $00, $01 and $81. Bit 0 selects Bone setup and emission. The low nibble selects geometry. Bit 7 enables the vertical limit. The whole byte selects the lethal drop branch.",
+      "refs": [
+        "87A09E",
+        "87A10D",
+        "87A16C",
+        "87A1BF",
+        "87A1DF",
+        "87A2AA",
+        "87A2D7",
+        "87A40B"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Placement state address in bank $7E. A zero word skips rearming. The common release leaves +$0B intact.",
+      "refs": [
+        "82838B",
+        "828394"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Before regular actor dispatch bit 7 is cleared. The weapon gate requires a nonzero remaining byte before the new presentation pass.",
+      "refs": [
+        "80D554",
+        "849B51",
+        "8280D6",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Controller script flags. Bit 7 selects an opening or closing transition. Bit 1 can switch the script before a body-triggered return.",
+      "refs": [
+        "87A0D7",
+        "87A1B7",
+        "87A359",
+        "848F44"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bits 1..3 are saved in +$36. Facing is bit 6, clear in the upper half of the direction table.",
+      "refs": [
+        "87A12A",
+        "87A136",
+        "87A0B3",
+        "87A0BB",
+        "87A261",
+        "87A26A"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Script duration in controller advances. Selection writes it and the subsequent explicit advance decrements it.",
+      "refs": [
+        "848F3E",
+        "848EEE"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in units of 1/256 pixel per update. Return after contact does not explicitly clear this word.",
+      "refs": [
+        "87A1F3",
+        "87A24A",
+        "87A27B",
+        "87A29B",
+        "87A446"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in units of 1/256 pixel per update. All three return causes load $0280 before the next vertical-only call.",
+      "refs": [
+        "87A0F2",
+        "87A1F5",
+        "87A28A",
+        "87A2A0",
+        "87A44B"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $86 collision-record offset. Bone uses $CF0F while closed and $CF19 during flight. The first four bytes are signed X and Y offsets then unsigned radii.",
+      "refs": [
+        "87A17E",
+        "87A1F1",
+        "87A37A"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage initialized to one.",
+      "refs": [
+        "87A146"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits are HP, initially two. After a lethal hit the high flag can remain set while these bits are zero.",
+      "refs": [
+        "87A084",
+        "87A08E",
+        "87A13E",
+        "849B49",
+        "849E94",
+        "849EA2"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Resistance row. Bone writes one at spawn, flight entry and ceiling contact.",
+      "refs": [
+        "87A134",
+        "87A1D6",
+        "87A34B",
+        "849E1E"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Nonzero suppresses the shared weapon scan. Bone clears the byte on initialization.",
+      "refs": [
+        "87A12C",
+        "849B4D"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Shared unsigned countdown word. One at initialization, 600 on flight entry and 60 on closing completion.",
+      "refs": [
+        "87A162",
+        "87A1DD",
+        "87A23A",
+        "87A366",
+        "87A38D"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Nonzero enables player contact handling. Stores the player low seven HP bits before the contact call.",
+      "refs": [
+        "87A142",
+        "87A0BD",
+        "87A0C6",
+        "87A0D3"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Attribute mask saved from +$11 and merged back on the no-hit path.",
+      "refs": [
+        "87A13A",
+        "87A0B7"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Aim update counter. Starts at one and is reloaded from +$38 each time a new direction is sampled.",
+      "refs": [
+        "87A158",
+        "87A240",
+        "87A246",
+        "87A3A1"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Aim interval of 20..23 controller updates, calculated from the slot address shifted right by five plus the logic clock modulo four.",
+      "refs": [
+        "87A244",
+        "87A3C3"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Current unscaled direction sector. The velocity index multiplies it by four.",
+      "refs": [
+        "87A254",
+        "87A3C5"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Bone effect counter. Starts at eight. The pursuit and ascent paths share it. Neither the attempt outcome nor the cooldown reset seeds a fresh interval.",
+      "refs": [
+        "87A150",
+        "87A2B0",
+        "87A2B6",
+        "87A2DD",
+        "87A2E3"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Zero allows an initial extra opening. One remembers that opening across the local cooldown reset. $80 selects the terrain bypass on out-of-range return.",
+      "refs": [
+        "87A14C",
+        "87A1BB",
+        "87A1C7",
+        "87A2E8",
+        "87A442"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Saved integer home X used for the 296-pixel inclusive limit.",
+      "refs": [
+        "87A166",
+        "87A218"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Saved integer home Y used for the 192-pixel inclusive limit if bit 7 is set.",
+      "refs": [
+        "87A16A",
+        "87A223"
+      ]
+    },
+    {
+      "base": "Effect record, $1928 + $20*n, n = 0..30",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The first two bytes must be zero together. Allocation then increments the low activity byte and first dispatch increments the high phase byte.",
+      "refs": [
+        "8282D8",
+        "87A3D0",
+        "82EDA2"
+      ]
+    },
+    {
+      "base": "Effect record, $1928 + $20*n, n = 0..30",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Effect substate. Zero leads to the ordinary expiry handler. The shared retirement path clears this field.",
+      "refs": [
+        "82EDD2",
+        "82839C"
+      ]
+    },
+    {
+      "base": "Effect record, $1928 + $20*n, n = 0..30",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from the parent at the moment of the attempt.",
+      "refs": [
+        "87A3E1"
+      ]
+    },
+    {
+      "base": "Effect record, $1928 + $20*n, n = 0..30",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied after vertical movement on the ascent path.",
+      "refs": [
+        "87A3E6"
+      ]
+    },
+    {
+      "base": "Effect record, $1928 + $20*n, n = 0..30",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type $10, dispatched through a program-bank table distinct from the enemy directory.",
+      "refs": [
+        "87A3D5",
+        "80D36B"
+      ]
+    },
+    {
+      "base": "Effect record, $1928 + $20*n, n = 0..30",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter $0C. Multiplication by four selects metadata offset $30.",
+      "refs": [
+        "87A3DA",
+        "82EDA4",
+        "82EDA8"
+      ]
+    },
+    {
+      "base": "Normal data bank $86, base $EE37",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Direction record stride in bytes. Each record holds a signed horizontal word then a signed upward word. The 32 checked pairs range from -512 to 512 before halving.",
+      "refs": [
+        "87A256",
+        "87A257",
+        "87A26E",
+        "87A27D"
+      ]
+    },
+    {
+      "base": "Normal data bank $86, base $EF37",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Row-one relative word $0046. Adding the attack column selects the damage byte starting at $86:EF7D.",
+      "refs": [
+        "849E25",
+        "849E29",
+        "849E40"
+      ]
+    },
+    {
+      "base": "Batton enemy direct page, $0E68 + $40*n",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation queue byte offset. Bone initializes four, selecting the word at $82:80EE.",
+      "refs": [
+        "87A14A",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$00EA",
+      "size": 1,
+      "meaning": "Queue length in word entries. Capacity is 32. The count gates the list write, independently of the actor visibility byte.",
+      "refs": [
+        "828135",
+        "828146"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09E0",
+      "size": 64,
+      "meaning": "Queue of up to 32 little-endian direct-page addresses for selector four.",
+      "refs": [
+        "828141"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8280EE",
+      "width": 2,
+      "bank": "82",
+      "target": "828135",
+      "use": "8280E7",
+      "meaning": "Parent selector $04 picks the queue with count $00EA."
+    },
+    {
+      "at": "80F94D",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAA8",
+      "use": "80D55A",
+      "meaning": "Enemy $2D word at $80:F8F3 + $5A."
+    },
+    {
+      "at": "87A105",
+      "width": 2,
+      "bank": "87",
+      "target": "87A10D",
+      "use": "87A081",
+      "meaning": "Primary offset $00 initializes the selected variant."
+    },
+    {
+      "at": "87A107",
+      "width": 2,
+      "bank": "87",
+      "target": "87A189",
+      "use": "87A081",
+      "meaning": "Offset $02 waits for horizontal proximity."
+    },
+    {
+      "at": "87A109",
+      "width": 2,
+      "bank": "87",
+      "target": "87A1AD",
+      "use": "87A081",
+      "meaning": "Offset $04 dispatches the pursuit phase."
+    },
+    {
+      "at": "87A10B",
+      "width": 2,
+      "bank": "87",
+      "target": "87A2BE",
+      "use": "87A081",
+      "meaning": "Offset $06 dispatches the return phase."
+    },
+    {
+      "at": "87A1B3",
+      "width": 2,
+      "bank": "87",
+      "target": "87A1B7",
+      "use": "87A1AF",
+      "meaning": "Pursuit phase zero handles the opening latch."
+    },
+    {
+      "at": "87A1B5",
+      "width": 2,
+      "bank": "87",
+      "target": "87A207",
+      "use": "87A1AF",
+      "meaning": "Pursuit phase two handles active flight."
+    },
+    {
+      "at": "87A2C4",
+      "width": 2,
+      "bank": "87",
+      "target": "87A2CA",
+      "use": "87A2C0",
+      "meaning": "Return phase zero moves vertically and advances the effect timer."
+    },
+    {
+      "at": "87A2C6",
+      "width": 2,
+      "bank": "87",
+      "target": "87A359",
+      "use": "87A2C0",
+      "meaning": "Return phase two waits for the closing marker."
+    },
+    {
+      "at": "87A2C8",
+      "width": 2,
+      "bank": "87",
+      "target": "87A38B",
+      "use": "87A2C0",
+      "meaning": "Return phase four counts the cooldown."
+    },
+    {
+      "at": "80F3EF",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4A7",
+      "use": "80D36F",
+      "meaning": "Effect $10 indexes $80:F3CF plus $20."
+    },
+    {
+      "at": "82EDD7",
+      "width": 2,
+      "bank": "82",
+      "target": "82EDDF",
+      "use": "82EDD4",
+      "meaning": "Child +$02 zero selects the ordinary effect completion path."
+    },
+    {
+      "at": "80FAA9",
+      "width": 3,
+      "bank": "87",
+      "target": "87A07F",
+      "use": "80FAA8",
+      "meaning": "Shared Batton controller."
+    },
+    {
+      "at": "87A089",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "87A088",
+      "meaning": "Parent weapon pass."
+    },
+    {
+      "at": "87A099",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "87A098",
+      "meaning": "Lethal release preserves the parameter used for the drop."
+    },
+    {
+      "at": "87A0AA",
+      "width": 3,
+      "bank": "84",
+      "target": "84A37F",
+      "use": "87A0A9",
+      "meaning": "Invoke the row selected by the parameter."
+    },
+    {
+      "at": "87A0CB",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "87A0CA",
+      "meaning": "Player contact is separate from weapons."
+    },
+    {
+      "at": "87A0F7",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87A0F6",
+      "meaning": "Update the narrower visibility gate before the wider retirement test."
+    },
+    {
+      "at": "87A0FB",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "87A0FA",
+      "meaning": "Test the new origin after contact handling."
+    },
+    {
+      "at": "87A101",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "87A100",
+      "meaning": "Out-of-range release."
+    },
+    {
+      "at": "87A15B",
+      "width": 2,
+      "bank": "87",
+      "target": "87A3AE",
+      "use": "87A15A",
+      "meaning": "Initial aim cadence."
+    },
+    {
+      "at": "87A18E",
+      "width": 3,
+      "bank": "82",
+      "target": "82FC41",
+      "use": "87A18D",
+      "meaning": "Integer position proximity test with X set to two and Y to zero."
+    },
+    {
+      "at": "87A1A9",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87A1A8",
+      "meaning": "Advance on the Bone wake pass."
+    },
+    {
+      "at": "87A1CA",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87A1C9",
+      "meaning": "Select the first Bone opening script."
+    },
+    {
+      "at": "87A1CE",
+      "width": 2,
+      "bank": "87",
+      "target": "87A202",
+      "use": "87A1CD",
+      "meaning": "Opening selection immediately reaches the advance call."
+    },
+    {
+      "at": "87A203",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87A202",
+      "meaning": "Advance the current script countdown."
+    },
+    {
+      "at": "87A22B",
+      "width": 3,
+      "bank": "87",
+      "target": "87A3EC",
+      "use": "87A22A",
+      "meaning": "Test optional vertical and mandatory horizontal limits."
+    },
+    {
+      "at": "87A22F",
+      "width": 2,
+      "bank": "87",
+      "target": "87A438",
+      "use": "87A22E",
+      "meaning": "Translate a nonzero distance result into terrain-bypassing return."
+    },
+    {
+      "at": "87A251",
+      "width": 3,
+      "bank": "84",
+      "target": "84A07C",
+      "use": "87A250",
+      "meaning": "Select a direction from the two integer positions."
+    },
+    {
+      "at": "87A28F",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "87A28E",
+      "meaning": "Integrate the two signed velocity components."
+    },
+    {
+      "at": "87A297",
+      "width": 2,
+      "bank": "87",
+      "target": "87A2AA",
+      "use": "87A296",
+      "meaning": "A normal pursuit movement feeds the effect countdown."
+    },
+    {
+      "at": "87A2B9",
+      "width": 2,
+      "bank": "87",
+      "target": "87A3C8",
+      "use": "87A2B8",
+      "meaning": "Attempt a child after the pursuit-side countdown expires."
+    },
+    {
+      "at": "87A2D4",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "87A2D3",
+      "meaning": "Vertical motion only during return."
+    },
+    {
+      "at": "87A2E6",
+      "width": 2,
+      "bank": "87",
+      "target": "87A3C8",
+      "use": "87A2E5",
+      "meaning": "Attempt the same child after ascent."
+    },
+    {
+      "at": "87A329",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "87A328",
+      "meaning": "World contact update after terrain clearance."
+    },
+    {
+      "at": "87A3A4",
+      "width": 2,
+      "bank": "87",
+      "target": "87A3AE",
+      "use": "87A3A3",
+      "meaning": "Cooldown exit recalculates the aim period."
+    },
+    {
+      "at": "87A3CB",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "87A3CA",
+      "meaning": "Choose the first free effect word."
+    },
+    {
+      "at": "80F4A8",
+      "width": 3,
+      "bank": "82",
+      "target": "82ED9E",
+      "use": "80F4A7",
+      "meaning": "Effect $10 initialization and continuation."
+    },
+    {
+      "at": "82EDE4",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82EDE3",
+      "meaning": "Ordinary child retirement does not release a placement."
+    },
+    {
+      "at": "82EDF2",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "82EDF1",
+      "meaning": "Presentation for an active child with parameter $0C."
+    },
+    {
+      "at": "849B6B",
+      "width": 2,
+      "bank": "84",
+      "target": "849E10",
+      "use": "849B6A",
+      "meaning": "First overlapping shot leaves the scan via this bank-local jump."
+    }
+  ],
+  "gaps": [
+    "In BattonControl.AdvanceFlight the successful Bone wake leaves the closed script untouched. The first unfolding branch sets selector one and returns. The ROM explicitly advances on both branches, including immediately after selecting one. NativeSpriteAnimation.Set only loads a frame while Advance decrements its duration. The cooldown code also clears unfolding in C#, while $87:A38B..A3AD and $87:A3AE..A3C7 leave +$3B alone. A second pursuit in the same live slot is the discriminating test. No visible timing discrepancy has been measured here.",
+    "The reviewed BattonControl has no corresponding +$3A countdown or $10/$0C allocation in flight or ascent. This comparison is local to that class. Independent engine effects and runtime slot contention were not established. The normal zero-substate child was traced through retirement. Other inherited child substates and external writes were not exhaustively reviewed.",
+    "BattonControl.ThinkOriginalControl has no explicit test of the previous visibility rectangle around CheckOriginalWeapons. Other engine or weapon predicates may still filter a shot. Compare consecutive passes with relative X 287, 288 and 289 then test a jump directly from 287 to 320, keeping Y centered. The existing retirement fixture controls one overlap rather than reconstructing the incoming visibility latch.",
+    "The native shot scan exits on its first accepted overlap. Bone uses CheckOriginalWeapons() when its ownership conditions hold. Enemy.ResolveOriginalWeapons can continue after a hit if HP does not change and the actor is neither removed nor held. A zero-damage first shot followed by a damaging second shot needs a controlled comparison. The existing one-probe retirement test and cave lemon fixture do not settle multi-shot order.",
+    "Static analysis only. No emulator, build, game or test suite was run. Exact activation, script timing in play, all special attack columns, drop outcomes and whole-scene behavior remain unverified. The bank $86 record interpretations assume ordinary gameplay DBR. No extrapolation to other revisions is intended."
+  ]
+}

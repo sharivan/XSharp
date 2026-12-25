@@ -1,0 +1,2722 @@
+{
+  "id": "x2-actor-tiranos",
+  "game": "X2",
+  "title": "Tiranos patrol, timed spawns and projectile ownership",
+  "summary": "The USA X2 enemy dispatch for $3F reaches $03:C796. Among 1,427 seven-byte records in the 13 event streams indexed by $29:D3D1, type 3 and ID $3F occur 13 times in stage $08 ($29:F0EF through $29:F3AD) and four times in $0B ($29:FAC1 through $29:FCEB). Parameters are $00 or $40, with respective counts 9 and 4 in $08, then 2 and 2 in $0B. A separate projectile-pool actor $2C can allocate a body with the same ID via $29:CF64 and seed a 378-tick counter. Ordinary dispatch scans shots before bodies and effects afterward. A successful shot links to the owner's slot and may independently allocate effect $22. A surviving shot moves 59 times including initialization. XSharp models that lifetime but uses object identity and a managed count, so reuse of an enemy slot or exhaustion of a native pool can diverge. The original also clears fractional X on several word-sized substate writes. These are static control and data observations, with no gameplay execution. The shot contributes only one pixel per axis to the inclusive contact test at $08:D865. Its descriptor bytes at +7 and +8 both read four, but the overlap code uses +2 and +3. The managed eight-by-eight box therefore merits a separate boundary test.",
+  "sources": [
+    "docs/enemies/native/review/X2-Tiranos.md",
+    "XSharp.Enemies.X2/Enemies/Functional/Tiranos.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/TiranosMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/TiranosProjectile.cs",
+    "XSharp.Tests/X2TiranosReviewTests.cs",
+    "XSharp.Enemies.X2/X2ActorCulling.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "EnemyExtractor/RomImage.cs",
+    "XSharpShared/Math/Fixed/Geometry/Box.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00CE8A",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Counter advanced on the scheduler path.",
+      "notes": {
+        "00CE8A": "The preceding index mode is eight bits. This restores an eight-bit accumulator too.",
+        "00CE8C": "The shot tail uses bit zero of this value."
+      }
+    },
+    {
+      "at": "00CECA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the alternate projectile pass.",
+      "notes": {
+        "00CECA": "Read the projectile pass flag.",
+        "00CECF": "Nonzero selects a different walker."
+      }
+    },
+    {
+      "at": "00CED4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The ordinary projectile pass runs before the enemy walker.",
+      "notes": {
+        "00CED4": "Scan the pool containing both $1C shots and potential $2C producers.",
+        "00CED7": "A separate flag selects the next pool pass."
+      }
+    },
+    {
+      "at": "00CEE1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Branch to the ordinary enemy pass when $1F27 is zero.",
+      "notes": {
+        "00CEE4": "Test the body pass flag.",
+        "00CEE9": "Alternate pass chosen."
+      }
+    },
+    {
+      "at": "00CEEE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary body pass.",
+      "notes": {
+        "00CEEE": "Includes Tiranos after the projectile pass."
+      }
+    },
+    {
+      "at": "00CF2F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Later scheduler decision for effects.",
+      "notes": {
+        "00CF2F": "Read the effect pass flag.",
+        "00CF34": "Alternate effect walker."
+      }
+    },
+    {
+      "at": "00CF39",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary effect pass.",
+      "notes": {
+        "00CF39": "Effect $22 can receive a first update in the same scheduler pass that allocated it."
+      }
+    },
+    {
+      "at": "00D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Forward body scan from $0D18 up to $10D8 exclusive, 15 slots.",
+      "notes": {
+        "00D1C6": "Transfer the slot address into direct page.",
+        "00D1C7": "Both widths are eight for the active test.",
+        "00D1CB": "Skip inactive slots.",
+        "00D1CD": "Dispatch one actor.",
+        "00D1D8": "Advance by $40 bytes.",
+        "00D1DE": "Stay below the end address."
+      }
+    },
+    {
+      "at": "00D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Capture body coordinates before dispatch.",
+      "notes": {
+        "00D215": "Save X at +$22.",
+        "00D219": "Save Y at +$24.",
+        "00D21F": "Clear bit 7 for the new pass.",
+        "00D221": "Load body ID.",
+        "00D225": "Twice $3F selects the program-bank word at $00:FC0C."
+      }
+    },
+    {
+      "at": "00FD95",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body veneer for ID $3F.",
+      "notes": {
+        "00FD95": "Enter the bank $03 controller with direct page on the enemy record."
+      }
+    },
+    {
+      "at": "00D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Forward shot scan from $1318 up to $1518 exclusive, eight slots.",
+      "notes": {
+        "00D15F": "Install each $40-byte slot as direct page.",
+        "00D160": "Enter the byte test with both registers narrow.",
+        "00D164": "Inactive slot.",
+        "00D166": "Call the common shot dispatcher.",
+        "00D171": "Add the stride.",
+        "00D177": "Continue below $1518."
+      }
+    },
+    {
+      "at": "00D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Shot dispatch, also used by the separate producer.",
+      "notes": {
+        "00D1AE": "Save previous X.",
+        "00D1B2": "Save previous Y.",
+        "00D1B8": "Reset flag bit 7.",
+        "00D1BA": "Read ID.",
+        "00D1BE": "Double the ID for the word table. Entries $1C and $2C are distinct."
+      }
+    },
+    {
+      "at": "00FB24",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Child veneer for projectile $1C.",
+      "notes": {
+        "00FB24": "Run the Tiranos shot controller."
+      }
+    },
+    {
+      "at": "00FB74",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Producer veneer for projectile $2C.",
+      "notes": {
+        "00FB74": "This separate controller can instantiate a Tiranos body."
+      }
+    },
+    {
+      "at": "00D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Forward effect scan from $1818 up to $1D18 exclusive, 40 records.",
+      "notes": {
+        "00D00D": "Install the $20-byte record as direct page.",
+        "00D00E": "Use byte widths.",
+        "00D012": "Skip if inactive.",
+        "00D016": "Clear the per-pass bit.",
+        "00D018": "Read effect ID.",
+        "00D01C": "Twice $22 indexes the program-bank word at $00:F697."
+      }
+    },
+    {
+      "at": "00F781",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Veneer for effect $22.",
+      "notes": {
+        "00F781": "Enter the separate effect lifecycle."
+      }
+    },
+    {
+      "at": "01EF77",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Effect $22 initializes once and checks the pose end bit on each tick.",
+      "notes": {
+        "01EF79": "A nonzero state skips initialization.",
+        "01EF7B": "Advance the effect state by one.",
+        "01EF7F": "Set flags $34.",
+        "01EF85": "Select group $17.",
+        "01EF89": "Initialize the sequence using +$0B, zero for this spawn.",
+        "01EF8D": "Tick on the first update too.",
+        "01EF93": "Continue while bit 7 is clear.",
+        "01EF95": "Release the effect independently of the shot."
+      }
+    },
+    {
+      "at": "01EF99",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continuing effect.",
+      "notes": {
+        "01EF99": "Use the $00:D834 window. No Tiranos owner count is involved."
+      }
+    },
+    {
+      "at": "29CED2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Outer dispatch for the separate producer.",
+      "notes": {
+        "29CED4": "Two program-bank words, byte offsets zero and two."
+      }
+    },
+    {
+      "at": "29CF08",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Tail of producer initialization.",
+      "notes": {
+        "29CF0A": "Seed 50 ticks.",
+        "29CF0C": "Increment twice to select the active handler.",
+        "29CF10": "Enter the first phase."
+      }
+    },
+    {
+      "at": "29CF13",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Two producer phases.",
+      "notes": {
+        "29CF15": "The countdown path can bypass both following calls.",
+        "29CF18": "Ordinary draw submission.",
+        "29CF1C": "Contact check."
+      }
+    },
+    {
+      "at": "29CF3C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the producer's final wait.",
+      "notes": {
+        "29CF3F": "Nonzero return skips the initial timer test.",
+        "29CF41": "Otherwise wait for the initial countdown.",
+        "29CF47": "Seed 15 ticks.",
+        "29CF49": "Advance phase by two."
+      }
+    },
+    {
+      "at": "29CF4E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Choose one of four records after the final wait.",
+      "notes": {
+        "29CF50": "Wait until zero.",
+        "29CF56": "Mask the returned value to two bits.",
+        "29CF58": "Attempt exactly one allocation.",
+        "29CF5B": "Four byte pulls discard the two nested short return addresses.",
+        "29CF5F": "Tail-release the producer even on rejection."
+      }
+    },
+    {
+      "at": "29CF63",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Producer wait continuation.",
+      "notes": {
+        "29CF63": "No allocation this tick."
+      }
+    },
+    {
+      "at": "29CF64",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The producer checks the low seven bits of player HP before allocation.",
+      "notes": {
+        "29CF64": "Stack the selector.",
+        "29CF6A": "A zero masked value takes the rejection path.",
+        "29CF6C": "Body allocator returns with eight-bit A and sixteen-bit indices."
+      }
+    },
+    {
+      "at": "29CF70",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Populate one body. Index = selector times four, with a second choice between adjacent parameter bytes.",
+      "notes": {
+        "29CF70": "Exhaustion leaves the selector on the stack.",
+        "29CF74": "Clear the hidden accumulator high byte before forming Y.",
+        "29CF78": "Transfer the four-byte row offset into Y.",
+        "29CF79": "Activate the chosen body slot.",
+        "29CF7C": "In the usual $06 data bank, selector one reads $3F from $06:E202.",
+        "29CF7F": "Set the body ID.",
+        "29CF85": "Only low X bytes participate in this comparison.",
+        "29CF87": "Lower player byte selects parameter $00 for Tiranos. Equality or higher selects $40.",
+        "29CF8D": "Write the selected parameter.",
+        "29CF94": "Copy the producer's integer X.",
+        "29CF99": "Copy integer Y.",
+        "29CF9F": "Seed word $017A at body +$31. Consumption depends on $1F72.",
+        "29CFA2": "Restore both byte widths."
+      }
+    },
+    {
+      "at": "29CFA5",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Unwind a rejected producer allocation.",
+      "notes": {
+        "29CFA5": "Discard selector. Early rejection also arrives with eight-bit indices, with identical byte decoding.",
+        "29CFA6": "Normalize both widths."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find a free $40-byte body slot.",
+      "notes": {
+        "00DAEA": "Test a whole word at slot +0.",
+        "00DAED": "Success reaches the shared zero-result exit.",
+        "00DAF1": "Advance by the body stride.",
+        "00DAF5": "Upper bound is exclusive.",
+        "00DAFC": "Exhaustion returns one."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared successful allocator return.",
+      "notes": {
+        "00DAFF": "Set Z and eight-bit A, keeping a sixteen-bit slot address in X."
+      }
+    },
+    {
+      "at": "03C796",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Tiranos dispatch using the even byte in +$01.",
+      "notes": {
+        "03C796": "The scheduler supplies eight-bit indices.",
+        "03C798": "Four words in bank $03 select initialization, active, death and passive paths."
+      }
+    },
+    {
+      "at": "03C7A4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Initial placement or continued falling.",
+      "notes": {
+        "03C7A6": "Two words at $03:C7A9. New bodies start with zero phase."
+      }
+    },
+    {
+      "at": "03C7AD",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Body initialization falls directly into the first motion update.",
+      "notes": {
+        "03C7AD": "Get defaults indexed by body ID minus one.",
+        "03C7B1": "Override the common state to remain in initial fall.",
+        "03C7B5": "Advance to the continued fall handler.",
+        "03C7BB": "Save flag bits 1 through 3.",
+        "03C7C1": "Merge the upper two parameter bits.",
+        "03C7C5": "Ten HP.",
+        "03C7C9": "Contact strength two.",
+        "03C7CD": "Override the default response byte to one.",
+        "03C7D1": "Submission index four.",
+        "03C7D3": "Reset the live-shot count.",
+        "03C7DA": "Record $D4F9, a bank-local descriptor.",
+        "03C7E1": "Ordinary placements skip the conditional staging routine when the global is clear.",
+        "03C7E8": "Gravity step is $20 in 8.8 units.",
+        "03C7EC": "Select walk.",
+        "03C7F2": "Mark the initial fall with $FF."
+      }
+    },
+    {
+      "at": "00DA22",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Common body defaults, with ID $3F selecting row $7C bytes from $A34D.",
+      "notes": {
+        "00DA2C": "Subtract one before doubling.",
+        "00DA2F": "Group $75 at $06:A3C9 with the ordinary data bank.",
+        "00DA34": "Key $76 supplies the runtime lookup index.",
+        "00DA42": "The flags seeded here precede the parameter mask at $03:C7C1.",
+        "00DA48": "Reset both velocities and the gravity word. There is no write to +$04 or +$31 here."
+      }
+    },
+    {
+      "at": "03CADB",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional staging controlled by $1F72 at initialization.",
+      "notes": {
+        "03CAE0": "Store the low word of the source base.",
+        "03CAE6": "Store the source bank separately.",
+        "03CAED": "Sixteen word iterations.",
+        "03CAF2": "The parameter low nibble chooses a 32-byte row. The 17 placements and producer row described here all select row zero.",
+        "03CAFA": "Y is the source offset.",
+        "03CB02": "The destination group is eight plus bits 1 through 3 of +$11.",
+        "03CB0A": "X is the byte offset for that group.",
+        "03CB0B": "Read via the long pointer at +$3B.",
+        "03CB0D": "Write a word. Both indexes advance twice.",
+        "03CB17": "Repeat until the counter is zero.",
+        "03CB19": "Return to byte widths.",
+        "03CB1B": "Notify the transfer system by incrementing the pending byte."
+      }
+    },
+    {
+      "at": "03C7F4",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Initial fall, landing, cull, contact and damage in that order.",
+      "notes": {
+        "03C7F8": "Integrate with gravity before the velocity limit.",
+        "03C801": "Compute the flags of $0800 minus stored vertical velocity.",
+        "03C805": "For normal motion this caps upward speed, leaving a long downward fall uncapped.",
+        "03C809": "Resolve terrain.",
+        "03C811": "No ground flag leaves the placement phase unchanged.",
+        "03C813": "Clear both vertical velocity bytes.",
+        "03C81C": "With M16, V reflects bit 6 of +$11.",
+        "03C823": "Set horizontal velocity to minus or plus 1.5 pixels per tick.",
+        "03C829": "Enter the active state.",
+        "03C82B": "Patrol starts on its next dispatch.",
+        "03C82D": "Clear the initial fall marker.",
+        "03C833": "Outside the wide window, release before contact.",
+        "03C835": "Contact with the player or vehicle.",
+        "03C839": "Check incoming attacks.",
+        "03C83D": "Zero skips the response.",
+        "03C841": "Temporarily clear the saved flag bits.",
+        "03C847": "Remaining low-seven-bit HP keeps this body alive.",
+        "03C84B": "Queue death on the next dispatch."
+      }
+    },
+    {
+      "at": "03C84E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Out-of-window release during initial fall.",
+      "notes": {
+        "03C84E": "The routine clears the slot then returns with a wide index. Execution falls through."
+      }
+    },
+    {
+      "at": "03C852",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Placement continuation.",
+      "notes": {
+        "03C852": "Tick the sequence. The release path can also enter with X16, without changing the call encoding.",
+        "03C856": "Apply the narrower submission window."
+      }
+    },
+    {
+      "at": "03C85B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Active dispatch by +$02.",
+      "notes": {
+        "03C85D": "Restore the saved bit mask.",
+        "03C861": "Choose patrol, turning or the stopped subtree."
+      }
+    },
+    {
+      "at": "03C864",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Common active tail shown for the normal M8 return. The near patrol branch can return M16.",
+      "notes": {
+        "03C864": "Test the mode after the chosen motion phase. A wide return also reads $1F73 until width normalization.",
+        "03C867": "Zero skips the countdown.",
+        "03C869": "In byte mode a negative flag requests immediate death.",
+        "03C86D": "Decrement the word at +$31 once on the active positive-mode path. Starting from zero wraps it to $FFFF.",
+        "03C871": "Trigger death at zero before checking the camera.",
+        "03C873": "The camera routine restores M8.",
+        "03C877": "Cull before testing contact.",
+        "03C879": "Contact check.",
+        "03C87D": "Incoming attack check.",
+        "03C881": "Skip reaction on zero.",
+        "03C885": "Clear the transient mask.",
+        "03C88B": "Keep living on any nonzero low-seven-bit health.",
+        "03C88F": "Select state four without running it here."
+      }
+    },
+    {
+      "at": "03C892",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Out-of-window active body.",
+      "notes": {
+        "03C892": "Release and continue into the submission check."
+      }
+    },
+    {
+      "at": "03C896",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Active submission.",
+      "notes": {
+        "03C896": "Ordinary continuation has X8. The preceding release may supply X16 and is already outside the narrower window."
+      }
+    },
+    {
+      "at": "03C8A1",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Patrol moves before checking horizontal separation.",
+      "notes": {
+        "03C8A1": "Integrate stored velocity without gravity.",
+        "03C8AB": "Subtract the integer body coordinate from player X.",
+        "03C8AD": "Negate a negative delta.",
+        "03C8B6": "For ordinary stage coordinates, distances of 64 or more reach the terrain probe.",
+        "03C8BB": "Store the word $0004 across +$02 and +$03.",
+        "03C8BD": "M16 also clears the subpixel byte at +$04. TiranosMotion retains this fraction.",
+        "03C8BF": "Skip terrain on this branch. The accumulator remains wide for the common tick."
+      }
+    },
+    {
+      "at": "03C8C1",
+      "count": 22,
+      "m": 16,
+      "x": 8,
+      "role": "Patrol checks support and then full terrain resolution.",
+      "notes": {
+        "03C8C1": "Restore byte accumulator.",
+        "03C8C7": "Direction chooses minus eight or plus eight.",
+        "03C8CB": "Store signed horizontal offset.",
+        "03C8CF": "Probe 24 pixels below.",
+        "03C8D1": "Read a material byte from the map.",
+        "03C8D7": "Exactly zero forces a turn before the terrain call.",
+        "03C8D9": "Nonzero material permits the full terrain solver.",
+        "03C8E1": "Continue if neither side flag is set.",
+        "03C8E5": "Select turn.",
+        "03C8EB": "Start turn sequence one.",
+        "03C8EF": "Clear the stored vertical word as two bytes."
+      }
+    },
+    {
+      "at": "03C8F3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Common patrol tick, also entered with M16 for the near case.",
+      "notes": {
+        "03C8F3": "The tick saves and restores processor status, so it preserves the incoming width."
+      }
+    },
+    {
+      "at": "03C8F8",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Patrol turn waits for bit 7 of the sequence status.",
+      "notes": {
+        "03C8FA": "Nonterminal turn keeps ticking.",
+        "03C8FE": "Return to patrol.",
+        "03C906": "Toggle direction bit 6.",
+        "03C90A": "Restart walk.",
+        "03C916": "Negate the full horizontal velocity.",
+        "03C91A": "Tick even on transition."
+      }
+    },
+    {
+      "at": "03C91F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Stopped subtree dispatch.",
+      "notes": {
+        "03C921": "Six word targets indexed by +$03, offsets zero to ten by twos."
+      }
+    },
+    {
+      "at": "03C930",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Freeze motion and immediately check facing on the first stopped tick.",
+      "notes": {
+        "03C932": "Select watch.",
+        "03C936": "Save old flags for direction restoration.",
+        "03C93A": "Save both velocity bytes before clearing them.",
+        "03C940": "Stop horizontal movement.",
+        "03C946": "Select standing sequence five.",
+        "03C94A": "Determine whether the player lies on the facing side.",
+        "03C94E": "Carry set permits the distance test. Equality belongs to the left side.",
+        "03C952": "Otherwise face the player before evaluating range.",
+        "03C956": "Start turn.",
+        "03C95A": "Support is still checked on this tick."
+      }
+    },
+    {
+      "at": "03C95C",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "A player beyond the horizontal window initiates resumption.",
+      "notes": {
+        "03C962": "Signed integer X delta.",
+        "03C96D": "Inside 64 pixels, test Y.",
+        "03C973": "Compare only saved and current direction bits.",
+        "03C976": "Skip the turn sequence if they agree.",
+        "03C97B": "Start turn if required.",
+        "03C982": "Write state eight as a word, also resetting the X fraction.",
+        "03C984": "Continue to the final support check."
+      }
+    },
+    {
+      "at": "03C986",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "A vertically aligned target can arm the salvo.",
+      "notes": {
+        "03C98A": "Integer player Y minus body Y.",
+        "03C995": "For ordinary coordinates, 22 or more pixels leaves watch unchanged.",
+        "03C997": "Clear both +$36 and +$37 before a new cycle.",
+        "03C99C": "Set state six and clear the X fraction with the high byte."
+      }
+    },
+    {
+      "at": "03C99E",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "The stopped support result overrides earlier decisions.",
+      "notes": {
+        "03C99E": "Normalize M8 here, including branches already in byte mode.",
+        "03C9A4": "Direction selects plus or minus six.",
+        "03C9AC": "Probe 24 pixels below.",
+        "03C9AE": "The same point lookup runs without full terrain resolution.",
+        "03C9B4": "Keep the prior choice on nonzero material.",
+        "03C9B8": "Override with drop on zero, even after arming the salvo.",
+        "03C9BA": "Tick the current sequence."
+      }
+    },
+    {
+      "at": "03C9BF",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Face the target without changing the saved patrol direction.",
+      "notes": {
+        "03C9C1": "Wait for the terminal flag.",
+        "03C9C5": "Return to watch.",
+        "03C9CB": "Toggle the live direction bit.",
+        "03C9CF": "Select stand.",
+        "03C9D3": "Tick."
+      }
+    },
+    {
+      "at": "03CA81",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Drop following lost support.",
+      "notes": {
+        "03CA81": "Integrate with gravity.",
+        "03CA85": "Resolve terrain.",
+        "03CA8D": "Keep dropping until the ground bit is set.",
+        "03CA8F": "Clear vertical speed.",
+        "03CA95": "Landing chooses resume, not immediate patrol.",
+        "03CA97": "Tick."
+      }
+    },
+    {
+      "at": "03CA9C",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Resume patrol only when the current sequence reaches its terminal flag.",
+      "notes": {
+        "03CA9E": "Otherwise wait.",
+        "03CAA2": "Select patrol.",
+        "03CAA8": "Restore the saved horizontal word in two byte stores.",
+        "03CAB0": "Clear current facing.",
+        "03CAB6": "Restore only the saved facing bit.",
+        "03CABA": "Start walk.",
+        "03CABE": "Tick."
+      }
+    },
+    {
+      "at": "03CAC3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Scheduled death.",
+      "notes": {
+        "03CAC3": "Call the common death handler.",
+        "03CAC9": "Pass three to the secondary handler.",
+        "03CACD": "Release the body. The routine leaves X16."
+      }
+    },
+    {
+      "at": "03CAD1",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return from the released body.",
+      "notes": {
+        "03CAD1": "Return to the outer short-call dispatch."
+      }
+    },
+    {
+      "at": "03CAD2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Passive state at offset six.",
+      "notes": {
+        "03CAD4": "Restore the saved bits.",
+        "03CAD6": "Submit without updating movement or running the contact pair."
+      }
+    },
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Startup sets the ordinary data bank.",
+      "notes": {
+        "008036": "Normalize register widths.",
+        "008038": "Push the value six.",
+        "00803B": "Install DBR $06. Absolute data references below assume this ordinary context, independent of the code bank."
+      }
+    },
+    {
+      "at": "00D98D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Falling motion entry for placement and drop.",
+      "notes": {
+        "00D991": "Read the gravity step, masking out the following byte.",
+        "00D996": "Subtract the previous vertical speed then negate the result.",
+        "00D99C": "Store old speed minus gravity.",
+        "00D99E": "Join the common integrator with processor status saved."
+      }
+    },
+    {
+      "at": "00D9AF",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Constant motion entry used by patrol and projectile, with a common integration tail.",
+      "notes": {
+        "00D9AF": "Save caller status. The gravity path joins one byte later.",
+        "00D9B0": "Clear carry for the 16-bit addition and set M16.",
+        "00D9B6": "Write X fraction and low integer together.",
+        "00D9C1": "Propagate signed extension and carry into the upper X byte.",
+        "00D9CA": "Subtract the upward-positive speed.",
+        "00D9CC": "Write fraction and integer low Y.",
+        "00D9DF": "Commit high Y.",
+        "00D9E1": "Restore caller widths."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Motion return.",
+      "notes": {
+        "00D9E2": "Normal Tiranos callers have eight-bit registers."
+      }
+    },
+    {
+      "at": "08F625",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Facing helper uses the word at +$10 to test +$11 bit six.",
+      "notes": {
+        "08F62C": "Clear V denotes facing left.",
+        "08F630": "Compare body X with player X.",
+        "08F633": "A player strictly to the right satisfies the right-facing test.",
+        "08F635": "Otherwise clear carry."
+      }
+    },
+    {
+      "at": "08F637",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Facing left includes equality.",
+      "notes": {
+        "08F63C": "A player to the right is a mismatch.",
+        "08F63E": "Restore caller status on a match."
+      }
+    },
+    {
+      "at": "08F63F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return matched.",
+      "notes": {
+        "08F63F": "Carry reports the facing decision."
+      }
+    },
+    {
+      "at": "08F641",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore status on mismatch.",
+      "notes": {
+        "08F641": "Restore before returning the carry result."
+      }
+    },
+    {
+      "at": "08F642",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return mismatched.",
+      "notes": {
+        "08F642": "The caller selects the face-target phase."
+      }
+    },
+    {
+      "at": "08CB5C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call entry for the Tiranos support probe.",
+      "notes": {
+        "08CB5C": "The inner routine preserves caller register widths."
+      }
+    },
+    {
+      "at": "08CB60",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Install page-zero scratch and preserve the actor base in X.",
+      "notes": {
+        "08CB63": "Use wide registers for the direct-page transfer.",
+        "08CB6B": "Return to byte arithmetic with wide indices.",
+        "08CB6D": "Enter the signed offset path."
+      }
+    },
+    {
+      "at": "08CB76",
+      "count": 42,
+      "m": 8,
+      "x": 16,
+      "role": "Point-material lookup. The body tests zero directly while TiranosMotion takes a Boolean from the engine.",
+      "notes": {
+        "08CB78": "Read signed horizontal probe offset.",
+        "08CB7C": "Sign extend when negative.",
+        "08CB7F": "Add it to integer X, with the next byte taking the carry.",
+        "08CB8B": "Read signed vertical offset.",
+        "08CB92": "Add it to integer Y.",
+        "08CBB2": "Resolve the tile index.",
+        "08CBB5": "Read the tile entry as a word.",
+        "08CBBD": "Build the lookup pointer from $09C2 onward.",
+        "08CBC4": "Read material through the long indirect pointer.",
+        "08CBC6": "Keep exactly the low byte. Tiranos tests zero directly. The managed Solid callback instead uses IsSolidBlock.",
+        "08CBC9": "Restore byte mode before returning to the caller."
+      }
+    },
+    {
+      "at": "08CBCA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish restoring actor context.",
+      "notes": {
+        "08CBCA": "Restore X at caller width.",
+        "08CBCB": "Restore the actor direct page."
+      }
+    },
+    {
+      "at": "08C673",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Width preservation at the common sequence tick.",
+      "notes": {
+        "08C673": "Save caller status, including M on the near patrol branch.",
+        "08C675": "Narrow both registers locally.",
+        "08C679": "A nonzero timer goes straight to the shared restore."
+      }
+    },
+    {
+      "at": "08C6D8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Sequence tick restore.",
+      "notes": {
+        "08C6D8": "Restore data bank.",
+        "08C6D9": "Restore incoming processor widths, including M16 when called after $03:C8BD."
+      }
+    },
+    {
+      "at": "08C6DA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Sequence return.",
+      "notes": {
+        "08C6DA": "Return encoding is identical for both accumulator widths."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Wide lifetime gate used by both body and shot.",
+      "notes": {
+        "00D818": "Subtract integer camera left.",
+        "00D822": "Reject X outside the half-open interval [-64,320) in camera coordinates.",
+        "00D827": "Subtract integer camera top.",
+        "00D82E": "Accept Y in [-64,288).",
+        "00D831": "Restore M8 while preserving the carry result."
+      }
+    },
+    {
+      "at": "00D834",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Independent effect $22 submission gate.",
+      "notes": {
+        "00D843": "X must lie in [-96,352).",
+        "00D852": "Y must lie in [-80,304) to enter the common submission path.",
+        "00D856": "Clear the activity byte on rejection."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Body and projectile draw gate, separate from retention. These limits agree with X2ActorCulling.",
+      "notes": {
+        "00D868": "X must lie in [-32,288).",
+        "00D877": "Y must lie in [-16,240).",
+        "00D87B": "A rejection clears +$0E, which also gates the later contact helper."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Accepted draw window.",
+      "notes": {
+        "00D882": "Store $81 in +$0E before the next dispatch clears bit seven.",
+        "00D884": "Normalize register widths.",
+        "00D88C": "Dispatch by the byte offset in +$12 or its fallback."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Release a body slot and detach its optional event reference.",
+      "notes": {
+        "00DB4D": "Widen X.",
+        "00DB4F": "Fetch the record link.",
+        "00DB51": "No link skips the indirect clear.",
+        "00DB57": "Temporarily use bank $7E.",
+        "00DB58": "Clear a byte at the linked address.",
+        "00DB5B": "Restore bank and fall through with X16."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Shared release, shown for the direct effect call. Body release enters with X16 and keeps it.",
+      "notes": {
+        "00DB5E": "Clear active flag and state together.",
+        "00DB60": "Clear both substates.",
+        "00DB62": "Clear the two status bytes. Fractional position bytes survive this release."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile release used by $1C and the $2C producer.",
+      "notes": {
+        "00DB69": "Clear the active flag and outer state together.",
+        "00DB6B": "Clear phase bytes.",
+        "00DB6D": "Clear the two status bytes.",
+        "00DB6F": "Also clear +$2C and +$2D. This routine leaves +$04 and +$07 untouched."
+      }
+    },
+    {
+      "at": "03C9D8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a stopped firing cycle by the byte in +$36.",
+      "notes": {
+        "03C9DA": "Two bank-local words select windup and the repeated terminal test."
+      }
+    },
+    {
+      "at": "03C9E1",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize one volley and immediately inspect the current sequence flag.",
+      "notes": {
+        "03C9E3": "State two keeps future ticks in the repeated test.",
+        "03C9E7": "Four eligible decrements yield three attempts and a return to watch.",
+        "03C9EB": "Start windup sequence three.",
+        "03C9F1": "Bit seven must be set to proceed.",
+        "03C9F3": "Otherwise just update the sequence."
+      }
+    },
+    {
+      "at": "03C9F6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The native owner cap uses exact equality.",
+      "notes": {
+        "03C9FA": "Any count other than three reaches the request decrement. TiranosMotion uses activeShots below three, which differs for an out-of-range count.",
+        "03C9FC": "Exactly three stalls the sequence without consuming a request."
+      }
+    },
+    {
+      "at": "03C9FF",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the request before trying allocation.",
+      "notes": {
+        "03CA01": "Nonzero after decrement permits a launch attempt.",
+        "03CA05": "Zero returns to watch.",
+        "03CA09": "Restore stand.",
+        "03CA0D": "This exit bypasses the common sequence tick at $CA7C. TiranosMotion.Advance always runs its final timer update."
+      }
+    },
+    {
+      "at": "03CA0E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Start recoil then request a projectile record.",
+      "notes": {
+        "03CA10": "Select sequence two even if the allocation fails.",
+        "03CA14": "Return X16 with a slot address on success, Z clear on failure."
+      }
+    },
+    {
+      "at": "03CA18",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Primary shot initialization, linking only after successful allocation.",
+      "notes": {
+        "03CA18": "Failure consumes the request but skips the live count increment, command, effect and terrain refresh.",
+        "03CA1A": "Activate the slot.",
+        "03CA1F": "Projectile ID is $1C.",
+        "03CA22": "Route its low nibble to zero.",
+        "03CA27": "Snapshot the owner's flag byte including facing.",
+        "03CA2A": "Count one additional live projectile.",
+        "03CA2C": "M16 and carry clear for the coordinate addition.",
+        "03CA30": "Copy integer X, without writing +$04.",
+        "03CA35": "Add two to integer Y.",
+        "03CA38": "Copy Y plus two without writing +$07.",
+        "03CA3B": "Source pointer is the owner's direct-page address.",
+        "03CA3C": "Store the word at shot +$37.",
+        "03CA43": "Queue command $13 once for the allocated shot. The managed Fire method creates only the primary projectile.",
+        "03CA47": "Try a different pool for the optional effect."
+      }
+    },
+    {
+      "at": "03CA4B",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Independent $22 effect at the body center shifted 24 pixels along facing.",
+      "notes": {
+        "03CA4B": "Failure leaves the primary shot intact and still leads to the terrain refresh.",
+        "03CA4D": "Activate a short record.",
+        "03CA52": "Set ID $22.",
+        "03CA55": "Zero the effect subtype.",
+        "03CA58": "Clear effect flags. No owner link is installed.",
+        "03CA62": "Facing chooses -24 or +24.",
+        "03CA6A": "Store integer X with offset.",
+        "03CA6F": "Store the unshifted body Y.",
+        "03CA74": "Normalize both widths on either secondary result."
+      }
+    },
+    {
+      "at": "03CA76",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Only a successful primary allocation reaches this terrain call.",
+      "notes": {
+        "03CA76": "Refresh terrain for the body, whose direct page is still installed.",
+        "03CA7A": "Primary failure joins directly here with X16, immediately reset to X8."
+      }
+    },
+    {
+      "at": "03CA7C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Common salvo continuation.",
+      "notes": {
+        "03CA7C": "Advances on a stalled cap or a failed attempt too."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Physical shot capacity is shared among projectile IDs.",
+      "notes": {
+        "00DB21": "Scan the slot's first word for zero.",
+        "00DB24": "On success use the shared exit with Z set and X16.",
+        "00DB28": "Advance by $40.",
+        "00DB2C": "Stop at $1518, eight slots total.",
+        "00DB33": "Exhaustion returns one. Tiranos.Fire instead checks a global engine threshold of MAX_ENTITIES minus eight."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Independent effect capacity.",
+      "notes": {
+        "00DA9C": "Require a zero first word.",
+        "00DA9F": "The same allocator success convention applies.",
+        "00DAA3": "Advance by $20.",
+        "00DAA7": "Stop before $1D18, forty slots total.",
+        "00DAAE": "Failure returns one."
+      }
+    },
+    {
+      "at": "03E216",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $1C masks the subtype without a bounds check.",
+      "notes": {
+        "03E218": "Keep only the low nibble as a raw byte offset.",
+        "03E21B": "The owner writes zero. Only one table word precedes code at $E220."
+      }
+    },
+    {
+      "at": "03E220",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shot dispatch.",
+      "notes": {
+        "03E222": "Use the even byte in +$01 to distinguish initialization and flight."
+      }
+    },
+    {
+      "at": "03E22A",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a shot and immediately enter its first flight update.",
+      "notes": {
+        "03E22C": "Select state two for later passes.",
+        "03E23A": "Replace bits 1 through 3 but retain the inherited facing.",
+        "03E23E": "Submission index six.",
+        "03E246": "Contact damage two.",
+        "03E248": "Health two.",
+        "03E253": "Point to the local $E122 descriptor.",
+        "03E258": "M16 tests bit six of +$11 via the high byte of this word.",
+        "03E25F": "Horizontal speed is -3 or +3 in 8.8 units.",
+        "03E261": "No vertical speed.",
+        "03E26B": "Choose sequence four.",
+        "03E271": "Set the initial countdown to 42.",
+        "03E275": "Set the tail countdown to 16. No return separates setup from movement."
+      }
+    },
+    {
+      "at": "03E277",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Move, contact, camera test and common retirement path.",
+      "notes": {
+        "03E277": "The first movement is on the first shot dispatch. There is no terrain call here.",
+        "03E27B": "Contact runs before culling and lifetime accounting.",
+        "03E27F": "Zero advances to the camera test.",
+        "03E281": "Positive nonzero retires immediately. Negative continues to the camera test.",
+        "03E287": "Carry clear reaches the lifetime tick.",
+        "03E28B": "Load the linked body address using wide X.",
+        "03E290": "Inactive owner bypasses the decrement.",
+        "03E297": "A different actor ID also bypasses it.",
+        "03E299": "No generation or lower-bound check. A reused active $3F slot at zero can wrap to $FF here.",
+        "03E29C": "Restore byte indices.",
+        "03E29E": "Release the shot itself regardless of the link checks."
+      }
+    },
+    {
+      "at": "03E2A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Surviving projectile lifetime and alternating submission.",
+      "notes": {
+        "03E2A3": "Advance the sequence before the lifetime test.",
+        "03E2A9": "A nonnegative pre-decrement counter includes zero on movement 43.",
+        "03E2AB": "From movement 44 onward reset the underflow to zero each tick.",
+        "03E2AD": "Decrement the 16-step tail.",
+        "03E2AF": "Movement 59 retires the shot before submission.",
+        "03E2B3": "The first 42 movements always request the draw-window test.",
+        "03E2B5": "From movement 43 use the scheduler counter, distinct from the managed engine frame counter.",
+        "03E2B9": "Even ticks bypass submission.",
+        "03E2BB": "Apply the narrower window.",
+        "03E2BF": "At zero this produces $FF for the next update."
+      }
+    },
+    {
+      "at": "08D752",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "The shared contact helper uses the player path only after activity and mode checks.",
+      "notes": {
+        "08D752": "Set X16 for the actor address and the descriptor offsets.",
+        "08D756": "Zero HP diverts to another response.",
+        "08D75A": "A zero activity byte prevents testing even if current coordinates overlap.",
+        "08D75F": "Global guard suppresses the test.",
+        "08D764": "Another mode can redirect to a different record.",
+        "08D76B": "Load player record $09D8.",
+        "08D76E": "Combine the two descriptors.",
+        "08D772": "No overlap reaches the zero return.",
+        "08D774": "Otherwise enter the shared player-contact response."
+      }
+    },
+    {
+      "at": "08D795",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "No-contact result.",
+      "notes": {
+        "08D795": "Restore byte indices.",
+        "08D797": "Return zero."
+      }
+    },
+    {
+      "at": "08D865",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "The current actor must have a descriptor.",
+      "notes": {
+        "08D866": "Load +$20 as a word into Y.",
+        "08D868": "Nonzero continues to the other descriptor.",
+        "08D86B": "Zero reports separation."
+      }
+    },
+    {
+      "at": "08D86D",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "The other actor must also have a descriptor.",
+      "notes": {
+        "08D86D": "Read the other actor's word pointer.",
+        "08D870": "Both present.",
+        "08D873": "Otherwise report separation."
+      }
+    },
+    {
+      "at": "08D875",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "Which descriptor bytes participate in overlap. TiranosProjectile.GetHitbox uses an eight-by-eight managed box.",
+      "notes": {
+        "08D878": "Capture other actor integer coordinates.",
+        "08D884": "Capture current actor integer coordinates.",
+        "08D890": "Capture orientation from the other actor.",
+        "08D896": "Capture current orientation.",
+        "08D89B": "Y indexes the other descriptor.",
+        "08D89E": "X indexes the current descriptor, $E122 for this shot.",
+        "08D8A4": "Install page-zero scratch.",
+        "08D8A5": "Actor overlap uses descriptor +2. The $06:E122 shot contributes one, while $06:D4F9 contributes twelve.",
+        "08D8A9": "Add the other descriptor's X extent.",
+        "08D8B0": "The Y contribution at +3 is also one for the shot.",
+        "08D8B4": "Add the other Y extent. The two fours at shot descriptor +7 and +8 are not the operands here."
+      }
+    },
+    {
+      "at": "08D8BB",
+      "count": 42,
+      "m": 8,
+      "x": 16,
+      "role": "Horizontal contact uses signed center offsets and an inclusive radius sum.",
+      "notes": {
+        "08D8BB": "Enter word mode with clear carry.",
+        "08D8BD": "Sign-extend the other descriptor's X center byte.",
+        "08D8CD": "Negate the offset for the other facing direction.",
+        "08D8D7": "Read this actor's center offset, zero for the shot.",
+        "08D8E7": "Apply the current facing.",
+        "08D8ED": "Add the actor's integer X.",
+        "08D8F3": "Subtract the other adjusted center.",
+        "08D8F5": "Negate a negative difference before comparison.",
+        "08D902": "Subtract absolute distance from the sum of radii. Equality leaves carry set.",
+        "08D904": "Increment the recorded penetration without changing carry.",
+        "08D911": "Reject only if the distance exceeds the sum."
+      }
+    },
+    {
+      "at": "08D913",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "The vertical overlap result returns in carry.",
+      "notes": {
+        "08D913": "Read the other signed Y center offset.",
+        "08D925": "Read the actor offset, zero for $06:E122.",
+        "08D934": "Add actor Y.",
+        "08D93A": "Subtract the other adjusted center.",
+        "08D93C": "Negate negative separation.",
+        "08D949": "Compare the radius sum with absolute vertical separation. An exact boundary match succeeds.",
+        "08D94B": "The penetration calculation preserves carry.",
+        "08D958": "Return with M8 and X16, including the horizontal failure path.",
+        "08D95A": "Restore the actor direct page.",
+        "08D95D": "The player caller branches on carry at $08:D772."
+      }
+    },
+    {
+      "at": "2AD122",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Example of a positive write to the conditional Tiranos mode.",
+      "notes": {
+        "2AD122": "Load one on the byte path.",
+        "2AD124": "This value enables the active countdown, subject to the caller-width caveat."
+      }
+    },
+    {
+      "at": "2ADCB2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Example of a negative write to the conditional mode.",
+      "notes": {
+        "2ADCB2": "Load $FF.",
+        "2ADCB4": "A byte-mode active Tiranos seeing this value schedules death after its motion dispatch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Producer $2C direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer state byte, zero then two.",
+      "refs": [
+        "29CED2",
+        "29CF0C"
+      ]
+    },
+    {
+      "base": "Producer $2C direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Phase, zero then two.",
+      "refs": [
+        "29CF10",
+        "29CF13",
+        "29CF49"
+      ]
+    },
+    {
+      "base": "Producer $2C direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "First wait counts from 50 unless cut short. Second wait counts from 15.",
+      "refs": [
+        "29CF0A",
+        "29CF41",
+        "29CF47",
+        "29CF4E"
+      ]
+    },
+    {
+      "base": "Producer table, ordinary DBR $06",
+      "offset": "$E1FE",
+      "size": 16,
+      "meaning": "Four rows of four bytes for selectors 0 through 3. Row IDs are $09, $3F, $19 and $58. Only the ID and one of the following two bytes are used here. The final byte has no demonstrated use in this routine.",
+      "refs": [
+        "29CF56",
+        "29CF78",
+        "29CF7C",
+        "29CF8A"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero active flag. The allocator tests it together with +$01 as a word.",
+      "refs": [
+        "29CF79",
+        "00D1C9"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer byte offset. Placement 0, active 2, death 4, passive 6.",
+      "refs": [
+        "03C796",
+        "03C7B1",
+        "03C829",
+        "03C84B",
+        "03C88F"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Placement 0 or 2. Active 0 patrol, 2 turn, 4 stopped.",
+      "refs": [
+        "03C7A4",
+        "03C7B5",
+        "03C85F",
+        "03C8BB",
+        "03C8E5",
+        "03CAA2"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Stopped byte offsets 0 freeze, 2 watch, 4 face, 6 salvo, 8 resume, 10 drop.",
+      "refs": [
+        "03C91F",
+        "03C932",
+        "03C952",
+        "03C982",
+        "03C99C",
+        "03C9B8"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Low fractional X byte. A two-byte clear or store starting at +$03 resets it. At patrol speed 1.5 this can discard half a pixel.",
+      "refs": [
+        "03C8BD",
+        "03C982",
+        "03C99C"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X word copied by the producer and used for range tests.",
+      "refs": [
+        "29CF94",
+        "03C8AB",
+        "03C962"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y word. Stopped firing needs a distance strictly below 22.",
+      "refs": [
+        "29CF99",
+        "03C98A"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $3F selects the enemy dispatcher and default row.",
+      "refs": [
+        "29CF7F",
+        "00D221",
+        "00DA2A"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Upper two bits merge into body flags. Low nibble selects a conditional transfer row.",
+      "refs": [
+        "29CF8D",
+        "03C7BD",
+        "03CAF0"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 gates turn completion and resumption.",
+      "refs": [
+        "03C8F8",
+        "03C9BF",
+        "03CA9C"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Direction is bit 6. A word BIT starting at +$10 tests this via V. Bits 1 through 3 are restored from +$33.",
+      "refs": [
+        "03C7C1",
+        "03C85D",
+        "03C906",
+        "03C936",
+        "03CAB6"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission index four.",
+      "refs": [
+        "03C7D1"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X increment. $FE80 or $0180 on first landing.",
+      "refs": [
+        "03C823",
+        "03C916",
+        "03C93A",
+        "03CAA8"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward-positive vertical speed, subtracted from Y.",
+      "refs": [
+        "03C801",
+        "03C805",
+        "03C813",
+        "03CA8F"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned gravity step $20, one eighth pixel per tick squared.",
+      "refs": [
+        "03C7E8",
+        "00D991"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor at $06:D4F9 for the usual data bank. Its overlap extents at +2 and +3 are 12 and 12.",
+      "refs": [
+        "03C7DA"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage two.",
+      "refs": [
+        "03C7C9"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health starts at ten. Both damage tails mask out bit seven.",
+      "refs": [
+        "03C7C5",
+        "03C843",
+        "03C887"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Default three overridden to one at placement.",
+      "refs": [
+        "00DA28",
+        "03C7CD"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed forward displacement of eight in patrol and six while stopped.",
+      "refs": [
+        "03C8CB",
+        "03C9A8"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Signed probe displacement below body center, 24.",
+      "refs": [
+        "03C8CF",
+        "03C9AC"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain output. Bits zero and one signal side contact, bit two signals ground.",
+      "refs": [
+        "03C80D",
+        "03C8DD",
+        "03CA89"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Set to $FF on entry, then cleared on first landing.",
+      "refs": [
+        "03C7F2",
+        "03C82D"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Mode-gated countdown. The separate producer seeds $017A. This is not initialized by the Tiranos default path or modeled by TiranosMotion.",
+      "refs": [
+        "29CF9F",
+        "03C86D"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Saved +$11 mask $0E.",
+      "refs": [
+        "03C7BB",
+        "03C7F4",
+        "03C85B",
+        "03CAD2"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Saved flags at the stop, used to recover direction.",
+      "refs": [
+        "03C936",
+        "03C96F",
+        "03CAB4"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Saved patrol speed, low then high byte.",
+      "refs": [
+        "03C93A",
+        "03C93E",
+        "03CAA6",
+        "03CAAA"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$3B",
+      "size": 3,
+      "meaning": "Optional long source pointer assembled as $05:C1A0 before indexing. The source offset is 32 times the parameter's low nibble.",
+      "refs": [
+        "03CAE0",
+        "03CAE6",
+        "03CB0B"
+      ]
+    },
+    {
+      "base": "Game globals",
+      "offset": "$1F72",
+      "size": 1,
+      "meaning": "The normal byte path stages on nonzero at placement. In active state positive values decrement the timer, negative values bypass the timer and select death. See the width caveat for a near transition.",
+      "refs": [
+        "03C7DE",
+        "03C864",
+        "03C869",
+        "03C86D",
+        "2AD124",
+        "2ADCB4"
+      ]
+    },
+    {
+      "base": "Game globals",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X. The separate producer compares only its low byte.",
+      "refs": [
+        "29CF82",
+        "03C8A7",
+        "03C95E"
+      ]
+    },
+    {
+      "base": "Game globals",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y.",
+      "refs": [
+        "03C986"
+      ]
+    },
+    {
+      "base": "Body or shot direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Subpixel X followed by the integer word. Addition first updates the low word then propagates the sign and carry.",
+      "refs": [
+        "00D9B2",
+        "00D9B6",
+        "00D9C3"
+      ]
+    },
+    {
+      "base": "Body or shot direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Subpixel Y followed by integer Y. Gravity changes the velocity before the subtraction.",
+      "refs": [
+        "00D9C8",
+        "00D9CC",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Body or shot direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "An accepted submission stores $81. The walker removes bit seven on the subsequent pass. Rejection clears the byte.",
+      "refs": [
+        "00D21F",
+        "00D1B8",
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional word link. On release a nonzero value identifies a byte in bank $7E to clear.",
+      "refs": [
+        "00DB4F",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Volley substate, zero for initialization and two for the repeated terminal test.",
+      "refs": [
+        "03C997",
+        "03C9D8",
+        "03C9E3"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Eligible opportunities remaining, starts at four. Three attempts are followed by the transition back to watch.",
+      "refs": [
+        "03C997",
+        "03C9E7",
+        "03C9FF"
+      ]
+    },
+    {
+      "base": "Tiranos body direct page, $40-byte slot",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Live projectile count. The body increments only when primary allocation succeeds. Retirement decrements through a slot pointer after checking activity and ID.",
+      "refs": [
+        "03C7D3",
+        "03C9F6",
+        "03CA2A",
+        "03E299"
+      ]
+    },
+    {
+      "base": "Projectile $1C direct page, $40-byte slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle state zero initializes then falls through into state two.",
+      "refs": [
+        "03E220",
+        "03E22C"
+      ]
+    },
+    {
+      "base": "Projectile $1C direct page, $40-byte slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Body integer X on successful allocation. TiranosProjectile.Initialize floors the managed position, whereas the original copies only the integer bytes.",
+      "refs": [
+        "03CA30",
+        "00D816"
+      ]
+    },
+    {
+      "base": "Projectile $1C direct page, $40-byte slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y at launch is owner Y plus two. No fractional overwrite appears in this spawn path.",
+      "refs": [
+        "03CA38",
+        "00D825"
+      ]
+    },
+    {
+      "base": "Projectile $1C direct page, $40-byte slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile pool ID $1C, distinct from effect and enemy IDs.",
+      "refs": [
+        "03CA1F",
+        "00D1BA"
+      ]
+    },
+    {
+      "base": "Projectile $1C direct page, $40-byte slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype byte initialized to zero for the single visible entry at $03:E21E.",
+      "refs": [
+        "03CA22",
+        "03E216"
+      ]
+    },
+    {
+      "base": "Projectile $1C direct page, $40-byte slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Snapshot of the owner's facing. Initial setup changes only bits one through three.",
+      "refs": [
+        "03CA27",
+        "03E23A",
+        "03E258"
+      ]
+    },
+    {
+      "base": "Projectile $1C direct page, $40-byte slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Submission index six.",
+      "refs": [
+        "03E23E",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Projectile $1C direct page, $40-byte slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity, $FD00 or $0300. No later retargeting appears in flight.",
+      "refs": [
+        "03E25F",
+        "00D9B4"
+      ]
+    },
+    {
+      "base": "Projectile $1C direct page, $40-byte slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity fixed to zero.",
+      "refs": [
+        "03E261",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Projectile $1C direct page, $40-byte slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank-relative word $E122. Overlap extents in the normal data bank are one in both axes.",
+      "refs": [
+        "03E253",
+        "08D866",
+        "08D89E"
+      ]
+    },
+    {
+      "base": "Projectile $1C direct page, $40-byte slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact strength two.",
+      "refs": [
+        "03E246"
+      ]
+    },
+    {
+      "base": "Projectile $1C direct page, $40-byte slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health two on initialization.",
+      "refs": [
+        "03E248",
+        "08D754"
+      ]
+    },
+    {
+      "base": "Projectile $1C direct page, $40-byte slot",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Original body direct-page address. There is no generation token. Managed Tiranos tracks object references instead.",
+      "refs": [
+        "03CA3C",
+        "03E28B",
+        "03E28D",
+        "03E292"
+      ]
+    },
+    {
+      "base": "Projectile $1C direct page, $40-byte slot",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Starts at 42, reaches zero for movement 43, then repeatedly underflows to $FF.",
+      "refs": [
+        "03E271",
+        "03E2A7",
+        "03E2AB",
+        "03E2BF"
+      ]
+    },
+    {
+      "base": "Projectile $1C direct page, $40-byte slot",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Shot tail timer, separate from the body count at the same offset. Sixteen decrements from movement 44 through 59.",
+      "refs": [
+        "03E275",
+        "03E2AD",
+        "03E2AF"
+      ]
+    },
+    {
+      "base": "Effect $22 direct page, $20-byte slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero triggers one-time setup. Later dispatches continue until the terminal status bit is set.",
+      "refs": [
+        "01EF77",
+        "01EF7B"
+      ]
+    },
+    {
+      "base": "Effect $22 direct page, $20-byte slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X shifted by 24 along body direction.",
+      "refs": [
+        "03CA6A",
+        "00D837"
+      ]
+    },
+    {
+      "base": "Effect $22 direct page, $20-byte slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y matches the body, distinct from shot Y plus two.",
+      "refs": [
+        "03CA6F",
+        "00D846"
+      ]
+    },
+    {
+      "base": "Effect $22 direct page, $20-byte slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $22 in the effect pool.",
+      "refs": [
+        "03CA52",
+        "00D018"
+      ]
+    },
+    {
+      "base": "Effect $22 direct page, $20-byte slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero selects the initial sequence.",
+      "refs": [
+        "03CA55",
+        "01EF87"
+      ]
+    },
+    {
+      "base": "Effect $22 direct page, $20-byte slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit seven triggers independent effect release.",
+      "refs": [
+        "01EF91",
+        "01EF93"
+      ]
+    },
+    {
+      "base": "Game globals",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Scheduler counter whose low bit gates the projectile tail's submission.",
+      "refs": [
+        "00CE8C",
+        "03E2B5"
+      ]
+    },
+    {
+      "base": "Game globals",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Integer camera left for all three comparisons.",
+      "refs": [
+        "00D818",
+        "00D85E",
+        "00D839"
+      ]
+    },
+    {
+      "base": "Game globals",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Integer camera top for all three comparisons.",
+      "refs": [
+        "00D827",
+        "00D86D",
+        "00D848"
+      ]
+    },
+    {
+      "base": "Paired collision descriptors in ordinary data bank $06",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Horizontal extent summed across both actors. The value for shot $1C is one.",
+      "refs": [
+        "08D8A5",
+        "08D8A9"
+      ]
+    },
+    {
+      "base": "Paired collision descriptors in ordinary data bank $06",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Vertical extent summed across both actors. The value for shot $1C is one.",
+      "refs": [
+        "08D8B0",
+        "08D8B4"
+      ]
+    },
+    {
+      "base": "Paired collision descriptors in ordinary data bank $06",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Signed X center adjustment, mirrored with facing. Zero for the Tiranos shot.",
+      "refs": [
+        "08D8BD",
+        "08D8D7"
+      ]
+    },
+    {
+      "base": "Paired collision descriptors in ordinary data bank $06",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Signed Y center adjustment. Zero for the Tiranos shot.",
+      "refs": [
+        "08D913",
+        "08D925"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FC0C",
+      "width": 2,
+      "bank": "00",
+      "target": "00FD95",
+      "use": "00D225",
+      "meaning": "Tiranos body $3F at byte offset 7E hex, one word in the program bank."
+    },
+    {
+      "at": "00FA6F",
+      "width": 2,
+      "bank": "00",
+      "target": "00FB24",
+      "use": "00D1BE",
+      "meaning": "Projectile pool at byte offset 38 hex, one word in the program bank."
+    },
+    {
+      "at": "00FA8F",
+      "width": 2,
+      "bank": "00",
+      "target": "00FB74",
+      "use": "00D1BE",
+      "meaning": "Projectile pool at byte offset 58 hex, one word in the program bank."
+    },
+    {
+      "at": "00F697",
+      "width": 2,
+      "bank": "00",
+      "target": "00F781",
+      "use": "00D01C",
+      "meaning": "Optional effect $22 at byte offset 44 hex, one word in the program bank."
+    },
+    {
+      "at": "29CED8",
+      "width": 2,
+      "bank": "29",
+      "target": "29CEDC",
+      "use": "29CED4",
+      "meaning": "Producer state at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "29CEDA",
+      "width": 2,
+      "bank": "29",
+      "target": "29CF13",
+      "use": "29CED4",
+      "meaning": "Producer state at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "29CF21",
+      "width": 2,
+      "bank": "29",
+      "target": "29CF25",
+      "use": "29CF15",
+      "meaning": "Producer phase at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "29CF23",
+      "width": 2,
+      "bank": "29",
+      "target": "29CF4E",
+      "use": "29CF15",
+      "meaning": "Producer phase at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "00CED5",
+      "width": 2,
+      "bank": "00",
+      "target": "00D15A",
+      "use": "00CED4",
+      "meaning": "Ordinary projectile pass."
+    },
+    {
+      "at": "00CEEF",
+      "width": 2,
+      "bank": "00",
+      "target": "00D1C1",
+      "use": "00CEEE",
+      "meaning": "Ordinary body pass."
+    },
+    {
+      "at": "00CF3A",
+      "width": 2,
+      "bank": "00",
+      "target": "00D008",
+      "use": "00CF39",
+      "meaning": "Ordinary effect pass."
+    },
+    {
+      "at": "00FD96",
+      "width": 3,
+      "bank": "03",
+      "target": "03C796",
+      "use": "00FD95",
+      "meaning": "Tiranos controller."
+    },
+    {
+      "at": "00FB25",
+      "width": 3,
+      "bank": "03",
+      "target": "03E216",
+      "use": "00FB24",
+      "meaning": "Tiranos projectile controller."
+    },
+    {
+      "at": "00FB75",
+      "width": 3,
+      "bank": "29",
+      "target": "29CED2",
+      "use": "00FB74",
+      "meaning": "Separate producer controller."
+    },
+    {
+      "at": "00F782",
+      "width": 3,
+      "bank": "01",
+      "target": "01EF77",
+      "use": "00F781",
+      "meaning": "Optional effect controller."
+    },
+    {
+      "at": "01EF96",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01EF95",
+      "meaning": "Release a short record."
+    },
+    {
+      "at": "29CF59",
+      "width": 2,
+      "bank": "29",
+      "target": "29CF64",
+      "use": "29CF58",
+      "meaning": "Selection and allocation attempt."
+    },
+    {
+      "at": "29CF6D",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "29CF6C",
+      "meaning": "Scan the body pool."
+    },
+    {
+      "at": "29CF60",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "29CF5F",
+      "meaning": "Release the producer."
+    },
+    {
+      "at": "03C79C",
+      "width": 2,
+      "bank": "03",
+      "target": "03C7A4",
+      "use": "03C798",
+      "meaning": "Tiranos outer state at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "03C79E",
+      "width": 2,
+      "bank": "03",
+      "target": "03C85B",
+      "use": "03C798",
+      "meaning": "Tiranos outer state at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "03C7A0",
+      "width": 2,
+      "bank": "03",
+      "target": "03CAC3",
+      "use": "03C798",
+      "meaning": "Tiranos outer state at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "03C7A2",
+      "width": 2,
+      "bank": "03",
+      "target": "03CAD2",
+      "use": "03C798",
+      "meaning": "Tiranos outer state at byte offset 06 hex, one word in the program bank."
+    },
+    {
+      "at": "03C7A9",
+      "width": 2,
+      "bank": "03",
+      "target": "03C7AD",
+      "use": "03C7A6",
+      "meaning": "Placement phase at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "03C7AB",
+      "width": 2,
+      "bank": "03",
+      "target": "03C7F4",
+      "use": "03C7A6",
+      "meaning": "Placement phase at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "03C89B",
+      "width": 2,
+      "bank": "03",
+      "target": "03C8A1",
+      "use": "03C861",
+      "meaning": "Active phase at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "03C89D",
+      "width": 2,
+      "bank": "03",
+      "target": "03C8F8",
+      "use": "03C861",
+      "meaning": "Active phase at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "03C89F",
+      "width": 2,
+      "bank": "03",
+      "target": "03C91F",
+      "use": "03C861",
+      "meaning": "Active phase at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "03C924",
+      "width": 2,
+      "bank": "03",
+      "target": "03C930",
+      "use": "03C921",
+      "meaning": "Stopped phase at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "03C926",
+      "width": 2,
+      "bank": "03",
+      "target": "03C94A",
+      "use": "03C921",
+      "meaning": "Stopped phase at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "03C928",
+      "width": 2,
+      "bank": "03",
+      "target": "03C9BF",
+      "use": "03C921",
+      "meaning": "Stopped phase at byte offset 04 hex, one word in the program bank."
+    },
+    {
+      "at": "03C92A",
+      "width": 2,
+      "bank": "03",
+      "target": "03C9D8",
+      "use": "03C921",
+      "meaning": "Stopped phase at byte offset 06 hex, one word in the program bank."
+    },
+    {
+      "at": "03C92C",
+      "width": 2,
+      "bank": "03",
+      "target": "03CA9C",
+      "use": "03C921",
+      "meaning": "Stopped phase at byte offset 08 hex, one word in the program bank."
+    },
+    {
+      "at": "03C92E",
+      "width": 2,
+      "bank": "03",
+      "target": "03CA81",
+      "use": "03C921",
+      "meaning": "Stopped phase at byte offset 0A hex, one word in the program bank."
+    },
+    {
+      "at": "03C7AE",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "03C7AD",
+      "meaning": "Common body defaults."
+    },
+    {
+      "at": "03C7E4",
+      "width": 2,
+      "bank": "03",
+      "target": "03CADB",
+      "use": "03C7E3",
+      "meaning": "Conditional staging when $1F72 is nonzero."
+    },
+    {
+      "at": "03C7F9",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "03C7F8",
+      "meaning": "Gravity integration on entry."
+    },
+    {
+      "at": "03C80A",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "03C809",
+      "meaning": "Terrain solver after falling."
+    },
+    {
+      "at": "03C830",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "03C82F",
+      "meaning": "Wide camera test."
+    },
+    {
+      "at": "03C836",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "03C835",
+      "meaning": "Placement contact."
+    },
+    {
+      "at": "03C83A",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "03C839",
+      "meaning": "Attack response while entering."
+    },
+    {
+      "at": "03C84F",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "03C84E",
+      "meaning": "Release a culled body."
+    },
+    {
+      "at": "03C8A2",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "03C8A1",
+      "meaning": "Constant velocity integration."
+    },
+    {
+      "at": "03C8D2",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB5C",
+      "use": "03C8D1",
+      "meaning": "Patrol material test."
+    },
+    {
+      "at": "03C8DA",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "03C8D9",
+      "meaning": "Terrain solver after a nonempty probe."
+    },
+    {
+      "at": "03C8F4",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "03C8F3",
+      "meaning": "Update that restores caller widths."
+    },
+    {
+      "at": "03C94B",
+      "width": 3,
+      "bank": "08",
+      "target": "08F625",
+      "use": "03C94A",
+      "meaning": "Direction test before stopped range."
+    },
+    {
+      "at": "03C9AF",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB5C",
+      "use": "03C9AE",
+      "meaning": "Stopped material test."
+    },
+    {
+      "at": "03CA82",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "03CA81",
+      "meaning": "Gravity on the drop path."
+    },
+    {
+      "at": "03CAC4",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "03CAC3",
+      "meaning": "Death helper."
+    },
+    {
+      "at": "03CACA",
+      "width": 3,
+      "bank": "08",
+      "target": "08DFF5",
+      "use": "03CAC9",
+      "meaning": "Secondary death helper with argument three."
+    },
+    {
+      "at": "03CACE",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "03CACD",
+      "meaning": "Release after death."
+    },
+    {
+      "at": "03C9DD",
+      "width": 2,
+      "bank": "03",
+      "target": "03C9E1",
+      "use": "03C9DA",
+      "meaning": "Firing phase at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "03C9DF",
+      "width": 2,
+      "bank": "03",
+      "target": "03C9EF",
+      "use": "03C9DA",
+      "meaning": "Firing phase at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "03E21E",
+      "width": 2,
+      "bank": "03",
+      "target": "03E220",
+      "use": "03E21B",
+      "meaning": "Projectile $1C subtype at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "03E226",
+      "width": 2,
+      "bank": "03",
+      "target": "03E22A",
+      "use": "03E222",
+      "meaning": "Projectile $1C lifecycle at byte offset 00 hex, one word in the program bank."
+    },
+    {
+      "at": "03E228",
+      "width": 2,
+      "bank": "03",
+      "target": "03E277",
+      "use": "03E222",
+      "meaning": "Projectile $1C lifecycle at byte offset 02 hex, one word in the program bank."
+    },
+    {
+      "at": "03C9F4",
+      "width": 2,
+      "bank": "03",
+      "target": "03CA7C",
+      "use": "03C9F3",
+      "meaning": "Common update while awaiting a terminal flag."
+    },
+    {
+      "at": "03C9FD",
+      "width": 2,
+      "bank": "03",
+      "target": "03CA7C",
+      "use": "03C9FC",
+      "meaning": "Common update on a full owner count."
+    },
+    {
+      "at": "03CA15",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "03CA14",
+      "meaning": "First-free $40-byte projectile record."
+    },
+    {
+      "at": "03CA48",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "03CA47",
+      "meaning": "Independent first-free $20-byte effect record."
+    },
+    {
+      "at": "03CA77",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "03CA76",
+      "meaning": "Successful launch terrain refresh for the body."
+    },
+    {
+      "at": "03E278",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "03E277",
+      "meaning": "Flight integrator without gravity."
+    },
+    {
+      "at": "03E27C",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "03E27B",
+      "meaning": "Shared contact path before camera or expiry."
+    },
+    {
+      "at": "03E284",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "03E283",
+      "meaning": "Wide lifetime camera window."
+    },
+    {
+      "at": "03E29F",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "03E29E",
+      "meaning": "Release after processing the owner link."
+    },
+    {
+      "at": "03E2BC",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "03E2BB",
+      "meaning": "Submission window on visible ticks."
+    },
+    {
+      "at": "08D76F",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "08D76E",
+      "meaning": "Paired overlap test with the player record."
+    }
+  ],
+  "gaps": [
+    "Event records and the $2C factory establish possible creation paths. Whether each event loads, which selector wins and whether a free slot exists require a trace. The $1F72 sign and the stage that activates it are separate from the initial $017A store.",
+    "Ordinary forward passes are traced. Alternate passes, pauses, preemption by an earlier actor and same-frame reuse require checking actual scheduler and pool state. The same-ID owner reuse hazard is a code path, not an observed failure.",
+    "The near-player branch through $03:C8F3 can restore a wide accumulator into $03:C864. Capture processor status and $1F73 before interpreting the negative branch on this path. The demonstrated $01 and $FF stores to $1F72 establish possible values, with no proof of simultaneous producer activity.",
+    "Compare raw material with IsSolidBlock on slopes and one-way surfaces. Test a player whose center is exactly its radius plus one pixel from the shot, then one pixel farther, on each axis. Shared terrain resolution, reaction handlers and the final drop result are not fully expanded."
+  ]
+}

@@ -1,0 +1,2967 @@
+{
+  "id": "x2-actor-chop-register",
+  "game": "X2",
+  "title": "Chop Register state, room limits and projected contacts",
+  "summary": "X2 USA 637079014421563283cded6aeaa0604597b2e33c. Stage 05 events/native.json index 47 is a type 3 record with ID $08, subtype zero and integer coordinates (3704,392). The controller indexes bank $29 tables in byte offsets. The normal dispatcher establishes byte A and indexes. Branches shown with word A come from REP or the stated entry path. An exact variant-byte test can replace the actor in place before dispatch. The ordinary attack loop uses three families and a separate rotation mode. It reuses the same enemy record for all seven contact positions and restores all six position bytes after the scan. The attack routines here have no independent hostile projectile or parent pointer. On death the controller restores only three saved limits and invokes a shared item selector before retirement.",
+  "sources": [
+    "docs/enemies/native/review/X2-ChopRegister.md",
+    "XSharp.Enemies.X2/Enemies/Functional/ChopRegisterMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/ChopRegister.cs",
+    "XSharp.Enemies.X2/Assets/Enemies/ChopRegister.json",
+    "XSharp.Tests/X2ChopRegisterReviewTests.cs",
+    "docs/parity/native-code/x2/x2-stage-select.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "XSharp.LevelSandbox/Assets/Levels/X2/05.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "00D1C1",
+      "count": 16,
+      "role": "Regular type 3 update loop.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D1C3": "Start at $0D18.",
+        "00D1C7": "Force both widths to eight for the slot.",
+        "00D1CB": "Only nonzero active slots are dispatched.",
+        "00D1CD": "Pass the slot base in D.",
+        "00D1D3": "The shared flag diverts to a different continuation.",
+        "00D1D8": "Advance by $40 bytes.",
+        "00D1DE": "The exclusive end $10D8 gives fifteen slots."
+      }
+    },
+    {
+      "at": "00D211",
+      "count": 12,
+      "role": "Type 3 dispatcher saves the previous coordinates and doubles the selector.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00D215": "Save the previous X word.",
+        "00D219": "Save the previous Y word.",
+        "00D21F": "Clear bit seven at +$0E.",
+        "00D221": "Read the actor ID, independent of its placement ordinal.",
+        "00D223": "Multiply the byte by two.",
+        "00D225": "Use program-bank $00 words at $FB8E."
+      }
+    },
+    {
+      "at": "00DA7D",
+      "count": 13,
+      "role": "Small-object search used by each positive-weight terminal route.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DA7D": "Widen A and indexes.",
+        "00DA7F": "Start at $1518.",
+        "00DA85": "A zero leading word takes the shared success return.",
+        "00DA89": "Advance by $30 bytes.",
+        "00DA90": "The exclusive limit $1818 gives sixteen records.",
+        "00DA94": "A nonzero result signals exhaustion."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "role": "Successful search.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "00DAFF": "Set Z and narrow A while preserving the sixteen-bit slot address in X."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "role": "Local retirement after the terminal item request.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00DB5C": "Use word clears.",
+        "00DB5E": "Clear the active and main state bytes.",
+        "00DB60": "Clear both nested states.",
+        "00DB62": "Clear the receiver word.",
+        "00DB66": "Return to the original veneer after the caller removed its local return address."
+      }
+    },
+    {
+      "at": "00FC8A",
+      "count": 2,
+      "role": "Type 3 veneer for event $08.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00FC8A": "Pass the active enemy direct page to bank $29.",
+        "00FC8E": "Return after the long-call handler."
+      }
+    },
+    {
+      "at": "00FE59",
+      "count": 2,
+      "role": "Substitution veneer for selector $68.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "00FE59": "The next eligible dispatch enters a different bank-$29 controller."
+      }
+    },
+    {
+      "at": "08DCDD",
+      "count": 13,
+      "role": "Player opening control helper.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08DCE2": "Return unchanged if masked player health is zero.",
+        "08DCE9": "Bit $10 in $0A7D redirects to a pending flag.",
+        "08DCED": "Store $9E.",
+        "08DCF2": "Clear bit seven.",
+        "08DCF5": "Set player +$6E to $80.",
+        "08DCF8": "Clear player +$30."
+      }
+    },
+    {
+      "at": "08DCFC",
+      "count": 3,
+      "role": "Alternative opening flag.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08DCFE": "Set bit $20 in the existing flags. No write to +$6E on this path."
+      }
+    },
+    {
+      "at": "08DD02",
+      "count": 8,
+      "role": "Release player control twice at the end of opening.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08DD04": "Write $80 to $0A7B.",
+        "08DD09": "Clear bit seven.",
+        "08DD0C": "Clear player +$6E.",
+        "08DD11": "Clear bit $20."
+      }
+    },
+    {
+      "at": "08DFCB",
+      "count": 17,
+      "role": "Try to allocate ID one in the shared small-object pool.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08DFCD": "Save the selected subtype.",
+        "08DFD0": "Request a free record.",
+        "08DFD4": "Failure skips all record writes.",
+        "08DFD6": "Activate the allocated slot.",
+        "08DFDB": "Write ID one.",
+        "08DFE1": "Restore subtype zero or one.",
+        "08DFE8": "Copy integer X from the dying actor.",
+        "08DFED": "Copy integer Y.",
+        "08DFF2": "Narrow indexes on both success and failure."
+      }
+    },
+    {
+      "at": "08DFF5",
+      "count": 15,
+      "role": "Select a terminal action using an eight-byte weight row.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08DFF5": "A is one on the Chop Register death exit. Multiply by eight.",
+        "08DFF8": "Subtract one because the loop increments before use.",
+        "08DFFA": "Consume one random byte even after the final timed effect.",
+        "08DFFE": "Advance to the next weight, starting at $06:B09E for this caller.",
+        "08E000": "Subtract the next weight with a fresh SEC.",
+        "08E003": "A zero remainder still advances. Stop on borrow.",
+        "08E006": "Mask away the row number.",
+        "08E00A": "Jump through eight program-bank words by doubled relative index."
+      }
+    },
+    {
+      "at": "08E01D",
+      "count": 2,
+      "role": "Weight index four.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08E01D": "Select subtype zero.",
+        "08E01F": "Use the ID one allocation path."
+      }
+    },
+    {
+      "at": "08E021",
+      "count": 2,
+      "role": "Weight index three and common ID one transfer.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08E021": "Select subtype one.",
+        "08E023": "Both ID one branches use this allocator."
+      }
+    },
+    {
+      "at": "08E026",
+      "count": 2,
+      "role": "Weight index two.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08E026": "Select subtype zero.",
+        "08E028": "Use the ID two path."
+      }
+    },
+    {
+      "at": "08E02A",
+      "count": 2,
+      "role": "Weight index one and common ID two transfer.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08E02A": "Select subtype two.",
+        "08E02C": "Both ID two branches use this allocator."
+      }
+    },
+    {
+      "at": "08E02F",
+      "count": 1,
+      "role": "Weight index five.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08E02F": "Select the ID four path."
+      }
+    },
+    {
+      "at": "08E032",
+      "count": 1,
+      "role": "Weight index six.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08E032": "This branch has zero weight for the reviewed row."
+      }
+    },
+    {
+      "at": "08E035",
+      "count": 1,
+      "role": "Empty return.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08E035": "Both direct return entries have weight zero for row one."
+      }
+    },
+    {
+      "at": "08E036",
+      "count": 17,
+      "role": "Try to allocate ID two.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08E038": "Save subtype zero or two.",
+        "08E03B": "Request a free small record.",
+        "08E03F": "On failure return without a retry.",
+        "08E041": "Activate the record.",
+        "08E046": "Write ID two.",
+        "08E04C": "Copy the saved subtype.",
+        "08E053": "Copy the actor integer X.",
+        "08E058": "Copy the actor integer Y.",
+        "08E05D": "Narrow indexes on either path."
+      }
+    },
+    {
+      "at": "08E060",
+      "count": 1,
+      "role": "Try to allocate ID four.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08E060": "The allocator widens indexes and returns with byte A."
+      }
+    },
+    {
+      "at": "08E064",
+      "count": 12,
+      "role": "Complete ID four allocation.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "08E064": "Failure bypasses initialization.",
+        "08E066": "Activate the slot.",
+        "08E06B": "Set object ID four.",
+        "08E072": "Copy the actor integer X.",
+        "08E077": "Copy integer Y.",
+        "08E07C": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "08E10B",
+      "count": 35,
+      "role": "Shared CPU-side death timing before the terminal selection.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08E10B": "Preserve the caller status.",
+        "08E113": "A nonzero low nibble skips the first draw.",
+        "08E115": "One masked random draw before the independent position gate.",
+        "08E11F": "Submit the resulting command.",
+        "08E129": "Chop Register supplies mask seven. Skip the position draws unless the low three bits are zero.",
+        "08E12D": "Draw for X, retaining word width on return.",
+        "08E131": "Mask by $20 for the two possible offsets.",
+        "08E141": "Store actor X plus the chosen offset.",
+        "08E144": "Draw again for Y.",
+        "08E158": "Store actor Y plus the second offset.",
+        "08E15E": "Pass the paired selector bytes.",
+        "08E161": "Call the shared creation helper."
+      }
+    },
+    {
+      "at": "08E165",
+      "count": 1,
+      "role": "Restore caller flags.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08E165": "PLP restores the original register widths. The direct skip arrives with byte A."
+      }
+    },
+    {
+      "at": "08E166",
+      "count": 1,
+      "role": "Return to the death timer.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08E166": "The Chop Register caller used byte widths."
+      }
+    },
+    {
+      "at": "08E52D",
+      "count": 7,
+      "role": "Approach check with inherited carry.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "08E52D": "REP clears M only. Carry comes from the earlier clamp comparison.",
+        "08E532": "Subtract target X and the incoming borrow.",
+        "08E535": "Add $0030 plus subtraction carry at X zero.",
+        "08E538": "Compare the biased word with $0060.",
+        "08E53B": "Return the comparison carry intact."
+      }
+    },
+    {
+      "at": "298000",
+      "count": 6,
+      "role": "Check substitution before every main state.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298005": "Only $1FAE equal to four substitutes another actor.",
+        "298009": "Overwrite selector +$0A with $68 in the same slot. No child allocation or positioning occurs here.",
+        "29800B": "Skip this update of the ordinary controller."
+      }
+    },
+    {
+      "at": "29800C",
+      "count": 7,
+      "role": "Main state and post-state sampling.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298011": "Re-read state after the handler, including a transition made on this update.",
+        "298015": "Death suppresses the ordinary seven-sample pass.",
+        "298017": "Call contact processing for other states, including early returns from opening.",
+        "29800C": "Use +$01 directly as a byte offset into three program-bank words.",
+        "29800E": "Run opening, combat or death."
+      }
+    },
+    {
+      "at": "298021",
+      "count": 2,
+      "role": "Opening threshold rejection.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "298021": "Restore byte A after the player-X comparison. Return to the common post-state test."
+      }
+    },
+    {
+      "at": "298024",
+      "count": 2,
+      "role": "Opening substate dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298026": "Use even +$02 directly in a seven-word table."
+      }
+    },
+    {
+      "at": "298037",
+      "count": 30,
+      "role": "Open the arena when player X reaches $0E20.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298044": "Save only the requested maximum X. The prior minimum X is not saved here.",
+        "298050": "Save requested minimum Y.",
+        "298056": "Clamp requested minimum X to $0E00.",
+        "298059": "Set the maximum X to the same value.",
+        "298062": "Set maximum Y to the same value.",
+        "298067": "Call the shared player control helper.",
+        "298071": "Mark the receiver active at +$0E.",
+        "298075": "Set hit points to 32.",
+        "298079": "Write the low byte of descriptor $C0FC.",
+        "298081": "Set contact damage to two.",
+        "29803F": "An unsigned player X below 3616 bypasses initialization. No Y or relative distance test is performed.",
+        "29804A": "Save requested maximum Y.",
+        "29805F": "Set requested minimum Y to $0118.",
+        "29806B": "Clear opening and nested substates before preparing the actor.",
+        "29807D": "The high byte completes the DB $06 pointer."
+      }
+    },
+    {
+      "at": "2980AE",
+      "count": 23,
+      "role": "Initialize shared counters, angles, scale and integer anchor.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2980AE": "Clear the hit timer.",
+        "2980B1": "Reset the choice counter.",
+        "2980B6": "Set the first base angle to $20. The next two start at zero.",
+        "2980BC": "Clear the auxiliary rotation mode.",
+        "2980C6": "Clear the remaining turn counter.",
+        "2980C9": "Reset the three rotation accumulators and their velocities.",
+        "2980CE": "Clear scale as a word.",
+        "2980D3": "Copy integer X to +$37, leaving the subpixel byte +$36 unchanged.",
+        "2980D7": "Copy integer Y to +$3A, leaving +$39 unchanged.",
+        "2980DB": "Increment the shared update byte.",
+        "2980E0": "Advance opening state to two."
+      }
+    },
+    {
+      "at": "2980E3",
+      "count": 2,
+      "role": "Second opening setup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2980E5": "The shared setup call precedes the countdown initialization."
+      }
+    },
+    {
+      "at": "2980E9",
+      "count": 5,
+      "role": "Initialize the opening countdown after setup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2980EB": "Set the local timer to $7E.",
+        "2980EF": "Advance the opening state by two."
+      }
+    },
+    {
+      "at": "2980F2",
+      "count": 8,
+      "role": "Countdown before growth.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2980F4": "Nonzero remaining time returns without projection refresh here.",
+        "2980F8": "Select growth on expiry.",
+        "2980FC": "Write $FA to the spin-speed high byte. With the cleared low byte this gives -$0600.",
+        "2980FE": "Refresh projections on the expiry update without the angular integration helper."
+      }
+    },
+    {
+      "at": "298102",
+      "count": 10,
+      "role": "Increase scale up to 72.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298112": "Store the clamped scale byte.",
+        "298115": "Use the shared rotation and projection tail.",
+        "29810A": "Values below $48 stay in this substate.",
+        "29810E": "Select braking at the cap."
+      }
+    },
+    {
+      "at": "298118",
+      "count": 21,
+      "role": "Brake spin and derive the alignment countdown.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298120": "Increase signed spin velocity by $0010.",
+        "298127": "Continue while the unsigned word is below $FF00.",
+        "298129": "Clear both velocity bytes at the threshold.",
+        "298132": "SBC uses carry from ADC, so subtract 65 when that addition did not overflow.",
+        "298136": "Store only the low seven bits.",
+        "298140": "Advance to the alignment state.",
+        "298142": "Process the common tail on the same update.",
+        "29812D": "Start the addition with carry clear.",
+        "29813B": "Turn by minus one unit per step."
+      }
+    },
+    {
+      "at": "298145",
+      "count": 10,
+      "role": "Wait for alignment and begin the hold.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298148": "Keep integrating while turn ticks remain.",
+        "298153": "Hold for $3F updates.",
+        "298157": "Select the hold state.",
+        "298159": "Continue through the common tail.",
+        "29814C": "Fix the base angle at $40.",
+        "29814E": "Clear rotation and angular velocities."
+      }
+    },
+    {
+      "at": "29815C",
+      "count": 9,
+      "role": "End opening and switch to combat.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298160": "First shared call precedes the state change.",
+        "298166": "Set main state two by incrementing twice.",
+        "298168": "Reset primary and nested combat selectors.",
+        "298170": "Process the common tail.",
+        "29815E": "While the timer is nonzero, only reach the common tail.",
+        "29816C": "Repeat the same shared call after changing state."
+      }
+    },
+    {
+      "at": "298173",
+      "count": 4,
+      "role": "Combat ordering.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298175": "Call the selected primary attack family via +$02.",
+        "298178": "Update the hit feedback timer after the primary attack.",
+        "29817B": "Tail transfer to the secondary update."
+      }
+    },
+    {
+      "at": "298186",
+      "count": 2,
+      "role": "Resting and choosing use their own substate.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298188": "Index the pair of local words with +$03."
+      }
+    },
+    {
+      "at": "29818F",
+      "count": 5,
+      "role": "Start a 32-update rest.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298191": "Initialize the local countdown.",
+        "298195": "Advance substate to two with two increments."
+      }
+    },
+    {
+      "at": "298198",
+      "count": 13,
+      "role": "Select an attack unless this is choice three.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29819A": "An unexpired timer leaves all choices untouched.",
+        "29819C": "Increment the shared choice byte before testing it.",
+        "2981A4": "An exact value of three bypasses the random draw.",
+        "2981A6": "Draw once.",
+        "2981AA": "Mask to sixteen possible byte indexes.",
+        "2981AD": "DB $06:C101 returns offsets $02, $04 or $06.",
+        "2981B0": "Set the combat family directly.",
+        "2981B2": "Start at substate zero."
+      }
+    },
+    {
+      "at": "2981B5",
+      "count": 5,
+      "role": "Force every third choice under a zero initial count.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2981B5": "Reset the shared choice byte.",
+        "2981BA": "Select the slash family without a draw.",
+        "2981BC": "Start at substate zero."
+      }
+    },
+    {
+      "at": "2981BF",
+      "count": 5,
+      "role": "Shared pause counter.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2981C1": "An unexpired countdown stays here.",
+        "2981C5": "Increment +$03 twice on expiry."
+      }
+    },
+    {
+      "at": "2981C8",
+      "count": 2,
+      "role": "Vertical pass and horizontal charge dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2981CA": "Seven words indexed by +$03."
+      }
+    },
+    {
+      "at": "2981DB",
+      "count": 15,
+      "role": "Wind up the vertical attack.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2981DD": "Select auxiliary spin mode one.",
+        "2981E1": "Default direction zero.",
+        "2981E7": "Use current projected Y against player integer Y.",
+        "2981EC": "An equal or higher numerical actor Y keeps direction zero.",
+        "2981F6": "Wait 189 updates."
+      }
+    },
+    {
+      "at": "2981F9",
+      "count": 5,
+      "role": "Complete windup.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2981FB": "Keep waiting until zero.",
+        "2981FF": "Advance to the vertical pass."
+      }
+    },
+    {
+      "at": "298202",
+      "count": 12,
+      "role": "Integrate the vertical pass and test direction zero.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298204": "Select the vertical movement group using X zero.",
+        "298207": "Clamp integer anchor coordinates.",
+        "298213": "Direction one branches to the other comparison.",
+        "298219": "For direction zero stop at player Y greater than or equal to anchor Y.",
+        "29820A": "Any nonzero clamp count ends vertical movement."
+      }
+    },
+    {
+      "at": "29821C",
+      "count": 9,
+      "role": "Direction one and pause.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "298220": "Keep moving while player Y is greater than or equal to anchor Y. Equality is asymmetric.",
+        "298226": "Set the pause to 20.",
+        "29822A": "Advance to shared pause."
+      }
+    },
+    {
+      "at": "29822D",
+      "count": 19,
+      "role": "Aim along the horizontal axis.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298231": "Stop the third rotation velocity.",
+        "298242": "Read one of the two word headings at DB $06:C135.",
+        "298249": "Compute turn toward that heading.",
+        "29822D": "Disable secondary spin.",
+        "29823A": "Player X equal to anchor X retains direction zero.",
+        "29823D": "Save the direction as a byte.",
+        "29824E": "Advance to turn wait."
+      }
+    },
+    {
+      "at": "298251",
+      "count": 12,
+      "role": "Complete alignment.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298254": "Wait until no turn ticks remain.",
+        "298256": "Clear the third accumulator and velocity byte pairs.",
+        "298260": "Select the direction-specific base angle.",
+        "298267": "Advance to the horizontal pass."
+      }
+    },
+    {
+      "at": "29826A",
+      "count": 13,
+      "role": "Move horizontally and check crossing.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298273": "Only exactly one clamped axis is an immediate stop.",
+        "298280": "Branch on the stored direction while preserving comparison carry.",
+        "298282": "Rightward motion ends strictly beyond player X.",
+        "29826C": "Select the horizontal group with X two."
+      }
+    },
+    {
+      "at": "298285",
+      "count": 4,
+      "role": "Leftward stop and reset.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298285": "Leftward movement continues while player X is below anchor X.",
+        "298287": "Reset the combat family and nested selector."
+      }
+    },
+    {
+      "at": "29828C",
+      "count": 2,
+      "role": "Aimed dash substate dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29828E": "Six words indexed by +$03."
+      }
+    },
+    {
+      "at": "29829D",
+      "count": 7,
+      "role": "Start the common aimed approach.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29829F": "Set auxiliary mode two.",
+        "2982A3": "Clear the ready latch.",
+        "2982A7": "Advance substate."
+      }
+    },
+    {
+      "at": "2982AA",
+      "count": 9,
+      "role": "Latch the target when ready.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2982AC": "Wait for +$3E.",
+        "2982AE": "Sample target coordinates and heading.",
+        "2982B1": "Save the returned direction.",
+        "2982B3": "Clear both approach-speed bytes.",
+        "2982BB": "Advance substate."
+      }
+    },
+    {
+      "at": "2982BE",
+      "count": 30,
+      "role": "Approach the latched X coordinate.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298302": "Select the shared timer.",
+        "2982C2": "Supply the saved heading.",
+        "2982C9": "Propose an increment of $20 subpixels.",
+        "2982CF": "Do not store a candidate reaching $0280. Starting at zero the largest stored value is $0260.",
+        "2982D7": "Supply the retained speed.",
+        "2982DC": "Integrate both axes.",
+        "2982E3": "Snapshot anchor X before the clamp.",
+        "2982E9": "Pair it with the stored target X.",
+        "2982EE": "Clamp only after recording the distance inputs.",
+        "2982F2": "Exactly one corrected axis ends the approach.",
+        "2982F6": "Otherwise perform the distance test on the earlier coordinates.",
+        "2982FA": "Carry set keeps approaching.",
+        "2982FE": "Start a 20-update hold."
+      }
+    },
+    {
+      "at": "298305",
+      "count": 10,
+      "role": "Prepare a dash.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298305": "Disable auxiliary mode.",
+        "298313": "Initialize the 22-step dash counter.",
+        "298317": "Advance substate.",
+        "29830B": "Retarget the player.",
+        "29830E": "Set up the turn."
+      }
+    },
+    {
+      "at": "29831A",
+      "count": 17,
+      "role": "Dash only after completing the turn.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298329": "Use speed $0500.",
+        "298335": "Exactly one clamp returns to rest without decrementing the timer.",
+        "298339": "Continue when time remains.",
+        "29831D": "Waiting does not spend the movement timer.",
+        "29832E": "Integrate along the heading.",
+        "29833B": "Reset both selectors."
+      }
+    },
+    {
+      "at": "298340",
+      "count": 2,
+      "role": "Slash substate dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298342": "Seven entries. The first four coincide with those of the aimed dash."
+      }
+    },
+    {
+      "at": "298353",
+      "count": 18,
+      "role": "Select slash orientation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298355": "Clear angular accumulators and velocities.",
+        "298361": "Player X at or to the right of projected actor X selects row zero.",
+        "298367": "The two rows at $06:C13B contain base angle and signed step.",
+        "298374": "Start a 15-update delay.",
+        "298378": "Advance substate.",
+        "29836F": "Store step -4 or +4."
+      }
+    },
+    {
+      "at": "29837B",
+      "count": 11,
+      "role": "Start the slash turn.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298381": "Shared command call, no projectile allocation.",
+        "298387": "Schedule 24 turns. The common tail can consume the first immediately.",
+        "298390": "Advance substate.",
+        "29837D": "Wait for countdown zero.",
+        "29838C": "Reload the timer with fifteen."
+      }
+    },
+    {
+      "at": "298393",
+      "count": 7,
+      "role": "Finish the slash.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298396": "Do not count down while turning.",
+        "29839A": "End the attack only after all fifteen subsequent ticks.",
+        "29839C": "Reset the family and nested selector."
+      }
+    },
+    {
+      "at": "2983A1",
+      "count": 36,
+      "role": "Run the death update, then restore the room on expiry.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2983A1": "Call the controller-specific helper before sampling the frame flag.",
+        "2983A9": "Skip the conditional write when bit $04 is clear.",
+        "2983B0": "Require global counter $09CB bit $02 for the write.",
+        "2983B4": "Write $13 to $00C1.",
+        "2983B9": "Zero both word offsets for the shared effect helper.",
+        "2983C2": "X random mask is $20, not a continuous range.",
+        "2983C5": "Use the same Y mask.",
+        "2983CB": "Supply low-byte cadence mask seven.",
+        "2983D0": "The shared helper observes counter $09CC before decrementing this timer.",
+        "2983D4": "Decrement the byte timer.",
+        "2983D6": "Return while nonzero.",
+        "2983DA": "Unconditionally write $13 on the last update.",
+        "2983E2": "Restore saved requested maximum X.",
+        "2983E8": "Restore requested maximum Y.",
+        "2983EE": "Restore requested minimum Y.",
+        "2983F5": "Select row one of the terminal item table after the final shared effect update.",
+        "2983F9": "Discard both bytes of the bank-local indexed JSR return address.",
+        "2983FB": "Tail cleanup returns directly to the long-call veneer, bypassing the ordinary post-state test."
+      }
+    },
+    {
+      "at": "2983FF",
+      "count": 1,
+      "role": "Continue the dying state.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2983FF": "Return to the main state recheck."
+      }
+    },
+    {
+      "at": "298400",
+      "count": 4,
+      "role": "Dispatch secondary rotation.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298402": "Double the mode byte.",
+        "298404": "Modes zero through five have local entries."
+      }
+    },
+    {
+      "at": "298413",
+      "count": 1,
+      "role": "No secondary rotation work.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298413": "Return directly."
+      }
+    },
+    {
+      "at": "298414",
+      "count": 4,
+      "role": "Vertical attack spin dispatcher.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298418": "Subphase zero sets direction. One accelerates."
+      }
+    },
+    {
+      "at": "29841F",
+      "count": 11,
+      "role": "Choose spin sign once.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298423": "Clear spin speed and its ramp magnitude.",
+        "298431": "Left selects positive spin.",
+        "298433": "Advance the rotation subphase.",
+        "29842B": "Compare player X with the projected center.",
+        "29842F": "Keep zero for equal or right."
+      }
+    },
+    {
+      "at": "298436",
+      "count": 14,
+      "role": "Ramp vertical-attack spin.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298441": "Cap at $0800.",
+        "298446": "Retain the unsigned magnitude.",
+        "298451": "Store the signed velocity.",
+        "29843B": "Add eight per update.",
+        "29844B": "A nonzero sign selector keeps the magnitude positive."
+      }
+    },
+    {
+      "at": "298456",
+      "count": 4,
+      "role": "Shared dash and slash rotation dispatcher.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29845A": "Subphase zero initializes, one accelerates."
+      }
+    },
+    {
+      "at": "298461",
+      "count": 7,
+      "role": "Initialize the roll.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298468": "Reset signed roll velocity.",
+        "29846C": "Advance the roll subphase.",
+        "298466": "Initialize the first rotation accumulator to $1000."
+      }
+    },
+    {
+      "at": "29846F",
+      "count": 19,
+      "role": "Retarget periodically and detect ramp overflow.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298474": "Every sixteenth $09CB update can retarget.",
+        "298478": "A set ready latch blocks retargeting.",
+        "298487": "Store the previous roll speed plus six.",
+        "298490": "Clamp only on overshoot.",
+        "298496": "Signal the primary attack path.",
+        "29847A": "Read target and heading again.",
+        "29847D": "Choose a turn.",
+        "29848E": "At or below $0800 do not set readiness."
+      }
+    },
+    {
+      "at": "298499",
+      "count": 2,
+      "role": "Roll still accelerating.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "298499": "Restore byte A."
+      }
+    },
+    {
+      "at": "29849C",
+      "count": 22,
+      "role": "Update active base-angle turns once per common tail.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29849F": "Skip the first zero counter.",
+        "2984AA": "Add its signed step after decrementing.",
+        "2984AF": "Repeat for axis two.",
+        "2984BA": "Store the second base angle.",
+        "2984BF": "Skip axis three when no turns remain.",
+        "2984C1": "Decrement before adding the current step.",
+        "2984CA": "Wrap the third base angle as a byte."
+      }
+    },
+    {
+      "at": "2984CD",
+      "count": 22,
+      "role": "Latch the target and request a heading.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2984D3": "Snapshot player X.",
+        "2984D8": "Give command input the player minus anchor X.",
+        "2984DF": "Snapshot player Y.",
+        "2984E4": "Give the analogous Y difference.",
+        "2984ED": "Use command $1F.",
+        "2984F6": "Save the returned heading word."
+      }
+    },
+    {
+      "at": "2984FD",
+      "count": 28,
+      "role": "Choose the shorter 128-unit turn.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298508": "Complement then add $20 to obtain 31 minus the quarter heading.",
+        "298514": "Store forward distance modulo 128.",
+        "298524": "Only a strictly shorter reverse trip selects -4. Ties use +4.",
+        "298530": "Divide distance by four with truncation.",
+        "29850C": "Save the target modulo 128.",
+        "29851A": "Compute the reverse distance.",
+        "29852B": "Commit the signed step."
+      }
+    },
+    {
+      "at": "298534",
+      "count": 17,
+      "role": "Form the three angle bytes.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298548": "Second base angle plus the high byte of its accumulator.",
+        "298552": "Third base angle plus the high byte of its accumulator.",
+        "29853E": "First base angle plus the high byte of its accumulator."
+      }
+    },
+    {
+      "at": "29857E",
+      "count": 26,
+      "role": "Set the reference depth and command inputs.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298583": "Initialize the X component to zero.",
+        "298589": "Initialize the Y component to zero.",
+        "29858F": "Use reference depth -128.",
+        "29859F": "Pass the first of the three combined angles.",
+        "2985B2": "Pass the low scale byte.",
+        "2985B8": "Pass the high scale byte.",
+        "2985C0": "Store the middle parameter byte."
+      }
+    },
+    {
+      "at": "2985C6",
+      "count": 18,
+      "role": "Project the reference depth and calculate the current center.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2985CA": "Command $2D returns offsets for the reference point.",
+        "2985D6": "Center X is integer anchor X minus the reference offset.",
+        "2985DE": "Repeat for Y.",
+        "2985E3": "Save reference X.",
+        "2985E8": "Save reference Y."
+      }
+    },
+    {
+      "at": "2985F1",
+      "count": 37,
+      "role": "Position gate for the control byte.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298600": "Compare the wrapped difference plus 224 against 448.",
+        "298603": "Outside the horizontal range select the alternate control value.",
+        "298615": "Apply the same range test to Y.",
+        "298625": "Save camera X minus actor X plus 48.",
+        "298636": "Save camera Y minus actor Y plus 48.",
+        "2985F6": "Add 128 to current camera X.",
+        "29863D": "Select $17 for an accepted position."
+      }
+    },
+    {
+      "at": "298641",
+      "count": 4,
+      "role": "Outside the display window.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "298645": "Select $13 on either rejected axis."
+      }
+    },
+    {
+      "at": "298649",
+      "count": 65,
+      "role": "Save the actor position and visit the projected samples from six down to zero.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298668": "A word read includes the adjacent byte. After doubling, eight-bit TAX uses only the low byte.",
+        "298670": "Supply the depth at the Z input.",
+        "298680": "Copy the three combined angle bytes.",
+        "298693": "Copy both scale bytes.",
+        "29864B": "Save the fractional X byte first. The following pushes preserve the rest of both coordinates.",
+        "29865D": "Initialize the shared sample index to six.",
+        "29866D": "DB $06:C0EE supplies seven signed depth words.",
+        "2986AB": "Use command $2D through WRAM.",
+        "2986BA": "Replace integer X for this sample, subtracting the reference offset.",
+        "2986C5": "Replace integer Y analogously.",
+        "2986CE": "Indexes 3 through 6 take the hub path.",
+        "2986D0": "Blade samples use response selector zero.",
+        "2986D2": "Run the shared weapon scan.",
+        "2986D6": "Only blade samples also run the player and ride contact helper.",
+        "2986DA": "Advance to the next sample."
+      }
+    },
+    {
+      "at": "2986DC",
+      "count": 8,
+      "role": "Evaluate a hub hit while saving its exact result flags.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2986DE": "Select weapon response row six.",
+        "2986E0": "Scan eligible weapons.",
+        "2986E4": "Zero skips feedback.",
+        "2986E6": "Preserve the negative flag from the scan.",
+        "2986E9": "Set the feedback counter to thirty.",
+        "2986EC": "Restore the flags overwritten by the timer load."
+      }
+    },
+    {
+      "at": "2986ED",
+      "count": 7,
+      "role": "Negative hub result enters death.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2986ED": "A nonnegative result continues sampling.",
+        "2986F1": "Set main state four.",
+        "2986F5": "Set a 255-update death countdown.",
+        "2986F7": "Suppress the hit timer.",
+        "2986FA": "Leave the loop without processing lower sample indices."
+      }
+    },
+    {
+      "at": "2986FC",
+      "count": 15,
+      "role": "Advance or restore the position.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298702": "Restore all six coordinate bytes in reverse push order.",
+        "298711": "Restore the original X fraction last.",
+        "2986FC": "Count down by one.",
+        "2986FF": "Repeat while nonnegative."
+      }
+    },
+    {
+      "at": "298714",
+      "count": 1,
+      "role": "Continue sampling.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298714": "Return to command setup without pushing the coordinates again."
+      }
+    },
+    {
+      "at": "298717",
+      "count": 28,
+      "role": "Select signed movement vectors and integrate 16.8 coordinates.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298724": "Add the horizontal fractional byte first.",
+        "298735": "Store the final horizontal byte.",
+        "298737": "Clear carry between axes.",
+        "298744": "Carry reaches integer Y.",
+        "29871B": "Direction times eight gives a row offset.",
+        "29871D": "Add the indexed group base byte. X zero supplies four and X two supplies twenty.",
+        "29872E": "Carry propagates to the first integer byte.",
+        "29873A": "The vertical displacement begins four bytes after horizontal.",
+        "29874B": "Complete the vertical sum."
+      }
+    },
+    {
+      "at": "29874E",
+      "count": 24,
+      "role": "Integrate command results into the anchor.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298752": "Dispatch command $10 through WRAM.",
+        "298772": "Add Y directly in native screen coordinates.",
+        "298780": "Finish Y with propagated carry.",
+        "29875C": "Start X at its fractional byte.",
+        "29876A": "Finish X with propagated carry."
+      }
+    },
+    {
+      "at": "298783",
+      "count": 9,
+      "role": "Reset angular state.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "298785": "Clear all three word accumulators.",
+        "298791": "Restore byte A.",
+        "29878B": "Clear the corresponding three velocity words."
+      }
+    },
+    {
+      "at": "298794",
+      "count": 15,
+      "role": "Accumulate three word angular velocities.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29879B": "Commit the first sum.",
+        "2987A2": "Commit the second sum with independent carry.",
+        "2987A9": "Commit the third sum with independent carry."
+      }
+    },
+    {
+      "at": "2987AE",
+      "count": 19,
+      "role": "Hit feedback counter in combat.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2987B1": "Zero performs no update.",
+        "2987B3": "Decrement before selecting the update row.",
+        "2987B6": "Both outcomes reach the same next instruction.",
+        "2987BB": "Bit one controls a zero or eight byte offset.",
+        "2987D6": "Publish one update."
+      }
+    },
+    {
+      "at": "2987DA",
+      "count": 6,
+      "role": "Ordered common combat tail.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2987DA": "Process secondary rotation mode.",
+        "2987DD": "Apply the turn helper.",
+        "2987E0": "Integrate angular velocities.",
+        "2987E3": "Refresh projection.",
+        "2987E6": "Set position-dependent display control flags."
+      }
+    },
+    {
+      "at": "2987EA",
+      "count": 7,
+      "role": "Clamp anchor X and count modified axes.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "2987EA": "Start the count at zero.",
+        "2987F3": "At or above $0E20 continue to the upper test. Equality survives.",
+        "2987F8": "Below the lower limit move one pixel inside, to $0E21."
+      }
+    },
+    {
+      "at": "2987FA",
+      "count": 10,
+      "role": "Complete the horizontal bound and start Y.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "298802": "Write corrected integer X only.",
+        "298804": "Count one clamped axis.",
+        "2987FD": "X below $0EE0 avoids a write.",
+        "29880A": "Y equality at $0138 survives.",
+        "29880F": "Below the lower bound select $0139."
+      }
+    },
+    {
+      "at": "298811",
+      "count": 8,
+      "role": "Return a count, not a boolean.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "298814": "Y below $01D8 avoids the upper clamp.",
+        "298819": "Correct only the integer Y word.",
+        "29881B": "Count a second clamped axis when appropriate.",
+        "29881E": "Return 0, 1 or 2 in A."
+      }
+    },
+    {
+      "at": "29BA44",
+      "count": 5,
+      "role": "Replacement controller dispatch only.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "29BA46": "Mask bit seven of +$0B. With unchanged subtype zero the first table entry applies.",
+        "29BA49": "Do not conflate the replacement table with the original Chop Register state table."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 slot, stride $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $08 at placement. Variant four writes $68 for a subsequent dispatch in the same record.",
+      "refs": [
+        "00D221",
+        "298009"
+      ]
+    },
+    {
+      "base": "Type 3 slot, stride $40",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main state offset zero for the opening, two for combat and four for death.",
+      "refs": [
+        "29800C",
+        "298011",
+        "298166",
+        "2986F1"
+      ]
+    },
+    {
+      "base": "Type 3 slot, stride $40",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even opening or combat family selector.",
+      "refs": [
+        "298024",
+        "298173",
+        "2981B0"
+      ]
+    },
+    {
+      "base": "Type 3 slot, stride $40",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested combat substate.",
+      "refs": [
+        "298186",
+        "2981C8",
+        "29828C",
+        "298340"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FAE",
+      "size": 1,
+      "meaning": "Variant selector. Equality to four replaces the actor.",
+      "refs": [
+        "298000"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$089B",
+      "size": 1,
+      "meaning": "Attack choice counter. The third selection skips the random draw and resets it.",
+      "refs": [
+        "2980B1",
+        "29819C",
+        "2981B5"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active flag used by the fifteen-slot enemy pass. Cleared on the final update.",
+      "refs": [
+        "00D1C9",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Retained subtype zero in the observed placement. The replacement dispatch masks off bit seven.",
+      "refs": [
+        "29BA44",
+        "29BA46"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X in 16.8 units. Offset +$05 holds the integer word temporarily replaced at each sample. All three bytes are restored.",
+      "refs": [
+        "298649",
+        "2986BA",
+        "298711"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y in 16.8 units with integer word at +$08. Temporary samples preserve the fraction.",
+      "refs": [
+        "298652",
+        "2986C5",
+        "298702",
+        "298708"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Nonzero enables receiver tests. Entry sets one.",
+      "refs": [
+        "298071",
+        "00DB62"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Reference vertical offset subtracted from the transformed sample.",
+      "refs": [
+        "2985E8",
+        "2986C3"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Death timer loaded with 255 on a negative hub result and decremented after the shared effect call.",
+      "refs": [
+        "2986F5",
+        "2983D4"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Vertical and horizontal direction index. In the Cx4 approach family the same byte receives part of the heading result.",
+      "refs": [
+        "2981E1",
+        "2981EE",
+        "29823D",
+        "2982B1",
+        "298717"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Heading supplied to command $10. Horizontal directions use $0000 and $0100.",
+      "refs": [
+        "298245",
+        "2984F6",
+        "2982C0",
+        "298321"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Auxiliary rotation dispatcher. Zero does nothing, one accelerates spin, two drives the common aimed ramp.",
+      "refs": [
+        "2981DD",
+        "29829F",
+        "298400"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Countdown shared by opening and active combat. The trigger conditions govern whether an update spends a tick.",
+      "refs": [
+        "2980EB",
+        "298191",
+        "2981F6",
+        "298313",
+        "298337",
+        "29838C"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Spin direction determined once from player X and current center.",
+      "refs": [
+        "29841F",
+        "298431",
+        "298449"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "Auxiliary subphase, zero for initialization and one for the ramp.",
+      "refs": [
+        "2981DF",
+        "2982A1",
+        "298433",
+        "29846C"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$1A",
+      "size": 6,
+      "meaning": "Three little-endian angle accumulators. Their high bytes contribute to the combined rotation.",
+      "refs": [
+        "298785",
+        "298787",
+        "298789",
+        "29879B",
+        "2987A2",
+        "2987A9"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Near descriptor pointer assembled from $FC and $C0. With DB $06 the four bytes encode center (0,0) and radii (6,6).",
+      "refs": [
+        "298079",
+        "29807D"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$22",
+      "size": 3,
+      "meaning": "Combined rotation bytes written by projection. The regular dispatcher first uses this area for a saved coordinate pair.",
+      "refs": [
+        "00D215",
+        "00D219",
+        "29853E",
+        "298548",
+        "298552",
+        "29867E"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage of two used for the outer section.",
+      "refs": [
+        "298081",
+        "2986D6"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial health 32. The hub helper reports lethal damage via a negative result.",
+      "refs": [
+        "298075",
+        "2986E0",
+        "2986ED"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row zero for indices two through zero, row six for six through three.",
+      "refs": [
+        "2986D0",
+        "2986DE"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "First angular velocity word.",
+      "refs": [
+        "29878B",
+        "298799"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$2D",
+      "size": 2,
+      "meaning": "Second angular velocity word. Mode two increases it by six and sets readiness only above $0800.",
+      "refs": [
+        "298468",
+        "298487",
+        "298490",
+        "2987A0"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Reference horizontal offset.",
+      "refs": [
+        "2985E3",
+        "2986B8"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$33",
+      "size": 3,
+      "meaning": "Base angles as three bytes. The third receives signed incremental turns.",
+      "refs": [
+        "2980B6",
+        "2984AA",
+        "2984BA",
+        "2984CA"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$36",
+      "size": 3,
+      "meaning": "Anchor X in 16.8 units. Clamping adjusts only the integer portion at +$37.",
+      "refs": [
+        "2980D3",
+        "298727",
+        "29872E",
+        "298735",
+        "298802"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$39",
+      "size": 3,
+      "meaning": "Anchor Y in 16.8 units. Clamping adjusts only the integer portion at +$3A.",
+      "refs": [
+        "2980D7",
+        "29873F",
+        "298744",
+        "29874B",
+        "298819"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Third angular velocity. The high-byte write $FA starts the opening at -1536 units.",
+      "refs": [
+        "2980FC",
+        "298120",
+        "298451",
+        "2987A7"
+      ]
+    },
+    {
+      "base": "Actor at D",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Ready latch cleared when approach starts and set on ramp overshoot.",
+      "refs": [
+        "2982A3",
+        "2982AA",
+        "298496"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0880",
+      "size": 4,
+      "meaning": "Two target integer words copied from the player. Approach compares against the saved X.",
+      "refs": [
+        "2984D3",
+        "2984DF",
+        "2982E6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0884",
+      "size": 2,
+      "meaning": "Approach speed in subpixels, increasing by 32 to 608.",
+      "refs": [
+        "2982B3",
+        "2982D1",
+        "2982D4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0888",
+      "size": 1,
+      "meaning": "Third signed turn increment, usually -4 or +4 during combat.",
+      "refs": [
+        "29813B",
+        "29836F",
+        "29852B",
+        "2984C7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$088B",
+      "size": 1,
+      "meaning": "Third turn duration. The common tail can decrement it during the request update.",
+      "refs": [
+        "298136",
+        "298387",
+        "2984C1",
+        "298530"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$088C",
+      "size": 2,
+      "meaning": "Unsigned spin magnitude limited to $0800.",
+      "refs": [
+        "298425",
+        "298446"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$088E",
+      "size": 6,
+      "meaning": "Requested bounds saved as maximum X, maximum Y and minimum Y words in that order. There is no saved minimum X here.",
+      "refs": [
+        "298044",
+        "29804A",
+        "298050",
+        "2983DF",
+        "2983E5",
+        "2983EB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0894",
+      "size": 2,
+      "meaning": "Projection scale. The word is cleared before the byte ramp reaches $48.",
+      "refs": [
+        "2980CE",
+        "298112",
+        "298690",
+        "298696"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0897",
+      "size": 1,
+      "meaning": "Descending index six through zero for seven samples.",
+      "refs": [
+        "29865D",
+        "298668",
+        "2986C9",
+        "2986FC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$089A",
+      "size": 1,
+      "meaning": "Thirty-update hub feedback timer. Cleared immediately on a lethal result.",
+      "refs": [
+        "2986E9",
+        "2986F7",
+        "2987B3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6E",
+      "size": 2,
+      "meaning": "Requested minimum X forced to $0E00. No corresponding restore appears in the death exit.",
+      "refs": [
+        "298056"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E70",
+      "size": 2,
+      "meaning": "Requested maximum X locked and restored.",
+      "refs": [
+        "298059",
+        "2983E2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E78",
+      "size": 2,
+      "meaning": "Requested minimum Y locked and restored.",
+      "refs": [
+        "29805F",
+        "2983EE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E7E",
+      "size": 2,
+      "meaning": "Requested maximum Y locked and restored.",
+      "refs": [
+        "298062",
+        "2983E8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A46",
+      "size": 1,
+      "meaning": "Player +$6E control gate. The normal opening path writes $80 and release clears it.",
+      "refs": [
+        "08DCF5",
+        "08DD0C"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C0EE",
+      "size": 14,
+      "meaning": "Seven signed little-endian Z values in index order 64, 32, 0, -32, -64, -96, -128. The first tested sample is index six.",
+      "refs": [
+        "29866D"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C101",
+      "size": 16,
+      "meaning": "Direct byte lookup. Nibbles 0..4, 11 and 12 choose $02. Values 5..7 and 13 choose $04. All other nibbles choose $06.",
+      "refs": [
+        "2981AA",
+        "2981AD"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C111",
+      "size": 36,
+      "meaning": "The first two word offsets are four and twenty, accessed by their low bytes. Each group has two eight-byte records with signed three-byte X and Y deltas at offsets zero and four. Vertical rows are -640 and +640 subpixels. Horizontal rows are +1024 and -1024.",
+      "refs": [
+        "29871D",
+        "298724",
+        "29873A"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C135",
+      "size": 4,
+      "meaning": "Two heading words indexed by twice the horizontal direction.",
+      "refs": [
+        "298242"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C139",
+      "size": 2,
+      "meaning": "Horizontal base-angle bytes $20 and $60.",
+      "refs": [
+        "298260"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C13B",
+      "size": 4,
+      "meaning": "Two slash angle and step pairs. $50 with signed -4, then $30 with +4.",
+      "refs": [
+        "298367",
+        "29836C"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$B2A8",
+      "size": 4,
+      "meaning": "Bias 48 and unsigned threshold 96 in the approach check for X register zero.",
+      "refs": [
+        "08E535",
+        "08E538"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$B09E",
+      "size": 8,
+      "meaning": "Row one weights 0, 60, 85, 50, 45, 16, 0, 0. They total 256 so each byte selects an allocation attempt. No equal-probability RNG assumption is needed.",
+      "refs": [
+        "08E000"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CB",
+      "size": 1,
+      "meaning": "The turn cadence and death display bit use this counter.",
+      "refs": [
+        "29846F",
+        "2983AB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "The shared death command and position gates read this other counter.",
+      "refs": [
+        "08E10E",
+        "08E123"
+      ]
+    },
+    {
+      "base": "Small object at X, stride $30",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Terminal selector creates an item candidate of ID one, two or four if an empty slot is available.",
+      "refs": [
+        "08DFDB",
+        "08E046",
+        "08E06B"
+      ]
+    },
+    {
+      "base": "Small object at X, stride $30",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtypes for IDs one and two come from their weighted branches. ID four does not write this field here.",
+      "refs": [
+        "08DFE1",
+        "08E04C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00D1CE",
+      "use": "00D1CD",
+      "width": 2,
+      "target": "00D211",
+      "bank": "00",
+      "meaning": "Pass the slot base in D."
+    },
+    {
+      "at": "00FB9E",
+      "use": "00D225",
+      "width": 2,
+      "target": "00FC8A",
+      "bank": "00",
+      "meaning": "Actor $08 veneer."
+    },
+    {
+      "at": "00FC5E",
+      "use": "00D225",
+      "width": 2,
+      "target": "00FE59",
+      "bank": "00",
+      "meaning": "Actor $68 replacement veneer."
+    },
+    {
+      "at": "00FC8B",
+      "use": "00FC8A",
+      "width": 3,
+      "target": "298000",
+      "bank": "29",
+      "meaning": "Pass the active enemy direct page to bank $29."
+    },
+    {
+      "at": "00FE5A",
+      "use": "00FE59",
+      "width": 3,
+      "target": "29BA44",
+      "bank": "29",
+      "meaning": "The next eligible dispatch enters a different bank-$29 controller."
+    },
+    {
+      "at": "08DFD1",
+      "use": "08DFD0",
+      "width": 3,
+      "target": "00DA7D",
+      "bank": "00",
+      "meaning": "Request a free record."
+    },
+    {
+      "at": "08DFFB",
+      "use": "08DFFA",
+      "width": 3,
+      "target": "08CB42",
+      "bank": "08",
+      "meaning": "Consume one random byte even after the final timed effect."
+    },
+    {
+      "at": "08E00D",
+      "use": "08E00A",
+      "width": 2,
+      "target": "08E035",
+      "bank": "08",
+      "meaning": "Terminal table index 0, weight 0 of 256 possible random byte values in row one."
+    },
+    {
+      "at": "08E00F",
+      "use": "08E00A",
+      "width": 2,
+      "target": "08E02A",
+      "bank": "08",
+      "meaning": "Terminal table index 1, weight 60 of 256 possible random byte values in row one."
+    },
+    {
+      "at": "08E011",
+      "use": "08E00A",
+      "width": 2,
+      "target": "08E026",
+      "bank": "08",
+      "meaning": "Terminal table index 2, weight 85 of 256 possible random byte values in row one."
+    },
+    {
+      "at": "08E013",
+      "use": "08E00A",
+      "width": 2,
+      "target": "08E021",
+      "bank": "08",
+      "meaning": "Terminal table index 3, weight 50 of 256 possible random byte values in row one."
+    },
+    {
+      "at": "08E015",
+      "use": "08E00A",
+      "width": 2,
+      "target": "08E01D",
+      "bank": "08",
+      "meaning": "Terminal table index 4, weight 45 of 256 possible random byte values in row one."
+    },
+    {
+      "at": "08E017",
+      "use": "08E00A",
+      "width": 2,
+      "target": "08E02F",
+      "bank": "08",
+      "meaning": "Terminal table index 5, weight 16 of 256 possible random byte values in row one."
+    },
+    {
+      "at": "08E019",
+      "use": "08E00A",
+      "width": 2,
+      "target": "08E032",
+      "bank": "08",
+      "meaning": "Terminal table index 6, weight 0 of 256 possible random byte values in row one."
+    },
+    {
+      "at": "08E01B",
+      "use": "08E00A",
+      "width": 2,
+      "target": "08E035",
+      "bank": "08",
+      "meaning": "Terminal table index 7, weight 0 of 256 possible random byte values in row one."
+    },
+    {
+      "at": "08E024",
+      "use": "08E023",
+      "width": 2,
+      "target": "08DFCB",
+      "bank": "08",
+      "meaning": "Both ID one branches use this allocator."
+    },
+    {
+      "at": "08E02D",
+      "use": "08E02C",
+      "width": 2,
+      "target": "08E036",
+      "bank": "08",
+      "meaning": "Both ID two branches use this allocator."
+    },
+    {
+      "at": "08E030",
+      "use": "08E02F",
+      "width": 2,
+      "target": "08E060",
+      "bank": "08",
+      "meaning": "Select the ID four path."
+    },
+    {
+      "at": "08E033",
+      "use": "08E032",
+      "width": 2,
+      "target": "08E07F",
+      "bank": "08",
+      "meaning": "This branch has zero weight for the reviewed row."
+    },
+    {
+      "at": "08E03C",
+      "use": "08E03B",
+      "width": 3,
+      "target": "00DA7D",
+      "bank": "00",
+      "meaning": "Request a free small record."
+    },
+    {
+      "at": "08E061",
+      "use": "08E060",
+      "width": 3,
+      "target": "00DA7D",
+      "bank": "00",
+      "meaning": "The allocator widens indexes and returns with byte A."
+    },
+    {
+      "at": "08E116",
+      "use": "08E115",
+      "width": 3,
+      "target": "08CB42",
+      "bank": "08",
+      "meaning": "One masked random draw before the independent position gate."
+    },
+    {
+      "at": "08E120",
+      "use": "08E11F",
+      "width": 3,
+      "target": "00851E",
+      "bank": "00",
+      "meaning": "Submit the resulting command."
+    },
+    {
+      "at": "08E12E",
+      "use": "08E12D",
+      "width": 3,
+      "target": "08CB42",
+      "bank": "08",
+      "meaning": "Draw for X, retaining word width on return."
+    },
+    {
+      "at": "08E145",
+      "use": "08E144",
+      "width": 3,
+      "target": "08CB42",
+      "bank": "08",
+      "meaning": "Draw again for Y."
+    },
+    {
+      "at": "08E162",
+      "use": "08E161",
+      "width": 3,
+      "target": "08E0BE",
+      "bank": "08",
+      "meaning": "Call the shared creation helper."
+    },
+    {
+      "at": "298018",
+      "use": "298017",
+      "width": 2,
+      "target": "298649",
+      "bank": "29",
+      "meaning": "Call contact processing for other states, including early returns from opening."
+    },
+    {
+      "at": "29801B",
+      "use": "29800E",
+      "width": 2,
+      "target": "298024",
+      "bank": "29",
+      "meaning": "Main state +$00, program-bank word."
+    },
+    {
+      "at": "29801D",
+      "use": "29800E",
+      "width": 2,
+      "target": "298173",
+      "bank": "29",
+      "meaning": "Main state +$02, program-bank word."
+    },
+    {
+      "at": "29801F",
+      "use": "29800E",
+      "width": 2,
+      "target": "2983A1",
+      "bank": "29",
+      "meaning": "Main state +$04, program-bank word."
+    },
+    {
+      "at": "298029",
+      "use": "298026",
+      "width": 2,
+      "target": "298037",
+      "bank": "29",
+      "meaning": "Opening +$00, program-bank word."
+    },
+    {
+      "at": "29802B",
+      "use": "298026",
+      "width": 2,
+      "target": "2980E3",
+      "bank": "29",
+      "meaning": "Opening +$02, program-bank word."
+    },
+    {
+      "at": "29802D",
+      "use": "298026",
+      "width": 2,
+      "target": "2980F2",
+      "bank": "29",
+      "meaning": "Opening +$04, program-bank word."
+    },
+    {
+      "at": "29802F",
+      "use": "298026",
+      "width": 2,
+      "target": "298102",
+      "bank": "29",
+      "meaning": "Opening +$06, program-bank word."
+    },
+    {
+      "at": "298031",
+      "use": "298026",
+      "width": 2,
+      "target": "298118",
+      "bank": "29",
+      "meaning": "Opening +$08, program-bank word."
+    },
+    {
+      "at": "298033",
+      "use": "298026",
+      "width": 2,
+      "target": "298145",
+      "bank": "29",
+      "meaning": "Opening +$0A, program-bank word."
+    },
+    {
+      "at": "298035",
+      "use": "298026",
+      "width": 2,
+      "target": "29815C",
+      "bank": "29",
+      "meaning": "Opening +$0C, program-bank word."
+    },
+    {
+      "at": "298068",
+      "use": "298067",
+      "width": 3,
+      "target": "08DCDD",
+      "bank": "08",
+      "meaning": "Call the shared player control helper."
+    },
+    {
+      "at": "2980CA",
+      "use": "2980C9",
+      "width": 2,
+      "target": "298783",
+      "bank": "29",
+      "meaning": "Reset the three rotation accumulators and their velocities."
+    },
+    {
+      "at": "2980E6",
+      "use": "2980E5",
+      "width": 3,
+      "target": "008707",
+      "bank": "00",
+      "meaning": "The shared setup call precedes the countdown initialization."
+    },
+    {
+      "at": "2980FF",
+      "use": "2980FE",
+      "width": 2,
+      "target": "298534",
+      "bank": "29",
+      "meaning": "Refresh projections on the expiry update without the angular integration helper."
+    },
+    {
+      "at": "298116",
+      "use": "298115",
+      "width": 2,
+      "target": "2987DA",
+      "bank": "29",
+      "meaning": "Use the shared rotation and projection tail."
+    },
+    {
+      "at": "298143",
+      "use": "298142",
+      "width": 2,
+      "target": "2987DA",
+      "bank": "29",
+      "meaning": "Process the common tail on the same update."
+    },
+    {
+      "at": "29814F",
+      "use": "29814E",
+      "width": 2,
+      "target": "298783",
+      "bank": "29",
+      "meaning": "Clear rotation and angular velocities."
+    },
+    {
+      "at": "29815A",
+      "use": "298159",
+      "width": 2,
+      "target": "2987DA",
+      "bank": "29",
+      "meaning": "Continue through the common tail."
+    },
+    {
+      "at": "298161",
+      "use": "298160",
+      "width": 3,
+      "target": "08DD02",
+      "bank": "08",
+      "meaning": "First shared call precedes the state change."
+    },
+    {
+      "at": "29816D",
+      "use": "29816C",
+      "width": 3,
+      "target": "08DD02",
+      "bank": "08",
+      "meaning": "Repeat the same shared call after changing state."
+    },
+    {
+      "at": "298171",
+      "use": "298170",
+      "width": 2,
+      "target": "2987DA",
+      "bank": "29",
+      "meaning": "Process the common tail."
+    },
+    {
+      "at": "298179",
+      "use": "298178",
+      "width": 2,
+      "target": "2987AE",
+      "bank": "29",
+      "meaning": "Update hit feedback after the primary attack."
+    },
+    {
+      "at": "29817C",
+      "use": "29817B",
+      "width": 2,
+      "target": "2987DA",
+      "bank": "29",
+      "meaning": "Tail transfer to the secondary update."
+    },
+    {
+      "at": "29817E",
+      "use": "298175",
+      "width": 2,
+      "target": "298186",
+      "bank": "29",
+      "meaning": "Combat family +$00, program-bank word."
+    },
+    {
+      "at": "298180",
+      "use": "298175",
+      "width": 2,
+      "target": "2981C8",
+      "bank": "29",
+      "meaning": "Combat family +$02, program-bank word."
+    },
+    {
+      "at": "298182",
+      "use": "298175",
+      "width": 2,
+      "target": "29828C",
+      "bank": "29",
+      "meaning": "Combat family +$04, program-bank word."
+    },
+    {
+      "at": "298184",
+      "use": "298175",
+      "width": 2,
+      "target": "298340",
+      "bank": "29",
+      "meaning": "Combat family +$06, program-bank word."
+    },
+    {
+      "at": "29818B",
+      "use": "298188",
+      "width": 2,
+      "target": "29818F",
+      "bank": "29",
+      "meaning": "Rest and choice +$00, program-bank word."
+    },
+    {
+      "at": "29818D",
+      "use": "298188",
+      "width": 2,
+      "target": "298198",
+      "bank": "29",
+      "meaning": "Rest and choice +$02, program-bank word."
+    },
+    {
+      "at": "2981A7",
+      "use": "2981A6",
+      "width": 3,
+      "target": "08CB42",
+      "bank": "08",
+      "meaning": "Draw once."
+    },
+    {
+      "at": "2981CD",
+      "use": "2981CA",
+      "width": 2,
+      "target": "2981DB",
+      "bank": "29",
+      "meaning": "Vertical pass +$00, program-bank word."
+    },
+    {
+      "at": "2981CF",
+      "use": "2981CA",
+      "width": 2,
+      "target": "2981F9",
+      "bank": "29",
+      "meaning": "Vertical pass +$02, program-bank word."
+    },
+    {
+      "at": "2981D1",
+      "use": "2981CA",
+      "width": 2,
+      "target": "298202",
+      "bank": "29",
+      "meaning": "Vertical pass +$04, program-bank word."
+    },
+    {
+      "at": "2981D3",
+      "use": "2981CA",
+      "width": 2,
+      "target": "2981BF",
+      "bank": "29",
+      "meaning": "Vertical pass +$06, program-bank word."
+    },
+    {
+      "at": "2981D5",
+      "use": "2981CA",
+      "width": 2,
+      "target": "29822D",
+      "bank": "29",
+      "meaning": "Vertical pass +$08, program-bank word."
+    },
+    {
+      "at": "2981D7",
+      "use": "2981CA",
+      "width": 2,
+      "target": "298251",
+      "bank": "29",
+      "meaning": "Vertical pass +$0A, program-bank word."
+    },
+    {
+      "at": "2981D9",
+      "use": "2981CA",
+      "width": 2,
+      "target": "29826A",
+      "bank": "29",
+      "meaning": "Vertical pass +$0C, program-bank word."
+    },
+    {
+      "at": "298205",
+      "use": "298204",
+      "width": 2,
+      "target": "298717",
+      "bank": "29",
+      "meaning": "Select the vertical movement group using X zero."
+    },
+    {
+      "at": "298208",
+      "use": "298207",
+      "width": 2,
+      "target": "2987EA",
+      "bank": "29",
+      "meaning": "Clamp integer anchor coordinates."
+    },
+    {
+      "at": "29824A",
+      "use": "298249",
+      "width": 2,
+      "target": "2984FD",
+      "bank": "29",
+      "meaning": "Compute turn toward that heading."
+    },
+    {
+      "at": "29826D",
+      "use": "29826C",
+      "width": 2,
+      "target": "298717",
+      "bank": "29",
+      "meaning": "Select the horizontal group with X two."
+    },
+    {
+      "at": "298270",
+      "use": "29826F",
+      "width": 2,
+      "target": "2987EA",
+      "bank": "29",
+      "meaning": "Move horizontally and check crossing."
+    },
+    {
+      "at": "298291",
+      "use": "29828E",
+      "width": 2,
+      "target": "29829D",
+      "bank": "29",
+      "meaning": "Aimed dash +$00, program-bank word."
+    },
+    {
+      "at": "298293",
+      "use": "29828E",
+      "width": 2,
+      "target": "2982AA",
+      "bank": "29",
+      "meaning": "Aimed dash +$02, program-bank word."
+    },
+    {
+      "at": "298295",
+      "use": "29828E",
+      "width": 2,
+      "target": "2982BE",
+      "bank": "29",
+      "meaning": "Aimed dash +$04, program-bank word."
+    },
+    {
+      "at": "298297",
+      "use": "29828E",
+      "width": 2,
+      "target": "2981BF",
+      "bank": "29",
+      "meaning": "Aimed dash +$06, program-bank word."
+    },
+    {
+      "at": "298299",
+      "use": "29828E",
+      "width": 2,
+      "target": "298305",
+      "bank": "29",
+      "meaning": "Aimed dash +$08, program-bank word."
+    },
+    {
+      "at": "29829B",
+      "use": "29828E",
+      "width": 2,
+      "target": "29831A",
+      "bank": "29",
+      "meaning": "Aimed dash +$0A, program-bank word."
+    },
+    {
+      "at": "2982AF",
+      "use": "2982AE",
+      "width": 2,
+      "target": "2984CD",
+      "bank": "29",
+      "meaning": "Sample target coordinates and heading."
+    },
+    {
+      "at": "2982DD",
+      "use": "2982DC",
+      "width": 2,
+      "target": "29874E",
+      "bank": "29",
+      "meaning": "Integrate both axes."
+    },
+    {
+      "at": "2982EF",
+      "use": "2982EE",
+      "width": 2,
+      "target": "2987EA",
+      "bank": "29",
+      "meaning": "Clamp only after recording the distance inputs."
+    },
+    {
+      "at": "2982F7",
+      "use": "2982F6",
+      "width": 3,
+      "target": "08E52D",
+      "bank": "08",
+      "meaning": "Otherwise perform the distance test on the earlier coordinates."
+    },
+    {
+      "at": "29830C",
+      "use": "29830B",
+      "width": 2,
+      "target": "2984CD",
+      "bank": "29",
+      "meaning": "Retarget the player."
+    },
+    {
+      "at": "29830F",
+      "use": "29830E",
+      "width": 2,
+      "target": "2984FD",
+      "bank": "29",
+      "meaning": "Set up the turn."
+    },
+    {
+      "at": "29832F",
+      "use": "29832E",
+      "width": 2,
+      "target": "29874E",
+      "bank": "29",
+      "meaning": "Integrate along the heading."
+    },
+    {
+      "at": "298332",
+      "use": "298331",
+      "width": 2,
+      "target": "2987EA",
+      "bank": "29",
+      "meaning": "Dash only after completing the turn."
+    },
+    {
+      "at": "298345",
+      "use": "298342",
+      "width": 2,
+      "target": "29829D",
+      "bank": "29",
+      "meaning": "Slash +$00, program-bank word."
+    },
+    {
+      "at": "298347",
+      "use": "298342",
+      "width": 2,
+      "target": "2982AA",
+      "bank": "29",
+      "meaning": "Slash +$02, program-bank word."
+    },
+    {
+      "at": "298349",
+      "use": "298342",
+      "width": 2,
+      "target": "2982BE",
+      "bank": "29",
+      "meaning": "Slash +$04, program-bank word."
+    },
+    {
+      "at": "29834B",
+      "use": "298342",
+      "width": 2,
+      "target": "2981BF",
+      "bank": "29",
+      "meaning": "Slash +$06, program-bank word."
+    },
+    {
+      "at": "29834D",
+      "use": "298342",
+      "width": 2,
+      "target": "298353",
+      "bank": "29",
+      "meaning": "Slash +$08, program-bank word."
+    },
+    {
+      "at": "29834F",
+      "use": "298342",
+      "width": 2,
+      "target": "29837B",
+      "bank": "29",
+      "meaning": "Slash +$0A, program-bank word."
+    },
+    {
+      "at": "298351",
+      "use": "298342",
+      "width": 2,
+      "target": "298393",
+      "bank": "29",
+      "meaning": "Slash +$0C, program-bank word."
+    },
+    {
+      "at": "298356",
+      "use": "298355",
+      "width": 2,
+      "target": "298783",
+      "bank": "29",
+      "meaning": "Clear angular accumulators and velocities."
+    },
+    {
+      "at": "298382",
+      "use": "298381",
+      "width": 3,
+      "target": "00851E",
+      "bank": "00",
+      "meaning": "Shared command call, no projectile allocation."
+    },
+    {
+      "at": "2983A2",
+      "use": "2983A1",
+      "width": 2,
+      "target": "2985F1",
+      "bank": "29",
+      "meaning": "Call the controller-specific helper before sampling the frame flag."
+    },
+    {
+      "at": "2983D1",
+      "use": "2983D0",
+      "width": 3,
+      "target": "08E10B",
+      "bank": "08",
+      "meaning": "The shared helper observes counter $09CC before decrementing this timer."
+    },
+    {
+      "at": "2983F6",
+      "use": "2983F5",
+      "width": 3,
+      "target": "08DFF5",
+      "bank": "08",
+      "meaning": "Select row one of the terminal item table."
+    },
+    {
+      "at": "2983FC",
+      "use": "2983FB",
+      "width": 3,
+      "target": "00DB5C",
+      "bank": "00",
+      "meaning": "Tail cleanup returns directly to the long-call veneer, bypassing the ordinary post-state test."
+    },
+    {
+      "at": "298407",
+      "use": "298404",
+      "width": 2,
+      "target": "298413",
+      "bank": "29",
+      "meaning": "Auxiliary rotation +$00, program-bank word."
+    },
+    {
+      "at": "298409",
+      "use": "298404",
+      "width": 2,
+      "target": "298414",
+      "bank": "29",
+      "meaning": "Auxiliary rotation +$02, program-bank word."
+    },
+    {
+      "at": "29840B",
+      "use": "298404",
+      "width": 2,
+      "target": "298456",
+      "bank": "29",
+      "meaning": "Auxiliary rotation +$04, program-bank word."
+    },
+    {
+      "at": "29840D",
+      "use": "298404",
+      "width": 2,
+      "target": "298413",
+      "bank": "29",
+      "meaning": "Auxiliary rotation +$06, program-bank word."
+    },
+    {
+      "at": "29840F",
+      "use": "298404",
+      "width": 2,
+      "target": "298413",
+      "bank": "29",
+      "meaning": "Auxiliary rotation +$08, program-bank word."
+    },
+    {
+      "at": "298411",
+      "use": "298404",
+      "width": 2,
+      "target": "298413",
+      "bank": "29",
+      "meaning": "Auxiliary rotation +$0A, program-bank word."
+    },
+    {
+      "at": "29841B",
+      "use": "298418",
+      "width": 2,
+      "target": "29841F",
+      "bank": "29",
+      "meaning": "Vertical spin +$00, program-bank word."
+    },
+    {
+      "at": "29841D",
+      "use": "298418",
+      "width": 2,
+      "target": "298436",
+      "bank": "29",
+      "meaning": "Vertical spin +$02, program-bank word."
+    },
+    {
+      "at": "29845D",
+      "use": "29845A",
+      "width": 2,
+      "target": "298461",
+      "bank": "29",
+      "meaning": "Dash and slash roll +$00, program-bank word."
+    },
+    {
+      "at": "29845F",
+      "use": "29845A",
+      "width": 2,
+      "target": "29846F",
+      "bank": "29",
+      "meaning": "Dash and slash roll +$02, program-bank word."
+    },
+    {
+      "at": "29847B",
+      "use": "29847A",
+      "width": 2,
+      "target": "2984CD",
+      "bank": "29",
+      "meaning": "Read target and heading again."
+    },
+    {
+      "at": "29847E",
+      "use": "29847D",
+      "width": 2,
+      "target": "2984FD",
+      "bank": "29",
+      "meaning": "Choose a turn."
+    },
+    {
+      "at": "2984EE",
+      "use": "2984ED",
+      "width": 3,
+      "target": "7E2683",
+      "bank": "7E",
+      "meaning": "Use command $1F."
+    },
+    {
+      "at": "2985CB",
+      "use": "2985CA",
+      "width": 3,
+      "target": "7E2683",
+      "bank": "7E",
+      "meaning": "Command $2D returns offsets for the reference point."
+    },
+    {
+      "at": "2986AC",
+      "use": "2986AB",
+      "width": 3,
+      "target": "7E2683",
+      "bank": "7E",
+      "meaning": "Use command $2D through WRAM."
+    },
+    {
+      "at": "2986D3",
+      "use": "2986D2",
+      "width": 3,
+      "target": "08D79A",
+      "bank": "08",
+      "meaning": "Run the shared weapon scan."
+    },
+    {
+      "at": "2986D7",
+      "use": "2986D6",
+      "width": 3,
+      "target": "08D752",
+      "bank": "08",
+      "meaning": "Only blade samples also run the player and ride contact helper."
+    },
+    {
+      "at": "2986E1",
+      "use": "2986E0",
+      "width": 3,
+      "target": "08D79A",
+      "bank": "08",
+      "meaning": "Scan eligible weapons."
+    },
+    {
+      "at": "298715",
+      "use": "298714",
+      "width": 2,
+      "target": "298660",
+      "bank": "29",
+      "meaning": "Return to command setup without pushing the coordinates again."
+    },
+    {
+      "at": "298753",
+      "use": "298752",
+      "width": 3,
+      "target": "7E2683",
+      "bank": "7E",
+      "meaning": "Dispatch command $10 through WRAM."
+    },
+    {
+      "at": "2987DB",
+      "use": "2987DA",
+      "width": 2,
+      "target": "298400",
+      "bank": "29",
+      "meaning": "Process secondary rotation mode."
+    },
+    {
+      "at": "2987DE",
+      "use": "2987DD",
+      "width": 2,
+      "target": "29849C",
+      "bank": "29",
+      "meaning": "Apply the turn helper."
+    },
+    {
+      "at": "2987E1",
+      "use": "2987E0",
+      "width": 2,
+      "target": "298794",
+      "bank": "29",
+      "meaning": "Integrate angular velocities."
+    },
+    {
+      "at": "2987E4",
+      "use": "2987E3",
+      "width": 2,
+      "target": "298534",
+      "bank": "29",
+      "meaning": "Refresh projection."
+    },
+    {
+      "at": "2987E7",
+      "use": "2987E6",
+      "width": 2,
+      "target": "2985F1",
+      "bank": "29",
+      "meaning": "Set position-dependent display control flags."
+    },
+    {
+      "at": "29BA4D",
+      "use": "29BA49",
+      "width": 2,
+      "target": "29BA4F",
+      "bank": "29",
+      "meaning": "First replacement entry when the retained subtype is zero."
+    }
+  ],
+  "gaps": [
+    "The $1FAE test is for variant four exactly. It is insufficient to identify an already-cleared fight. The reviewed ChopRegister class has no substitution or room-limit writer. Any earlier stage-level substitution and actual player control timing remain unverified.",
+    "No emulator playback or Cx4 rendering verification was performed. The WRAM call addresses are encoded long operands. The command internals and equivalence of the managed projection are outside this review.",
+    "Terminal item and RNG disparity. ChopRegister.DropItems suppresses the normal drop while Dying. AdvanceDeath handles the periodic effects and calls Break on expiry. The reviewed host methods contain no matching final row-one draw. Native $29:83F5 always consumes an extra draw and attempts a small-object allocation before cleanup. With a free slot the byte ranges 0..59, 60..144, 145..194, 195..239 and 240..255 select ID/subtype $02/$02, $02/$00, $01/$01, $01/$00 and ID $04 respectively. No actual item outcome or subsequent RNG divergence was measured.",
+    "The native approach saves integer X before clamping and passes the clamp comparison carry through DEC and LDX to $08:E52D. The helper uses SBC and ADC without normalizing carry. ChopRegisterMotion.Approaching clamps first and compares the resulting X using an absolute difference. With no clamping and ordinary in-room coordinates the predicates agree. A two-axis correction and surrounding values on the 48-pixel boundary warrant a separate comparison.",
+    "The regular enemy dispatcher writes the previous integer position at +$22 and +$24 before calling the actor. Projection rewrites +$22..+$24 on updates that run it. The main controller still reaches the sample path following early opening returns. The managed class computes parts from its stored motion and enables shot acceptance at Loading. Actual pre-growth contact and off-screen handling require a frame trace.",
+    "The native rotation cadence and death display test use $09CB, while the timed command and offsets use $09CC. The managed bridge uses Engine.FrameCounter for both. Their phase relationship and the behavior of an exhausted native small-object pool were not tested."
+  ]
+}

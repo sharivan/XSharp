@@ -1,0 +1,1695 @@
+{
+  "id": "x2-actor-bar-waying",
+  "game": "X2",
+  "title": "Bar Waying linkage, contact and destruction",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Type 3 ID $1B calls $04:94C4. Among 13 packaged event streams, stage 00 records 19, 25 and 28 and stage 04 record 23 all use $82, the inverted sentry. A successful deployment therefore creates subtype $84 in another $40-byte slot with reciprocal WRAM offsets. While the tip travels, the body picks one of six rectangles using the tip's eight-bit distance and orientation. A locked tip uses a narrow damage descriptor followed by a broad blocking descriptor. Its owner check comes after these contact calls. Body and locked tip each load their own 60-update destruction counters. The terminal body request uses row nine, where only random byte $FF reaches the type 0 ID $02, parameter $02 allocation attempt. All of these are static paths, without new gameplay capture.",
+  "sources": [
+    "docs/enemies/native/review/X2-BarWaying.md",
+    "docs/enemies/native/conversion-progress.json",
+    "XSharp.Enemies.X2/Enemies/Functional/BarWaying.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/BarWayingMotion.cs",
+    "XSharp.Enemies.Common/ContentEnemy.cs",
+    "XSharp.Tests/X2BarWayingReviewTests.cs",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/parity/native-code/x2/x2-bubble-splash-orbit.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "XSharp.LevelSandbox/Assets/Levels/X2/00.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/04.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "00D1C1",
+      "m": 8,
+      "x": 8,
+      "role": "Walk the ordinary type 3 actor pool.",
+      "notes": {
+        "00D1C3": "First slot is $0D18.",
+        "00D1C6": "Make the current slot the direct page.",
+        "00D1C7": "Force byte registers.",
+        "00D1CB": "Skip an inactive actor.",
+        "00D1CD": "Enter the ordinary actor dispatcher.",
+        "00D1D3": "A nonzero gate diverts the pass.",
+        "00D1D8": "Step by $40 bytes.",
+        "00D1DB": "Compare against the exclusive end of the fifteen-slot pool.",
+        "00D1DE": "A later free slot activated by this actor may be visited this pass."
+      },
+      "count": 16
+    },
+    {
+      "at": "00D211",
+      "m": 8,
+      "x": 8,
+      "role": "Enter through the actor ID table.",
+      "notes": {
+        "00D215": "Save previous integer X.",
+        "00D219": "Save previous integer Y.",
+        "00D21B": "Restore byte A.",
+        "00D21F": "Clear bit 7 of the activity flags.",
+        "00D221": "Load $1B for both body and tip.",
+        "00D223": "Double it to make byte offset $36.",
+        "00D225": "Use the bank-zero word table at $FB8E."
+      },
+      "count": 12
+    },
+    {
+      "at": "00FCE5",
+      "m": 8,
+      "x": 8,
+      "role": "Long-call veneer for ID $1B.",
+      "notes": {
+        "00FCE5": "Call the shared body and extension root.",
+        "00FCE9": "Return to the slot pass."
+      },
+      "count": 2
+    },
+    {
+      "at": "0494C4",
+      "m": 8,
+      "x": 8,
+      "role": "Route by parameter, with no local range check.",
+      "notes": {
+        "0494C6": "The low nibble is already a byte offset.",
+        "0494C9": "Offsets zero and two share a body. Four selects the tip.",
+        "0494CC": "Return to the ID veneer."
+      },
+      "count": 5
+    },
+    {
+      "at": "0494D3",
+      "m": 8,
+      "x": 8,
+      "role": "Select body initialization, activity or destruction.",
+      "notes": {
+        "0494D3": "Read the body lifecycle offset.",
+        "0494D5": "Index three program-bank words."
+      },
+      "count": 2
+    },
+    {
+      "at": "0494DE",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize body state and immediately execute the selected action.",
+      "notes": {
+        "0494DE": "Apply common actor defaults, including state two.",
+        "0494E4": "Select damage row three.",
+        "0494E6": "Start at substate zero.",
+        "0494EC": "Preserve the initial low nibble as a reroll inhibit.",
+        "0494EE": "The same byte selects patrol or watch.",
+        "0494F4": "Merge the parameter's upper nibble into the actor flags.",
+        "0494FA": "Cache bits 1 through 3.",
+        "0494FE": "Start with 21 health.",
+        "049502": "Initialize contact damage to two.",
+        "049506": "Set presentation selector six.",
+        "04950A": "Use word stores for descriptor and motion.",
+        "04950F": "Initial descriptor is DBR:$C537.",
+        "049515": "Clear extension scratch.",
+        "049517": "Clear the deployment flag and adjacent byte.",
+        "049519": "This word store overlaps the preceding clear by one byte.",
+        "04951F": "Test vertical inversion in bit 7.",
+        "049521": "Normal orientation retains positive 24.",
+        "049525": "Save the signed support offset.",
+        "049529": "First decision is due on this update.",
+        "04952D": "Request the initial sequence.",
+        "049531": "Repeat-state entry restores the cached bits.",
+        "049535": "Read the selected action offset.",
+        "049537": "Call through the five-word action table before the decision timer."
+      },
+      "count": 43
+    },
+    {
+      "at": "04953A",
+      "m": 8,
+      "x": 8,
+      "role": "Reroll after action processing, then evaluate damage and distance.",
+      "notes": {
+        "04953A": "The timer is decremented even on deployment or watch actions.",
+        "04953C": "A nonzero result skips selection.",
+        "049540": "Reload sixteen.",
+        "049544": "Watch and committed deployment suppress the random choice.",
+        "049546": "Otherwise replace the action using the direction-sensitive table.",
+        "049549": "Scan candidate player weapons.",
+        "04954D": "Zero result skips the damage response.",
+        "049551": "Temporarily clear bits 1 through 3.",
+        "049555": "Mask off the health flag.",
+        "049557": "Surviving health skips the destruction transition.",
+        "04955B": "Select destruction state four.",
+        "04955F": "Start a sixty-call counter, before the distance check.",
+        "049563": "Read integer player X.",
+        "049567": "Subtract body X.",
+        "049569": "A negative difference is converted to its magnitude.",
+        "04956F": "Compare against 384 pixels.",
+        "049574": "For ordinary map distances, values below 384 keep this actor.",
+        "049576": "A distant actor rearms its source and retires immediately, even on a lethal update."
+      },
+      "count": 30
+    },
+    {
+      "at": "04957B",
+      "m": 8,
+      "x": 8,
+      "role": "Continue ordinary contact handling.",
+      "notes": {
+        "04957B": "Attempt player or vehicle contact with the current descriptor.",
+        "04957F": "Submit the actor to the visibility and display service."
+      },
+      "count": 3
+    },
+    {
+      "at": "04958E",
+      "m": 8,
+      "x": 8,
+      "role": "Sentry action dispatch.",
+      "notes": {
+        "04958E": "Index its two local states.",
+        "049590": "Choose entry or repeated observation."
+      },
+      "count": 2
+    },
+    {
+      "at": "049597",
+      "m": 8,
+      "x": 8,
+      "role": "Arm deployment only inside the watch radius.",
+      "notes": {
+        "049599": "Select the waiting sequence.",
+        "04959F": "Repeat at the distance check.",
+        "0495A7": "Subtract body X from player X.",
+        "0495A9": "Keep nonnegative differences.",
+        "0495AF": "Compare the magnitude with 112.",
+        "0495B4": "Equality remains in watch mode.",
+        "0495B8": "Request the opening action.",
+        "0495BA": "Clear its substate.",
+        "0495BC": "Advance the current script before returning."
+      },
+      "count": 19
+    },
+    {
+      "at": "0495C1",
+      "m": 8,
+      "x": 8,
+      "role": "Left action dispatch.",
+      "notes": {
+        "0495C3": "A common repeat state is shared with right and reverse."
+      },
+      "count": 2
+    },
+    {
+      "at": "0495CA",
+      "m": 8,
+      "x": 8,
+      "role": "Enter leftward travel.",
+      "notes": {
+        "0495CF": "Store minus one pixel per update in 8.8 units.",
+        "0495D5": "Request integration on the next call."
+      },
+      "count": 7
+    },
+    {
+      "at": "0495D8",
+      "m": 8,
+      "x": 8,
+      "role": "Right action dispatch.",
+      "notes": {
+        "0495DA": "Use the right initializer or common step."
+      },
+      "count": 2
+    },
+    {
+      "at": "0495E1",
+      "m": 8,
+      "x": 8,
+      "role": "Enter rightward travel.",
+      "notes": {
+        "0495E6": "Store plus one pixel per update.",
+        "0495EC": "Defer the first displacement."
+      },
+      "count": 7
+    },
+    {
+      "at": "0495EF",
+      "m": 8,
+      "x": 8,
+      "role": "Reversal dispatch.",
+      "notes": {
+        "0495F1": "Select one-time negation or the common step."
+      },
+      "count": 2
+    },
+    {
+      "at": "0495F8",
+      "m": 8,
+      "x": 8,
+      "role": "Reversal falls into motion immediately. Both supports must be present.",
+      "notes": {
+        "0495FC": "Two's-complement the stored horizontal speed.",
+        "049600": "Save the new direction.",
+        "049606": "Resume at the common step next time.",
+        "049608": "Integrate both coordinates.",
+        "04960C": "Apply terrain collision processing.",
+        "049612": "Sample at horizontal offset plus 18.",
+        "049616": "Supply the signed vertical offset.",
+        "049618": "Query the first support.",
+        "04961E": "Zero chooses the obstacle row.",
+        "049622": "Sample at horizontal offset minus 18.",
+        "049628": "Query the second support.",
+        "04962E": "Zero also chooses the obstacle row.",
+        "049632": "Check both wall bits.",
+        "049634": "Clear bits with both supports bypass the reroll.",
+        "049636": "Use base $41. CMP against zero left carry set on both routes.",
+        "049638": "Add the random nibble and carry, reaching offsets $42 through $51.",
+        "04963B": "Advance the walking sequence."
+      },
+      "count": 31
+    },
+    {
+      "at": "049640",
+      "m": 8,
+      "x": 8,
+      "role": "Deployment dispatch.",
+      "notes": {
+        "049642": "Index four words for opening, retry, extension and completion."
+      },
+      "count": 2
+    },
+    {
+      "at": "04964D",
+      "m": 8,
+      "x": 8,
+      "role": "Stop motion and wait until the opening script permits allocation.",
+      "notes": {
+        "04964F": "Stop horizontal movement.",
+        "049651": "Stop vertical movement.",
+        "049655": "Inhibit periodic patrol changes.",
+        "049659": "Select the opening sequence.",
+        "04965F": "Save retry substate two.",
+        "049661": "Read current record flags before advancement.",
+        "049663": "With bit 7 clear take the ordinary advance tail.",
+        "049667": "Issue the command before checking availability.",
+        "04966B": "Search the type 3 pool. Return with byte A and word indexes."
+      },
+      "count": 14
+    },
+    {
+      "at": "04966F",
+      "m": 8,
+      "x": 16,
+      "role": "Allocate one linked extension or retry without advancing the deployment state.",
+      "notes": {
+        "04966F": "A failed allocation branches past every child write.",
+        "049671": "Mark the free slot active.",
+        "049676": "Give the extension the same event ID.",
+        "04967B": "Keep the high nibble of the placement parameter.",
+        "04967D": "Force the internal subtype to four.",
+        "04967F": "Inverted sentry parameter $82 therefore yields $84.",
+        "049682": "Use word A with the slot address still in X.",
+        "049687": "Word BIT reads the sign bit of +$11.",
+        "049689": "Inverted bodies retain positive 48.",
+        "04968B": "Other bodies use negative 48.",
+        "049691": "Store the vertically displaced integer coordinate.",
+        "049696": "Copy integer X without a horizontal offset.",
+        "04969B": "Obtain the parent slot address from D.",
+        "04969C": "Store the parent address in the child's link.",
+        "04969F": "The parent's reciprocal link receives the child address.",
+        "0496A1": "Normalize both widths.",
+        "0496A5": "Select the body deployment sequence.",
+        "0496AB": "Enter distance tracking.",
+        "0496AD": "A successful allocation suppresses the body's own destruction requests.",
+        "0496AF": "Normalize X on both retry and success paths.",
+        "0496B1": "Advance the script even on retry."
+      },
+      "count": 31
+    },
+    {
+      "at": "0496B6",
+      "m": 8,
+      "x": 8,
+      "role": "Select the extension rectangle and transfer contact exactly once.",
+      "notes": {
+        "0496B6": "Use a full WRAM offset in X and a word Y table offset.",
+        "0496B8": "Load the child link.",
+        "0496BD": "Read the high byte of the child's 8.8 extension accumulator.",
+        "0496C0": "Compare as a byte and branch on N rather than borrow.",
+        "0496C2": "Differences with bit 7 set choose the short rectangle, including inputs $9C through $FF.",
+        "0496C4": "Intermediate offset two.",
+        "0496C7": "Compare the remaining inputs against sixty.",
+        "0496C9": "Values $1C through $3B keep the medium rectangle.",
+        "0496CB": "Values $3C through $9B select the tall rectangle.",
+        "0496CF": "Bit 7 of the body flags selects the inverted group.",
+        "0496D1": "Normal orientation uses offsets zero, two or four.",
+        "0496D4": "Inversion adds six to the byte offset.",
+        "0496D6": "Reduce indexes to a byte for the table lookup.",
+        "0496DB": "Load the rectangle pointer under DBR=$06.",
+        "0496DE": "Install it before processing contact.",
+        "0496E4": "Reload the full linked slot address.",
+        "0496E6": "Read the tip lifecycle state.",
+        "0496EB": "Only a tip already in state six completes this transition.",
+        "0496ED": "Disable body contact damage.",
+        "0496F2": "Add six to the existing health byte without masking it.",
+        "0496F4": "Write the augmented body health.",
+        "0496F8": "Substate six leaves the body on the shared inert return.",
+        "0496FA": "Restore byte indexes."
+      },
+      "count": 35
+    },
+    {
+      "at": "0496FD",
+      "m": 8,
+      "x": 8,
+      "role": "Completed deployment.",
+      "notes": {
+        "0496FD": "The outer body update still runs weapon, distance and contact logic."
+      },
+      "count": 1
+    },
+    {
+      "at": "0496FE",
+      "m": 8,
+      "x": 8,
+      "role": "Body destruction before the terminal call.",
+      "notes": {
+        "049700": "Restore the cached flag bits.",
+        "049702": "Decrement the body-specific counter first.",
+        "049704": "Zero reaches terminal drop selection and retirement.",
+        "049706": "Test whether the extension was allocated.",
+        "049708": "A deployed body skips the local effect request.",
+        "04970C": "Set the horizontal offset to zero.",
+        "04970F": "Set the vertical offset to zero.",
+        "049715": "Supply the horizontal random mask $0008.",
+        "04971B": "Supply the vertical random mask $0010.",
+        "049722": "Use update mask seven.",
+        "049725": "Enter the gated effect service.",
+        "049729": "Read the shared update counter.",
+        "04972E": "Skip the display call on odd values.",
+        "049730": "Process visibility on even values."
+      },
+      "count": 22
+    },
+    {
+      "at": "049735",
+      "m": 8,
+      "x": 8,
+      "role": "Body destruction expires on call sixty.",
+      "notes": {
+        "049735": "Request weighted row nine.",
+        "049737": "The selected service can attempt a pickup allocation.",
+        "04973B": "Clear the source link status when present and retire the body."
+      },
+      "count": 4
+    },
+    {
+      "at": "049740",
+      "m": 8,
+      "x": 8,
+      "role": "Tip lifecycle dispatch starts with an unguarded owner read.",
+      "notes": {
+        "049740": "Widen indexes for the link.",
+        "049742": "Read the saved owner slot offset.",
+        "049744": "Read owner flags before any owner lifetime check.",
+        "049747": "Copy them into the tip. The initializer subsequently loads actor defaults.",
+        "049749": "Return to byte indexes.",
+        "04974B": "Select the tip lifecycle offset.",
+        "04974D": "Dispatch one of five program-bank words."
+      },
+      "count": 7
+    },
+    {
+      "at": "04975A",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the tip and move on the same invocation.",
+      "notes": {
+        "04975A": "Apply common actor defaults.",
+        "049760": "Keep the high parameter nibble.",
+        "049764": "Combine orientation with the initialized flags.",
+        "049768": "Store contact value two. The linked contact service is only called in state six.",
+        "04976A": "Widen A and both indexes.",
+        "04976C": "Reset the unsigned 8.8 distance accumulator.",
+        "04976E": "Prepare positive native speed $0380.",
+        "049771": "Prepare the normal broad rectangle.",
+        "049774": "Test inversion in the high flag byte.",
+        "049776": "Noninverted travel uses positive native velocity, subtracted from Y.",
+        "049778": "Inverted travel uses minus $0380.",
+        "04977B": "Use the inverted broad rectangle.",
+        "04977E": "Store the signed speed word.",
+        "049780": "Install the descriptor.",
+        "049782": "Restore byte registers.",
+        "04978A": "Select the travel sequence.",
+        "049790": "Set state two.",
+        "049792": "Clear the secondary state.",
+        "049794": "Start the repeat step by widening A and clearing carry.",
+        "049798": "Accumulate 3.5 pixels regardless of orientation.",
+        "04979B": "Write distance before terrain correction.",
+        "04979F": "Apply velocity to position.",
+        "0497A3": "Run the terrain resolver.",
+        "0497A9": "Check either vertical contact bit.",
+        "0497AB": "Without contact, keep moving.",
+        "0497AD": "Clear the low velocity byte on contact.",
+        "0497AF": "Clear the high velocity byte.",
+        "0497B3": "Enter the waiting state.",
+        "0497B5": "Advance the current sequence before returning.",
+        "0497B9": "Run visibility processing."
+      },
+      "count": 42
+    },
+    {
+      "at": "0497BE",
+      "m": 8,
+      "x": 8,
+      "role": "Latch when bit 6 of the current script flags is set.",
+      "notes": {
+        "0497BE": "BIT tests the V bit of the current flag byte.",
+        "0497C0": "Without bit 6, keep waiting.",
+        "0497C4": "Request the linked sequence.",
+        "0497C8": "Read tip health, independently of the parent's health.",
+        "0497CB": "Add six to this byte.",
+        "0497CD": "Store it without forcing an initial value.",
+        "0497D1": "Set tip state six.",
+        "0497D3": "Advance even on the transition update.",
+        "0497D7": "Process visibility."
+      },
+      "count": 13
+    },
+    {
+      "at": "0497DC",
+      "m": 8,
+      "x": 8,
+      "role": "Use distinct contact descriptors before checking whether the owner is dying.",
+      "notes": {
+        "0497DE": "Prepare the narrow normal damage descriptor.",
+        "0497E3": "Normal orientation keeps $C59D.",
+        "0497E5": "Inverted orientation uses $C5A2.",
+        "0497E8": "Switch the descriptor for the damage pass.",
+        "0497EC": "Test contact through the player or vehicle service.",
+        "0497F2": "Prepare the normal broad descriptor.",
+        "0497F7": "Keep it when upright.",
+        "0497F9": "Choose $C593 when inverted.",
+        "0497FC": "Install the wider descriptor before player displacement.",
+        "049800": "Run player overlap correction with the broad shape.",
+        "049804": "Set additional player contact flags using the broad shape.",
+        "049808": "Advance the linked sequence.",
+        "04980C": "Process visibility before checking the owner.",
+        "049810": "Use a word slot index.",
+        "049812": "Read the owner link.",
+        "049814": "Read owner state first.",
+        "049819": "Any state other than four checks the leading active byte next.",
+        "04981F": "A dying owner switches this tip to state eight.",
+        "049823": "Start an independent sixty-call delay.",
+        "049825": "Return before spending the first count."
+      },
+      "count": 30
+    },
+    {
+      "at": "049826",
+      "m": 8,
+      "x": 16,
+      "role": "A missing owner retires the locked tip without a delay.",
+      "notes": {
+        "049826": "Check the owner's leading active byte.",
+        "049829": "Restore byte indexes without changing Z.",
+        "04982B": "Nonzero status keeps this linked actor.",
+        "04982D": "A free owner slot retires the child without clearing source placement status."
+      },
+      "count": 5
+    },
+    {
+      "at": "049832",
+      "m": 8,
+      "x": 8,
+      "role": "Tip destruction derives an effect region from extension length.",
+      "notes": {
+        "049832": "Decrement the independent timer.",
+        "049834": "Zero retires the extension without a second drop roll.",
+        "049836": "Clear the low horizontal offset byte.",
+        "049839": "Clear the high horizontal offset byte.",
+        "04983C": "Read the integral extension byte.",
+        "04983E": "Divide it by two, discarding the fractional bit.",
+        "04983F": "Retain the half-distance for both position and mask.",
+        "049842": "Clear the high mask byte.",
+        "049845": "Prepare a zero high byte for the signed vertical offset.",
+        "04984A": "Normal orientation selects the alternate formula.",
+        "04984F": "Inverted offset is 48 minus the half-distance.",
+        "049852": "A nonnegative offset needs no sign extension.",
+        "049854": "Decrement the high byte to $FF for a negative result.",
+        "049857": "Both paths join at the low-byte store."
+      },
+      "count": 17
+    },
+    {
+      "at": "049859",
+      "m": 8,
+      "x": 8,
+      "role": "Normal offset, shared masks and alternating visibility.",
+      "notes": {
+        "049859": "Start at signed minus 48.",
+        "04985C": "Add the half-distance.",
+        "04985F": "Keep a zero high byte when nonnegative.",
+        "049861": "Otherwise write the high sign byte by decrement.",
+        "049864": "Store the low vertical offset byte.",
+        "049869": "Use horizontal random mask nine.",
+        "04986C": "Clear its high byte.",
+        "049873": "Add sixteen to the half-distance.",
+        "049875": "Use that value as the vertical random mask.",
+        "04987A": "Use the update gate mask seven.",
+        "04987D": "Request the gated effect with these offsets and masks.",
+        "049886": "Odd updates omit the display request.",
+        "049888": "Even updates run the visibility service."
+      },
+      "count": 21
+    },
+    {
+      "at": "04988D",
+      "m": 8,
+      "x": 8,
+      "role": "Finish tip destruction.",
+      "notes": {
+        "04988D": "Release the tip slot without calling the body drop routine."
+      },
+      "count": 2
+    },
+    {
+      "at": "049892",
+      "m": 8,
+      "x": 8,
+      "role": "Choose patrol actions with carry inherited from distance or support checks.",
+      "notes": {
+        "049894": "Prepare the base for a negative difference.",
+        "049899": "Compute body X minus player X.",
+        "04989C": "Ordinary negative differences retain base $31 and clear carry.",
+        "04989E": "Start the far row at base zero.",
+        "0498A3": "A distance of at least 96 retains carry one.",
+        "0498A5": "Base $10 for the intermediate row.",
+        "0498AA": "Distances 64 through 95 retain carry one.",
+        "0498AC": "Smaller nonnegative distances use base $20 and carry zero.",
+        "0498B0": "The obstacle path enters here with base $41 and carry one.",
+        "0498B3": "The random service restores the incoming flags through PLP.",
+        "0498B7": "Isolate a nibble without changing carry.",
+        "0498B9": "ADC includes the saved carry. No CLC precedes it.",
+        "0498BD": "Read a direct action offset under DBR=$06.",
+        "0498C0": "Replace the active action.",
+        "0498C2": "Restart its local substate."
+      },
+      "count": 23
+    },
+    {
+      "at": "00DA22",
+      "m": 8,
+      "x": 8,
+      "role": "Common defaults used at both actor entries.",
+      "notes": {
+        "00DA24": "Select lifecycle state two.",
+        "00DA28": "Initialize damage selector three.",
+        "00DA2D": "Index the two-byte descriptor by 2 * (ID - 1).",
+        "00DA2F": "For ID $1B, bank $06 and offset $34 address $A381.",
+        "00DA32": "Save the first byte, $2B, as the animation selection group.",
+        "00DA34": "The second byte selects cached attributes.",
+        "00DA42": "Replace the actor flags before the subtype reapplies orientation.",
+        "00DA44": "Reset the scan inhibit.",
+        "00DA48": "Clear the horizontal velocity word.",
+        "00DA4A": "Clear the vertical velocity word.",
+        "00DA4C": "Clear the adjacent word. No store here initializes health.",
+        "00DA4E": "Restore byte A."
+      },
+      "count": 23
+    },
+    {
+      "at": "00DAE5",
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a type 3 extension in the shared actor pool.",
+      "notes": {
+        "00DAE5": "Search with word A and word indexes.",
+        "00DAE7": "Start at the first of fifteen actor slots.",
+        "00DAEA": "Test status and lifecycle together.",
+        "00DAED": "A zero word succeeds with X holding the slot address.",
+        "00DAF1": "Advance one $40-byte record.",
+        "00DAF5": "The end address is exclusive.",
+        "00DAF8": "Continue until exhausted.",
+        "00DAFA": "Return byte A but retain word indexes.",
+        "00DAFC": "Report failure through a nonzero result."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation return.",
+      "notes": {
+        "00DAFF": "Set M and Z without narrowing the slot index."
+      },
+      "count": 2
+    },
+    {
+      "at": "08CB42",
+      "m": 8,
+      "x": 8,
+      "role": "Random-byte service preserves comparison carry.",
+      "notes": {
+        "08CB42": "Save the incoming flags.",
+        "08CB4A": "Add the seed to its doubled value.",
+        "08CB4D": "Exchange accumulator bytes.",
+        "08CB50": "Write the updated high byte.",
+        "08CB57": "Store the resulting low byte.",
+        "08CB5A": "Restore the original carry and widths."
+      },
+      "count": 13
+    },
+    {
+      "at": "08CB5B",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the byte-sized caller.",
+      "notes": {
+        "08CB5B": "The returned A byte is used by the nibble and drop selections."
+      },
+      "count": 1
+    },
+    {
+      "at": "08D752",
+      "m": 8,
+      "x": 8,
+      "role": "Narrow tip damage pass on the unmounted player route.",
+      "notes": {
+        "08D752": "Widen the candidate index.",
+        "08D756": "Reject zero health.",
+        "08D75A": "Require nonzero activity flags.",
+        "08D75F": "A global inhibit also suppresses contact.",
+        "08D764": "A nonzero player byte selects the alternate route.",
+        "08D769": "The adjacent player gate can also select that route.",
+        "08D76B": "Use the player slot as the target.",
+        "08D76E": "The tip descriptor is still $C59D or $C5A2 here.",
+        "08D772": "No overlap skips the damage handler.",
+        "08D774": "Branch to the contact-value gate."
+      },
+      "count": 15
+    },
+    {
+      "at": "08D963",
+      "m": 8,
+      "x": 16,
+      "role": "Validate the contact byte on overlap.",
+      "notes": {
+        "08D963": "Load the attacking actor's +$26.",
+        "08D965": "A body that has transferred contact now exits here.",
+        "08D967": "Negative values are also rejected."
+      },
+      "count": 3
+    },
+    {
+      "at": "01D822",
+      "m": 8,
+      "x": 8,
+      "role": "Broad tip correction starts with a fresh player overlap.",
+      "notes": {
+        "01D822": "Preserve status, then use word indexes and a byte accumulator.",
+        "01D82A": "Check the player's low seven health bits.",
+        "01D82C": "A defeated player skips correction.",
+        "01D82E": "Use the player record for the second overlap.",
+        "01D831": "The tip now supplies $C589 or $C593.",
+        "01D835": "Carry set enters position correction.",
+        "01D837": "Restore the caller's widths for an early exit."
+      },
+      "count": 10
+    },
+    {
+      "at": "01D838",
+      "m": 8,
+      "x": 8,
+      "role": "Leave the correction helper without a displacement.",
+      "notes": {
+        "01D838": "No positive overlap was confirmed."
+      },
+      "count": 1
+    },
+    {
+      "at": "01D839",
+      "m": 8,
+      "x": 16,
+      "role": "Contact with sufficient horizontal overlap permits vertical correction.",
+      "notes": {
+        "01D83E": "Compare the overlap word against eight.",
+        "01D841": "A smaller value bypasses vertical correction.",
+        "01D843": "Start with the ceiling contact flag.",
+        "01D846": "Inspect the sign of the vertical result.",
+        "01D849": "Nonnegative chooses the other correction formula.",
+        "01D84E": "Set a local contact bit with word A.",
+        "01D850": "Select player contact bit two.",
+        "01D856": "Check the vertical overlap magnitude.",
+        "01D859": "Keep values below six.",
+        "01D85B": "Cap larger inputs at five.",
+        "01D85E": "Subtract one before negating.",
+        "01D863": "Apply the signed correction."
+      },
+      "count": 18
+    },
+    {
+      "at": "01D865",
+      "m": 16,
+      "x": 16,
+      "role": "Commit player correction and check the lateral displacement.",
+      "notes": {
+        "01D86A": "Compare vertical overlap with six.",
+        "01D86D": "Keep a smaller magnitude.",
+        "01D86F": "Otherwise use zero in this direction.",
+        "01D876": "Store integer player Y.",
+        "01D87A": "Merge the contact bits with a word operation.",
+        "01D87D": "Begin the independent horizontal test.",
+        "01D885": "Compare tip and updated player Y.",
+        "01D88A": "Save the low difference byte.",
+        "01D88D": "Read the player descriptor.",
+        "01D89A": "Read the tip's broad descriptor.",
+        "01D8AA": "Subtract the saved relative Y.",
+        "01D8AD": "Convert a negative result to magnitude.",
+        "01D8B4": "A value below five excludes lateral correction.",
+        "01D8BA": "Test the directional flag through V.",
+        "01D8BC": "Set the horizontal bit on this branch.",
+        "01D8C5": "Preserve small horizontal overlap.",
+        "01D8C7": "Cap larger values at five before decrement.",
+        "01D8CE": "Use the sign of the horizontal contact value.",
+        "01D8D2": "Keep the earlier bit when V is set.",
+        "01D8D4": "Otherwise select bit zero on this path.",
+        "01D8DF": "Commit the integer player X adjustment.",
+        "01D8E3": "OR the full X word into the player contact word. The reviewed branches do not all overwrite the initial X=$09D8.",
+        "01D8E6": "Normalize register widths on both paths.",
+        "01D8E8": "Restore entry status."
+      },
+      "count": 59
+    },
+    {
+      "at": "01D8E9",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the linked tip.",
+      "notes": {
+        "01D8E9": "The following contact-flag check still uses the broad descriptor."
+      },
+      "count": 1
+    },
+    {
+      "at": "08D651",
+      "m": 8,
+      "x": 8,
+      "role": "Test the broad rectangle again after displacement.",
+      "notes": {
+        "08D654": "Load the player address.",
+        "08D657": "Perform a fresh overlap check.",
+        "08D65B": "Without overlap skip extra contact flags.",
+        "08D65F": "Set bit seven in the player contact byte.",
+        "08D664": "Set bit six initially.",
+        "08D66A": "Preserve it for a nonnegative horizontal result.",
+        "08D66E": "Clear bit six for the negative direction.",
+        "08D671": "Restore caller status."
+      },
+      "count": 14
+    },
+    {
+      "at": "08D672",
+      "m": 8,
+      "x": 8,
+      "role": "Return to linked animation processing.",
+      "notes": {
+        "08D672": "Continue at $04:9808."
+      },
+      "count": 1
+    },
+    {
+      "at": "08DFF5",
+      "m": 8,
+      "x": 8,
+      "role": "Body termination selects an outcome from row nine.",
+      "notes": {
+        "08DFF5": "Multiply the byte selector by eight using three shifts.",
+        "08DFF8": "Subtract one to compensate for the loop's initial INX.",
+        "08DFFA": "Draw a byte. Row nine starts at offset $48.",
+        "08DFFE": "Advance to the next weight.",
+        "08E000": "Subtract one weight from the unsigned remainder.",
+        "08E003": "Continue while there is no borrow. Weights $FF then $01 consume all 256 possible inputs.",
+        "08E006": "Keep the column within this eight-byte row.",
+        "08E008": "Double the column to select a word.",
+        "08E00A": "Only columns zero and one are reachable from this row."
+      },
+      "count": 15
+    },
+    {
+      "at": "08E02A",
+      "m": 8,
+      "x": 8,
+      "role": "Only random byte $FF reaches the second outcome.",
+      "notes": {
+        "08E02A": "Supply parameter two.",
+        "08E02C": "Tail-call the type 0 pickup allocation routine."
+      },
+      "count": 2
+    },
+    {
+      "at": "08E035",
+      "m": 8,
+      "x": 8,
+      "role": "Random bytes $00 through $FE select this return.",
+      "notes": {
+        "08E035": "No pickup is requested."
+      },
+      "count": 1
+    },
+    {
+      "at": "08E036",
+      "m": 8,
+      "x": 8,
+      "role": "Attempt a type 0 slot for the selected result.",
+      "notes": {
+        "08E038": "Preserve the parameter byte.",
+        "08E03B": "The type 0 allocator returns word X.",
+        "08E03F": "Allocation failure skips all creation writes.",
+        "08E041": "Activate the free slot.",
+        "08E046": "Set type 0 ID two.",
+        "08E04C": "Store parameter two from the weighted branch.",
+        "08E053": "Copy the body's integer X.",
+        "08E058": "Copy its integer Y.",
+        "08E05D": "Restore byte indexes before retiring the body."
+      },
+      "count": 17
+    },
+    {
+      "at": "08DAB2",
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the body damage selector for an accepted weapon slot.",
+      "notes": {
+        "08DAB2": "Read +$28 and its next byte, masking to the selector.",
+        "08DAB7": "Double selector three to byte offset six.",
+        "08DAB9": "The word at $06:F3AA is $0124, relative to $06:F3A4.",
+        "08DABD": "Add the weapon column from scratch.",
+        "08DAC0": "The later byte lookup therefore uses $06:F4C8 plus the column.",
+        "08DAC1": "Restore byte A for the response."
+      },
+      "count": 9
+    },
+    {
+      "at": "08DAD4",
+      "m": 8,
+      "x": 16,
+      "role": "Read a numeric weapon response or control token.",
+      "notes": {
+        "08DAD4": "With selector three the row includes $03 at column zero and control $80 at column seven.",
+        "08DAD7": "BPL takes the numeric path. High-bit tokens fall through to special handling."
+      },
+      "count": 2
+    },
+    {
+      "at": "08E123",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the update gate and random masks prepared during destruction.",
+      "notes": {
+        "08E123": "Read the shared counter.",
+        "08E126": "The actor supplied mask seven.",
+        "08E129": "Skip the effect spawn path unless the low three counter bits are zero.",
+        "08E12B": "Widen A to calculate coordinates.",
+        "08E131": "Mask the random word for horizontal displacement.",
+        "08E13A": "Add the caller's X offset.",
+        "08E13E": "Add the masked random value.",
+        "08E141": "Store the resulting X.",
+        "08E148": "Mask another random word using the vertical mask.",
+        "08E151": "Add the signed Y offset.",
+        "08E155": "Add the masked vertical displacement.",
+        "08E158": "Store Y.",
+        "08E15E": "Set the request word.",
+        "08E161": "Call the effect service after preparing both coordinates.",
+        "08E165": "Restore saved caller flags."
+      },
+      "count": 26
+    },
+    {
+      "at": "08E166",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the destruction handler.",
+      "notes": {
+        "08E166": "This service does not decrement the actor timer."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Leading activity byte. A locked tip checks it only after testing the owner's lifecycle.",
+      "refs": [
+        "00D1C9",
+        "049671",
+        "049826"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle offset. Bodies use $00, $02 and $04. Tips use $00, $02, $04, $06 and $08.",
+      "refs": [
+        "0494D3",
+        "04955B",
+        "04974B",
+        "049790",
+        "0497B3",
+        "0497D1",
+        "049814",
+        "04981F"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Body action byte offset. The five words select left, watch, right, deployment and reverse.",
+      "refs": [
+        "0494EE",
+        "049535",
+        "0495B8",
+        "0498C0"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Local action substate. During deployment it advances from zero through two and four to six.",
+      "refs": [
+        "0494E6",
+        "049640",
+        "04965F",
+        "0496AB",
+        "0496F8",
+        "0498C2"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels, copied into the child without a new fractional value.",
+      "refs": [
+        "049567",
+        "0495A7",
+        "049694",
+        "049696",
+        "049896"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. The child starts 48 pixels above the normal body or below the inverted one.",
+      "refs": [
+        "04968F",
+        "049691",
+        "08E056"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event ID $1B for both records.",
+      "refs": [
+        "00D221",
+        "049676"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "The low nibble indexes three words directly. Upper flags survive synthesis of subtype four. Bit 7 selects inverted geometry.",
+      "refs": [
+        "0494C4",
+        "0494E8",
+        "0494F0",
+        "049679",
+        "04967F",
+        "04975E"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Opening reads bit 7 of the current script flags. Tip latch reads bit 6 before the animation advance.",
+      "refs": [
+        "049661",
+        "0497BE"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Actor flags. Byte BIT tests bit 7 directly, while a word BIT at +$10 tests the same bit via N.",
+      "refs": [
+        "0494F4",
+        "04951F",
+        "0496CF",
+        "049744",
+        "049747",
+        "049764",
+        "049774",
+        "0497E1",
+        "0497F5"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal 8.8 velocity. Patrol stores minus or plus $0100.",
+      "refs": [
+        "0495CF",
+        "0495E6",
+        "0495FA",
+        "049600",
+        "04964F"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical 8.8 velocity. Positive native speed moves upward. The tip stops on either vertical terrain bit.",
+      "refs": [
+        "049651",
+        "04977E",
+        "0497AD",
+        "0497AF"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Current short rectangle pointer under DBR=$06. The locked tip swaps this pointer between damaging and blocking checks.",
+      "refs": [
+        "04950F",
+        "0496DE",
+        "049780",
+        "0497E8",
+        "0497FC",
+        "01D89A"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact byte two on both initializers. Body sets zero on observing the latch. A stored value alone does not imply a contact call during flight.",
+      "refs": [
+        "049502",
+        "0496ED",
+        "049768",
+        "08D963"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Body starts at 21. Body and tip add six separately with byte arithmetic. The body masks bit 7 when checking for death.",
+      "refs": [
+        "0494FE",
+        "049553",
+        "0496F2",
+        "0496F4",
+        "0497C8",
+        "0497CD"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon response selector three for this actor. It addresses the same row as selector four.",
+      "refs": [
+        "0494E4",
+        "08DAB2"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed X and Y probe bytes. Test both horizontal offsets, plus and minus 18, using the placement-dependent vertical offset.",
+      "refs": [
+        "049612",
+        "049616",
+        "049622",
+        "049626"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact bits. Body uses the low two for walls and tip uses mask $0C for vertical contact.",
+      "refs": [
+        "049630",
+        "0497A7"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Cached bits masked with $0E and merged into the displayed flags during active and dying states.",
+      "refs": [
+        "0494FA",
+        "049531",
+        "0496FE"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Nonzero skips patrol rerolls. Initialization derives it from the body subtype, and deployment increments it.",
+      "refs": [
+        "0494EC",
+        "049542",
+        "049655"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Per-slot timer. Body decisions use one then sixteen. Destruction uses sixty, separately on the body and locked tip.",
+      "refs": [
+        "049529",
+        "04953A",
+        "049540",
+        "04955F",
+        "049702",
+        "049823",
+        "049832"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Signed support displacement of 24 pixels or minus 24 pixels.",
+      "refs": [
+        "049525",
+        "049614",
+        "049624"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Reciprocal slot base address in low WRAM. No generation counter is checked.",
+      "refs": [
+        "04969C",
+        "04969F",
+        "0496B8",
+        "049742",
+        "049812"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Unsigned extension in 8.8 units. Each travel update adds $0380 with word wrap. The body and effect calculations read the integral byte at +$3A.",
+      "refs": [
+        "04976C",
+        "049796",
+        "04979B",
+        "0496BD",
+        "04983C"
+      ]
+    },
+    {
+      "base": "Type 3 actor, $0D18+$40*i for i=0 through 14",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "A nonzero value suppresses the body's local destruction request after successful deployment.",
+      "refs": [
+        "049517",
+        "0496AD",
+        "049706"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Shared update counter. Odd values suppress the dying display service. Effect requests additionally test the low three bits.",
+      "refs": [
+        "049729",
+        "049881",
+        "08E123"
+      ]
+    },
+    {
+      "base": "ROM $06:C541",
+      "offset": "+$00",
+      "size": 12,
+      "meaning": "Six words for horizontal half-width 12. Vertical half-heights 16, 32 and 48 use center Y offsets 0, -16 and -32 upright or 0, +16 and +32 inverted.",
+      "refs": [
+        "0496DB"
+      ]
+    },
+    {
+      "base": "ROM $06:C589",
+      "offset": "+$00",
+      "size": 20,
+      "meaning": "Two ten-byte broad descriptors at $C589 and $C593. First rectangle offsets are (0,-8) and (0,+8), half-width 12, half-heights 55 and 56 respectively.",
+      "refs": [
+        "049771",
+        "04977B",
+        "0497F2",
+        "0497F9"
+      ]
+    },
+    {
+      "base": "ROM $06:C59D",
+      "offset": "+$00",
+      "size": 10,
+      "meaning": "Two five-byte narrow descriptors. Both have half-width 4 and half-height 56, with Y offset -8 or +8.",
+      "refs": [
+        "0497DE",
+        "0497E5"
+      ]
+    },
+    {
+      "base": "ROM $06:C5A7",
+      "offset": "+$00",
+      "size": 82,
+      "meaning": "Decision bytes span the table through index 81. The four horizontal rows begin at 1, 17, 32 and 49. The obstacle path uses 66 through 81 inclusive, with nine opens and seven reversals. The reviewed selections skip 0 and 65.",
+      "refs": [
+        "0498BD"
+      ]
+    },
+    {
+      "base": "ROM $06:F3A4",
+      "offset": "+$06",
+      "size": 2,
+      "meaning": "Selector three contains displacement $0124. Add it to $F3A4 before indexing the byte row at $F4C8.",
+      "refs": [
+        "08DAB9",
+        "08DAD4"
+      ]
+    },
+    {
+      "base": "ROM $06:B096",
+      "offset": "+$48",
+      "size": 8,
+      "meaning": "Row nine contains weights $FF and $01 followed by six zeros. Unsigned subtraction stops at the first borrow.",
+      "refs": [
+        "049735",
+        "08E000"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FBC4",
+      "width": 2,
+      "bank": "00",
+      "target": "00FCE5",
+      "use": "00D225",
+      "meaning": "Program-bank word at $FB8E plus twice ID $1B."
+    },
+    {
+      "at": "0494CD",
+      "width": 2,
+      "bank": "04",
+      "target": "0494D3",
+      "use": "0494C9",
+      "meaning": "Subtype zero enters the patrol body."
+    },
+    {
+      "at": "0494CF",
+      "width": 2,
+      "bank": "04",
+      "target": "0494D3",
+      "use": "0494C9",
+      "meaning": "Subtype two shares the body, initializing watch mode."
+    },
+    {
+      "at": "0494D1",
+      "width": 2,
+      "bank": "04",
+      "target": "049740",
+      "use": "0494C9",
+      "meaning": "Subtype four enters the linked extension."
+    },
+    {
+      "at": "0494D8",
+      "width": 2,
+      "bank": "04",
+      "target": "0494DE",
+      "use": "0494D5",
+      "meaning": "Initialize and fall through to the first action."
+    },
+    {
+      "at": "0494DA",
+      "width": 2,
+      "bank": "04",
+      "target": "049531",
+      "use": "0494D5",
+      "meaning": "Active body repeats here."
+    },
+    {
+      "at": "0494DC",
+      "width": 2,
+      "bank": "04",
+      "target": "0496FE",
+      "use": "0494D5",
+      "meaning": "Body destruction entry."
+    },
+    {
+      "at": "049584",
+      "width": 2,
+      "bank": "04",
+      "target": "0495C1",
+      "use": "049537",
+      "meaning": "Action zero enters left travel."
+    },
+    {
+      "at": "049586",
+      "width": 2,
+      "bank": "04",
+      "target": "04958E",
+      "use": "049537",
+      "meaning": "Action two enters sentry behavior."
+    },
+    {
+      "at": "049588",
+      "width": 2,
+      "bank": "04",
+      "target": "0495D8",
+      "use": "049537",
+      "meaning": "Action four enters right travel."
+    },
+    {
+      "at": "04958A",
+      "width": 2,
+      "bank": "04",
+      "target": "049640",
+      "use": "049537",
+      "meaning": "Action six commits to deployment."
+    },
+    {
+      "at": "04958C",
+      "width": 2,
+      "bank": "04",
+      "target": "0495EF",
+      "use": "049537",
+      "meaning": "Action eight reverses velocity."
+    },
+    {
+      "at": "049593",
+      "width": 2,
+      "bank": "04",
+      "target": "049597",
+      "use": "049590",
+      "meaning": "Watch initialization."
+    },
+    {
+      "at": "049595",
+      "width": 2,
+      "bank": "04",
+      "target": "0495A1",
+      "use": "049590",
+      "meaning": "Repeated watch comparison."
+    },
+    {
+      "at": "0495C6",
+      "width": 2,
+      "bank": "04",
+      "target": "0495CA",
+      "use": "0495C3",
+      "meaning": "One-time leftward speed load."
+    },
+    {
+      "at": "0495C8",
+      "width": 2,
+      "bank": "04",
+      "target": "049608",
+      "use": "0495C3",
+      "meaning": "Shared repeated step."
+    },
+    {
+      "at": "0495DD",
+      "width": 2,
+      "bank": "04",
+      "target": "0495E1",
+      "use": "0495DA",
+      "meaning": "One-time rightward speed load."
+    },
+    {
+      "at": "0495DF",
+      "width": 2,
+      "bank": "04",
+      "target": "049608",
+      "use": "0495DA",
+      "meaning": "Shared repeated step."
+    },
+    {
+      "at": "0495F4",
+      "width": 2,
+      "bank": "04",
+      "target": "0495F8",
+      "use": "0495F1",
+      "meaning": "Negate speed before advancing."
+    },
+    {
+      "at": "0495F6",
+      "width": 2,
+      "bank": "04",
+      "target": "049608",
+      "use": "0495F1",
+      "meaning": "Shared repeated step."
+    },
+    {
+      "at": "049645",
+      "width": 2,
+      "bank": "04",
+      "target": "04964D",
+      "use": "049642",
+      "meaning": "Start opening."
+    },
+    {
+      "at": "049647",
+      "width": 2,
+      "bank": "04",
+      "target": "049661",
+      "use": "049642",
+      "meaning": "Poll the final pose and retry allocation."
+    },
+    {
+      "at": "049649",
+      "width": 2,
+      "bank": "04",
+      "target": "0496B6",
+      "use": "049642",
+      "meaning": "Read extension distance and state."
+    },
+    {
+      "at": "04964B",
+      "width": 2,
+      "bank": "04",
+      "target": "0496FD",
+      "use": "049642",
+      "meaning": "Stable linked body, no local action."
+    },
+    {
+      "at": "049750",
+      "width": 2,
+      "bank": "04",
+      "target": "04975A",
+      "use": "04974D",
+      "meaning": "Initialize the tip."
+    },
+    {
+      "at": "049752",
+      "width": 2,
+      "bank": "04",
+      "target": "049794",
+      "use": "04974D",
+      "meaning": "Move to vertical contact."
+    },
+    {
+      "at": "049754",
+      "width": 2,
+      "bank": "04",
+      "target": "0497BE",
+      "use": "04974D",
+      "meaning": "Wait for the latch flag."
+    },
+    {
+      "at": "049756",
+      "width": 2,
+      "bank": "04",
+      "target": "0497DC",
+      "use": "04974D",
+      "meaning": "Run linked contact and check owner."
+    },
+    {
+      "at": "049758",
+      "width": 2,
+      "bank": "04",
+      "target": "049832",
+      "use": "04974D",
+      "meaning": "Advance the separate destruction delay."
+    },
+    {
+      "at": "06C541",
+      "width": 2,
+      "bank": "06",
+      "target": "06C54D",
+      "use": "0496DB",
+      "meaning": "Normal short body."
+    },
+    {
+      "at": "06C543",
+      "width": 2,
+      "bank": "06",
+      "target": "06C557",
+      "use": "0496DB",
+      "meaning": "Normal medium body."
+    },
+    {
+      "at": "06C545",
+      "width": 2,
+      "bank": "06",
+      "target": "06C561",
+      "use": "0496DB",
+      "meaning": "Normal tall body."
+    },
+    {
+      "at": "06C547",
+      "width": 2,
+      "bank": "06",
+      "target": "06C56B",
+      "use": "0496DB",
+      "meaning": "Inverted short body."
+    },
+    {
+      "at": "06C549",
+      "width": 2,
+      "bank": "06",
+      "target": "06C575",
+      "use": "0496DB",
+      "meaning": "Inverted medium body."
+    },
+    {
+      "at": "06C54B",
+      "width": 2,
+      "bank": "06",
+      "target": "06C57F",
+      "use": "0496DB",
+      "meaning": "Inverted tall body."
+    },
+    {
+      "at": "08E00D",
+      "width": 2,
+      "bank": "08",
+      "target": "08E035",
+      "use": "08E00A",
+      "meaning": "Row nine outcome zero returns without allocation."
+    },
+    {
+      "at": "08E00F",
+      "width": 2,
+      "bank": "08",
+      "target": "08E02A",
+      "use": "08E00A",
+      "meaning": "Row nine outcome one requests a type 0 child."
+    },
+    {
+      "at": "00FCE6",
+      "width": 3,
+      "bank": "04",
+      "target": "0494C4",
+      "use": "00FCE5",
+      "meaning": "ID $1B long call into the actor bank."
+    },
+    {
+      "at": "04966C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "04966B",
+      "meaning": "Use the same fifteen-slot pool as the body."
+    },
+    {
+      "at": "0497ED",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "0497EC",
+      "meaning": "The damage pass uses the narrow rectangle."
+    },
+    {
+      "at": "049801",
+      "width": 3,
+      "bank": "01",
+      "target": "01D822",
+      "use": "049800",
+      "meaning": "The solid response uses the broad rectangle."
+    },
+    {
+      "at": "049805",
+      "width": 3,
+      "bank": "08",
+      "target": "08D651",
+      "use": "049804",
+      "meaning": "Recheck the broad rectangle after correction."
+    },
+    {
+      "at": "049738",
+      "width": 3,
+      "bank": "08",
+      "target": "08DFF5",
+      "use": "049737",
+      "meaning": "Choose an outcome from weighted row nine."
+    },
+    {
+      "at": "08E02D",
+      "width": 2,
+      "bank": "08",
+      "target": "08E036",
+      "use": "08E02C",
+      "meaning": "Preselected parameter two enters allocation."
+    },
+    {
+      "at": "08E03C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA7D",
+      "use": "08E03B",
+      "meaning": "Search the separate type 0 pool."
+    },
+    {
+      "at": "0498B4",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "0498B3",
+      "meaning": "Preserve the carry of the decision calculation."
+    }
+  ],
+  "gaps": [
+    "BarWayingExtension.GetCollisionBox returns its full hitbox. In the ROM, the first linked call uses horizontal half-width 4, while the subsequent position and contact-flag calls use half-width 12. BarWaying.UpdateController observes a child reference and adds six health once. The original reads raw slot offsets, and its child also adds six to its own +$27 on latch. Neither the tip initializer nor the common initializer here sets that byte first. Its incoming value is not established.",
+    "BarWaying.OnDeath kills the linked extension immediately. The native tip reads the owner status only in locked state $06, then starts independent destruction if the owner has state $04. A missing owner before locking, a reused slot, lethal damage near the distance cutoff and order-dependent same-update transitions require runtime checks. BarWaying.Extend uses a global entity reserve, while $00:DAE5 scans the specific fifteen-slot actor pool.",
+    "ContentEnemy.OnSpawn sets small health, small ammo and nothing weights of 5, 5 and 90. This actor does not implement the reviewed row-nine terminal branch in its C# controller. The native pickup's gameplay consequence and any host-wide drop overrides are outside this review. No claim of a uniform random distribution is made.",
+    "The managed rectangle grows monotonically using Extension. Native CMP followed by BMI reselects the short rectangle for high distance bytes $9C through $FF. The frozen shape after lock and whether such long extensions arise on placed terrain have not been measured. The adapter's solid-block probes also omit native terrain correction.",
+    "Absolute ROM tables assume normal DBR=$06. Parameter offsets other than $00, $02 and $04 have no separate valid word in this dispatch table. Fresh actor slots with other subtypes, exact weapon interactions, frame scheduling and command-service effects were not run.",
+    "The four packaged sentries use only the inverted geometry. Patrol, reversal and upright travel are verified as code paths, without a matching placement among the 13 reviewed streams."
+  ]
+}

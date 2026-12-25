@@ -1,0 +1,1891 @@
+{
+  "id": "x3-actor-walk-blaster",
+  "game": "X3",
+  "title": "Walk Blaster attack and projectile submission",
+  "summary": "Static analysis of X3 USA SHA1 B226F7EC59283B05C1E276E2F433893F45027CAC. Actor $28 launches independent projectile $12. The final 32 moves use the counter only for expiry. DEC +$34 leaves A intact, so the masks at $3A:FA26..FA3C use the animation helper's output. With the normal two-tick loop, even moves leave A = $80 and odd moves retain the integer Y high byte from movement. At Y = 87 this requests submission on all moves 65 through 95, assuming no interruption. An out-of-window result and a full submission queue also have distinct consequences. These are CPU requests, not observed video frames.",
+  "sources": [
+    "docs/enemies/native/review/X3-WalkBlaster.md",
+    "docs/enemies/native/projectile-source.json",
+    "docs/enemies/native/conversion-progress.json",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/WalkBlaster.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/WalkBlasterShot.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3MovementTrail.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3ProjectileSlots.cs",
+    "XSharp.Tests/X3WalkBlasterReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00DCC2",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Normal enemy pool pass.",
+      "notes": {
+        "00DCC2": "REP #$20 at $DCC0 selects word A. Start with the first slot at $0D18.",
+        "00DCC5": "Install the current record as direct page.",
+        "00DCC6": "Select byte A and byte indexes for the controller.",
+        "00DCCA": "Skip free records.",
+        "00DCCC": "Snapshot and dispatch one active enemy.",
+        "00DCD2": "A changed $1F27 can divert the scan. Only the normal loop is shown.",
+        "00DCD7": "Advance by $40 from the current direct page.",
+        "00DCDD": "Use the exclusive limit $10D8, giving 15 slots."
+      }
+    },
+    {
+      "at": "00DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy directory dispatch.",
+      "notes": {
+        "00DD14": "Save integer X.",
+        "00DD18": "Save integer Y.",
+        "00DD1E": "Clear the previous high submission bit.",
+        "00DD20": "Read actor ID $28 for Walk Blaster.",
+        "00DD24": "Double the byte ID to select a bank $00 word at $FA7F."
+      }
+    },
+    {
+      "at": "00FBCF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Walk Blaster veneer.",
+      "notes": {
+        "00FBCF": "Long call the body in program bank $07."
+      }
+    },
+    {
+      "at": "07E65D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Body routine selection.",
+      "notes": {
+        "07E65D": "Read the byte offset from +$01 using byte indexes inherited from the pool.",
+        "07E65F": "Index the six consecutive near words at $E663."
+      }
+    },
+    {
+      "at": "07E66F",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the body once.",
+      "notes": {
+        "07E66F": "The common setup returns M8/X8 at $02:E1A9.",
+        "07E675": "Choose submission list offset six.",
+        "07E677": "Set facing from the player minus body X. Nonnegative word difference sets bit 6.",
+        "07E67D": "Store the flag byte for later comparison.",
+        "07E67F": "Reset attack phase.",
+        "07E681": "Initial previous player-shot count is zero.",
+        "07E685": "Start with three patrol attacks available.",
+        "07E689": "Start the terminal flag countdown at six.",
+        "07E68B": "No low-shot hold on entry.",
+        "07E68F": "Set active routine $02.",
+        "07E691": "Select the walking phase.",
+        "07E695": "Set carry for subtraction while A is still eight bits.",
+        "07E698": "Write only the low integer Y byte after subtracting ten. There is no borrow propagation into +$09.",
+        "07E69F": "Choose standing descriptor offset $C2AF.",
+        "07E6A1": "Clear horizontal velocity.",
+        "07E6A3": "Clear vertical velocity.",
+        "07E6A7": "Clear vertical acceleration.",
+        "07E6AD": "Remember forward script one.",
+        "07E6AF": "Initialize the forward script without running the active logic."
+      }
+    },
+    {
+      "at": "02E15C",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the body parameter row.",
+      "notes": {
+        "02E15C": "Widen A and indexes. The direct page still selects the enemy.",
+        "02E15E": "Clear the word at +$30.",
+        "02E165": "Convert the unsigned actor ID to a zero-based index.",
+        "02E16C": "Add the index to four times itself. For $28 the row begins $C3 bytes after $E28E.",
+        "02E173": "Reset horizontal speed.",
+        "02E175": "Reset vertical speed.",
+        "02E177": "Clear both acceleration bytes.",
+        "02E17D": "Initialize routine two.",
+        "02E182": "Read contact damage 3 at $06:E353 with the normal data bank.",
+        "02E187": "Read HP 15 from the next byte.",
+        "02E18C": "Read receiver index two.",
+        "02E191": "Read group $59 at $06:E351.",
+        "02E19A": "Use the zero-extended second row byte $50 to index bank $7F.",
+        "02E19F": "Store the selected resource byte.",
+        "02E1A5": "Store the initial flag byte.",
+        "02E1A9": "Return with byte widths."
+      }
+    },
+    {
+      "at": "07E6CC",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Active body ordering.",
+      "notes": {
+        "07E6CE": "Merge retained flags into the active flags.",
+        "07E6D0": "Test the camera window before movement or attacks.",
+        "07E6D6": "Zero +$0E schedules silent retirement.",
+        "07E6D8": "Advance the script before checking motion flags.",
+        "07E6DE": "Call walk, attack or fall by even phase offset.",
+        "07E6E1": "Process weapon contact after the phase handler.",
+        "07E6E5": "Zero result skips flag clearing.",
+        "07E6E7": "A negative result requests the defeat path.",
+        "07E6EB": "Clear mask $0E on positive result.",
+        "07E6ED": "Run the player-contact service unless defeated."
+      }
+    },
+    {
+      "at": "07E6F2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Queue ordinary defeat.",
+      "notes": {
+        "07E6F2": "Zero phase allows debris and an item roll on the next pass.",
+        "07E6F4": "Enter the common retirement transition."
+      }
+    },
+    {
+      "at": "07E6F6",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Queue silent retirement or finish the defeat transition.",
+      "notes": {
+        "07E6F8": "Offscreen sets phase two to bypass debris.",
+        "07E6FC": "Select routine four for the following pass."
+      }
+    },
+    {
+      "at": "07E705",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Check shot activity before gait timing.",
+      "notes": {
+        "07E708": "Compare the current byte counter with the previous sample.",
+        "07E70A": "Equal skips reaction.",
+        "07E70C": "BPL tests the sign of the wrapped difference. With ordinary small counts this is an increase.",
+        "07E70E": "Store a decreased count too.",
+        "07E712": "Only flag bit 7 lets this update decrement the patrol clock.",
+        "07E716": "The seventh flagged update from six enters aim without processing a step.",
+        "07E71A": "Exactly zero requests terrain checks. Nonzero flags use the step latch.",
+        "07E71C": "Apply a low-nibble displacement at most once per pose."
+      }
+    },
+    {
+      "at": "07E720",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Test terrain and facing on a zero flag.",
+      "notes": {
+        "07E722": "Reverse immediately after the attack budget is spent.",
+        "07E724": "Probe the forward upper point.",
+        "07E729": "Any of the bottom two result bits reverses motion.",
+        "07E72B": "Use the same horizontal offset at Y +26.",
+        "07E730": "No low three bits means insufficient forward support.",
+        "07E732": "Test Y +26 directly below the body.",
+        "07E737": "No low seven bits under center enters falling.",
+        "07E739": "Refresh facing and possibly reset the terminal countdown.",
+        "07E73E": "Clear the one-step latch."
+      }
+    },
+    {
+      "at": "07E74A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse the animation selector.",
+      "notes": {
+        "07E750": "Forward chooses $0E. Otherwise select $01.",
+        "07E754": "Save the new movement script. Facing itself need not change.",
+        "07E757": "Initialize that script.",
+        "07E75D": "Replenish the three-attack budget."
+      }
+    },
+    {
+      "at": "07E760",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the normal aimed attack.",
+      "notes": {
+        "07E760": "Spend a patrol attack.",
+        "07E762": "Start at attack step zero.",
+        "07E766": "Select aim script $0D.",
+        "07E76A": "Share the phase switch with the reactive crouch."
+      }
+    },
+    {
+      "at": "07E76C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "React to a newly observed player shot.",
+      "notes": {
+        "07E76C": "Record the count even when the range test will fail.",
+        "07E76E": "Check distance against 112 pixels.",
+        "07E771": "Out of range resumes the current gait.",
+        "07E775": "Jump directly to crouch step three, skipping the patrol debit at $E760.",
+        "07E779": "Initialize script three.",
+        "07E782": "Install the low receiver descriptor as the crouch begins.",
+        "07E788": "Enter attack phase two."
+      }
+    },
+    {
+      "at": "07E78B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Begin unsupported fall.",
+      "notes": {
+        "07E78D": "Set script $0F.",
+        "07E793": "Set acceleration to 64 subpixels per update squared.",
+        "07E797": "Select falling phase four."
+      }
+    },
+    {
+      "at": "07E79A",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Process a queued defeat unless this is silent retirement.",
+      "notes": {
+        "07E79C": "Nonzero phase skips all fragments and the item roll.",
+        "07E7A0": "Stage the first shared request byte.",
+        "07E7A5": "Stage the companion request byte.",
+        "07E7AA": "Request fragment zero.",
+        "07E7B0": "Request fragment one.",
+        "07E7B6": "Request fragment two.",
+        "07E7BC": "Request fragment three.",
+        "07E7C0": "Run the shared defeat service.",
+        "07E7C4": "Use the current global weapon selector, not a local cached copy.",
+        "07E7CA": "Zero lookup chooses default row two.",
+        "07E7CD": "One selects row seven.",
+        "07E7D1": "The other nonzero values select row eight."
+      }
+    },
+    {
+      "at": "07E7D3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "First override.",
+      "notes": {
+        "07E7D5": "Send row seven to the shared drop service."
+      }
+    },
+    {
+      "at": "07E7D7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Roll and release, or release directly.",
+      "notes": {
+        "07E7D9": "Invoke the common drop routine with the selected row.",
+        "07E7DD": "Release the enemy. Silent retirement enters here."
+      }
+    },
+    {
+      "at": "07E7E2",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Attack dispatch by terminal pose and step.",
+      "notes": {
+        "07E7E4": "An active hold bypasses all decisions and only decrements +$3C.",
+        "07E7EA": "Attack requires exactly $80, stronger than the walker's sign test.",
+        "07E7EE": "Step zero goes to high recoil preparation.",
+        "07E7F2": "Step one attempts the high shot.",
+        "07E7F6": "Step two begins crouching.",
+        "07E7FA": "Step three requests the two stationary effects.",
+        "07E7FE": "Step four starts a hold and attempts the low shot.",
+        "07E802": "Step five decides between repeating and rising.",
+        "07E806": "Step six restores standing bounds.",
+        "07E80E": "Step seven or any unmatched value resumes the saved direction.",
+        "07E812": "Normalize the walking selector to one or $0E.",
+        "07E815": "Start the selected gait.",
+        "07E81B": "Reset the terminal countdown to six.",
+        "07E81D": "Return to walking.",
+        "07E81F": "Skip the hold decrement."
+      }
+    },
+    {
+      "at": "07E821",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Consume one hold pass.",
+      "notes": {
+        "07E821": "Even when decrement reaches zero this update does not retest shot activity."
+      }
+    },
+    {
+      "at": "07E824",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Choose repeated low fire.",
+      "notes": {
+        "07E827": "Zero active player shots chooses rising.",
+        "07E82B": "Reset step to three so the common increment produces four.",
+        "07E82F": "Select low recoil without requesting the stationary pair again."
+      }
+    },
+    {
+      "at": "07E831",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Start rising.",
+      "notes": {
+        "07E833": "Select script five with the low descriptor still active."
+      }
+    },
+    {
+      "at": "07E835",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Enter crouch after a high shot.",
+      "notes": {
+        "07E83A": "Write low receiver offset $C2B9.",
+        "07E840": "Select script three."
+      }
+    },
+    {
+      "at": "07E842",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter high recoil.",
+      "notes": {
+        "07E844": "Select script two before advancing to step one."
+      }
+    },
+    {
+      "at": "07E846",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Finish crouching.",
+      "notes": {
+        "07E848": "Attempt effect request offset zero.",
+        "07E84D": "Attempt offset two independently of the first result.",
+        "07E852": "Select low recoil script four."
+      }
+    },
+    {
+      "at": "07E854",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt low fire.",
+      "notes": {
+        "07E856": "Set hold to 16 before allocation.",
+        "07E858": "Attempt firing with step four.",
+        "07E85D": "Enter script $10 even if allocation failed."
+      }
+    },
+    {
+      "at": "07E85F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt high fire.",
+      "notes": {
+        "07E85F": "Call with attack step one.",
+        "07E864": "Enter script $0F regardless of success."
+      }
+    },
+    {
+      "at": "07E866",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Finish rising and perform the common attack transition.",
+      "notes": {
+        "07E86B": "Restore standing bounds.",
+        "07E871": "Initialize the selected script. Rising completion passes zero.",
+        "07E875": "Increment step after every shared transition."
+      }
+    },
+    {
+      "at": "07E878",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Falling phase.",
+      "notes": {
+        "07E878": "Accelerate and integrate.",
+        "07E87C": "Probe using the retained center offsets.",
+        "07E882": "A nonzero low-seven-bit result queues defeat."
+      }
+    },
+    {
+      "at": "07E885",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Defeat on landing.",
+      "notes": {
+        "07E887": "Choose retirement routine four.",
+        "07E889": "Allow normal defeat effects."
+      }
+    },
+    {
+      "at": "07E88C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Gate pose displacement.",
+      "notes": {
+        "07E88E": "An existing latch bypasses displacement.",
+        "07E894": "Skip zero low nibble.",
+        "07E897": "Set the latch before moving.",
+        "07E89D": "Only the reverse selector inverts bit six.",
+        "07E8A3": "Use the inverted flags for this step only."
+      }
+    },
+    {
+      "at": "07E8A5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Select the horizontal sign.",
+      "notes": {
+        "07E8AB": "Test Z from BIT. REP changes accumulator width without disturbing Z.",
+        "07E8B2": "Sign-fill a negated nonzero nibble.",
+        "07E8B5": "Proceed to integer displacement."
+      }
+    },
+    {
+      "at": "07E8B7",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Move once and release the pose latch.",
+      "notes": {
+        "07E8B8": "Keep only the positive low byte.",
+        "07E8BE": "Write integer X and retain the fraction.",
+        "07E8C5": "Keep the latch until the script timer equals one.",
+        "07E8C7": "Allow the next pose to move."
+      }
+    },
+    {
+      "at": "07E917",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Measure horizontal reaction distance.",
+      "notes": {
+        "07E91C": "Use the wrapped integer X difference.",
+        "07E91F": "Negate negative values.",
+        "07E925": "Compare magnitude with $70.",
+        "07E92A": "Equality and larger magnitudes report out of range.",
+        "07E92C": "Return zero for distances below 112."
+      }
+    },
+    {
+      "at": "07E92F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outside reaction range.",
+      "notes": {
+        "07E92F": "Return nonzero to resume walking."
+      }
+    },
+    {
+      "at": "07E932",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a shot and resolve its muzzle.",
+      "notes": {
+        "07E932": "Widen indexes for slot addresses.",
+        "07E934": "The allocator returns M8/X16 with Z set on success.",
+        "07E938": "Failure skips all child writes and the notification.",
+        "07E93A": "Activate the free slot at X.",
+        "07E93F": "Set projectile ID $12.",
+        "07E944": "Copy parent +$18.",
+        "07E949": "Copy parent group $59.",
+        "07E94E": "Initial list offset six is overwritten by projectile initialization.",
+        "07E953": "Copy facing and flags. No parent pointer is assigned.",
+        "07E95D": "Only step one uses the first two signed XY pairs.",
+        "07E95F": "The low muzzle starts eight bytes later.",
+        "07E966": "Left retains the pair. Right advances four bytes.",
+        "07E976": "Add signed X from $06:C2D3 + Y. Offsets 0, 4, 8 and 12 give -32, +32, -4 and +4.",
+        "07E979": "Write integer X without touching slot +$04.",
+        "07E97F": "Add signed Y, -3 high or +16 low.",
+        "07E982": "Preserve slot +$07.",
+        "07E989": "Submit the success notification.",
+        "07E98D": "Both success and failure restore byte widths."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Scan eight independent projectile slots.",
+      "notes": {
+        "02D8E0": "Begin at $1318.",
+        "02D8E6": "Both active and routine bytes must be zero.",
+        "02D8EA": "Advance one $40-byte record.",
+        "02D8F1": "Stop before $1518.",
+        "02D8F5": "Return nonzero on exhaustion with byte A and word indexes."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Initialize a free slot.",
+      "notes": {
+        "02D8FC": "Set +$28 to three before the caller fills the record.",
+        "02D8FF": "Explicitly set Z for success."
+      }
+    },
+    {
+      "at": "00DC5B",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Normal projectile scan.",
+      "notes": {
+        "00DC5B": "REP at $DC59 selects word A.",
+        "00DC5E": "Set the projectile direct page.",
+        "00DC5F": "Dispatch in byte widths.",
+        "00DC63": "Skip inactive records.",
+        "00DC65": "Snapshot and dispatch active records.",
+        "00DC6B": "A nonzero $1F26 can divert processing.",
+        "00DC70": "Advance by $40.",
+        "00DC76": "The exclusive end matches the allocator."
+      }
+    },
+    {
+      "at": "00DCA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile directory dispatch.",
+      "notes": {
+        "00DCAD": "Snapshot integer X.",
+        "00DCB1": "Snapshot integer Y.",
+        "00DCB7": "Clear the previous high submission bit.",
+        "00DCBD": "Double ID $12 to select the word at $F8FC."
+      }
+    },
+    {
+      "at": "00F993",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile veneer.",
+      "notes": {
+        "00F993": "Enter bank $3A with the shot as direct page."
+      }
+    },
+    {
+      "at": "3AF980",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile routine dispatch.",
+      "notes": {
+        "3AF982": "Use +$01 as an even byte offset into the six near words at $F986."
+      }
+    },
+    {
+      "at": "3AF992",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize without moving.",
+      "notes": {
+        "3AF996": "Use submission list four.",
+        "3AF99A": "Set contact damage one.",
+        "3AF99E": "Set +$27 to one.",
+        "3AF9A4": "Select active routine two.",
+        "3AF9A6": "Clear the early-release flag.",
+        "3AF9AA": "Clear both acceleration bytes together with the preceding store.",
+        "3AF9B0": "Initialize 64 active moves.",
+        "3AF9B8": "Z from the byte-facing BIT selects left.",
+        "3AF9BD": "Right uses +$0300 in 1/256 pixel units."
+      }
+    },
+    {
+      "at": "3AF9BF",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Commit velocities and load the projectile script.",
+      "notes": {
+        "3AF9BF": "Left uses -$0300.",
+        "3AF9C2": "Store signed VX.",
+        "3AF9C4": "Zero VY, leaving integer Y high unchanged during normal flight.",
+        "3AF9C9": "Select the centered descriptor at $06:D2D1.",
+        "3AF9CF": "Initialize selector six, whose first duration is two."
+      }
+    },
+    {
+      "at": "3AF9EC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Active projectile movement.",
+      "notes": {
+        "3AF9EC": "Integrate before testing the draw window.",
+        "3AF9F0": "Attempt submission.",
+        "3AF9F6": "Only a zero window result selects early release.",
+        "3AF9F8": "Request player contact. The result is ignored.",
+        "3AF9FC": "Advance the animation even on active move 64.",
+        "3AFA00": "Spend one active move.",
+        "3AFA02": "Zero starts the non-contact tail."
+      }
+    },
+    {
+      "at": "3AFA05",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Out-of-window retirement.",
+      "notes": {
+        "3AFA07": "Set the early-release flag.",
+        "3AFA09": "Skip the 32-move initialization."
+      }
+    },
+    {
+      "at": "3AFA0B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Queue tail or early release.",
+      "notes": {
+        "3AFA0D": "Start a 32-move tail.",
+        "3AFA0F": "Clear the early-release flag.",
+        "3AFA13": "Both exits select routine four."
+      }
+    },
+    {
+      "at": "3AFA16",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Tail submission uses A rather than the decremented byte.",
+      "notes": {
+        "3AFA18": "Early release skips movement and animation.",
+        "3AFA1A": "Normal movement returns the final Y high byte in A.",
+        "3AFA1E": "Animation keeps that byte on countdown-only calls or returns $80 on a record change.",
+        "3AFA22": "DEC direct page changes memory and N/Z, leaving A intact.",
+        "3AFA24": "Only zero uses the countdown to skip submission and release immediately.",
+        "3AFA26": "CMP sees the accumulator surviving the calls. No LDA +$34 occurs.",
+        "3AFA28": "BPL tests the sign of byte A minus $20. A = $80 takes this branch.",
+        "3AFA2C": "The second BPL tests the sign of A minus $10.",
+        "3AFA30": "In the remaining path, nonzero low three bits skip the request.",
+        "3AFA32": "A = 0 reaches the submission call."
+      }
+    },
+    {
+      "at": "3AFA34",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Test bit zero.",
+      "notes": {
+        "3AFA36": "Odd values skip submission.",
+        "3AFA38": "The $80 returned on script changes passes."
+      }
+    },
+    {
+      "at": "3AFA3A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test two bits or submit.",
+      "notes": {
+        "3AFA3C": "A nonzero low pair skips the request.",
+        "3AFA3E": "Attempt submission. No player contact or result check follows."
+      }
+    },
+    {
+      "at": "3AFA43",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Final release.",
+      "notes": {
+        "3AFA43": "Release after move 96 or on the next pass after an early exit."
+      }
+    },
+    {
+      "at": "02D78E",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Track the movement return value used by tail mode.",
+      "notes": {
+        "02D78F": "Clear carry and select word A.",
+        "02D795": "Write fraction and low integer X.",
+        "02D79D": "Sign-extend VX across the page boundary.",
+        "02D7A2": "Store X high after propagating carry.",
+        "02D7AB": "Subtract VY from the lower Y word.",
+        "02D7B4": "For zero VY the scratch byte remains zero and carry is set.",
+        "02D7BE": "Store Y high. A retains this same byte.",
+        "02D7C0": "Restore status only, preserving A."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from movement.",
+      "notes": {
+        "02D7C1": "Tail caller resumes in byte mode."
+      }
+    },
+    {
+      "at": "04B94A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Animation advancement on a movement pass.",
+      "notes": {
+        "04B94A": "Save status, not A.",
+        "04B94E": "Decrement the script timer in memory.",
+        "04B950": "Nonzero branches directly to register restoration without any A write.",
+        "04B955": "An expired timer selects script bank $3F.",
+        "04B95A": "Advance the script pointer by three bytes.",
+        "04B95F": "A nonnegative flag loads the next record directly.",
+        "04B961": "Point to the terminal displacement.",
+        "04B963": "For the shot loop add -6 to $9E2E, returning to $9E28.",
+        "04B965": "Use the resolved record."
+      }
+    },
+    {
+      "at": "04B967",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the initial record for group $59, selector six.",
+      "notes": {
+        "04B96B": "Save the selector. Only its low byte is used.",
+        "04B978": "Compute three times the masked group byte.",
+        "04B97C": "Read the word at $3F:810B for group $59.",
+        "04B980": "Store the offset $9D5E.",
+        "04B984": "Read the associated bank byte $3F at $3F:810D.",
+        "04B989": "Use the selected bank for indirect reads.",
+        "04B992": "Double the masked selector. Six gives offset twelve.",
+        "04B994": "Read relative word $00CA from $3F:9D6A.",
+        "04B996": "Add the directory base for $3F:9E28."
+      }
+    },
+    {
+      "at": "04B998",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Load the next record or restore without changing A.",
+      "notes": {
+        "04B998": "Initialization arrives M16/X16, advancement M16/X8. STA is independent of index width.",
+        "04B99A": "Normalize both widths.",
+        "04B99E": "Reload duration. Both shot records last two passes.",
+        "04B9A4": "Store the flags. The second record has bit 7 set.",
+        "04B9A9": "Store the record's third byte.",
+        "04B9AB": "The final load on the record-change path leaves $80 in A.",
+        "04B9AD": "TSB writes memory without changing A.",
+        "04B9AF": "Both paths restore the data bank.",
+        "04B9B0": "Restore processor status, not A."
+      }
+    },
+    {
+      "at": "04B9B1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from script processing.",
+      "notes": {
+        "04B9B1": "The original byte-mode caller sees the surviving accumulator."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Separate the draw-window result from queue capacity.",
+      "notes": {
+        "02D63B": "Measure integer X relative to camera X.",
+        "02D645": "Unsigned biased width $140 admits relative X from -32 through 287.",
+        "02D64A": "Measure integer Y relative to camera Y.",
+        "02D654": "Biased height $120 admits -32 through 255.",
+        "02D658": "Out of window clears +$0E before returning."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Mark in-window before selecting the queue.",
+      "notes": {
+        "02D65F": "Write $81 before checking queue fullness.",
+        "02D665": "Use +$12 directly for normal nonnegative offsets.",
+        "02D669": "Near word at offset four selects the shot queue and six the body queue."
+      }
+    },
+    {
+      "at": "02D6B9",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Submit one projectile direct-page address.",
+      "notes": {
+        "02D6BE": "At count 32 or above return with +$0E still $81. No pointer is enqueued.",
+        "02D6C0": "Double the count for word indexing.",
+        "02D6C5": "Store current D in the selected list.",
+        "02D6CA": "Increment the corresponding byte count."
+      }
+    },
+    {
+      "at": "02D6CE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Submit one body direct-page address.",
+      "notes": {
+        "02D6D3": "At count 32 or above return with +$0E still $81. No pointer is enqueued.",
+        "02D6D5": "Double the count for word indexing.",
+        "02D6DA": "Store current D in the selected list.",
+        "02D6DF": "Increment the corresponding byte count."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the projectile slot.",
+      "notes": {
+        "02D935": "Clear active and routine bytes.",
+        "02D937": "Clear phase and adjacent byte.",
+        "02D939": "Clear submission status and animation flags.",
+        "02D93B": "Clear the word at +$2C. The coordinate fractions survive."
+      }
+    },
+    {
+      "at": "07E8CA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Forward patrol clearance probe.",
+      "notes": {
+        "07E8CC": "Set Y offset to +8.",
+        "07E8CE": "Default X offset $D0 means -48 pixels.",
+        "07E8D4": "Selector $0E reverses the facing test.",
+        "07E8DA": "Left retains -48. Right substitutes +40.",
+        "07E8DE": "Both offsets use the same terrain helper."
+      }
+    },
+    {
+      "at": "07E8E0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse patrol clearance and common probe.",
+      "notes": {
+        "07E8E4": "While reversing, facing right keeps the left offset.",
+        "07E8E8": "Save the byte offset for both forward probes.",
+        "07E8EA": "Return the probe result for the low-two-bit test."
+      }
+    },
+    {
+      "at": "07E8EF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Forward support probe.",
+      "notes": {
+        "07E8F1": "Change only Y to +26.",
+        "07E8F3": "The caller tests the low three bits."
+      }
+    },
+    {
+      "at": "07E8F8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Center support probe.",
+      "notes": {
+        "07E8F8": "Set X to zero, retaining Y = +26.",
+        "07E8FA": "The caller tests the low seven bits."
+      }
+    },
+    {
+      "at": "07E8FF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Check the updated facing flags.",
+      "notes": {
+        "07E903": "Call the shared player-facing helper.",
+        "07E909": "Compare the entire updated flag byte against +$10.",
+        "07E90B": "Unchanged flags skip the clock reset.",
+        "07E90D": "Save the new flags.",
+        "07E911": "A changed byte reloads the terminal countdown with six."
+      }
+    },
+    {
+      "at": "07E914",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Unchanged facing.",
+      "notes": {
+        "07E914": "Refresh the saved byte without resetting +$38."
+      }
+    },
+    {
+      "at": "07E990",
+      "count": 46,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate each crouch effect independently.",
+      "notes": {
+        "07E990": "Select word indexes while retaining byte A.",
+        "07E996": "Two swaps around LDA #0 zero-extend the request offset into Y, either zero or two.",
+        "07E997": "Find a free record at $1818 plus a multiple of $20.",
+        "07E99B": "Failure skips this request only.",
+        "07E99D": "Activate the effect.",
+        "07E9A2": "Set effect ID $10.",
+        "07E9A7": "Start at routine one.",
+        "07E9AA": "Clear local phase.",
+        "07E9AD": "Clear local substate.",
+        "07E9B0": "Clear resource byte +$18.",
+        "07E9B5": "Use flags $34.",
+        "07E9BA": "Choose group $17.",
+        "07E9BF": "Choose queue offset two.",
+        "07E9C6": "Facing left uses the first two words. Facing right adds four to Y.",
+        "07E9D1": "Signed offsets at $06:C2E3 are +23, +39, -23 and -39 whole pixels.",
+        "07E9D4": "Write integer X only.",
+        "07E9DD": "Set integer Y to body Y +22.",
+        "07E9E2": "Install the child direct page for initialization.",
+        "07E9E7": "Initialize selector zero.",
+        "07E9EB": "Restore the parent direct page. No ongoing link is installed.",
+        "07E9EC": "Restore byte indexes, also on failure."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search the separate effect pool.",
+      "notes": {
+        "02D85B": "Start at $1818.",
+        "02D861": "Accept a free word at slot offset zero.",
+        "02D865": "Stride $20 gives 40 records before $1D18.",
+        "02D86C": "Continue below the exclusive limit.",
+        "02D870": "Return nonzero on exhaustion."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Effect allocation success.",
+      "notes": {
+        "02D8C1": "Restore byte A and set Z. X remains the slot address and Y still holds the effect offset."
+      }
+    },
+    {
+      "at": "02E13F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the direction facing the player.",
+      "notes": {
+        "02E146": "Compute player X minus body X as a wrapped word.",
+        "02E14A": "Zero faces right along with positive differences.",
+        "02E14E": "Negative difference clears facing bit 6.",
+        "02E150": "Restore caller status."
+      }
+    },
+    {
+      "at": "02E152",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Set right-facing bit.",
+      "notes": {
+        "02E154": "Set bit 6 without replacing other flags.",
+        "02E156": "Restore saved processor status."
+      }
+    },
+    {
+      "at": "02E157",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return with caller widths.",
+      "notes": {
+        "02E157": "Both reviewed Walk Blaster callers use byte A and indexes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body or projectile direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even routine offset. Two is active. Four selects body retirement or the projectile tail.",
+      "refs": [
+        "07E65D",
+        "07E68F",
+        "07E6FC",
+        "3AF980",
+        "3AF9A4",
+        "3AFA13"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Phase offsets 0 walk, 2 attack and 4 fall. Retirement interprets nonzero as silent.",
+      "refs": [
+        "07E6DC",
+        "07E788",
+        "07E797",
+        "07E79A"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Initialization subtracts ten modulo 256 from the low byte alone. Muzzle Y later uses both bytes.",
+      "refs": [
+        "07E693",
+        "07E698",
+        "07E97C"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor offset in the normal data bank. Standing $C2AF, low $C2B9.",
+      "refs": [
+        "07E69F",
+        "07E782",
+        "07E83A",
+        "07E86B"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Step latch suppressing repeated displacement from a held flag.",
+      "refs": [
+        "07E73E",
+        "07E88C",
+        "07E897",
+        "07E8C7"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Patrol counter initialized to three. Aimed entries spend one and reactive crouching bypasses the debit.",
+      "refs": [
+        "07E685",
+        "07E720",
+        "07E75D",
+        "07E760"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Attack step. One selects high fire, four selects low fire. Repeated low fire sets three before increment.",
+      "refs": [
+        "07E775",
+        "07E7EC",
+        "07E82B",
+        "07E875",
+        "07E959"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Flagged-update counter, initialized to six. Negative after decrement starts aim.",
+      "refs": [
+        "07E689",
+        "07E714",
+        "07E81B"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Patrol script one forward or $0E reverse. Reverse inverts the horizontal step sign.",
+      "refs": [
+        "07E6AD",
+        "07E754",
+        "07E812",
+        "07E899"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Previous sample of $0A0D. Updated even for a rise outside reaction range.",
+      "refs": [
+        "07E681",
+        "07E708",
+        "07E70E",
+        "07E76C"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Sixteen-pass low-shot hold. The zero-producing decrement returns before another decision.",
+      "refs": [
+        "07E68B",
+        "07E7E2",
+        "07E821",
+        "07E856"
+      ]
+    },
+    {
+      "base": "Body or projectile direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Window marker zero outside, $81 inside even if the chosen 32-entry queue is full.",
+      "refs": [
+        "02D658",
+        "02D65F",
+        "07E6D4",
+        "3AF9F4"
+      ]
+    },
+    {
+      "base": "Body or projectile direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flags. Bit 7 marks a terminal record. The gait uses the low nibble as whole-pixel displacement.",
+      "refs": [
+        "04B9A4",
+        "07E710",
+        "07E7E6",
+        "07E890"
+      ]
+    },
+    {
+      "base": "Body or projectile direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue byte offset six for the body and four after shot initialization.",
+      "refs": [
+        "07E675",
+        "07E94E",
+        "3AF996",
+        "02D663"
+      ]
+    },
+    {
+      "base": "Body or projectile direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Script duration counter decremented before loading another record. Its path determines the returned accumulator.",
+      "refs": [
+        "04B94E",
+        "04B99E",
+        "07E8C2"
+      ]
+    },
+    {
+      "base": "Body or projectile direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Current script offset. Normal advances set DBR to $3F.",
+      "refs": [
+        "04B958",
+        "04B961",
+        "04B998"
+      ]
+    },
+    {
+      "base": "Body or projectile direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Group $59 obtained from the body row and copied to the independently allocated shot.",
+      "refs": [
+        "02E191",
+        "07E947",
+        "07E949",
+        "04B96E"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Early-release flag. Set on active window failure, clear for a normal 32-move tail.",
+      "refs": [
+        "3AF9A6",
+        "3AFA07",
+        "3AFA0F",
+        "3AFA16"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$09",
+      "size": 1,
+      "meaning": "High byte of integer Y, returned in A after movement. A no-change script pass preserves this value.",
+      "refs": [
+        "02D7B9",
+        "02D7BE",
+        "3AFA1A",
+        "3AFA26"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed VX and VY words in 1/256 pixel units. Horizontal speed is plus or minus three pixels. VY is zero.",
+      "refs": [
+        "3AF9C2",
+        "3AF9C4",
+        "02D793",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Countdown 64 then 32. DEC controls expiry but does not load the byte into A.",
+      "refs": [
+        "3AF9B0",
+        "3AFA00",
+        "3AFA0D",
+        "3AFA22"
+      ]
+    },
+    {
+      "base": "Normal data bank $06",
+      "offset": "$C2D3",
+      "size": 16,
+      "meaning": "Four signed word pairs at stride four. High left, high right, low left, low right.",
+      "refs": [
+        "07E95F",
+        "07E966",
+        "07E976",
+        "07E97F"
+      ]
+    },
+    {
+      "base": "Script bank $3F",
+      "offset": "$9E28",
+      "size": 8,
+      "meaning": "Two three-byte duration/flag/value records followed by a signed relative word -6. The effective sequence repeats every four admitted updates.",
+      "refs": [
+        "04B994",
+        "04B963",
+        "04B99E",
+        "04B9A4"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Retained facing and other flags. The comparison uses the whole byte, not only bit 6.",
+      "refs": [
+        "07E67D",
+        "07E909",
+        "07E90D",
+        "07E914"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed X and Y probe offsets. Clearance sets both, forward support changes Y, and centered support clears X.",
+      "refs": [
+        "07E8CC",
+        "07E8E8",
+        "07E8F1",
+        "07E8F8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FA7F",
+      "width": 2,
+      "bank": "00",
+      "target": "00FBCF",
+      "use": "00DD24",
+      "meaning": "Body ID $28, word at $FA2F plus $50."
+    },
+    {
+      "at": "00F8FC",
+      "width": 2,
+      "bank": "00",
+      "target": "00F993",
+      "use": "00DCBD",
+      "meaning": "Projectile ID $12, word at $F8D8 plus $24."
+    },
+    {
+      "at": "02D670",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6B9",
+      "use": "02D669",
+      "meaning": "Shot queue handler at offset four."
+    },
+    {
+      "at": "02D672",
+      "width": 2,
+      "bank": "02",
+      "target": "02D6CE",
+      "use": "02D669",
+      "meaning": "Body queue handler at offset six."
+    },
+    {
+      "at": "3F810B",
+      "width": 2,
+      "bank": "3F",
+      "target": "3F9D5E",
+      "use": "04B97C",
+      "meaning": "Group $59 record at $3F8000 plus three times the group. Offset read by $B97C, bank byte separately at $B984."
+    },
+    {
+      "at": "07E663",
+      "width": 2,
+      "bank": "07",
+      "target": "07E66F",
+      "use": "07E65F",
+      "meaning": "Initialize body at byte offset 0 of the program-bank table."
+    },
+    {
+      "at": "07E665",
+      "width": 2,
+      "bank": "07",
+      "target": "07E6CC",
+      "use": "07E65F",
+      "meaning": "Active body at byte offset 2 of the program-bank table."
+    },
+    {
+      "at": "07E667",
+      "width": 2,
+      "bank": "07",
+      "target": "07E79A",
+      "use": "07E65F",
+      "meaning": "Body defeat or removal at byte offset 4 of the program-bank table."
+    },
+    {
+      "at": "07E6FF",
+      "width": 2,
+      "bank": "07",
+      "target": "07E705",
+      "use": "07E6DE",
+      "meaning": "Patrol at byte offset 0 of the program-bank table."
+    },
+    {
+      "at": "07E701",
+      "width": 2,
+      "bank": "07",
+      "target": "07E7E2",
+      "use": "07E6DE",
+      "meaning": "Attack at byte offset 2 of the program-bank table."
+    },
+    {
+      "at": "07E703",
+      "width": 2,
+      "bank": "07",
+      "target": "07E878",
+      "use": "07E6DE",
+      "meaning": "Fall at byte offset 4 of the program-bank table."
+    },
+    {
+      "at": "3AF986",
+      "width": 2,
+      "bank": "3A",
+      "target": "3AF992",
+      "use": "3AF982",
+      "meaning": "Initialize projectile at byte offset 0 of the program-bank table."
+    },
+    {
+      "at": "3AF988",
+      "width": 2,
+      "bank": "3A",
+      "target": "3AF9EC",
+      "use": "3AF982",
+      "meaning": "Contact travel at byte offset 2 of the program-bank table."
+    },
+    {
+      "at": "3AF98A",
+      "width": 2,
+      "bank": "3A",
+      "target": "3AFA16",
+      "use": "3AF982",
+      "meaning": "Tail or early exit at byte offset 4 of the program-bank table."
+    },
+    {
+      "at": "00DCCD",
+      "width": 2,
+      "bank": "00",
+      "target": "00DD10",
+      "use": "00DCCC",
+      "meaning": "Snapshot and dispatch one active enemy."
+    },
+    {
+      "at": "00FBD0",
+      "width": 3,
+      "bank": "07",
+      "target": "07E65D",
+      "use": "00FBCF",
+      "meaning": "Long call the body in program bank $07."
+    },
+    {
+      "at": "07E670",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "07E66F",
+      "meaning": "The common setup returns M8/X8 at $02:E1A9."
+    },
+    {
+      "at": "07E678",
+      "width": 3,
+      "bank": "02",
+      "target": "02E13F",
+      "use": "07E677",
+      "meaning": "Set facing from the player minus body X. Nonnegative word difference sets bit 6."
+    },
+    {
+      "at": "07E6B0",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "07E6AF",
+      "meaning": "Initialize the forward script without running the active logic."
+    },
+    {
+      "at": "07E6D1",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "07E6D0",
+      "meaning": "Test the camera window before movement or attacks."
+    },
+    {
+      "at": "07E6D9",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "07E6D8",
+      "meaning": "Advance the script before checking motion flags."
+    },
+    {
+      "at": "07E6E2",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "07E6E1",
+      "meaning": "Process weapon contact after the phase handler."
+    },
+    {
+      "at": "07E6EE",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "07E6ED",
+      "meaning": "Run the player-contact service unless defeated."
+    },
+    {
+      "at": "07E71D",
+      "width": 2,
+      "bank": "07",
+      "target": "07E88C",
+      "use": "07E71C",
+      "meaning": "Apply a low-nibble displacement at most once per pose."
+    },
+    {
+      "at": "07E725",
+      "width": 2,
+      "bank": "07",
+      "target": "07E8CA",
+      "use": "07E724",
+      "meaning": "Probe the forward upper point."
+    },
+    {
+      "at": "07E72C",
+      "width": 2,
+      "bank": "07",
+      "target": "07E8EF",
+      "use": "07E72B",
+      "meaning": "Use the same horizontal offset at Y +26."
+    },
+    {
+      "at": "07E733",
+      "width": 2,
+      "bank": "07",
+      "target": "07E8F8",
+      "use": "07E732",
+      "meaning": "Test Y +26 directly below the body."
+    },
+    {
+      "at": "07E73A",
+      "width": 2,
+      "bank": "07",
+      "target": "07E8FF",
+      "use": "07E739",
+      "meaning": "Refresh facing and possibly reset the terminal countdown."
+    },
+    {
+      "at": "07E758",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "07E757",
+      "meaning": "Initialize that script."
+    },
+    {
+      "at": "07E767",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "07E766",
+      "meaning": "Select aim script $0D."
+    },
+    {
+      "at": "07E76F",
+      "width": 2,
+      "bank": "07",
+      "target": "07E917",
+      "use": "07E76E",
+      "meaning": "Check distance against 112 pixels."
+    },
+    {
+      "at": "07E77A",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "07E779",
+      "meaning": "Initialize script three."
+    },
+    {
+      "at": "07E78E",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "07E78D",
+      "meaning": "Set script $0F."
+    },
+    {
+      "at": "07E7AB",
+      "width": 3,
+      "bank": "02",
+      "target": "02D96D",
+      "use": "07E7AA",
+      "meaning": "Request fragment zero."
+    },
+    {
+      "at": "07E7B1",
+      "width": 3,
+      "bank": "02",
+      "target": "02D96D",
+      "use": "07E7B0",
+      "meaning": "Request fragment one."
+    },
+    {
+      "at": "07E7B7",
+      "width": 3,
+      "bank": "02",
+      "target": "02D96D",
+      "use": "07E7B6",
+      "meaning": "Request fragment two."
+    },
+    {
+      "at": "07E7BD",
+      "width": 3,
+      "bank": "02",
+      "target": "02D96D",
+      "use": "07E7BC",
+      "meaning": "Request fragment three."
+    },
+    {
+      "at": "07E7C1",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "use": "07E7C0",
+      "meaning": "Run the shared defeat service."
+    },
+    {
+      "at": "07E7DA",
+      "width": 3,
+      "bank": "04",
+      "target": "04D5E5",
+      "use": "07E7D9",
+      "meaning": "Invoke the common drop routine with the selected row."
+    },
+    {
+      "at": "07E7DE",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "07E7DD",
+      "meaning": "Release the enemy. Silent retirement enters here."
+    },
+    {
+      "at": "07E816",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "07E815",
+      "meaning": "Start the selected gait."
+    },
+    {
+      "at": "07E849",
+      "width": 2,
+      "bank": "07",
+      "target": "07E990",
+      "use": "07E848",
+      "meaning": "Attempt effect request offset zero."
+    },
+    {
+      "at": "07E84E",
+      "width": 2,
+      "bank": "07",
+      "target": "07E990",
+      "use": "07E84D",
+      "meaning": "Attempt offset two independently of the first result."
+    },
+    {
+      "at": "07E859",
+      "width": 2,
+      "bank": "07",
+      "target": "07E932",
+      "use": "07E858",
+      "meaning": "Attempt firing with step four."
+    },
+    {
+      "at": "07E860",
+      "width": 2,
+      "bank": "07",
+      "target": "07E932",
+      "use": "07E85F",
+      "meaning": "Call with attack step one."
+    },
+    {
+      "at": "07E872",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "07E871",
+      "meaning": "Initialize the selected script. Rising completion passes zero."
+    },
+    {
+      "at": "07E879",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7C2",
+      "use": "07E878",
+      "meaning": "Accelerate and integrate."
+    },
+    {
+      "at": "07E87D",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE4F",
+      "use": "07E87C",
+      "meaning": "Probe using the retained center offsets."
+    },
+    {
+      "at": "07E935",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "07E934",
+      "meaning": "The allocator returns M8/X16 with Z set on success."
+    },
+    {
+      "at": "07E98A",
+      "width": 3,
+      "bank": "01",
+      "target": "01802B",
+      "use": "07E989",
+      "meaning": "Submit the success notification."
+    },
+    {
+      "at": "00DC66",
+      "width": 2,
+      "bank": "00",
+      "target": "00DCA9",
+      "use": "00DC65",
+      "meaning": "Snapshot and dispatch active records."
+    },
+    {
+      "at": "00F994",
+      "width": 3,
+      "bank": "3A",
+      "target": "3AF980",
+      "use": "00F993",
+      "meaning": "Enter bank $3A with the shot as direct page."
+    },
+    {
+      "at": "3AF9D0",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "3AF9CF",
+      "meaning": "Initialize selector six, whose first duration is two."
+    },
+    {
+      "at": "3AF9ED",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "3AF9EC",
+      "meaning": "Integrate before testing the draw window."
+    },
+    {
+      "at": "3AF9F1",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "3AF9F0",
+      "meaning": "Attempt submission."
+    },
+    {
+      "at": "3AF9F9",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "3AF9F8",
+      "meaning": "Request player contact. The result is ignored."
+    },
+    {
+      "at": "3AF9FD",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "3AF9FC",
+      "meaning": "Advance the animation even on active move 64."
+    },
+    {
+      "at": "3AFA1B",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "3AFA1A",
+      "meaning": "Normal movement returns the final Y high byte in A."
+    },
+    {
+      "at": "3AFA1F",
+      "width": 3,
+      "bank": "04",
+      "target": "04B94A",
+      "use": "3AFA1E",
+      "meaning": "Animation keeps that byte on countdown-only calls or returns $80 on a record change."
+    },
+    {
+      "at": "3AFA3F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D636",
+      "use": "3AFA3E",
+      "meaning": "Attempt submission. No player contact or result check follows."
+    },
+    {
+      "at": "3AFA44",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "3AFA43",
+      "meaning": "Release after move 96 or on the next pass after an early exit."
+    },
+    {
+      "at": "07E8EB",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE4F",
+      "use": "07E8EA",
+      "meaning": "Return the probe result for the low-two-bit test."
+    },
+    {
+      "at": "07E8F4",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE4F",
+      "use": "07E8F3",
+      "meaning": "The caller tests the low three bits."
+    },
+    {
+      "at": "07E8FB",
+      "width": 3,
+      "bank": "04",
+      "target": "04BE4F",
+      "use": "07E8FA",
+      "meaning": "The caller tests the low seven bits."
+    },
+    {
+      "at": "07E904",
+      "width": 3,
+      "bank": "02",
+      "target": "02E13F",
+      "use": "07E903",
+      "meaning": "Call the shared player-facing helper."
+    },
+    {
+      "at": "07E998",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "07E997",
+      "meaning": "Find a free record at $1818 plus a multiple of $20."
+    },
+    {
+      "at": "07E9E8",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "07E9E7",
+      "meaning": "Initialize selector zero."
+    }
+  ],
+  "gaps": [
+    "WalkBlasterShot.OnPreThink and X3WalkBlasterReviewTests use remaining-count masks and expect only moves 68, 72, 76, 80 and 88 after contact. The CPU comparison uses A. For an uninterrupted shot with Y high zero it requests 65..95 inclusive. For Y high one it requests even moves 66..94. Check A at $3A:FA26, the queue count and actual video separately before changing visible timing.",
+    "A full list at $02:D6BE or $02:D6D3 prevents enqueue without clearing +$0E. Only the window rejection here guarantees the early-exit test sees zero. No stage trace established list saturation.",
+    "WalkBlaster.OnPostSpawn subtracts ten from the entire ordinate. The original low-byte store wraps within the same page for initial integer Y low 0..9, a potential 256-pixel difference. Whether a real placement reaches that edge is unknown.",
+    "The project roster and event metadata establish the mapping. No stage spawn, live $0A0D equivalence, special hit routine, alternate pool pass, rendering, or frame parity was validated. Normal absolute table references assume DBR $06."
+  ]
+}

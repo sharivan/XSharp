@@ -1,0 +1,1600 @@
+{
+  "id": "x1-actor-flamer",
+  "game": "X1",
+  "title": "Flamer from the stage 05 crossing to the fourth link",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Static analysis connects the stage 05 type 2 event $04 to type 0 carrier $0F and enemy $38. No type 0 $0F or type 3 $38 record appeared in the thirteen stage lists. Parameters 05 and 06 select complementary crossings. A returning carrier consumes a one-shot opportunity to allocate a mounted body. Any occupied enemy $38, including a fading link, vetoes that attempt. New bodies receive a slot address but no initial position from this producer. The attack test uses the previous position. The first carrier read occurs in the common body path on a later dispatch. XSharp models the attack and delayed follow, while the optional Carrier reference in Flamer.cs does not by itself establish this producer or the admission check.",
+  "sources": [
+    "docs/enemies/native/review/X1-Flamer.md",
+    "docs/enemies/native/flamer-source.json",
+    "docs/levels/native-event-handlers-source.json",
+    "XSharp.Enemies.X1/Enemies/Functional/Flamer.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/FlamerFlame.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/FlamerMotion.cs",
+    "XSharp.Tests/FlamerTests.cs",
+    "XSharp.Tests/FlamerSourceTests.cs",
+    "XSharp.Tests/X1FlamerReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "m": 8,
+      "x": 8,
+      "role": "Default DBR for absolute data.",
+      "notes": {
+        "80801E": "Reset path installs $86 in the data bank register."
+      },
+      "count": 3
+    },
+    {
+      "at": "80D25A",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the carrier pass.",
+      "notes": {
+        "80D25D": "Zero selects the full type 0 sweep.",
+        "80D25F": "Alternate path bypasses that full sweep."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D264",
+      "m": 8,
+      "x": 8,
+      "role": "Carrier processing precedes the regular pool.",
+      "notes": {
+        "80D264": "A successful allocation here can be encountered in the following enemy pass.",
+        "80D26A": "The regular pool has its own gate."
+      },
+      "count": 5
+    },
+    {
+      "at": "80D271",
+      "m": 8,
+      "x": 8,
+      "role": "Run the ordinary enemy pass.",
+      "notes": {
+        "80D271": "The normal update scans ascending slot addresses."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D2F4",
+      "m": 8,
+      "x": 8,
+      "role": "Enumerate sixteen type 0 records.",
+      "notes": {
+        "80D2FA": "Force both registers narrow before testing activity.",
+        "80D300": "Dispatch a live carrier by type 0 ID.",
+        "80D306": "Recheck the global after a call.",
+        "80D30B": "Advance by 48 bytes to an exclusive limit of $1928."
+      },
+      "count": 16
+    },
+    {
+      "at": "80D344",
+      "m": 8,
+      "x": 8,
+      "role": "Select a type 0 controller.",
+      "notes": {
+        "80D34A": "Snapshot X then Y before processing the slot.",
+        "80D354": "Double the ID to address a program-bank word.",
+        "80D358": "For $0F use $80:F354. Class 3 has a separate ID table."
+      },
+      "count": 12
+    },
+    {
+      "at": "80D3B1",
+      "m": 8,
+      "x": 8,
+      "role": "Enumerate type 2 events.",
+      "notes": {
+        "80D3C1": "The doubled event ID selects a word in the program bank. ID 4 reaches $80:F60A.",
+        "80D3C7": "Advance to the next sixteen-byte slot."
+      },
+      "count": 17
+    },
+    {
+      "at": "80D500",
+      "m": 8,
+      "x": 8,
+      "role": "Enumerate fifteen ordinary enemy records.",
+      "notes": {
+        "80D506": "Reset both widths per slot.",
+        "80D50A": "Skip an inactive leading byte.",
+        "80D512": "Stride $40 through the range ending before $1228."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D546",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch an enemy with current D as its base.",
+      "notes": {
+        "80D54A": "Save the pre-update integer position.",
+        "80D554": "Clear bit 7 before dispatch.",
+        "80D55A": "ID $38 doubles to $70 and reads $80:F963."
+      },
+      "count": 12
+    },
+    {
+      "at": "80DB90",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the source stage stream.",
+      "notes": {
+        "80DB95": "The stage directory uses bank $85 explicitly.",
+        "80DB99": "Stage five doubles to ten.",
+        "80DB9D": "Read the source pointer at $85:82CC.",
+        "80DBBD": "Repeating the current column terminates the stream."
+      },
+      "count": 23
+    },
+    {
+      "at": "80F3A7",
+      "m": 8,
+      "x": 8,
+      "role": "Call the carrier controller.",
+      "notes": {
+        "80F3A7": "Type 0 ID $0F enters bank $83."
+      },
+      "count": 2
+    },
+    {
+      "at": "80F60A",
+      "m": 8,
+      "x": 8,
+      "role": "Stage trigger veneer.",
+      "notes": {
+        "80F60A": "Type 2 event $04 invokes a side-change detector."
+      },
+      "count": 2
+    },
+    {
+      "at": "80FADF",
+      "m": 8,
+      "x": 8,
+      "role": "Call Flamer with both register widths narrow.",
+      "notes": {
+        "80FADF": "Shared entry for bodies and links."
+      },
+      "count": 2
+    },
+    {
+      "at": "81F91A",
+      "m": 8,
+      "x": 8,
+      "role": "Begin the side-change detector.",
+      "notes": {
+        "81F91F": "The two state offsets are zero and two. The accumulator is wide and X is narrow.",
+        "81F921": "A selected action may return with different widths. The next camera helper immediately forces A16."
+      },
+      "count": 5
+    },
+    {
+      "at": "81F924",
+      "m": 16,
+      "x": 8,
+      "role": "Check whether the trigger remains in range.",
+      "notes": {
+        "81F924": "Callee forces A16 on entry, then returns A8. Incoming widths vary with the chosen crossing action."
+      },
+      "count": 1
+    },
+    {
+      "at": "81F928",
+      "m": 8,
+      "x": 8,
+      "role": "Release out-of-range triggers.",
+      "notes": {
+        "81F928": "Carry clear skips release.",
+        "81F92A": "Clear a placement claim through the standard path."
+      },
+      "count": 2
+    },
+    {
+      "at": "81F92E",
+      "m": 8,
+      "x": 16,
+      "role": "Restore trigger caller status.",
+      "notes": {
+        "81F92E": "Saved caller widths supersede the incoming widths."
+      },
+      "count": 1
+    },
+    {
+      "at": "81F92F",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the event veneer.",
+      "notes": {
+        "81F92F": "The normal event dispatcher uses byte registers."
+      },
+      "count": 1
+    },
+    {
+      "at": "81F934",
+      "m": 16,
+      "x": 8,
+      "role": "Seed the prior side before watching for a change.",
+      "notes": {
+        "81F936": "Set state 2.",
+        "81F93B": "Use the subtraction sign. Initial sampling suppresses an artificial crossing.",
+        "81F943": "Dispatch on the previous sign latch."
+      },
+      "count": 8
+    },
+    {
+      "at": "81F94A",
+      "m": 16,
+      "x": 8,
+      "role": "Act when the difference turns negative.",
+      "notes": {
+        "81F94D": "Remain idle while N is clear.",
+        "81F951": "Use an eight-bit index write for the side latch.",
+        "81F955": "A16 includes the adjacent byte. TAX retains only the low byte.",
+        "81F957": "Parameter 06 creates carriers. Parameter 05 clears them.",
+        "81F95A": "This return accepts varying widths. The caller next runs the camera helper."
+      },
+      "count": 9
+    },
+    {
+      "at": "81F95B",
+      "m": 16,
+      "x": 8,
+      "role": "Act when the difference becomes nonnegative.",
+      "notes": {
+        "81F95E": "Repeat without action while N is set.",
+        "81F960": "This zero store is a word at +$02, unlike the opposite latch write.",
+        "81F966": "Parameter 05 creates carriers. Parameter 06 clears them.",
+        "81F969": "The selected action may also have changed M and X."
+      },
+      "count": 8
+    },
+    {
+      "at": "81F96A",
+      "m": 16,
+      "x": 8,
+      "role": "Select the comparison axis from the parameter.",
+      "notes": {
+        "81F96C": "Low byte at $86:E45B plus either 05 or 06 is 5. TAX truncates the word.",
+        "81F973": "For these two parameters, N is bit 15 of player X minus trigger X."
+      },
+      "count": 6
+    },
+    {
+      "at": "81FAF7",
+      "m": 16,
+      "x": 8,
+      "role": "Skip creation while any carrier is present.",
+      "notes": {
+        "81FAFC": "Test both leading bytes.",
+        "81FB07": "Only the ID is compared. The high subtype byte has been masked out.",
+        "81FB0C": "Even a partial existing group suppresses a refill."
+      },
+      "count": 9
+    },
+    {
+      "at": "81FB0D",
+      "m": 16,
+      "x": 16,
+      "role": "Begin a descending batch after the full scan.",
+      "notes": {
+        "81FB13": "Stop before $1928.",
+        "81FB18": "Start at subtype eleven. The first iteration does not predecrement.",
+        "81FB1D": "First call has X8. Later calls have X16. The allocator forces both wide and returns A8 X16, preserving Y."
+      },
+      "count": 9
+    },
+    {
+      "at": "81FB21",
+      "m": 8,
+      "x": 16,
+      "role": "Create up to twelve carriers in descending subtype order.",
+      "notes": {
+        "81FB21": "Stop at the first allocation failure.",
+        "81FB28": "Record type 0 ID $0F.",
+        "81FB2C": "Write subtypes $0B down through zero while slots remain.",
+        "81FB30": "Y is now 16 bits. The decrement from zero sets N."
+      },
+      "count": 9
+    },
+    {
+      "at": "81FB33",
+      "m": 16,
+      "x": 8,
+      "role": "Remove the carrier group on the opposite crossing.",
+      "notes": {
+        "81FB43": "Check type 0 ID $0F only.",
+        "81FB48": "Clear both leading words for every match. This scan does not directly release mounted enemy slots.",
+        "81FB57": "Continue across the full type 0 pool."
+      },
+      "count": 17
+    },
+    {
+      "at": "82806E",
+      "m": 8,
+      "x": 8,
+      "role": "Compute the shared camera window.",
+      "notes": {
+        "828089": "The vertical difference plus 64 must be below 352.",
+        "82807A": "The wrapped horizontal difference plus 64 must be below 384.",
+        "82807D": "Return carry set immediately on failure.",
+        "82808C": "Narrow the accumulator while preserving carry."
+      },
+      "count": 16
+    },
+    {
+      "at": "82825D",
+      "m": 8,
+      "x": 8,
+      "role": "Subtract the signed vertical velocity from the fraction and low pixel.",
+      "notes": {
+        "828263": "Keep the borrow for the top byte.",
+        "82826B": "Select the sign extension with the high velocity byte.",
+        "82826F": "Positive velocity extends with zero."
+      },
+      "count": 13
+    },
+    {
+      "at": "828275",
+      "m": 8,
+      "x": 8,
+      "role": "Propagate a negative vertical velocity.",
+      "notes": {
+        "828277": "Extend the signed subtraction with $FF and the existing borrow."
+      },
+      "count": 4
+    },
+    {
+      "at": "82827D",
+      "m": 8,
+      "x": 8,
+      "role": "Install defaults for body and links.",
+      "notes": {
+        "82827F": "Both start in state 2 until a link overrides it.",
+        "82828A": "ID $38 indexes $86:A652, whose first byte is $5A.",
+        "82828F": "The adjacent $59 indexes both WRAM lookups.",
+        "82829F": "Clear the link-specific byte before subtype setup.",
+        "8282A3": "Reset three consecutive words."
+      },
+      "count": 23
+    },
+    {
+      "at": "8282B9",
+      "m": 8,
+      "x": 8,
+      "role": "Find a free carrier slot.",
+      "notes": {
+        "8282BE": "Scan occupancy as a word in the $30-byte pool.",
+        "8282C1": "The success return is shared with the regular allocator.",
+        "8282D0": "Failure returns A8 equal to one with a wide index."
+      },
+      "count": 13
+    },
+    {
+      "at": "828321",
+      "m": 8,
+      "x": 8,
+      "role": "Find a free regular enemy slot.",
+      "notes": {
+        "828326": "Activity and state must both be zero.",
+        "828329": "Reuse the common success return.",
+        "828331": "Exclusive limit after fifteen slots.",
+        "828338": "Report exhaustion with Z clear."
+      },
+      "count": 13
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "role": "Return the selected slot in X16.",
+      "notes": {
+        "82833B": "Force A8 and set Z on success. X remains wide."
+      },
+      "count": 2
+    },
+    {
+      "at": "828387",
+      "m": 8,
+      "x": 8,
+      "role": "Release a placement claim if present.",
+      "notes": {
+        "828394": "Zero the claim in bank $7E before restoring DBR.",
+        "82838B": "Treat +$0C as a WRAM claim address only on the ordinary release path."
+      },
+      "count": 10
+    },
+    {
+      "at": "828398",
+      "m": 8,
+      "x": 8,
+      "role": "Release only the current record.",
+      "notes": {
+        "82839A": "Clear the leading two words and status word, leaving the position fields untouched.",
+        "8283A0": "Return with a byte accumulator."
+      },
+      "count": 6
+    },
+    {
+      "at": "83DF7F",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the regular enemy with byte registers.",
+      "notes": {
+        "83DF81": "Merge the saved mask before reading state.",
+        "83DF85": "Use the byte offset directly. Six consecutive words occupy $DF88..$DF93."
+      },
+      "count": 4
+    },
+    {
+      "at": "83DF94",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the shared slot, then the body.",
+      "notes": {
+        "83DF94": "Common regular-enemy initialization installs state 2.",
+        "83DF9C": "Remember bits 1 through 3 for subsequent entries.",
+        "83DFA6": "Ignore the carrier flag. A nonzero low part selects a link.",
+        "83DFAA": "Three decrements must precede the first eligible shot.",
+        "83DFB1": "Select the body bounds at $86:D14E.",
+        "83DFB5": "Seed all four history words from current integer Y, before reading any carrier.",
+        "83DFC5": "Body contact value 3, initial health 6.",
+        "83DFC9": "Start script zero and return through the shared routine."
+      },
+      "count": 26
+    },
+    {
+      "at": "83DFCD",
+      "m": 8,
+      "x": 8,
+      "role": "Reject an uninitialized or nested owner.",
+      "notes": {
+        "83DFCD": "Read the leading owner byte through the slot word.",
+        "83DFD5": "Reject a zero owner state. This test does not compare the owner ID.",
+        "83DFDD": "Only a body subtype passes, including $80.",
+        "83DFDF": "Release this link without interpreting its owner as a placement claim."
+      },
+      "count": 10
+    },
+    {
+      "at": "83DFE3",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a link and latch facing.",
+      "notes": {
+        "83DFE7": "Set the link flag alongside one health and contact value two.",
+        "83DFEF": "Later parts start with sixteen updates.",
+        "83DFF9": "Select the extension state.",
+        "83E001": "OR owner bit 6 into the link flags. This does not explicitly clear a preexisting bit.",
+        "83E006": "Only subtype 1 replaces the inherited distance and duration.",
+        "83E00E": "First link starts at 15 and increments to 16 on its first extension.",
+        "83E015": "Link bounds at $86:D152. RTL leaves A wide."
+      },
+      "count": 26
+    },
+    {
+      "at": "83E018",
+      "m": 8,
+      "x": 8,
+      "role": "Turn even while waiting.",
+      "notes": {
+        "83E018": "Use the unsigned player X comparison on every wait dispatch.",
+        "83E01E": "Test before decrement. Reaching zero here postpones the attack test.",
+        "83E022": "Continue into follow and hit handling."
+      },
+      "count": 5
+    },
+    {
+      "at": "83E025",
+      "m": 8,
+      "x": 8,
+      "role": "Check both unsigned distances before allocation.",
+      "notes": {
+        "83E02D": "When borrow occurred, complement and increment the word to get magnitude.",
+        "83E036": "Reject horizontal separation at least 96, including the equality case.",
+        "83E03E": "Repeat the borrow test vertically.",
+        "83E047": "Reject vertical separation at least 32.",
+        "83E049": "First free enemy slot. The callee returns A8 and X16."
+      },
+      "count": 18
+    },
+    {
+      "at": "83E04D",
+      "m": 8,
+      "x": 16,
+      "role": "Start a shot only on successful allocation.",
+      "notes": {
+        "83E04D": "A full pool leaves wait zero for a later retry.",
+        "83E04F": "Claim the slot by incrementing its inactive byte.",
+        "83E059": "Create part 1 with the same ID.",
+        "83E062": "State 4 lasts 80 firing updates.",
+        "83E067": "Save the body direct page as a word in the child.",
+        "83E06E": "Request script 1.",
+        "83E072": "Converge with A16 distance failures by forcing both widths to eight."
+      },
+      "count": 18
+    },
+    {
+      "at": "83E076",
+      "m": 8,
+      "x": 8,
+      "role": "Complete the firing countdown without rechecking range.",
+      "notes": {
+        "83E078": "While nonzero, keep the established facing.",
+        "83E080": "Return to idle script and state 2.",
+        "83E086": "Delay the next attempt by sixty decrements."
+      },
+      "count": 8
+    },
+    {
+      "at": "83E088",
+      "m": 8,
+      "x": 8,
+      "role": "Follow, shift history and process hits.",
+      "notes": {
+        "83E08A": "Only negative subtypes read the carrier address.",
+        "83E08E": "Read the raw slot without an active, ID or state check.",
+        "83E099": "Subtract 19 from carrier Y. Both integer stores leave fraction bytes alone.",
+        "83E0A2": "Shift descending to preserve all three older samples.",
+        "83E0AE": "Capture the new Y at history index zero.",
+        "83E0B2": "Check player contact, then weapon results.",
+        "83E0BA": "Zero continues to the camera gate.",
+        "83E0BC": "Positive nonzero selects transient mask clearing.",
+        "83E0C0": "On the negative path, mounted bodies skip the pickup call.",
+        "83E0C8": "Both body variants request the destruction effect.",
+        "83E0CE": "Mounted bodies skip clearing the address in +$0C.",
+        "83E0D0": "For an ordinary body, release any placement claim."
+      },
+      "count": 32
+    },
+    {
+      "at": "83E0D4",
+      "m": 8,
+      "x": 8,
+      "role": "Release the mounted slot.",
+      "notes": {
+        "83E0D4": "Bypass the placement release so the carrier is not cleared."
+      },
+      "count": 1
+    },
+    {
+      "at": "83E0D8",
+      "m": 8,
+      "x": 8,
+      "role": "Finish surviving or offscreen bodies.",
+      "notes": {
+        "83E0DA": "Temporarily clear bits 1..3. The next entry merges the saved value.",
+        "83E0E0": "Outside the camera window, rejoin subtype-specific removal without the destruction call.",
+        "83E0E6": "Submit only after advancing the animation."
+      },
+      "count": 6
+    },
+    {
+      "at": "83E0EA",
+      "m": 8,
+      "x": 8,
+      "role": "Extend before testing the owner.",
+      "notes": {
+        "83E0EA": "Increment distance before positioning.",
+        "83E0F1": "Proceed to owner checks unless the counter just expired.",
+        "83E0F7": "Only exact part 4 skips the successor request on this branch.",
+        "83E0F9": "Try to allocate before this update tests owner liveness. Returns A8 X16."
+      },
+      "count": 8
+    },
+    {
+      "at": "83E0FD",
+      "m": 8,
+      "x": 16,
+      "role": "Hand the original owner and current distance to the next link.",
+      "notes": {
+        "83E0FD": "A failed request still enters hold. There is no second request here.",
+        "83E10A": "Pass part plus one.",
+        "83E10F": "Copy the body address byte by byte, bypassing the previous link.",
+        "83E119": "Seed the next distance with the current value.",
+        "83E11C": "Also entered with byte indices from part 4.",
+        "83E12A": "Hold duration is 30 + 16 times (4 minus part), giving 78, 62, 46, 30.",
+        "83E130": "State 8 begins before the common validity test."
+      },
+      "count": 28
+    },
+    {
+      "at": "83E134",
+      "m": 8,
+      "x": 8,
+      "role": "Keep the link anchored, then expire or invalidate it.",
+      "notes": {
+        "83E134": "Hold still recomputes position from the original body.",
+        "83E139": "An expired timer bypasses all owner tests.",
+        "83E13D": "Require a nonzero activity byte.",
+        "83E145": "Require enemy $38 here, a stricter test than at creation.",
+        "83E14B": "Reject an uninitialized body.",
+        "83E153": "Accept only low seven bits zero. There is no owner HP test.",
+        "83E157": "Invalid or expired links switch to state $0A.",
+        "83E15F": "Player contact still executes on the transition into fade.",
+        "83E167": "Submit after the animation update."
+      },
+      "count": 23
+    },
+    {
+      "at": "83E16B",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for animation completion without contact.",
+      "notes": {
+        "83E16F": "Read the animation status after its update.",
+        "83E173": "Negative status releases this slot alone."
+      },
+      "count": 4
+    },
+    {
+      "at": "83E177",
+      "m": 8,
+      "x": 8,
+      "role": "Submit an unfinished fade.",
+      "notes": {
+        "83E177": "No owner read or repositioning occurs in this state."
+      },
+      "count": 1
+    },
+    {
+      "at": "83E17B",
+      "m": 8,
+      "x": 8,
+      "role": "Build the positive horizontal displacement.",
+      "notes": {
+        "83E182": "Zero-extend the distance into the absolute scratch word.",
+        "83E18B": "The second shift places facing bit 6 in carry.",
+        "83E190": "Branch left on clear carry.",
+        "83E197": "Right branch adds eight after the distance, with a fresh carry clear."
+      },
+      "count": 17
+    },
+    {
+      "at": "83E19C",
+      "m": 16,
+      "x": 8,
+      "role": "Apply horizontal displacement and select delayed Y.",
+      "notes": {
+        "83E19D": "Subtract zero-extended distance and then eight for left facing.",
+        "83E1A4": "Both paths store the integer X word.",
+        "83E1A8": "Keep only the low nibble of the part.",
+        "83E1AE": "Use +$33 plus twice (part minus one).",
+        "83E1B2": "Read a history word through the original body pointer.",
+        "83E1B5": "Subtract three pixels from that sample.",
+        "83E1BA": "Restore caller flags, including register widths."
+      },
+      "count": 17
+    },
+    {
+      "at": "83E1BB",
+      "m": 8,
+      "x": 8,
+      "role": "Return to extension or hold.",
+      "notes": {
+        "83E1BB": "Both reviewed callers enter with byte registers."
+      },
+      "count": 1
+    },
+    {
+      "at": "83F137",
+      "m": 8,
+      "x": 8,
+      "role": "Move the carrier and accumulate time outside the camera window.",
+      "notes": {
+        "83F139": "State already holds an even offset into six program-bank words.",
+        "83F144": "Carry clear selects the visible path.",
+        "83F146": "Increment only while outside. Normal accumulation saturates at $80.",
+        "83F14E": "Do not try allocating offscreen."
+      },
+      "count": 10
+    },
+    {
+      "at": "83F14F",
+      "m": 8,
+      "x": 8,
+      "role": "Consume the return opportunity before testing the enemy pool.",
+      "notes": {
+        "83F151": "Zero skips admission.",
+        "83F153": "Clear first. Too little time, an existing $38 or exhaustion all consume the opportunity.",
+        "83F157": "Require at least ten outside updates. An unsuccessful attempt needs a new outside interval.",
+        "83F15B": "Temporarily present ID $38 to the regular enemy search.",
+        "83F163": "Restore carrier ID $0F before testing the result.",
+        "83F167": "One match contributes two bytes. The scan has no subtype or fade filter.",
+        "83F169": "Only now request the first free enemy slot."
+      },
+      "count": 13
+    },
+    {
+      "at": "83F16D",
+      "m": 8,
+      "x": 16,
+      "role": "Install a mounted body and process carrier bounds.",
+      "notes": {
+        "83F16D": "Failure also rejoins processing without a retry.",
+        "83F174": "Activate a regular enemy $38.",
+        "83F179": "Subtype $80 means body with carrier following.",
+        "83F17F": "Save this carrier direct page. There are no coordinate stores in this allocation path.",
+        "83F184": "All admission outcomes force A16 with narrow indices.",
+        "83F189": "Select $DAFB for the first interaction call.",
+        "83F192": "Use the adjacent bounds at $DAFF for the second."
+      },
+      "count": 19
+    },
+    {
+      "at": "83F1AA",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the indexed carrier and its vertical center.",
+      "notes": {
+        "83F1AE": "Clear the return counter.",
+        "83F1C2": "Index the initial state by the unscaled subtype.",
+        "83F1C7": "Read the unsigned initial Y offset. The write at $F1D4 would affect X high before X is replaced.",
+        "83F1DB": "Scale by two for X. Subtype $0B reads the first Y center as X.",
+        "83F1E0": "The same subtype reads the first two offset bytes as its center.",
+        "83F1E6": "Add the zero-extended offset to the center.",
+        "83F1F2": "The call still runs even though the subsequent conditional branch lands at the next instruction.",
+        "83F1FA": "Either outcome reaches $F1FC."
+      },
+      "count": 39
+    },
+    {
+      "at": "83F1FF",
+      "m": 8,
+      "x": 8,
+      "role": "Ascend toward center minus 64.",
+      "notes": {
+        "83F210": "Install +$0100 for the subtractive vertical mover.",
+        "83F220": "Require exact equality after adding 64.",
+        "83F22A": "Reset the entry latch after advancing by two."
+      },
+      "count": 21
+    },
+    {
+      "at": "83F22D",
+      "m": 8,
+      "x": 8,
+      "role": "Descend toward center plus 64.",
+      "notes": {
+        "83F23E": "Use $FF00, the negative of one fixed-point pixel.",
+        "83F24E": "Require exact equality after subtracting 64.",
+        "83F258": "Enter the lower pause with a clear latch."
+      },
+      "count": 21
+    },
+    {
+      "at": "83F25B",
+      "m": 8,
+      "x": 8,
+      "role": "Share the two endpoint pauses.",
+      "notes": {
+        "83F263": "Both pauses load 30 on entry.",
+        "83F26B": "Decrement immediately, including that first dispatch.",
+        "83F273": "The next offset chooses descent or cycle restart."
+      },
+      "count": 13
+    },
+    {
+      "at": "83F276",
+      "m": 8,
+      "x": 8,
+      "role": "Restart ascent.",
+      "notes": {
+        "83F27A": "State two starts in this same dispatch."
+      },
+      "count": 3
+    },
+    {
+      "at": "84A1D0",
+      "m": 8,
+      "x": 8,
+      "role": "Count other regular slots with the requested ID.",
+      "notes": {
+        "84A1DB": "Skip a zero occupancy word.",
+        "84A1E2": "Compare only the low ID byte.",
+        "84A1E9": "Write a word to scratch before testing self.",
+        "84A1F3": "Do not advance Y for the caller. A type 0 carrier lies outside this pool.",
+        "84A1F6": "Each counted record increments Y twice.",
+        "84A202": "Return byte widths and the accumulated byte length."
+      },
+      "count": 26
+    },
+    {
+      "at": "84AC9B",
+      "m": 8,
+      "x": 8,
+      "role": "Face according to unsigned X comparison.",
+      "notes": {
+        "84ACA0": "Clear bit 6 first.",
+        "84ACA8": "Player X at or to the right gives no borrow.",
+        "84ACAE": "Carry becomes bit 7 and shifts to bit 6.",
+        "84ACB2": "Restore original widths."
+      },
+      "count": 14
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 2 trigger $04",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Previous sign latch. Negative is encoded as 2, nonnegative as 0. The latter reset also clears +$03.",
+      "refs": [
+        "81F93F",
+        "81F941",
+        "81F951",
+        "81F960"
+      ]
+    },
+    {
+      "base": "Type 2 trigger $04",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Crossing action selector. Stage 05 records $85:92DF, $92E6 and $92ED carry 05 at X=1600. Records $85:9349 and $9357 carry 06 at X=3424. The first set admits on N clear, the second on N set.",
+      "refs": [
+        "81F953",
+        "81F962",
+        "81F96A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1628",
+      "size": 768,
+      "meaning": "Sixteen type 0 records of $30 bytes. A free record needs both leading bytes zero. Group removal clears four bytes.",
+      "refs": [
+        "80D2F6",
+        "80D30B",
+        "81FB48",
+        "81FB4B",
+        "8282BE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0E68",
+      "size": 960,
+      "meaning": "Fifteen regular records of $40 bytes. The same allocation budget covers the body, all links and other enemies.",
+      "refs": [
+        "80D502",
+        "80D512",
+        "828326",
+        "84A1D8"
+      ]
+    },
+    {
+      "base": "Carrier $0F direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset 00..0A. Initial phase selected by the subtype. Phases 4 and 8 share a routine.",
+      "refs": [
+        "83F137",
+        "83F1C5",
+        "83F226",
+        "83F26F",
+        "83F278"
+      ]
+    },
+    {
+      "base": "Carrier $0F direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Entry latch for movement and pause states.",
+      "refs": [
+        "83F1FF",
+        "83F203",
+        "83F258",
+        "83F273"
+      ]
+    },
+    {
+      "base": "Carrier $0F direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "The carrier changes its ID to $38 only across the scan, then restores $0F.",
+      "refs": [
+        "81FB28",
+        "83F15B",
+        "83F163"
+      ]
+    },
+    {
+      "base": "Carrier $0F direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Position and phase selector. The producer can attempt all values from eleven down to zero.",
+      "refs": [
+        "81FB2C",
+        "83F1C0"
+      ]
+    },
+    {
+      "base": "Carrier $0F direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 vertical speed subtracted from position. One pixel per moving update.",
+      "refs": [
+        "83F210",
+        "83F23E",
+        "828263"
+      ]
+    },
+    {
+      "base": "Carrier $0F direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Thirty-dispatch pause counter.",
+      "refs": [
+        "83F263",
+        "83F26B"
+      ]
+    },
+    {
+      "base": "Carrier $0F direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Outside counter. It saturates at 128 from reset and clears before the admission test.",
+      "refs": [
+        "83F1AE",
+        "83F146",
+        "83F14C",
+        "83F14F",
+        "83F153"
+      ]
+    },
+    {
+      "base": "Carrier $0F direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Vertical center. The two turning points are center minus and plus 64.",
+      "refs": [
+        "83F1E3",
+        "83F220",
+        "83F24E"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$DB03",
+      "size": 22,
+      "meaning": "Eleven distinct X words precede the center table. Index eleven aliases $DB19 and yields X=$02D8.",
+      "refs": [
+        "83F1DB"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$DB19",
+      "size": 22,
+      "meaning": "Eleven center words precede the offset table. At index eleven the read begins at $DB2F and yields zero.",
+      "refs": [
+        "83F1E0"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$DB2F",
+      "size": 11,
+      "meaning": "The eleven zero offsets are followed by phase data. The twelfth offset aliases the first phase byte 2.",
+      "refs": [
+        "83F1C7"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$DB3A",
+      "size": 12,
+      "meaning": "For the twelve producer indices the bytes alternate 2 and 6. Subtype eleven therefore starts in descent at Y=2.",
+      "refs": [
+        "83F1C2"
+      ]
+    },
+    {
+      "base": "Enemy $38 direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. Separate tests read the entire activity and state word when searching for a free slot.",
+      "refs": [
+        "83F16F",
+        "83E04F",
+        "83E0FF",
+        "828326"
+      ]
+    },
+    {
+      "base": "Enemy $38 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset into six handlers. Body uses 0, 2, 4. A newly created link also enters at 0, then uses 6, 8, 10.",
+      "refs": [
+        "83DF83",
+        "82827F",
+        "83DFF9",
+        "83E05E",
+        "83E07C",
+        "83E130",
+        "83E157"
+      ]
+    },
+    {
+      "base": "Enemy $38 direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Carrier follow and link placement leave +$04 untouched.",
+      "refs": [
+        "83E027",
+        "83E093",
+        "83E1A4"
+      ]
+    },
+    {
+      "base": "Enemy $38 direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Initial history precedes the first carrier read.",
+      "refs": [
+        "83DFB3",
+        "83E038",
+        "83E09C",
+        "83E0AC",
+        "83E1B8"
+      ]
+    },
+    {
+      "base": "Enemy $38 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy class ID $38 for body and all links.",
+      "refs": [
+        "83F174",
+        "83E054",
+        "83E104",
+        "80D556"
+      ]
+    },
+    {
+      "base": "Enemy $38 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit 7 indicates a mounted body when the low seven bits are zero. Produced links use exact subtypes 1 through 4.",
+      "refs": [
+        "83F179",
+        "83DFA2",
+        "83E059",
+        "83E088",
+        "83E0F3",
+        "83E10A"
+      ]
+    },
+    {
+      "base": "Enemy $38 direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "On a mounted body, raw carrier address. On links, the original body address. The ordinary removal path treats this word as a placement claim instead.",
+      "refs": [
+        "83F17F",
+        "83DFCD",
+        "83E067",
+        "83E08E",
+        "83E10F",
+        "83E114",
+        "83E13B",
+        "83E18E",
+        "83E1B2",
+        "82838B"
+      ]
+    },
+    {
+      "base": "Enemy $38 direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Negative animation status ends the fade on the current update.",
+      "refs": [
+        "83E16F"
+      ]
+    },
+    {
+      "base": "Enemy $38 direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 selects the sign of horizontal displacement. The body recomputes it while waiting. Links merge it once at creation.",
+      "refs": [
+        "83DF81",
+        "83E001",
+        "83E0DA",
+        "83E188",
+        "84ACB0"
+      ]
+    },
+    {
+      "base": "Enemy $38 direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bounds pointer in the normal data bank. Body record is (3,0,12,11) and link record is (0,0,5,5).",
+      "refs": [
+        "83DFB1",
+        "83E015"
+      ]
+    },
+    {
+      "base": "Enemy $38 direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact value 3 for the body or 2 for a link.",
+      "refs": [
+        "83DFC1",
+        "83DFEB"
+      ]
+    },
+    {
+      "base": "Enemy $38 direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial health 6 for body and 1 for a link. Link validity does not test this field in the owner.",
+      "refs": [
+        "83DFC5",
+        "83DFE5"
+      ]
+    },
+    {
+      "base": "Enemy $38 direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Cleared by shared setup and set to one on a valid link.",
+      "refs": [
+        "82829F",
+        "83DFE7"
+      ]
+    },
+    {
+      "base": "Enemy $38 direct page",
+      "offset": "+$33",
+      "size": 8,
+      "meaning": "Four integer Y samples ordered newest first. Part n reads sample n minus one and subtracts three pixels.",
+      "refs": [
+        "83DFB5",
+        "83DFBB",
+        "83E0A2",
+        "83E0A6",
+        "83E0AA",
+        "83E0AE",
+        "83E1AE",
+        "83E1B2"
+      ]
+    },
+    {
+      "base": "Enemy $38 direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Body wait, firing time, link extension or hold duration depending on state. Wait tests before decrement, the other three decrement first.",
+      "refs": [
+        "83DFAA",
+        "83DFEF",
+        "83E00A",
+        "83E01C",
+        "83E062",
+        "83E076",
+        "83E086",
+        "83E0EF",
+        "83E12C",
+        "83E137"
+      ]
+    },
+    {
+      "base": "Enemy $38 direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Extension in pixels. The intended chain finishes at 16, 32, 48 and 64 before the fixed eight-pixel offset.",
+      "refs": [
+        "83E00E",
+        "83E0EA",
+        "83E119",
+        "83E180"
+      ]
+    },
+    {
+      "base": "Enemy $38 direct page",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Saved mask from the initial flags, reapplied on every dispatch.",
+      "refs": [
+        "83DF7F",
+        "83DF9C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "8582CC",
+      "width": 2,
+      "bank": "85",
+      "target": "8591A8",
+      "use": "80DB9D",
+      "meaning": "Stage 05 source stream in bank $85."
+    },
+    {
+      "at": "80F5B8",
+      "width": 2,
+      "bank": "80",
+      "target": "80F60A",
+      "use": "80D3C1",
+      "meaning": "Type 2 ID $04."
+    },
+    {
+      "at": "80F354",
+      "width": 2,
+      "bank": "80",
+      "target": "80F3A7",
+      "use": "80D358",
+      "meaning": "Type 0 ID $0F."
+    },
+    {
+      "at": "80F963",
+      "width": 2,
+      "bank": "80",
+      "target": "80FADF",
+      "use": "80D55A",
+      "meaning": "Type 3 ID $38."
+    },
+    {
+      "at": "81F930",
+      "width": 2,
+      "bank": "81",
+      "target": "81F934",
+      "use": "81F921",
+      "meaning": "Initialize the sign latch."
+    },
+    {
+      "at": "81F932",
+      "width": 2,
+      "bank": "81",
+      "target": "81F941",
+      "use": "81F921",
+      "meaning": "Run with the current latch."
+    },
+    {
+      "at": "81F946",
+      "width": 2,
+      "bank": "81",
+      "target": "81F94A",
+      "use": "81F943",
+      "meaning": "Watch for negative."
+    },
+    {
+      "at": "81F948",
+      "width": 2,
+      "bank": "81",
+      "target": "81F95B",
+      "use": "81F943",
+      "meaning": "Watch for nonnegative."
+    },
+    {
+      "at": "81F980",
+      "width": 2,
+      "bank": "81",
+      "target": "81FB33",
+      "use": "81F957",
+      "meaning": "Parameter 05 removes the group on N set."
+    },
+    {
+      "at": "81F982",
+      "width": 2,
+      "bank": "81",
+      "target": "81FAF7",
+      "use": "81F957",
+      "meaning": "Parameter 06 creates on N set."
+    },
+    {
+      "at": "81F998",
+      "width": 2,
+      "bank": "81",
+      "target": "81FAF7",
+      "use": "81F966",
+      "meaning": "Parameter 05 creates the group on N clear."
+    },
+    {
+      "at": "81F99A",
+      "width": 2,
+      "bank": "81",
+      "target": "81FB33",
+      "use": "81F966",
+      "meaning": "Parameter 06 removes on N clear."
+    },
+    {
+      "at": "83F19E",
+      "width": 2,
+      "bank": "83",
+      "target": "83F1AA",
+      "use": "83F139",
+      "meaning": "Carrier setup."
+    },
+    {
+      "at": "83F1A0",
+      "width": 2,
+      "bank": "83",
+      "target": "83F1FF",
+      "use": "83F139",
+      "meaning": "Upper travel."
+    },
+    {
+      "at": "83F1A2",
+      "width": 2,
+      "bank": "83",
+      "target": "83F25B",
+      "use": "83F139",
+      "meaning": "Pause above center."
+    },
+    {
+      "at": "83F1A4",
+      "width": 2,
+      "bank": "83",
+      "target": "83F22D",
+      "use": "83F139",
+      "meaning": "Lower travel."
+    },
+    {
+      "at": "83F1A6",
+      "width": 2,
+      "bank": "83",
+      "target": "83F25B",
+      "use": "83F139",
+      "meaning": "Pause below center."
+    },
+    {
+      "at": "83F1A8",
+      "width": 2,
+      "bank": "83",
+      "target": "83F276",
+      "use": "83F139",
+      "meaning": "Restart the cycle."
+    },
+    {
+      "at": "83DF88",
+      "width": 2,
+      "bank": "83",
+      "target": "83DF94",
+      "use": "83DF85",
+      "meaning": "Initialize a body or link."
+    },
+    {
+      "at": "83DF8A",
+      "width": 2,
+      "bank": "83",
+      "target": "83E018",
+      "use": "83DF85",
+      "meaning": "Wait and test range."
+    },
+    {
+      "at": "83DF8C",
+      "width": 2,
+      "bank": "83",
+      "target": "83E076",
+      "use": "83DF85",
+      "meaning": "Firing countdown."
+    },
+    {
+      "at": "83DF8E",
+      "width": 2,
+      "bank": "83",
+      "target": "83E0EA",
+      "use": "83DF85",
+      "meaning": "Extend a link."
+    },
+    {
+      "at": "83DF90",
+      "width": 2,
+      "bank": "83",
+      "target": "83E134",
+      "use": "83DF85",
+      "meaning": "Hold a link."
+    },
+    {
+      "at": "83DF92",
+      "width": 2,
+      "bank": "83",
+      "target": "83E16B",
+      "use": "83DF85",
+      "meaning": "Finish the fade."
+    },
+    {
+      "at": "83DFAF",
+      "width": 2,
+      "bank": "86",
+      "target": "86D14E",
+      "use": "83DFAE",
+      "meaning": "Body bounds word stored at +$20."
+    },
+    {
+      "at": "83E013",
+      "width": 2,
+      "bank": "86",
+      "target": "86D152",
+      "use": "83E012",
+      "meaning": "Link bounds word stored at +$20."
+    },
+    {
+      "at": "83F187",
+      "width": 2,
+      "bank": "86",
+      "target": "86DAFB",
+      "use": "83F186",
+      "meaning": "First carrier bounds word."
+    },
+    {
+      "at": "83F190",
+      "width": 2,
+      "bank": "86",
+      "target": "86DAFF",
+      "use": "83F18F",
+      "meaning": "Second carrier bounds word."
+    },
+    {
+      "at": "80F60B",
+      "width": 3,
+      "bank": "81",
+      "target": "81F91A",
+      "use": "80F60A",
+      "meaning": "Type 2 crossing handler."
+    },
+    {
+      "at": "81FB1E",
+      "width": 3,
+      "bank": "82",
+      "target": "8282B9",
+      "use": "81FB1D",
+      "meaning": "Find a type 0 slot."
+    },
+    {
+      "at": "80F3A8",
+      "width": 3,
+      "bank": "83",
+      "target": "83F137",
+      "use": "80F3A7",
+      "meaning": "Run a carrier."
+    },
+    {
+      "at": "83F15E",
+      "width": 3,
+      "bank": "84",
+      "target": "84A1D0",
+      "use": "83F15D",
+      "meaning": "Count regular enemy IDs."
+    },
+    {
+      "at": "83F16A",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "83F169",
+      "meaning": "Find a slot for the mounted body."
+    },
+    {
+      "at": "80FAE0",
+      "width": 3,
+      "bank": "83",
+      "target": "83DF7F",
+      "use": "80FADF",
+      "meaning": "Run a body or link."
+    },
+    {
+      "at": "83DF95",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "83DF94",
+      "meaning": "Initialize regular enemy defaults."
+    },
+    {
+      "at": "83DFE0",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "83DFDF",
+      "meaning": "Reject an invalid link."
+    },
+    {
+      "at": "83E019",
+      "width": 3,
+      "bank": "84",
+      "target": "84AC9B",
+      "use": "83E018",
+      "meaning": "Update facing."
+    },
+    {
+      "at": "83E04A",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "83E049",
+      "meaning": "Find a slot for part one."
+    },
+    {
+      "at": "83E0D1",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "83E0D0",
+      "meaning": "Release a normal body."
+    },
+    {
+      "at": "83E0D5",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "83E0D4",
+      "meaning": "Release a mounted body."
+    },
+    {
+      "at": "83E0FA",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "83E0F9",
+      "meaning": "Find a slot for the successor."
+    },
+    {
+      "at": "83E0ED",
+      "width": 2,
+      "bank": "83",
+      "target": "83E17B",
+      "use": "83E0EC",
+      "meaning": "Position an extending link."
+    },
+    {
+      "at": "83E135",
+      "width": 2,
+      "bank": "83",
+      "target": "83E17B",
+      "use": "83E134",
+      "meaning": "Position a holding link."
+    },
+    {
+      "at": "83E174",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "83E173",
+      "meaning": "Release a faded link."
+    },
+    {
+      "at": "83F141",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "83F140",
+      "meaning": "Evaluate the carrier window."
+    },
+    {
+      "at": "83E0DD",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "83E0DC",
+      "meaning": "Evaluate the body window."
+    },
+    {
+      "at": "83F215",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "83F214",
+      "meaning": "Subtract a positive speed."
+    },
+    {
+      "at": "83F243",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "83F242",
+      "meaning": "Subtract a negative speed."
+    }
+  ],
+  "gaps": [
+    "No emulator or controller trace verifies which crossing triggers first, how many carriers fit, or whether slot reuse, stale positions or same-pass initialization change a visible outcome.",
+    "The subtype $0B reads overlap neighboring data. Their effective values follow the unguarded index. Intent and on-screen reachability of this extra carrier remain open.",
+    "FlamerFlame.cs checks a typed owner and gates emission on Alive and MarkedToRemove. Its motion receives an additional health test. The native link can attempt a successor before testing the raw owner slot, then fade if invalid. A trace is needed to determine whether this distinction changes play.",
+    "The absolute data reads use the reset DBR of $86. Program-bank indirect dispatch uses the executing bank independently. No proof here of DBR on every alternate caller or of all possible producers."
+  ]
+}

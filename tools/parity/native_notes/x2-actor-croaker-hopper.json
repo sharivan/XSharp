@@ -1,0 +1,3170 @@
+{
+  "id": "x2-actor-croaker-hopper",
+  "game": "X2",
+  "title": "Croaker Hopper body, companion handoff and volley slots",
+  "summary": "In X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C, the type 3 directory maps $17 to the body and $18 to a linked companion. All 13 primary ROM streams and their .xlevel native event records agree. Only stage 02 places $17, with 12 rows, all parameter 1. The first two at $29:DAFC and $29:DB04 are (432,948) and (656,884). None places $18. The companion lives in a separately allocated 64-byte enemy slot. Which slot is free determines whether its first update can occur later in the same ascending scan. The body and child exchange commands and replies, with distinct exits for terrain, attack, contact and camera loss. The volley uses three independent allocations from eight projectile slots. Program-bank pointers use their own bank. The near data lookups assume normal DB=$06. The double-hop timer precedes the pose-6 marker in the ROM. The child probe has two signed coordinates, and the return test includes the edge of each hitbox.",
+  "sources": [
+    "docs/enemies/native/review/X2-CroakerHopper.md",
+    "XSharp.Enemies.X2/Enemies/Functional/CroakerHopper.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CroakerHopperCompanion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CroakerHopperProjectile.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CroakerHopperPose.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.Enemies.X2/X2ActorCulling.cs",
+    "XSharp.Enemies.X2/Roster.cs",
+    "XSharp.Tests/X2CroakerHopperReviewTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel",
+    "docs/levels/native-spatial-triggers.md"
+  ],
+  "blocks": [
+    {
+      "at": "00D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Normal enemy scan.",
+      "notes": {
+        "00D1C3": "First of 15 slots.",
+        "00D1C6": "Use each slot as D.",
+        "00D1C7": "Force byte registers before dispatch.",
+        "00D1CB": "Skip inactive slots.",
+        "00D1CD": "Run one slot.",
+        "00D1D3": "A changed scan mode diverts the loop.",
+        "00D1D8": "Advance by $40.",
+        "00D1DE": "Stop at $10D8, exclusive."
+      }
+    },
+    {
+      "at": "00D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot and dispatch a body or child.",
+      "notes": {
+        "00D215": "Save integer X.",
+        "00D219": "Save integer Y.",
+        "00D21F": "Clear bit 7 of +$0E.",
+        "00D223": "Double the ID for two-byte entries.",
+        "00D225": "Program bank $00 selects the veneer."
+      }
+    },
+    {
+      "at": "00FCD1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body veneer.",
+      "notes": {
+        "00FCD1": "Call the bank $07 owner with D at its slot."
+      }
+    },
+    {
+      "at": "00FCD6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Companion veneer.",
+      "notes": {
+        "00FCD6": "The child has its own direct page."
+      }
+    },
+    {
+      "at": "00D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile dispatcher.",
+      "notes": {
+        "00D1B4": "Select byte A after saving both positions.",
+        "00D1B8": "Clear draw bit 7.",
+        "00D1BE": "Index the bank-local word directory by twice the ID."
+      }
+    },
+    {
+      "at": "00FAB1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shot veneer.",
+      "notes": {
+        "00FAB1": "Enter the projectile handler and return to its scan."
+      }
+    },
+    {
+      "at": "07A653",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body phase dispatch.",
+      "notes": {
+        "07A653": "Index with the byte phase.",
+        "07A655": "Offsets 0, 2 and 4 select initialization, activity or removal."
+      }
+    },
+    {
+      "at": "07A65E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Scene veto on entry.",
+      "notes": {
+        "07A663": "Only scene byte 2 blocks initialization. The veto precedes the placement check.",
+        "07A665": "Rearm the linked placement and free the slot."
+      }
+    },
+    {
+      "at": "07A669",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the owner.",
+      "notes": {
+        "07A669": "Common setup sets phase 2. The $17 attributes resolve at $06:A379.",
+        "07A66F": "Queue selector 4.",
+        "07A673": "Set response byte 2.",
+        "07A677": "12 HP.",
+        "07A67B": "Contact damage 3.",
+        "07A67F": "Set acceleration to $40.",
+        "07A685": "Keep the initial attribute mask.",
+        "07A689": "Clear both velocity words.",
+        "07A68F": "Save home X.",
+        "07A694": "Select normal actions at DB:$C4BB.",
+        "07A696": "Clear the child pointer.",
+        "07A69C": "Initialize pose 0.",
+        "07A6A0": "Start with the single-body hitbox.",
+        "07A6A2": "Action zero attempts allocation on the next update."
+      }
+    },
+    {
+      "at": "07A6A7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check camera and run one action.",
+      "notes": {
+        "07A6AB": "Carry set selects phase 4 first. The lifetime test uses biased unsigned deltas X+64 >=384 or Y+64 >=352 from the camera.",
+        "07A6AF": "Merge saved attributes.",
+        "07A6B3": "Use even byte offset +$02. Some actions return with X16."
+      }
+    },
+    {
+      "at": "07A6B6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance pose before collision.",
+      "notes": {
+        "07A6B6": "Pose step preserves the caller mode. X8 shown, X16 also reaches these width-independent calls.",
+        "07A6BA": "Select a hitbox and run the weapon test."
+      }
+    },
+    {
+      "at": "07A6BD",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Respond to the hit result.",
+      "notes": {
+        "07A6BD": "Zero bypasses the visual flag change.",
+        "07A6BF": "A negative result enters the defeat path.",
+        "07A6C3": "Positive clears bits 1 through 3.",
+        "07A6C5": "Test player contact.",
+        "07A6C9": "Finish through the narrower draw window."
+      }
+    },
+    {
+      "at": "07A6CD",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Defeat handling before retirement.",
+      "notes": {
+        "07A6CD": "Request the common effect.",
+        "07A6D3": "Run the secondary defeat service with A zero.",
+        "07A6DB": "No link skips child handling.",
+        "07A6E2": "Require child phase 2.",
+        "07A6E7": "Only action zero receives the early release.",
+        "07A6EB": "Send command 4 to the mounted child.",
+        "07A6EE": "Clear both pointer bytes to avoid sending twice.",
+        "07A6F2": "Also reached directly on camera loss. Normalize A and indexes to bytes.",
+        "07A6F6": "Defer final release until phase 4 runs."
+      }
+    },
+    {
+      "at": "07A709",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Retry the enemy pool.",
+      "notes": {
+        "07A70D": "The child uses the same pool as the body. First free slot is selected in ascending address order.",
+        "07A711": "Z set means X contains a slot.",
+        "07A715": "Failure leaves action zero."
+      }
+    },
+    {
+      "at": "07A716",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Build both links before the child is scheduled.",
+      "notes": {
+        "07A716": "Store child address in the owner.",
+        "07A718": "Activate the free slot.",
+        "07A71D": "Child ID $18.",
+        "07A720": "Clear placement parameter.",
+        "07A725": "Set child +$3C to $FF. This gates its pose, collision and drawing, but still permits following.",
+        "07A728": "Clear phase.",
+        "07A72D": "Word clear covers action and substate.",
+        "07A732": "Seed only integer X.",
+        "07A737": "Seed only integer Y.",
+        "07A73B": "TDC supplies the owner's address for the reverse link.",
+        "07A742": "Decision is a later action. This path returns X16."
+      }
+    },
+    {
+      "at": "07A745",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Choose scene override or distance test.",
+      "notes": {
+        "07A749": "Parameter zero forces volley.",
+        "07A750": "A scene byte >=2 uses proximity. Even value 2 takes this route after the initial veto has been passed.",
+        "07A754": "Scene 1 also forces volley.",
+        "07A758": "Scene 0 selects departure.",
+        "07A75A": "Join the common reset."
+      }
+    },
+    {
+      "at": "07A75C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Force volley.",
+      "notes": {
+        "07A75E": "Select action $0A.",
+        "07A760": "Skip distance and RNG."
+      }
+    },
+    {
+      "at": "07A762",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Strict integer thresholds.",
+      "notes": {
+        "07A764": "Set carry and retain byte indexes.",
+        "07A76B": "Negate the word difference if negative.",
+        "07A774": "Absolute X >=64 takes the random path.",
+        "07A785": "Absolute Y >=48 does the same.",
+        "07A792": "Compare absolute distance from home with 128.",
+        "07A797": "Strictly below 128 selects a double hop.",
+        "07A79B": "At or beyond the limit select a single hop."
+      }
+    },
+    {
+      "at": "07A79F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Close, within home radius.",
+      "notes": {
+        "07A7A1": "Select action $0C."
+      }
+    },
+    {
+      "at": "07A7A5",
+      "count": 21,
+      "m": 16,
+      "x": 8,
+      "role": "Draw and validate a weighted action.",
+      "notes": {
+        "07A7A5": "Normalize widths, also on a retry with X16.",
+        "07A7A7": "Advance RNG once per attempt.",
+        "07A7B1": "Y is bits 4..7 of the low result byte.",
+        "07A7B2": "Read the byte selected by Y through +$3B in bank $06. Nibble ranges differ after rest.",
+        "07A7B4": "Store the candidate.",
+        "07A7BA": "Any candidate is legal with a child link.",
+        "07A7BE": "Without a child, redraw while action <8. There is no retry counter.",
+        "07A7C4": "Clear child +$3C. With link zero this is absolute $003C, not owner +$3C.",
+        "07A7C9": "Restart the substate."
+      }
+    },
+    {
+      "at": "07A7CC",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Rest entry.",
+      "notes": {
+        "07A7CE": "Already resting waits for pose end.",
+        "07A7D6": "Select combined box.",
+        "07A7DC": "Hide the companion.",
+        "07A7E1": "Command 1 requests following.",
+        "07A7E6": "Draw a new count.",
+        "07A7F0": "Store 1..4 repeats.",
+        "07A7F4": "Restart pose zero.",
+        "07A7FA": "Select the waiting phase."
+      }
+    },
+    {
+      "at": "07A7FD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Rest wait.",
+      "notes": {
+        "07A7FF": "Advance on bit 7 only."
+      }
+    },
+    {
+      "at": "07A802",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Rest repeat.",
+      "notes": {
+        "07A804": "Zero ends this rest.",
+        "07A808": "Restart the same pose without another draw."
+      }
+    },
+    {
+      "at": "07A80D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Use alternate weights.",
+      "notes": {
+        "07A80F": "Set low byte $CB.",
+        "07A813": "Set high byte $C4.",
+        "07A817": "Return to choice with no rest entry in that table."
+      }
+    },
+    {
+      "at": "07A81A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Toss dispatch.",
+      "notes": {
+        "07A81C": "Select one of four even offsets."
+      }
+    },
+    {
+      "at": "07A827",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Start vertical toss.",
+      "notes": {
+        "07A82B": "Separate the two hitboxes.",
+        "07A831": "Send vertical command 2.",
+        "07A836": "Face the player.",
+        "07A83B": "Request pose 4.",
+        "07A841": "Wait for the companion's reply."
+      }
+    },
+    {
+      "at": "07A844",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wait specifically for reply 6.",
+      "notes": {
+        "07A84A": "Read the child's reply.",
+        "07A84F": "$FF loses the link.",
+        "07A853": "Only 6 advances. An immediate 8 is not accepted here."
+      }
+    },
+    {
+      "at": "07A856",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Begin recovery pose.",
+      "notes": {
+        "07A858": "Switch to pose 5 after reply 6.",
+        "07A85E": "Now wait for reply 8."
+      }
+    },
+    {
+      "at": "07A861",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Lost while waiting for descent.",
+      "notes": {
+        "07A861": "Clear both link bytes.",
+        "07A867": "Choose again."
+      }
+    },
+    {
+      "at": "07A86A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Toss return gate.",
+      "notes": {
+        "07A875": "8 means overlap.",
+        "07A879": "$FF discards the link."
+      }
+    },
+    {
+      "at": "07A87C",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Successful rejoin.",
+      "notes": {
+        "07A87E": "Select combined box.",
+        "07A882": "Wait for recovery end."
+      }
+    },
+    {
+      "at": "07A885",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Lost while waiting for rejoin.",
+      "notes": {
+        "07A885": "Clear the link.",
+        "07A88B": "Return to choice."
+      }
+    },
+    {
+      "at": "07A88E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery waits.",
+      "notes": {
+        "07A890": "Finish when bit 7 is set."
+      }
+    },
+    {
+      "at": "07A893",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Finish toss.",
+      "notes": {
+        "07A899": "Restore table $C4BB.",
+        "07A89D": "Select decision."
+      }
+    },
+    {
+      "at": "07A8A0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Single-hop dispatch.",
+      "notes": {
+        "07A8A2": "Offset 2 uses $AAF4. Offset 4 moves only after the marker."
+      }
+    },
+    {
+      "at": "07A8AD",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Single-hop home bounds.",
+      "notes": {
+        "07A8B5": "No link skips mounting.",
+        "07A8B9": "Command 1.",
+        "07A8BC": "Use combined box when linked.",
+        "07A8C8": "Face player with word A preserved.",
+        "07A8D3": "Unsigned home-128 >= X forces right, including equality.",
+        "07A8DB": "If home+128 >= X keep the original facing.",
+        "07A8E1": "Strictly beyond the upper limit force left.",
+        "07A8E3": "Merge before the speed selection."
+      }
+    },
+    {
+      "at": "07A8E5",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Set rightward facing.",
+      "notes": {
+        "07A8E9": "Set bit 6.",
+        "07A8EB": "Normalize A. Unsigned upper-bound retention can also reach this point with word A.",
+        "07A8F3": "Bit 6 selects positive speed.",
+        "07A8F8": "Left uses -$0180."
+      }
+    },
+    {
+      "at": "07A8FA",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Launch single hop.",
+      "notes": {
+        "07A8FD": "Write signed speed, 1.5 pixels per update.",
+        "07A902": "Upward speed is 3.",
+        "07A908": "Select pose 6.",
+        "07A90E": "Substate 2 waits for the low marker bit before moving."
+      }
+    },
+    {
+      "at": "07A911",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Single-hop motion.",
+      "notes": {
+        "07A913": "Use $40 acceleration.",
+        "07A915": "Accelerate and move.",
+        "07A919": "Resolve terrain.",
+        "07A921": "Bits 0 or 1 stop horizontal motion.",
+        "07A929": "Bit 2 selects landing.",
+        "07A92D": "Start pose 7.",
+        "07A933": "Enter landing wait."
+      }
+    },
+    {
+      "at": "07A936",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Landing wait.",
+      "notes": {
+        "07A938": "Pose end enables the next decision."
+      }
+    },
+    {
+      "at": "07A93B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "End single hop.",
+      "notes": {
+        "07A941": "Restore $C4BB.",
+        "07A945": "Select decision.",
+        "07A947": "Clear substate."
+      }
+    },
+    {
+      "at": "07A94A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Volley dispatch.",
+      "notes": {
+        "07A94C": "Four even states separate marker detection from allocation."
+      }
+    },
+    {
+      "at": "07A957",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Freeze and face before firing.",
+      "notes": {
+        "07A95F": "No link leaves the single box.",
+        "07A963": "Command 1.",
+        "07A966": "Enable combined box.",
+        "07A96A": "Face player.",
+        "07A96F": "Clear both speeds.",
+        "07A97B": "Default to pose 8.",
+        "07A97F": "Disable companion updates after motion.",
+        "07A982": "Select pose 10 if linked.",
+        "07A986": "Initialize pose.",
+        "07A98C": "Wait for marker."
+      }
+    },
+    {
+      "at": "07A98F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Read volley marker.",
+      "notes": {
+        "07A993": "Any nonzero low seven bits schedule release."
+      }
+    },
+    {
+      "at": "07A996",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Separate the release update.",
+      "notes": {
+        "07A998": "Set substate 4 and return without allocating."
+      }
+    },
+    {
+      "at": "07A99B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Start reverse traversal.",
+      "notes": {
+        "07A99D": "Three four-byte velocity pairs. Begin at offset 8.",
+        "07A9A0": "Eight-slot pool. First attempt enters M16, retries M8. The allocator normalizes internally and returns M8/X16."
+      }
+    },
+    {
+      "at": "07A9A4",
+      "count": 40,
+      "m": 8,
+      "x": 16,
+      "role": "Populate each available shot.",
+      "notes": {
+        "07A9A4": "Failure skips this vector and still advances Y.",
+        "07A9AA": "Copy integer X only.",
+        "07A9B3": "Set integer Y ten pixels above the body.",
+        "07A9B6": "Horizontal magnitude from DB:$C4DB+Y.",
+        "07A9C1": "Facing bit 6 keeps positive X.",
+        "07A9CA": "Otherwise negate the word.",
+        "07A9CD": "Positive upward speed follows at +2.",
+        "07A9D3": "Clear substate pair.",
+        "07A9D8": "Activate.",
+        "07A9DD": "Write projectile $05.",
+        "07A9E0": "Initialize its phase.",
+        "07A9E5": "Copy attribute byte.",
+        "07A9EA": "Copy tile base byte.",
+        "07A9ED": "Subtract four from Y.",
+        "07A9F1": "Continue for offsets 4 and 0, stopping at $FFFC.",
+        "07A9F7": "Issue the common request after all attempts, including failures.",
+        "07A9FD": "Enter recovery."
+      }
+    },
+    {
+      "at": "07AA00",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Volley wait.",
+      "notes": {
+        "07AA02": "Only the end bit finishes."
+      }
+    },
+    {
+      "at": "07AA05",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Finish volley.",
+      "notes": {
+        "07AA0B": "Restore $C4BB.",
+        "07AA0F": "Enter decision."
+      }
+    },
+    {
+      "at": "07AA12",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Double-hop dispatch.",
+      "notes": {
+        "07AA14": "Offsets 2 and 4 lead to countdown and pose-6 marker wait in that order."
+      }
+    },
+    {
+      "at": "07AA23",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare double hop.",
+      "notes": {
+        "07AA25": "Select pose 4.",
+        "07AA29": "Face player.",
+        "07AA30": "No link skips child writes.",
+        "07AA34": "Command 3 requests diagonal flight.",
+        "07AA37": "Permit child presentation.",
+        "07AA3A": "Use single body region.",
+        "07AA40": "Seed a four-count delay.",
+        "07AA44": "Two landings remain.",
+        "07AA49": "Snapshot scene byte into +$3E.",
+        "07AA4D": "Start at offset 2 for four ticks of delay before the marker gate."
+      }
+    },
+    {
+      "at": "07AA50",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Windup.",
+      "notes": {
+        "07AA52": "Count down once per action update.",
+        "07AA54": "Only zero launches."
+      }
+    },
+    {
+      "at": "07AA57",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Select fast hop direction.",
+      "notes": {
+        "07AA5C": "Magnitude $02A0.",
+        "07AA64": "Bit clear negates.",
+        "07AA69": "Positive speed joins the launch."
+      }
+    },
+    {
+      "at": "07AA6B",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Launch after the delay.",
+      "notes": {
+        "07AA72": "Store signed X.",
+        "07AA77": "Upward speed 2.",
+        "07AA7D": "Select pose 6.",
+        "07AA83": "Select substate 4. Wait on pose 6 bit 0 before entering motion at offset 6."
+      }
+    },
+    {
+      "at": "07AA86",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Double-hop movement.",
+      "notes": {
+        "07AA86": "Apply acceleration before displacement.",
+        "07AA8A": "Resolve collision.",
+        "07AA92": "Wall flags clear both horizontal bytes.",
+        "07AA9A": "Landing flag advances."
+      }
+    },
+    {
+      "at": "07AA9D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Landing pose.",
+      "notes": {
+        "07AA9F": "Select pose 7.",
+        "07AAA5": "Wait for pose end."
+      }
+    },
+    {
+      "at": "07AAA8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Landing wait.",
+      "notes": {
+        "07AAAA": "Bit 7 gates the hop counter."
+      }
+    },
+    {
+      "at": "07AAAD",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Relaunch or wait for link.",
+      "notes": {
+        "07AAAF": "After two landings proceed to rejoin.",
+        "07AAB6": "Only vertical speed is reset. A wall-stopped first leap leaves the next vertical.",
+        "07AABC": "Resume pose 6.",
+        "07AAC2": "Return to the pose marker wait at substate 4."
+      }
+    },
+    {
+      "at": "07AAC5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Switch to rejoin.",
+      "notes": {
+        "07AAC7": "Select offset $0A."
+      }
+    },
+    {
+      "at": "07AACA",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Double-hop completion.",
+      "notes": {
+        "07AAD0": "A null link takes the same branch as reply 8.",
+        "07AAD7": "Only explicit $FF clears the combined flag.",
+        "07AADB": "8 rejoins. Other replies keep waiting."
+      }
+    },
+    {
+      "at": "07AADE",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Lost on double hop.",
+      "notes": {
+        "07AADE": "Clear combined flag and both link bytes.",
+        "07AAE4": "Skip the combined write."
+      }
+    },
+    {
+      "at": "07AAE6",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "End with a return or a missing link.",
+      "notes": {
+        "07AAE8": "Set combined flag even on the null-link branch from $AAD0.",
+        "07AAED": "Word store restores the normal table.",
+        "07AAF1": "Select decision."
+      }
+    },
+    {
+      "at": "07AAF4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Shared marker gate.",
+      "notes": {
+        "07AAF6": "Test bit 0 alone, unlike the volley.",
+        "07AAF8": "Wait if clear. This marker follows the double-hop countdown.",
+        "07AAFA": "Advance by two. The single hop enters here at offset 2, the double hop at offset 4."
+      }
+    },
+    {
+      "at": "07AAFF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Departure entry.",
+      "notes": {
+        "07AB01": "Later updates count down.",
+        "07AB05": "Store 180.",
+        "07AB07": "Start with single box.",
+        "07AB0D": "Test both link bytes.",
+        "07AB11": "Use pose 11 without a child."
+      }
+    },
+    {
+      "at": "07AB13",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Combined departure.",
+      "notes": {
+        "07AB15": "Combined box and pose 12.",
+        "07AB19": "Install departure pose.",
+        "07AB1D": "Mark initialized."
+      }
+    },
+    {
+      "at": "07AB20",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Departure lifetime.",
+      "notes": {
+        "07AB22": "Only nonterminal ticks can allocate a particle.",
+        "07AB24": "Request the terminal effect.",
+        "07AB2A": "Schedule phase 4.",
+        "07AB2C": "Clear action. The active caller still resumes this update."
+      }
+    },
+    {
+      "at": "07AB2F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Tail-call departure particle logic.",
+      "notes": {
+        "07AB2F": "Return from the particle helper goes to the active body."
+      }
+    },
+    {
+      "at": "07AB32",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release link and free body.",
+      "notes": {
+        "07AB36": "Null link skips the command.",
+        "07AB3A": "Send command 4 to a linked child without touching its +$3C gate.",
+        "07AB3F": "Rearm the parent row and clear the slot."
+      }
+    },
+    {
+      "at": "07AB43",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Select the body hitbox.",
+      "notes": {
+        "07AB47": "Ignore the adjacent byte.",
+        "07AB4A": "Combined flag selects $C4B1.",
+        "07AB4F": "Otherwise use $C4A7."
+      }
+    },
+    {
+      "at": "07AB51",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Publish the body hitbox.",
+      "notes": {
+        "07AB54": "Write the bank-local pointer.",
+        "07AB58": "Run the weapon collision service."
+      }
+    },
+    {
+      "at": "07AB5D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Face the player.",
+      "notes": {
+        "07AB5D": "Save status. The single hop can enter with word A.",
+        "07AB62": "Default to left.",
+        "07AB6D": "Keep left if player X is strictly smaller.",
+        "07AB71": "Equality faces right.",
+        "07AB73": "Restore the incoming A width."
+      }
+    },
+    {
+      "at": "07AB74",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Facing return.",
+      "notes": {
+        "07AB74": "RTS also accepts word A from the single-hop call."
+      }
+    },
+    {
+      "at": "07AB75",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Departure particle cadence.",
+      "notes": {
+        "07AB78": "Low three bits of the global logic counter.",
+        "07AB7A": "Attempt only on multiples of eight."
+      }
+    },
+    {
+      "at": "07AB7D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request one small-effect slot.",
+      "notes": {
+        "07AB7F": "Pool $1818..$1D17, 40 slots of $20 bytes.",
+        "07AB83": "Only success consumes the two random draws.",
+        "07AB87": "Failure returns without retrying this tick."
+      }
+    },
+    {
+      "at": "07AB88",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a departure particle.",
+      "notes": {
+        "07AB88": "Activate the slot.",
+        "07AB8D": "Effect $10.",
+        "07AB95": "Set its local mode to $10.",
+        "07AB9D": "Parameter $14.",
+        "07ABA2": "Attribute $34.",
+        "07ABA7": "First RNG advance.",
+        "07ABB8": "X offset from -8 to +7.",
+        "07ABBB": "Second advance.",
+        "07ABC9": "Y offset from -16 to +15.",
+        "07ABCC": "No horizontal velocity.",
+        "07ABD2": "Upward velocity 1 pixel per update.",
+        "07ABD7": "X stays wide on this success path."
+      }
+    },
+    {
+      "at": "07ABD8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Companion phase dispatch.",
+      "notes": {
+        "07ABDA": "Use independent child phase +$01."
+      }
+    },
+    {
+      "at": "07ABE3",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Child initialization.",
+      "notes": {
+        "07ABE3": "Common setup selects phase 2.",
+        "07ABE9": "Use draw selector 6.",
+        "07ABED": "3 HP.",
+        "07ABEF": "3 contact damage.",
+        "07ABF3": "$40 acceleration.",
+        "07ABF9": "Save the attribute mask.",
+        "07ABFD": "Clear local result.",
+        "07ABFF": "Clear pending command. The reverse link and suppression byte survive.",
+        "07AC03": "Select pose 1.",
+        "07AC0C": "Hitbox pointer $C4E7.",
+        "07AC0E": "Clear both velocities.",
+        "07AC14": "Reset reply, action and substate."
+      }
+    },
+    {
+      "at": "07AC1B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Consume one owner command.",
+      "notes": {
+        "07AC1D": "Restore saved attributes.",
+        "07AC21": "Zero preserves the current action.",
+        "07AC25": "Write 2*(command-1) as the action byte.",
+        "07AC27": "Restart the action's substate.",
+        "07AC29": "Acknowledge by clearing the command.",
+        "07AC2D": "Dispatch before testing local result or suppression. X16 can return after the marker wait or rejoin."
+      }
+    },
+    {
+      "at": "07AC30",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve current child result.",
+      "notes": {
+        "07AC32": "Nonzero +$39 branches with N from the load.",
+        "07AC36": "Zero gate allows pose, damage and contact.",
+        "07AC38": "A suppressed child already ran its action. X16 returns also use this byte-only gate."
+      }
+    },
+    {
+      "at": "07AC39",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Visible child collision sequence.",
+      "notes": {
+        "07AC39": "Advance the visible child pose. Entry X can also be wide after a command. $08:D79A forces word indexes.",
+        "07AC3D": "Check incoming weapon hit.",
+        "07AC41": "No hit continues to contact.",
+        "07AC43": "Negative status requests removal.",
+        "07AC47": "Positive clears bits 1..3.",
+        "07AC49": "Check player contact.",
+        "07AC4D": "Any nonzero return removes the child.",
+        "07AC4F": "Otherwise draw if in range."
+      }
+    },
+    {
+      "at": "07AC53",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose effectful or silent removal.",
+      "notes": {
+        "07AC53": "A positive +$39 goes to $AC5C. A negative result falls through.",
+        "07AC57": "Enter phase 4.",
+        "07AC59": "Zero action requests the extra removal step."
+      }
+    },
+    {
+      "at": "07AC5C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Positive result.",
+      "notes": {
+        "07AC5E": "Phase 4.",
+        "07AC60": "Nonzero action skips the extra removal effect and reply."
+      }
+    },
+    {
+      "at": "07AC6D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Follow by copying integer fields.",
+      "notes": {
+        "07AC6F": "Read the reverse link.",
+        "07AC74": "Copy owner X word only.",
+        "07AC79": "Copy Y without the fractional byte.",
+        "07AC80": "Also copy the owner's attribute byte.",
+        "07AC82": "Return with byte indexes."
+      }
+    },
+    {
+      "at": "07AC85",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical child dispatch.",
+      "notes": {
+        "07AC87": "Use +$03 as the even offset."
+      }
+    },
+    {
+      "at": "07AC8A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Diagonal child dispatch.",
+      "notes": {
+        "07AC8C": "Only the initial state differs."
+      }
+    },
+    {
+      "at": "07AC9F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical launch setup.",
+      "notes": {
+        "07ACA1": "Zero horizontal speed.",
+        "07ACA6": "Store upward speed $04A0.",
+        "07ACA8": "Join facing setup."
+      }
+    },
+    {
+      "at": "07ACAA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Diagonal launch setup.",
+      "notes": {
+        "07ACAF": "Magnitude $0180.",
+        "07ACB7": "Use the player's current X relative to this child, independently of the body facing.",
+        "07ACBC": "Player on or to the right keeps positive X."
+      }
+    },
+    {
+      "at": "07ACBE",
+      "count": 22,
+      "m": 16,
+      "x": 8,
+      "role": "Diagonal left and shared launch settings.",
+      "notes": {
+        "07ACC1": "Negate X with complement and increment.",
+        "07ACC5": "Commit signed X.",
+        "07ACCA": "Store upward speed $0680.",
+        "07ACCC": "Vertical path rejoins here.",
+        "07ACD0": "Default to left.",
+        "07ACDB": "Keep left for strictly smaller player X.",
+        "07ACDF": "Otherwise set right.",
+        "07ACE1": "No X acceleration.",
+        "07ACE5": "Y acceleration $40.",
+        "07ACE9": "Enter owner-marker wait."
+      }
+    },
+    {
+      "at": "07ACEC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the owner's pose flag.",
+      "notes": {
+        "07ACF0": "Resolve body by the reverse link.",
+        "07ACF5": "Keep the low seven owner flags.",
+        "07ACF7": "No flag leaves the child waiting.",
+        "07ACFB": "Switch to pose 2.",
+        "07ACFF": "Increment twice to reach flight state 4. X remains wide."
+      }
+    },
+    {
+      "at": "07AD04",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Attached flight terrain probe.",
+      "notes": {
+        "07AD09": "Default horizontal sample is +4.",
+        "07AD0B": "Clear the vertical byte and neighboring +$2B.",
+        "07AD12": "Facing left keeps +4.",
+        "07AD17": "Word $FFFC overwrites both signed probe bytes. Facing right samples (-4,-1).",
+        "07AD1B": "Read the collision byte before moving.",
+        "07AD21": "Only zero permits motion.",
+        "07AD23": "Request effect on impact.",
+        "07AD29": "Set terminal result $FF.",
+        "07AD2B": "Also notify owner immediately with $FF."
+      }
+    },
+    {
+      "at": "07AD2E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Advance flight before testing return.",
+      "notes": {
+        "07AD30": "Move and clamp downward speed after displacement.",
+        "07AD35": "Only a zero local result proceeds."
+      }
+    },
+    {
+      "at": "07AD38",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Select the descent window.",
+      "notes": {
+        "07AD3C": "Vertical speed is upward-positive. Zero and positive report 2.",
+        "07AD3E": "Use the parent as X.",
+        "07AD44": "Subtract child Y from parent Y.",
+        "07AD49": "Unsigned difference 0..23 permits overlap testing. A child below its owner fails.",
+        "07AD4F": "Reply 2 means outside this descent window."
+      }
+    },
+    {
+      "at": "07AD52",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Test the actual pair of hitboxes.",
+      "notes": {
+        "07AD54": "Use X=owner, D=child. The common test returns overlap in carry.",
+        "07AD58": "On overlap skip the near-only reply.",
+        "07AD5C": "Reply 6 reports near descent without overlap."
+      }
+    },
+    {
+      "at": "07AD5F",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Overlap and remount.",
+      "notes": {
+        "07AD63": "Send reply 8 directly. There need not be a prior reply 6.",
+        "07AD67": "Select pose 3.",
+        "07AD6B": "Select follow action zero. This call does not yet snap position or clear flight velocities."
+      }
+    },
+    {
+      "at": "07AD6E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Unused terminal substate.",
+      "notes": {
+        "07AD6E": "Both child tables have an RTS at byte offset 6."
+      }
+    },
+    {
+      "at": "07AD6F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Independent motion after release.",
+      "notes": {
+        "07AD6F": "Check camera before terrain. The attached flight at $AD04 lacks this test.",
+        "07AD73": "Inside proceeds to the probe.",
+        "07AD77": "$40 chooses the positive removal path."
+      }
+    },
+    {
+      "at": "07AD7A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Detached probe.",
+      "notes": {
+        "07AD7F": "Sample +4 horizontally by default.",
+        "07AD81": "Zero the vertical probe.",
+        "07AD88": "Facing left leaves +4.",
+        "07AD8D": "Word $FFFC sets horizontal -4 and vertical -1.",
+        "07AD91": "Check the full returned collision byte.",
+        "07AD97": "Any nonzero value stops motion.",
+        "07AD99": "Move without reinitializing launch velocity or touching the owner link."
+      }
+    },
+    {
+      "at": "07AD9C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Detached impact.",
+      "notes": {
+        "07AD9E": "$FF schedules effectful retirement."
+      }
+    },
+    {
+      "at": "07ADA1",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Fifth action, distinct from release.",
+      "notes": {
+        "07ADA3": "Nonzero substate continues the throw.",
+        "07ADA7": "Advance RNG for X.",
+        "07ADB5": "Signed horizontal speed in [-512,511] subpixels per update.",
+        "07ADB7": "Draw again.",
+        "07ADC5": "Upward speed in [768,1791].",
+        "07ADCB": "Acceleration $40.",
+        "07ADCF": "Clear the local result.",
+        "07ADD1": "Start motion next update."
+      }
+    },
+    {
+      "at": "07ADD4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Randomized flight.",
+      "notes": {
+        "07ADD8": "Outside camera selects silent cleanup.",
+        "07ADDA": "Accelerate and move without the $AE0C cap.",
+        "07ADDE": "Clear both probe offsets.",
+        "07ADE2": "Read terrain.",
+        "07ADE8": "Only values >=$33 select the impact exit."
+      }
+    },
+    {
+      "at": "07ADEB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Throw impact.",
+      "notes": {
+        "07ADED": "Select phase 4.",
+        "07ADEF": "Request the effect step."
+      }
+    },
+    {
+      "at": "07ADF2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Throw left camera.",
+      "notes": {
+        "07ADF4": "Select phase 4.",
+        "07ADF6": "Skip the effect."
+      }
+    },
+    {
+      "at": "07ADF9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Child terminal phase.",
+      "notes": {
+        "07ADFB": "A nonzero action goes directly to cleanup.",
+        "07ADFF": "Publish $FF to the reply field.",
+        "07AE01": "Request the common effect.",
+        "07AE05": "On the next scan skip directly to cleanup."
+      }
+    },
+    {
+      "at": "07AE08",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release linked-only slot.",
+      "notes": {
+        "07AE08": "Enter $00:DB5C after the placement rearm logic. Reply +$3A lies outside the cleared words."
+      }
+    },
+    {
+      "at": "07AE0C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Post-motion fall cap.",
+      "notes": {
+        "07AE0F": "First subtract acceleration from upward speed and apply the resulting displacement.",
+        "07AE17": "Rising motion is uncapped.",
+        "07AE1C": "Keep values from -$0600 through -1.",
+        "07AE21": "Clamp faster falling to -6 pixels per update only after movement.",
+        "07AE23": "Restore saved widths."
+      }
+    },
+    {
+      "at": "07AE24",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Flight helper return.",
+      "notes": {
+        "07AE24": "Returns to attached or detached caller."
+      }
+    },
+    {
+      "at": "01CE56",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize projectile $05.",
+      "notes": {
+        "01CE58": "A nonzero phase bypasses setup.",
+        "01CE5C": "Draw selector 4.",
+        "01CE68": "Complete the $DE4E hitbox pointer.",
+        "01CE6C": "One contact damage.",
+        "01CE70": "Set both HP and +$30 to $FF.",
+        "01CE76": "Use group $1C.",
+        "01CE7A": "Select pose 9.",
+        "01CE80": "96 movement updates remain.",
+        "01CE82": "Mark active and return without moving."
+      }
+    },
+    {
+      "at": "01CE85",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile movement, collision and blink.",
+      "notes": {
+        "01CE89": "Outside camera retires before movement.",
+        "01CE8B": "Apply constant velocity.",
+        "01CE8F": "Contact runs even when visibility will be suppressed.",
+        "01CE96": "Store the decremented lifetime.",
+        "01CE98": "Zero retires after the last move.",
+        "01CE9C": "16 or more takes the draw path.",
+        "01CEA3": "With 1..15 left only even $09CC updates draw.",
+        "01CEA5": "Odd logic counter skips drawing without freeing the shot."
+      }
+    },
+    {
+      "at": "01CEA6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Narrow draw test.",
+      "notes": {
+        "01CEA6": "Draw only when biased unsigned deltas X+32 <320 and Y+16 <256. Failing this narrower window does not retire the shot."
+      }
+    },
+    {
+      "at": "01CEAA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile cleanup.",
+      "notes": {
+        "01CEAA": "No linked row. Clear the projectile slot using $00:DB67."
+      }
+    },
+    {
+      "at": "00D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile scan.",
+      "notes": {
+        "00D15C": "Start at $1318.",
+        "00D160": "Use byte A and X before dispatch.",
+        "00D164": "Skip inactive slots.",
+        "00D166": "Dispatch through $FA37.",
+        "00D16C": "Check for a change of mode.",
+        "00D171": "Advance one $40-byte slot.",
+        "00D177": "Exclude $1518."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Allocate a projectile.",
+      "notes": {
+        "00DB1C": "Widen both registers on each attempt.",
+        "00DB1E": "Start at $1318 even on repeated requests.",
+        "00DB24": "A zero first word succeeds through $DAFF.",
+        "00DB2F": "Search eight $40-byte slots.",
+        "00DB33": "Failure returns A=1. X remains a word."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared allocation success.",
+      "notes": {
+        "00DAFF": "Set M and Z without narrowing X. Z signals success independently of A."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the projectile.",
+      "notes": {
+        "00DB69": "Free the first word.",
+        "00DB6B": "Clear local state.",
+        "00DB6D": "Clear draw and pose flags.",
+        "00DB6F": "Also clear +$2C. Coordinate fractions +$04 and +$07 survive this helper."
+      }
+    },
+    {
+      "at": "08CB60",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the caller's signed probe bytes.",
+      "notes": {
+        "08CB60": "Save the actor's direct page.",
+        "08CB66": "X receives its slot base.",
+        "08CB6A": "Select D zero for scratch.",
+        "08CB6D": "Use the common probe reader."
+      }
+    },
+    {
+      "at": "08CB76",
+      "count": 42,
+      "m": 8,
+      "x": 16,
+      "role": "Terrain lookup used by flight and release.",
+      "notes": {
+        "08CB78": "Read signed horizontal displacement from +$29.",
+        "08CB7C": "Extend a negative offset into the high scratch byte.",
+        "08CB7F": "Add actor X low.",
+        "08CB87": "Store resulting X high.",
+        "08CB8B": "Read signed vertical displacement separately from +$2A.",
+        "08CB8F": "Sign extend negative Y too.",
+        "08CB92": "Add actor Y low.",
+        "08CB9E": "Store resulting Y high.",
+        "08CBB2": "Resolve the map cell.",
+        "08CBB5": "Use its tile index.",
+        "08CBC4": "Read the collision descriptor via a long pointer.",
+        "08CBC6": "Mask only to a full byte. The companion compares this result to zero.",
+        "08CBC9": "Restore entry status."
+      }
+    },
+    {
+      "at": "08CBCA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return sampled byte.",
+      "notes": {
+        "08CBCA": "Recover saved X and D for the illustrated M8/X8 child call."
+      }
+    },
+    {
+      "at": "08D8A5",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Extents used when a flyer meets its uncombined owner.",
+      "notes": {
+        "08D8A5": "The successful pointer checks at $08:D865 and $08:D86D leave X=child hitbox and Y=owner hitbox here with D zero.",
+        "08D8A9": "$C4E7 and $C4A7 have horizontal half widths 6 and 9.",
+        "08D8AC": "The horizontal sum is 15.",
+        "08D8B4": "Vertical half heights 4 and 9 give 13.",
+        "08D8B9": "Clear the high byte of that sum."
+      }
+    },
+    {
+      "at": "08D8FF",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Horizontal boundary for rejoining.",
+      "notes": {
+        "08D902": "Subtract the absolute center gap from 15. Equality leaves carry set.",
+        "08D911": "The intervening INC and sign adjustments leave carry intact. Only a larger gap exits early."
+      }
+    },
+    {
+      "at": "08D946",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Vertical boundary for rejoining.",
+      "notes": {
+        "08D949": "Subtract absolute Y separation from 13. With owner center Y+1 and child center Y, height 12 above the owner still passes.",
+        "08D958": "Both the early horizontal exit and final Y comparison preserve carry while A narrows.",
+        "08D95D": "Carry reports the overlap to $07:AD58."
+      }
+    },
+    {
+      "at": "00D17C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted projectile pass.",
+      "notes": {
+        "00D17E": "Use the same projectile pool.",
+        "00D186": "Zero is inactive.",
+        "00D188": "Positive activation, as set by the volley, bypasses simulation.",
+        "00D18A": "Only a negative activation byte dispatches the controller."
+      }
+    },
+    {
+      "at": "00D18F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted shot drawing.",
+      "notes": {
+        "00D191": "Require prior draw bit 7.",
+        "00D193": "Try drawing without moving or decrementing lifetime.",
+        "00D19A": "State zero returns to the ordinary loop.",
+        "00D1A5": "Otherwise stay in the restricted loop."
+      }
+    },
+    {
+      "at": "00D1E3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted body and companion scan.",
+      "notes": {
+        "00D1ED": "Skip inactive.",
+        "00D1EF": "Positive activation skips both controller and child command processing.",
+        "00D1F1": "Negative activation permits dispatch."
+      }
+    },
+    {
+      "at": "00D1F6",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted enemy drawing.",
+      "notes": {
+        "00D1F8": "Require previous draw bit 7.",
+        "00D1FA": "Use the larger draw window without running the action.",
+        "00D201": "Return to ordinary scanning on mode zero.",
+        "00D20C": "Continue restricted scan otherwise."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Request the separate child in the enemy pool.",
+      "notes": {
+        "00DAE7": "Start at $0D18.",
+        "00DAED": "First zero leading word wins.",
+        "00DAF8": "Check all 15 slots of stride $40.",
+        "00DAFC": "No free child leaves the body retrying."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Effect allocation for departure.",
+      "notes": {
+        "00DA99": "Start at $1818.",
+        "00DA9F": "Require a free leading word.",
+        "00DAAA": "Check $20-byte records up to $1D18 exclusive.",
+        "00DAAE": "No space suppresses the two random draws."
+      }
+    },
+    {
+      "at": "08CB5C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared terrain entry.",
+      "notes": {
+        "08CB5C": "Child movement calls this wrapper before interpreting the returned collision byte."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase byte offset, 0 initialize, 2 active, 4 release. The phase can change during an update without immediately freeing the slot.",
+      "refs": [
+        "07A653",
+        "07A6F6",
+        "07AB2A"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action byte offset from 0 through $0E into eight bank $07 words.",
+      "refs": [
+        "07A6B1",
+        "07A6B3",
+        "07A742",
+        "07A758",
+        "07A75E",
+        "07A79B",
+        "07A7A1",
+        "07A7B4"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Substate reset on each decision. The same marker routine advances offset 2 of a single hop and offset 4 of a double hop.",
+      "refs": [
+        "07A7C9",
+        "07A90E",
+        "07AA4D",
+        "07AA83",
+        "07AAF4",
+        "07AAFA"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero forces volley after admission. All 12 direct placements in the 13 primary stage streams have value 1.",
+      "refs": [
+        "07A747"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Pose flags. Bit 7 ends cycles, the hop wait reads bit 0 and the volley accepts any low-seven-bit marker.",
+      "refs": [
+        "07A7FD",
+        "07A98F",
+        "07AAA8",
+        "07AAF4",
+        "07AAF6"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit $40 faces right and controls horizontal launch signs.",
+      "refs": [
+        "07A8EF",
+        "07A9BC",
+        "07AA5F",
+        "07AB62",
+        "07AB71"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Hitbox pointer in DB=$06. +$3F zero selects $C4A7, otherwise $C4B1.",
+      "refs": [
+        "07AB4C",
+        "07AB51",
+        "07AB54"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Four-tick double-hop countdown or 180-tick departure counter. Neither is decremented on entry.",
+      "refs": [
+        "07AA40",
+        "07AA52",
+        "07AB05",
+        "07AB20"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Rest repeats 1..4 or two landings for the double hop.",
+      "refs": [
+        "07A7F0",
+        "07A802",
+        "07AA44",
+        "07AAAD"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Child slot address, initially zero. A failed allocation leaves action zero. The death branch can clear the pointer after issuing command 4.",
+      "refs": [
+        "07A696",
+        "07A716",
+        "07A6D9",
+        "07A6EE",
+        "07A6F0",
+        "07AB34"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Home integer X, compared with the current position using magnitude for choice and unsigned bounds for facing.",
+      "refs": [
+        "07A68F",
+        "07A787",
+        "07A8CB"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Near pointer in DB=$06 to one of two consecutive 16-byte action arrays. $C4BB has counts 5 rest, 3 toss, 5 hop and 3 volley. $C4CB has 0, 4, 8 and 4 respectively.",
+      "refs": [
+        "07A694",
+        "07A7B2",
+        "07A80F",
+        "07A813",
+        "07AAED"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Copy of the scene byte made on entering the double hop. No later read established in this controller.",
+      "refs": [
+        "07AA46",
+        "07AA49"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Nonzero selects the combined damage region. A null link on the final double-hop check also sets this flag.",
+      "refs": [
+        "07A6A0",
+        "07A82B",
+        "07A87E",
+        "07AAD0",
+        "07AADE",
+        "07AAE8",
+        "07AB45"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Scene byte. Value 2 blocks admission, while a later mobile choice maps 0 to departure, 1 to volley and 2..255 to normal behavior.",
+      "refs": [
+        "07A65E",
+        "07A663",
+        "07A74B",
+        "07A750",
+        "07A754",
+        "07AA46"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Logic counter. Low three bits gate departure effects. Bit zero gates drawing on the final 15 positive projectile lifetimes.",
+      "refs": [
+        "07AB75",
+        "07AB78",
+        "01CE9E",
+        "01CEA1"
+      ]
+    },
+    {
+      "base": "Companion D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset. Commands 1..5 convert to 0,2,4,6,8. Offset zero follows the body. In phase 4 this byte chooses the removal path.",
+      "refs": [
+        "07AC25",
+        "07AC2B",
+        "07AC59",
+        "07AC60",
+        "07AD6B",
+        "07ADF9"
+      ]
+    },
+    {
+      "base": "Companion D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Launch substate. Both flight tables use offsets 0,2,4,6. The command handler resets it.",
+      "refs": [
+        "07AC27",
+        "07AC85",
+        "07AC8A",
+        "07ACE9",
+        "07ACFF",
+        "07AD01"
+      ]
+    },
+    {
+      "base": "Companion D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel units. Command 4 leaves the existing value untouched on entry.",
+      "refs": [
+        "07ACA1",
+        "07ACC5",
+        "07ADB5"
+      ]
+    },
+    {
+      "base": "Companion D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward-positive velocity in 1/256 pixel units. Vertical and diagonal launches use $04A0 and $0680. The post-motion cap is -$0600.",
+      "refs": [
+        "07ACA6",
+        "07ACCA",
+        "07AD3A",
+        "07AE15",
+        "07AE21"
+      ]
+    },
+    {
+      "base": "Companion D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "$06:C4E7 supplies offsets (0,0) and half extents (6,4). The owner's single region has offset (0,1) and half extents (9,9).",
+      "refs": [
+        "07AC0C",
+        "07AD54",
+        "08D8A5",
+        "08D8A9",
+        "08D8B4",
+        "08D902",
+        "08D949"
+      ]
+    },
+    {
+      "base": "Companion D",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Two signed probe bytes at +$29 and +$2A. A word write of $FFFC populates both, so Y=-1 when X=-4.",
+      "refs": [
+        "07AD09",
+        "07AD0B",
+        "07AD17",
+        "07AD7F",
+        "07AD8D",
+        "08CB78",
+        "08CB8B"
+      ]
+    },
+    {
+      "base": "Companion D",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Owner slot address copied from the body direct page. Used for following, the marker read and the return test.",
+      "refs": [
+        "07A73B",
+        "07AC6F",
+        "07ACF0",
+        "07AD3E",
+        "07AD54"
+      ]
+    },
+    {
+      "base": "Companion D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Local status. Zero continues, $40 requests silent removal, and $FF requests effectful removal.",
+      "refs": [
+        "07AC30",
+        "07AC32",
+        "07AC53",
+        "07AD29",
+        "07AD77",
+        "07AD9E"
+      ]
+    },
+    {
+      "base": "Companion D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Reply to owner. 2 is outside return window, 6 is near descent, 8 is overlap and $FF signals loss. The toss waits for 6 before accepting 8.",
+      "refs": [
+        "07A84A",
+        "07A870",
+        "07AD2B",
+        "07AD4F",
+        "07AD5C",
+        "07AD63",
+        "07ADFF"
+      ]
+    },
+    {
+      "base": "Companion D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Single pending command consumed once and cleared. The body writes 1 mount, 2 vertical, 3 diagonal or 4 release.",
+      "refs": [
+        "07A7E1",
+        "07A831",
+        "07AA34",
+        "07AB3A",
+        "07AC1F",
+        "07AC29"
+      ]
+    },
+    {
+      "base": "Companion D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Nonzero bypasses visible-child processing after the action. Command 4 does not explicitly clear it.",
+      "refs": [
+        "07A725",
+        "07A7C4",
+        "07A7DC",
+        "07A97F",
+        "07AA37",
+        "07AC34",
+        "07AC38"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$C4DB",
+      "size": 12,
+      "meaning": "Three pairs of signed speed words in 1/256 pixel units. Reverse offsets 8,4,0 yield (195,473), (425,284), (512,0) before X mirroring.",
+      "refs": [
+        "07A99D",
+        "07A9B6",
+        "07A9C3",
+        "07A9CD",
+        "07A9F1"
+      ]
+    },
+    {
+      "base": "Projectile D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Lifetime initialized to 96. Decrement follows movement and contact. At zero no draw is submitted.",
+      "refs": [
+        "01CE80",
+        "01CE93",
+        "01CE96",
+        "01CE98",
+        "01CE9A"
+      ]
+    },
+    {
+      "base": "Projectile slot X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from the owner. The adjacent fraction byte +$04 is not assigned here.",
+      "refs": [
+        "07A9AA"
+      ]
+    },
+    {
+      "base": "Projectile slot X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y starts ten pixels above the body. The fraction byte +$07 is untouched by this write.",
+      "refs": [
+        "07A9B3"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00D1CE",
+      "width": 2,
+      "bank": "00",
+      "target": "00D211",
+      "use": "00D1CD",
+      "meaning": "Run one slot."
+    },
+    {
+      "at": "00FCD2",
+      "width": 3,
+      "bank": "07",
+      "target": "07A653",
+      "use": "00FCD1",
+      "meaning": "Call the bank $07 owner with D at its slot."
+    },
+    {
+      "at": "00FCD7",
+      "width": 3,
+      "bank": "07",
+      "target": "07ABD8",
+      "use": "00FCD6",
+      "meaning": "The child has its own direct page."
+    },
+    {
+      "at": "00FAB2",
+      "width": 3,
+      "bank": "01",
+      "target": "01CE56",
+      "use": "00FAB1",
+      "meaning": "Enter the projectile handler and return to its scan."
+    },
+    {
+      "at": "07A666",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "07A665",
+      "meaning": "Rearm the linked placement and free the slot."
+    },
+    {
+      "at": "07A66A",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "07A669",
+      "meaning": "Common setup sets phase 2. The $17 attributes resolve at $06:A379."
+    },
+    {
+      "at": "07A69D",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07A69C",
+      "meaning": "Initialize pose 0."
+    },
+    {
+      "at": "07A6A8",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "07A6A7",
+      "meaning": "Check camera and run one action."
+    },
+    {
+      "at": "07A6B7",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "07A6B6",
+      "meaning": "Pose step preserves the caller mode. X8 shown, X16 also reaches these width-independent calls."
+    },
+    {
+      "at": "07A6BB",
+      "width": 2,
+      "bank": "07",
+      "target": "07AB43",
+      "use": "07A6BA",
+      "meaning": "Select a hitbox and run the weapon test."
+    },
+    {
+      "at": "07A6C6",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "07A6C5",
+      "meaning": "Test player contact."
+    },
+    {
+      "at": "07A6CA",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "07A6C9",
+      "meaning": "Finish through the narrower draw window."
+    },
+    {
+      "at": "07A6CE",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "07A6CD",
+      "meaning": "Request the common effect."
+    },
+    {
+      "at": "07A6D4",
+      "width": 3,
+      "bank": "08",
+      "target": "08DFF5",
+      "use": "07A6D3",
+      "meaning": "Run the secondary defeat service with A zero."
+    },
+    {
+      "at": "07A70E",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "07A70D",
+      "meaning": "The child uses the same pool as the body. First free slot is selected in ascending address order."
+    },
+    {
+      "at": "07A7A8",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "07A7A7",
+      "meaning": "Advance RNG once per attempt."
+    },
+    {
+      "at": "07A7E7",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "07A7E6",
+      "meaning": "Draw a new count."
+    },
+    {
+      "at": "07A7F5",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07A7F4",
+      "meaning": "Restart pose zero."
+    },
+    {
+      "at": "07A809",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07A808",
+      "meaning": "Restart the same pose without another draw."
+    },
+    {
+      "at": "07A837",
+      "width": 2,
+      "bank": "07",
+      "target": "07AB5D",
+      "use": "07A836",
+      "meaning": "Face the player."
+    },
+    {
+      "at": "07A83C",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07A83B",
+      "meaning": "Request pose 4."
+    },
+    {
+      "at": "07A859",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07A858",
+      "meaning": "Switch to pose 5 after reply 6."
+    },
+    {
+      "at": "07A8C9",
+      "width": 2,
+      "bank": "07",
+      "target": "07AB5D",
+      "use": "07A8C8",
+      "meaning": "Face player with word A preserved."
+    },
+    {
+      "at": "07A909",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07A908",
+      "meaning": "Select pose 6."
+    },
+    {
+      "at": "07A916",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "07A915",
+      "meaning": "Accelerate and move."
+    },
+    {
+      "at": "07A91A",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "07A919",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "07A92E",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07A92D",
+      "meaning": "Start pose 7."
+    },
+    {
+      "at": "07A96B",
+      "width": 2,
+      "bank": "07",
+      "target": "07AB5D",
+      "use": "07A96A",
+      "meaning": "Face player."
+    },
+    {
+      "at": "07A987",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07A986",
+      "meaning": "Initialize pose."
+    },
+    {
+      "at": "07A9A1",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "07A9A0",
+      "meaning": "Eight-slot pool. First attempt enters M16, retries M8. The allocator normalizes internally and returns M8/X16."
+    },
+    {
+      "at": "07A9F8",
+      "width": 3,
+      "bank": "00",
+      "target": "00851E",
+      "use": "07A9F7",
+      "meaning": "Issue the common request after all attempts, including failures."
+    },
+    {
+      "at": "07AA26",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07AA25",
+      "meaning": "Select pose 4."
+    },
+    {
+      "at": "07AA2A",
+      "width": 2,
+      "bank": "07",
+      "target": "07AB5D",
+      "use": "07AA29",
+      "meaning": "Face player."
+    },
+    {
+      "at": "07AA7E",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07AA7D",
+      "meaning": "Select pose 6."
+    },
+    {
+      "at": "07AA87",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "07AA86",
+      "meaning": "Apply acceleration before displacement."
+    },
+    {
+      "at": "07AA8B",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "07AA8A",
+      "meaning": "Resolve collision."
+    },
+    {
+      "at": "07AAA0",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07AA9F",
+      "meaning": "Select pose 7."
+    },
+    {
+      "at": "07AABD",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07AABC",
+      "meaning": "Resume pose 6."
+    },
+    {
+      "at": "07AB1A",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07AB19",
+      "meaning": "Install departure pose."
+    },
+    {
+      "at": "07AB25",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "07AB24",
+      "meaning": "Request the terminal effect."
+    },
+    {
+      "at": "07AB30",
+      "width": 2,
+      "bank": "07",
+      "target": "07AB75",
+      "use": "07AB2F",
+      "meaning": "Return from the particle helper goes to the active body."
+    },
+    {
+      "at": "07AB40",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "07AB3F",
+      "meaning": "Rearm the parent row and clear the slot."
+    },
+    {
+      "at": "07AB59",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "07AB58",
+      "meaning": "Run the weapon collision service."
+    },
+    {
+      "at": "07AB80",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "07AB7F",
+      "meaning": "Pool $1818..$1D17, 40 slots of $20 bytes."
+    },
+    {
+      "at": "07ABA8",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "07ABA7",
+      "meaning": "First RNG advance."
+    },
+    {
+      "at": "07ABBC",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "07ABBB",
+      "meaning": "Second advance."
+    },
+    {
+      "at": "07ABE4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "07ABE3",
+      "meaning": "Common setup selects phase 2."
+    },
+    {
+      "at": "07AC04",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07AC03",
+      "meaning": "Select pose 1."
+    },
+    {
+      "at": "07AC3A",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "07AC39",
+      "meaning": "Advance the visible child pose. Entry X can also be wide after a command. $08:D79A forces word indexes."
+    },
+    {
+      "at": "07AC3E",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "07AC3D",
+      "meaning": "Check incoming weapon hit."
+    },
+    {
+      "at": "07AC4A",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "07AC49",
+      "meaning": "Check player contact."
+    },
+    {
+      "at": "07AC50",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "07AC4F",
+      "meaning": "Otherwise draw if in range."
+    },
+    {
+      "at": "07ACFC",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07ACFB",
+      "meaning": "Switch to pose 2."
+    },
+    {
+      "at": "07AD1C",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB5C",
+      "use": "07AD1B",
+      "meaning": "Read the collision byte before moving."
+    },
+    {
+      "at": "07AD24",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "07AD23",
+      "meaning": "Request effect on impact."
+    },
+    {
+      "at": "07AD31",
+      "width": 2,
+      "bank": "07",
+      "target": "07AE0C",
+      "use": "07AD30",
+      "meaning": "Move and clamp downward speed after displacement."
+    },
+    {
+      "at": "07AD55",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "07AD54",
+      "meaning": "Use X=owner, D=child. The common test returns overlap in carry."
+    },
+    {
+      "at": "07AD68",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "07AD67",
+      "meaning": "Select pose 3."
+    },
+    {
+      "at": "07AD70",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "07AD6F",
+      "meaning": "Check camera before terrain. The attached flight at $AD04 lacks this test."
+    },
+    {
+      "at": "07AD92",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB5C",
+      "use": "07AD91",
+      "meaning": "Check the full returned collision byte."
+    },
+    {
+      "at": "07AD9A",
+      "width": 2,
+      "bank": "07",
+      "target": "07AE0C",
+      "use": "07AD99",
+      "meaning": "Move without reinitializing launch velocity or touching the owner link."
+    },
+    {
+      "at": "07ADA8",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "07ADA7",
+      "meaning": "Advance RNG for X."
+    },
+    {
+      "at": "07ADB8",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "07ADB7",
+      "meaning": "Draw again."
+    },
+    {
+      "at": "07ADD5",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "07ADD4",
+      "meaning": "Randomized flight."
+    },
+    {
+      "at": "07ADDB",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "07ADDA",
+      "meaning": "Accelerate and move without the $AE0C cap."
+    },
+    {
+      "at": "07ADE3",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB5C",
+      "use": "07ADE2",
+      "meaning": "Read terrain."
+    },
+    {
+      "at": "07AE02",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "07AE01",
+      "meaning": "Request the common effect."
+    },
+    {
+      "at": "07AE09",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "07AE08",
+      "meaning": "Enter $00:DB5C after the placement rearm logic. Reply +$3A lies outside the cleared words."
+    },
+    {
+      "at": "07AE10",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "07AE0F",
+      "meaning": "First subtract acceleration from upward speed and apply the resulting displacement."
+    },
+    {
+      "at": "01CE7B",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01CE7A",
+      "meaning": "Select pose 9."
+    },
+    {
+      "at": "01CE86",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "01CE85",
+      "meaning": "Projectile movement, collision and blink."
+    },
+    {
+      "at": "01CE8C",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "01CE8B",
+      "meaning": "Apply constant velocity."
+    },
+    {
+      "at": "01CE90",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "01CE8F",
+      "meaning": "Contact runs even when visibility will be suppressed."
+    },
+    {
+      "at": "01CEA7",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01CEA6",
+      "meaning": "Draw only when biased unsigned deltas X+32 <320 and Y+16 <256. Failing this narrower window does not retire the shot."
+    },
+    {
+      "at": "01CEAB",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "01CEAA",
+      "meaning": "No linked row. Clear the projectile slot using $00:DB67."
+    },
+    {
+      "at": "00D167",
+      "width": 2,
+      "bank": "00",
+      "target": "00D1AA",
+      "use": "00D166",
+      "meaning": "Dispatch through $FA37."
+    },
+    {
+      "at": "08CBB3",
+      "width": 2,
+      "bank": "08",
+      "target": "08CC3C",
+      "use": "08CBB2",
+      "meaning": "Resolve the map cell."
+    },
+    {
+      "at": "00D18B",
+      "width": 2,
+      "bank": "00",
+      "target": "00D1B4",
+      "use": "00D18A",
+      "meaning": "Only a negative activation byte dispatches the controller."
+    },
+    {
+      "at": "00D194",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "00D193",
+      "meaning": "Try drawing without moving or decrementing lifetime."
+    },
+    {
+      "at": "00D1F2",
+      "width": 2,
+      "bank": "00",
+      "target": "00D21B",
+      "use": "00D1F1",
+      "meaning": "Negative activation permits dispatch."
+    },
+    {
+      "at": "00D1FB",
+      "width": 3,
+      "bank": "00",
+      "target": "00D834",
+      "use": "00D1FA",
+      "meaning": "Use the larger draw window without running the action."
+    },
+    {
+      "at": "08CB5D",
+      "width": 2,
+      "bank": "08",
+      "target": "08CB60",
+      "use": "08CB5C",
+      "meaning": "Child movement calls this wrapper before interpreting the returned collision byte."
+    },
+    {
+      "at": "00FBBC",
+      "width": 2,
+      "bank": "00",
+      "target": "00FCD1",
+      "use": "00D225",
+      "meaning": "Enemy $17."
+    },
+    {
+      "at": "00FBBE",
+      "width": 2,
+      "bank": "00",
+      "target": "00FCD6",
+      "use": "00D225",
+      "meaning": "Enemy $18."
+    },
+    {
+      "at": "00FA41",
+      "width": 2,
+      "bank": "00",
+      "target": "00FAB1",
+      "use": "00D1BE",
+      "meaning": "Projectile $05."
+    },
+    {
+      "at": "07A658",
+      "width": 2,
+      "bank": "07",
+      "target": "07A65E",
+      "use": "07A655",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "07A65A",
+      "width": 2,
+      "bank": "07",
+      "target": "07A6A7",
+      "use": "07A655",
+      "meaning": "Active body."
+    },
+    {
+      "at": "07A65C",
+      "width": 2,
+      "bank": "07",
+      "target": "07AB32",
+      "use": "07A655",
+      "meaning": "Final release."
+    },
+    {
+      "at": "07A6F9",
+      "width": 2,
+      "bank": "07",
+      "target": "07A709",
+      "use": "07A6B3",
+      "meaning": "Allocate companion."
+    },
+    {
+      "at": "07A6FB",
+      "width": 2,
+      "bank": "07",
+      "target": "07A745",
+      "use": "07A6B3",
+      "meaning": "Choose."
+    },
+    {
+      "at": "07A6FD",
+      "width": 2,
+      "bank": "07",
+      "target": "07A7CC",
+      "use": "07A6B3",
+      "meaning": "Rest."
+    },
+    {
+      "at": "07A6FF",
+      "width": 2,
+      "bank": "07",
+      "target": "07A81A",
+      "use": "07A6B3",
+      "meaning": "Vertical toss."
+    },
+    {
+      "at": "07A701",
+      "width": 2,
+      "bank": "07",
+      "target": "07A8A0",
+      "use": "07A6B3",
+      "meaning": "Single hop."
+    },
+    {
+      "at": "07A703",
+      "width": 2,
+      "bank": "07",
+      "target": "07A94A",
+      "use": "07A6B3",
+      "meaning": "Volley."
+    },
+    {
+      "at": "07A705",
+      "width": 2,
+      "bank": "07",
+      "target": "07AA12",
+      "use": "07A6B3",
+      "meaning": "Double hop."
+    },
+    {
+      "at": "07A707",
+      "width": 2,
+      "bank": "07",
+      "target": "07AAFF",
+      "use": "07A6B3",
+      "meaning": "Departure."
+    },
+    {
+      "at": "07A81F",
+      "width": 2,
+      "bank": "07",
+      "target": "07A827",
+      "use": "07A81C",
+      "meaning": "Launch setup."
+    },
+    {
+      "at": "07A821",
+      "width": 2,
+      "bank": "07",
+      "target": "07A844",
+      "use": "07A81C",
+      "meaning": "Wait for near descent."
+    },
+    {
+      "at": "07A823",
+      "width": 2,
+      "bank": "07",
+      "target": "07A86A",
+      "use": "07A81C",
+      "meaning": "Wait for overlap."
+    },
+    {
+      "at": "07A825",
+      "width": 2,
+      "bank": "07",
+      "target": "07A88E",
+      "use": "07A81C",
+      "meaning": "Wait for recovery."
+    },
+    {
+      "at": "07A8A5",
+      "width": 2,
+      "bank": "07",
+      "target": "07A8AD",
+      "use": "07A8A2",
+      "meaning": "Prepare hop."
+    },
+    {
+      "at": "07A8A7",
+      "width": 2,
+      "bank": "07",
+      "target": "07AAF4",
+      "use": "07A8A2",
+      "meaning": "Wait for marker before single-hop movement."
+    },
+    {
+      "at": "07A8A9",
+      "width": 2,
+      "bank": "07",
+      "target": "07A911",
+      "use": "07A8A2",
+      "meaning": "Move."
+    },
+    {
+      "at": "07A8AB",
+      "width": 2,
+      "bank": "07",
+      "target": "07A936",
+      "use": "07A8A2",
+      "meaning": "Recover."
+    },
+    {
+      "at": "07A94F",
+      "width": 2,
+      "bank": "07",
+      "target": "07A957",
+      "use": "07A94C",
+      "meaning": "Enter."
+    },
+    {
+      "at": "07A951",
+      "width": 2,
+      "bank": "07",
+      "target": "07A98F",
+      "use": "07A94C",
+      "meaning": "Observe marker."
+    },
+    {
+      "at": "07A953",
+      "width": 2,
+      "bank": "07",
+      "target": "07A99B",
+      "use": "07A94C",
+      "meaning": "Allocate."
+    },
+    {
+      "at": "07A955",
+      "width": 2,
+      "bank": "07",
+      "target": "07AA00",
+      "use": "07A94C",
+      "meaning": "Wait for end."
+    },
+    {
+      "at": "07AA17",
+      "width": 2,
+      "bank": "07",
+      "target": "07AA23",
+      "use": "07AA14",
+      "meaning": "Prepare."
+    },
+    {
+      "at": "07AA19",
+      "width": 2,
+      "bank": "07",
+      "target": "07AA50",
+      "use": "07AA14",
+      "meaning": "Four-count windup."
+    },
+    {
+      "at": "07AA1B",
+      "width": 2,
+      "bank": "07",
+      "target": "07AAF4",
+      "use": "07AA14",
+      "meaning": "Wait on marker."
+    },
+    {
+      "at": "07AA1D",
+      "width": 2,
+      "bank": "07",
+      "target": "07AA86",
+      "use": "07AA14",
+      "meaning": "Airborne."
+    },
+    {
+      "at": "07AA1F",
+      "width": 2,
+      "bank": "07",
+      "target": "07AAA8",
+      "use": "07AA14",
+      "meaning": "Landing."
+    },
+    {
+      "at": "07AA21",
+      "width": 2,
+      "bank": "07",
+      "target": "07AACA",
+      "use": "07AA14",
+      "meaning": "Rejoin."
+    },
+    {
+      "at": "07ABDD",
+      "width": 2,
+      "bank": "07",
+      "target": "07ABE3",
+      "use": "07ABDA",
+      "meaning": "Initialize companion."
+    },
+    {
+      "at": "07ABDF",
+      "width": 2,
+      "bank": "07",
+      "target": "07AC1B",
+      "use": "07ABDA",
+      "meaning": "Read command and run action."
+    },
+    {
+      "at": "07ABE1",
+      "width": 2,
+      "bank": "07",
+      "target": "07ADF9",
+      "use": "07ABDA",
+      "meaning": "Finish removal."
+    },
+    {
+      "at": "07AC63",
+      "width": 2,
+      "bank": "07",
+      "target": "07AC6D",
+      "use": "07AC2D",
+      "meaning": "Command 1 follows the body."
+    },
+    {
+      "at": "07AC65",
+      "width": 2,
+      "bank": "07",
+      "target": "07AC85",
+      "use": "07AC2D",
+      "meaning": "Command 2, vertical flight."
+    },
+    {
+      "at": "07AC67",
+      "width": 2,
+      "bank": "07",
+      "target": "07AC8A",
+      "use": "07AC2D",
+      "meaning": "Command 3, diagonal flight."
+    },
+    {
+      "at": "07AC69",
+      "width": 2,
+      "bank": "07",
+      "target": "07AD6F",
+      "use": "07AC2D",
+      "meaning": "Command 4, independent motion."
+    },
+    {
+      "at": "07AC6B",
+      "width": 2,
+      "bank": "07",
+      "target": "07ADA1",
+      "use": "07AC2D",
+      "meaning": "Command 5, randomized throw. Caller not established."
+    },
+    {
+      "at": "07AC8F",
+      "width": 2,
+      "bank": "07",
+      "target": "07AC9F",
+      "use": "07AC87",
+      "meaning": "Initialize flight."
+    },
+    {
+      "at": "07AC91",
+      "width": 2,
+      "bank": "07",
+      "target": "07ACEC",
+      "use": "07AC87",
+      "meaning": "Wait on owner."
+    },
+    {
+      "at": "07AC93",
+      "width": 2,
+      "bank": "07",
+      "target": "07AD04",
+      "use": "07AC87",
+      "meaning": "Advance flight."
+    },
+    {
+      "at": "07AC95",
+      "width": 2,
+      "bank": "07",
+      "target": "07AD6E",
+      "use": "07AC87",
+      "meaning": "Immediate return."
+    },
+    {
+      "at": "07AC97",
+      "width": 2,
+      "bank": "07",
+      "target": "07ACAA",
+      "use": "07AC8C",
+      "meaning": "Initialize flight."
+    },
+    {
+      "at": "07AC99",
+      "width": 2,
+      "bank": "07",
+      "target": "07ACEC",
+      "use": "07AC8C",
+      "meaning": "Wait on owner."
+    },
+    {
+      "at": "07AC9B",
+      "width": 2,
+      "bank": "07",
+      "target": "07AD04",
+      "use": "07AC8C",
+      "meaning": "Advance flight."
+    },
+    {
+      "at": "07AC9D",
+      "width": 2,
+      "bank": "07",
+      "target": "07AD6E",
+      "use": "07AC8C",
+      "meaning": "Immediate return."
+    },
+    {
+      "at": "07A692",
+      "width": 2,
+      "bank": "06",
+      "target": "06C4BB",
+      "use": "07A691",
+      "meaning": "Immediate choice-table word stored at +$3B. The indexed read at $A7B2 uses DB=$06."
+    },
+    {
+      "at": "07AAEB",
+      "width": 2,
+      "bank": "06",
+      "target": "06C4BB",
+      "use": "07AAEA",
+      "meaning": "Restore the normal table through a word index register."
+    },
+    {
+      "at": "07AB4D",
+      "width": 2,
+      "bank": "06",
+      "target": "06C4A7",
+      "use": "07AB4C",
+      "meaning": "Single-body damage box."
+    },
+    {
+      "at": "07AB52",
+      "width": 2,
+      "bank": "06",
+      "target": "06C4B1",
+      "use": "07AB51",
+      "meaning": "Combined damage box."
+    },
+    {
+      "at": "07AC0A",
+      "width": 2,
+      "bank": "06",
+      "target": "06C4E7",
+      "use": "07AC09",
+      "meaning": "Companion hitbox."
+    },
+    {
+      "at": "07A9B7",
+      "width": 2,
+      "bank": "06",
+      "target": "06C4DB",
+      "use": "07A9B6",
+      "meaning": "Horizontal speed table."
+    },
+    {
+      "at": "07A9C4",
+      "width": 2,
+      "bank": "06",
+      "target": "06C4DB",
+      "use": "07A9C3",
+      "meaning": "Read the same magnitude for left-facing shots."
+    },
+    {
+      "at": "07A9CE",
+      "width": 2,
+      "bank": "06",
+      "target": "06C4DD",
+      "use": "07A9CD",
+      "meaning": "Vertical word two bytes into the first speed pair."
+    }
+  ],
+  "gaps": [
+    "The previous review and CroakerHopper.Hop put the double-hop marker before the delay. The two actual pointer tables establish a different order. At $07:AA17 offset 2 counts down four updates, then $AA83 sets offset 4 for the marker in pose 6. After the first landing $AAC2 returns to that same marker wait. The single hop also visits $AAF4 before its first displacement, while the host enters Airborne directly. The existing timing test codifies the host order. No live tick comparison was run.",
+    "With the single body box and child box, the descent-window overlap accepts integer |dx| <=15 and height above owner from 0 through 12. CroakerHopperCompanion.Follow requires |dx| <15 and height <12. This gives 403 versus 348 integer pairs, with 55 edge pairs accepted only in the ROM calculation. A direct reply 8 need not produce 6 first, while the host sets Descending throughout the near window. Reachability of these exact states in a given flight remains unverified.",
+    "Both probes assign signed bytes (-4,-1) when facing right or (+4,0) when facing left. TouchesTerrain uses a zero vertical offset in both directions and masks to six bits. $08:CB60 returns all eight bits. Attached flight lacks the host's direct camera check. Among the attached and released paths, command 4 explicitly checks distance before the terrain sample.",
+    "The owner uses a raw slot link and the child runs independently in the enemy scan. The C# owner steps its linked child through Follow. Host Detach clears hidden, while the release command does not itself clear +$3C. The table contains a randomized fifth action. No owner command 5 was found here.",
+    "The native double-hop exit on a null link sets the combined hitbox flag. The host sets combined from whether a companion exists. Shoot checks the global entity count without calling the dispatcher's projectile reservation interface at that site. Verify eight-slot saturation, preserved fractions and host FrameCounter versus the native logic counter before claiming volley parity.",
+    "Only nonzero parameters occur in the 12 primary placements. Direct fire-only placement and the scene transitions are code paths, not evidence of a particular stage update. The host supplies Condition externally. The host also lacks the departure helper's two RNG draws per successful effect allocation. No dynamic trace, collision simulation, asset extraction or gameplay test is included."
+  ]
+}

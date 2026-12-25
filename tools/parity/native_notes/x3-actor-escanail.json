@@ -1,0 +1,1441 @@
+{
+  "id": "x3-actor-escanail",
+  "game": "X3",
+  "title": "Escanail patrol, shell transitions and platform contacts",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. ID $09 reaches $05:B7AC through a program-bank word and a long-call veneer. The ordinary pass saves both integer coordinates before the controller. Patrol precedes contact damage and the weapon scan. Shell loss samples the new patrol phase, while a turn uses the old phase. The exposed selectors agree for all four turns. A rider already supported by an exposed body receives integer displacement after patrol. A hit that first exposes the body occurs after that update's support test. The two debris requests are independent and neither result gates the collision change. The review verifies the packet's 540-byte body against its recorded hash. The dispatch uses the $80 mirror of bank zero and absolute data tables assume the ordinary DB $06. The caller selects byte registers. The initializer, effect allocator and shared hit routines explicitly widen indices. The release path returns M8 X16.",
+  "sources": [
+    "docs/enemies/native/review/X3-Escanail.md",
+    "docs/enemies/native/direct-control-source.json",
+    "docs/enemies/native/x3-weapon-scan.md",
+    "XSharp.Enemies.X3/Enemies/Functional/Escanail.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/EscanailShellPiece.cs",
+    "XSharp.Enemies.X3/X3EnemyDamage.cs",
+    "XSharp.Tests/X3EscanailReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary enemy pass and fixed stride.",
+      "notes": {
+        "80DCC2": "Start at $0D18.",
+        "80DCC6": "Select M8 X8 for each record.",
+        "80DCCA": "Skip inactive records.",
+        "80DCCC": "Save the previous integer origin before dispatch.",
+        "80DCD2": "A nonzero $1F27 switches to the alternate iteration tail.",
+        "80DCD7": "Advance the direct page by $40.",
+        "80DCDD": "Stop at $10D8 exclusive. Fifteen records are possible."
+      }
+    },
+    {
+      "at": "80DCE2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate pass reaches the same directory without the snapshot.",
+      "notes": {
+        "80DCEC": "Skip a zero activity byte.",
+        "80DCEE": "A positive activity byte bypasses this controller call.",
+        "80DCF0": "A negative activity byte calls $DD1A directly.",
+        "80DCF3": "Join the alternate iteration tail."
+      }
+    },
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Remember integer coordinates, then scale the enemy ID.",
+      "notes": {
+        "80DD14": "Save integer X at +$22.",
+        "80DD18": "Save integer Y at +$24.",
+        "80DD1A": "The alternate entry starts here.",
+        "80DD1E": "Clear bit 7 of the submission byte.",
+        "80DD22": "Double ID $09 to obtain byte index $12.",
+        "80DD24": "The program-bank word at $80:FA41 targets the Escanail veneer."
+      }
+    },
+    {
+      "at": "80FB34",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Escanail veneer.",
+      "notes": {
+        "80FB34": "Long-call bank $05.",
+        "80FB38": "RTS returns to the enemy pass. Its encoding also works after wide-index release."
+      }
+    },
+    {
+      "at": "05B7AC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the mode as an even byte offset.",
+      "notes": {
+        "05B7AE": "Six program-bank words precede the initialization code. There is no local bounds guard.",
+        "05B7B1": "Return to the veneer after the selected RTS."
+      }
+    },
+    {
+      "at": "05B7BE",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the shell, initial delay and animation.",
+      "notes": {
+        "05B7BE": "Load the five-byte enemy row. The shared initializer returns M8 X8.",
+        "05B7C4": "Set submission class six.",
+        "05B7C8": "Mark this body to skip weapon ID $12 in the common scan.",
+        "05B7CC": "Retain the placement's entire upper nibble.",
+        "05B7D0": "Merge those bits with the loaded flags.",
+        "05B7D2": "Keep a copy for the ordinary update.",
+        "05B7D9": "Store the intact collision offset $BCF7.",
+        "05B7DB": "Zero both velocity words.",
+        "05B7E1": "Clear the two acceleration bytes.",
+        "05B7E7": "Seed 120 patrol calls.",
+        "05B7E9": "Start with the shell present.",
+        "05B7ED": "Select ordinary mode.",
+        "05B7EF": "Start in upper wait.",
+        "05B7F3": "Load selector four and return without ticking the timer or the animation."
+      }
+    },
+    {
+      "at": "05B7F8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Mode six conditionally rejoins ordinary control.",
+      "notes": {
+        "05B7FA": "If +33 bit 7 is set, bypass the countdown.",
+        "05B7FC": "Otherwise decrement the byte timer.",
+        "05B7FE": "A remaining nonzero value enters the ordinary body this call.",
+        "05B800": "Delegate the expired or high-bit case to the shared service."
+      }
+    },
+    {
+      "at": "05B805",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Mode eight resumes normal processing immediately.",
+      "notes": {
+        "05B807": "Write mode two.",
+        "05B809": "Run the ordinary body in the same call."
+      }
+    },
+    {
+      "at": "05B80B",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Mode ten recovers a requested defeat and still checks the platform.",
+      "notes": {
+        "05B80B": "Run the shared stun policy.",
+        "05B813": "Preserve other returned modes.",
+        "05B817": "Replace mode four with mode two.",
+        "05B81B": "Force one HP on that path.",
+        "05B81F": "An intact shell skips platform handling.",
+        "05B823": "Seed the contact flags with $80.",
+        "05B825": "Resolve player contact.",
+        "05B82C": "LSR makes the original bit zero the sole rider condition.",
+        "05B82E": "Transfer integer displacement without running patrol here."
+      }
+    },
+    {
+      "at": "05B833",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary update order from old-position submission through the first weapon hit.",
+      "notes": {
+        "05B835": "OR the saved flags back into the working flags.",
+        "05B837": "Submit at the pre-movement origin through the inner visibility window.",
+        "05B83B": "Apply the wider lifetime window separately.",
+        "05B83F": "Outside that window, queue mode four without advancing patrol.",
+        "05B843": "An intact shell skips solid contact.",
+        "05B847": "Seed the platform contact byte.",
+        "05B849": "Resolve the player before movement.",
+        "05B84F": "Run one patrol phase using +02 as a byte offset.",
+        "05B856": "The ordinary path accepts any set low-seven contact bit.",
+        "05B858": "Apply integer displacement after patrol.",
+        "05B85E": "An exposed platform skips the player damage test.",
+        "05B860": "Check intact-shell contact damage.",
+        "05B864": "Scan player weapons after both platform and patrol decisions.",
+        "05B868": "A zero response goes to the animation tick.",
+        "05B86A": "A negative response queues release before shell selection or animation advance.",
+        "05B86C": "Test tagged HP with the patrol phase already updated.",
+        "05B871": "Clear bits 1 to 3 of the working flags.",
+        "05B873": "The same call continues to the animation advance."
+      }
+    },
+    {
+      "at": "05B875",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary animation tail.",
+      "notes": {
+        "05B875": "Tick the active script, including one selected by a turn or shell loss in this update."
+      }
+    },
+    {
+      "at": "05B87A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Defer release.",
+      "notes": {
+        "05B87C": "Select mode four and return. No slot clear or drop call here."
+      }
+    },
+    {
+      "at": "05B889",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Mode four releases the slot.",
+      "notes": {
+        "05B889": "The shared release helper clears the record and optional source flag with M8 X16 on return."
+      }
+    },
+    {
+      "at": "05B88D",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Release exit.",
+      "notes": {
+        "05B88D": "No subsequent explosion, drop or animation request."
+      }
+    },
+    {
+      "at": "05B88E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero waits before descending.",
+      "notes": {
+        "05B890": "Nonzero after decrement keeps the body still.",
+        "05B892": "Use the outgoing phase to select the transition.",
+        "05B897": "Set phase two.",
+        "05B89E": "Store signed $FF00. The movement helper subtracts this from Y on the next call."
+      }
+    },
+    {
+      "at": "05B8A3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two descends before testing both probes.",
+      "notes": {
+        "05B8A3": "Apply the stored velocity.",
+        "05B8A7": "Test the new position.",
+        "05B8AA": "Zero means continue.",
+        "05B8AC": "Only clear +1E. The descent velocity stays stored during lower wait.",
+        "05B8AE": "Use outgoing phase two for the turn.",
+        "05B8B3": "Reset the wait to 120.",
+        "05B8B7": "Enter phase four."
+      }
+    },
+    {
+      "at": "05B8BA",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four waits before ascending.",
+      "notes": {
+        "05B8BC": "Keep waiting until decrement reaches zero.",
+        "05B8BE": "Use outgoing phase four for the turn.",
+        "05B8C3": "Select phase six.",
+        "05B8CA": "Store positive $0040, giving a quarter-pixel rise per moving call."
+      }
+    },
+    {
+      "at": "05B8CF",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six ascends before testing the upper end.",
+      "notes": {
+        "05B8CF": "Subtract the signed vertical velocity from Y.",
+        "05B8D3": "Test the resulting position.",
+        "05B8D6": "Zero continues the ascent.",
+        "05B8DA": "Clear the vertical speed on this turn.",
+        "05B8E0": "Reload 120 calls.",
+        "05B8E2": "Use outgoing phase six for the turn.",
+        "05B8E5": "Return to phase zero."
+      }
+    },
+    {
+      "at": "05B8E9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Fifth patrol dispatch word.",
+      "notes": {
+        "05B8E9": "Return without moving. No ordinary patrol writer here selects offset eight."
+      }
+    },
+    {
+      "at": "05B8EA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the next script using the old phase.",
+      "notes": {
+        "05B8EC": "Zero chooses five.",
+        "05B8F0": "Two chooses zero.",
+        "05B8F4": "Four chooses one.",
+        "05B8F8": "The remaining ordinary phase six chooses four."
+      }
+    },
+    {
+      "at": "05B8FA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Leave upper wait.",
+      "notes": {
+        "05B8FA": "Base selector five."
+      }
+    },
+    {
+      "at": "05B8FE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Leave descent.",
+      "notes": {
+        "05B8FE": "Base selector zero."
+      }
+    },
+    {
+      "at": "05B902",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Leave lower wait or adjust the common selector for the shell.",
+      "notes": {
+        "05B902": "Base selector one for the upward turn.",
+        "05B904": "Save the incoming selector.",
+        "05B907": "Use the saved value unchanged with an intact shell.",
+        "05B90B": "An exposed body adds two. The resulting selectors for old phases 0, 2, 4 and 6 are 7, 2, 3 and 6.",
+        "05B90F": "Load the chosen script."
+      }
+    },
+    {
+      "at": "05B914",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Short-circuit the two wall tests.",
+      "notes": {
+        "05B914": "Check the open side first.",
+        "05B919": "A nonzero low-seven-bit result immediately turns the body.",
+        "05B91B": "Only test the supporting side if the first point was clear.",
+        "05B920": "Turn when the masked wall value is zero.",
+        "05B922": "Return zero only with open travel and retained wall support."
+      }
+    },
+    {
+      "at": "05B925",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Endpoint result.",
+      "notes": {
+        "05B925": "Return one for an obstruction or loss of support."
+      }
+    },
+    {
+      "at": "05B928",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "First probe, descending.",
+      "notes": {
+        "05B92C": "Use the upward offset unless the phase is two.",
+        "05B92E": "During descent sample 26 pixels below the origin."
+      }
+    },
+    {
+      "at": "05B932",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First probe, vertical offset and default wall.",
+      "notes": {
+        "05B932": "Signed $D7 is minus 41 pixels.",
+        "05B934": "Save the selected Y offset.",
+        "05B93A": "Any upper parameter nibble reverses the horizontal sign.",
+        "05B93C": "Default X offset is minus eight."
+      }
+    },
+    {
+      "at": "05B940",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Read the open-side collision.",
+      "notes": {
+        "05B940": "Reversed X offset is plus eight.",
+        "05B942": "Store the signed X byte.",
+        "05B944": "Sample the collision value using +29 and +2A."
+      }
+    },
+    {
+      "at": "05B949",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Second probe, descending.",
+      "notes": {
+        "05B94D": "Choose the same vertical offset as the open-side probe.",
+        "05B94F": "Downward offset is plus 26."
+      }
+    },
+    {
+      "at": "05B953",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Second probe, vertical offset and default wall.",
+      "notes": {
+        "05B953": "Upward offset is minus 41.",
+        "05B955": "Store signed Y.",
+        "05B95B": "The same high-nibble test reverses the wall side.",
+        "05B95D": "Default X is plus five."
+      }
+    },
+    {
+      "at": "05B961",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Read the supporting-side collision.",
+      "notes": {
+        "05B961": "Reversed X offset is minus five.",
+        "05B963": "Store the signed X byte.",
+        "05B965": "Sample the second collision point."
+      }
+    },
+    {
+      "at": "05B96A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Use the subtraction sign on tagged HP, then expose the platform.",
+      "notes": {
+        "05B96C": "CMP computes N from the wrapped byte difference against $38.",
+        "05B96E": "Tagged $B8 minus $38 gives $80 and skips loss. Tagged $B7 gives $7F and falls through. This is a sign-bit check, not a carry test.",
+        "05B972": "Mark the shell absent.",
+        "05B974": "Attempt the two debris allocations before changing the collision pointer.",
+        "05B977": "Use the current phase after any patrol turn this update.",
+        "05B97F": "Change the collision record from $BCF7 to $BD01.",
+        "05B985": "Overwrite the scan inhibitor or stun timer with one even after a larger shared stun write.",
+        "05B987": "Set receiver one."
+      }
+    },
+    {
+      "at": "05B98A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt two effects independently.",
+      "notes": {
+        "05B98C": "Set the child class byte to two.",
+        "05B991": "Write $2B as the orientation-mask source. Its high two bits are zero.",
+        "05B996": "Attempt selector $0A. Neither carry result is tested.",
+        "05B99C": "Attempt selector $0B even if the first allocation failed."
+      }
+    },
+    {
+      "at": "05B9A1",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the exposed script from the current phase.",
+      "notes": {
+        "05B9A3": "Current upper wait chooses six.",
+        "05B9A7": "Current descent chooses seven.",
+        "05B9AB": "Current lower wait chooses two.",
+        "05B9AF": "Current ascent chooses three.",
+        "05B9B1": "An unexpected phase defaults to two."
+      }
+    },
+    {
+      "at": "05B9B5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Expose during ascent.",
+      "notes": {
+        "05B9B5": "Use three, the same result as exposed phase four turning to six."
+      }
+    },
+    {
+      "at": "05B9B9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Expose during upper wait.",
+      "notes": {
+        "05B9B9": "Use six, matching the exposed turn from phase six."
+      }
+    },
+    {
+      "at": "05B9BD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Expose during descent.",
+      "notes": {
+        "05B9BD": "Use seven, matching the exposed turn from phase zero."
+      }
+    },
+    {
+      "at": "05B9C1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Expose during lower wait and install the script.",
+      "notes": {
+        "05B9C1": "Use two, matching the exposed turn from phase two.",
+        "05B9C3": "Load the chosen script. The later ordinary tail ticks it once."
+      }
+    },
+    {
+      "at": "02E15C",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the five-byte initialization row.",
+      "notes": {
+        "02E15E": "Clear +30 and +31.",
+        "02E162": "Mask the high byte so the placement parameter cannot change the ID.",
+        "02E165": "Convert ID nine to index eight.",
+        "02E16C": "Add the saved index to four times itself. The byte offset is $28.",
+        "02E173": "Clear both velocity words and the acceleration pair.",
+        "02E17D": "Set ordinary mode.",
+        "02E182": "Store row byte two at +26.",
+        "02E187": "Row byte three at $06:E2B9 gives 63 HP.",
+        "02E18C": "Row byte four gives receiver two.",
+        "02E191": "Row byte zero selects assembly $0A.",
+        "02E193": "Read row byte one, $06.",
+        "02E19A": "Transfer the zero-extended lookup index into X16.",
+        "02E19F": "Store the first resource lookup at +18.",
+        "02E1A5": "Load flags from the companion lookup.",
+        "02E1A7": "Clear the saved copy before the actor-specific merge.",
+        "02E1A9": "Restore byte registers."
+      }
+    },
+    {
+      "at": "02D58A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Unsigned lifetime margins.",
+      "notes": {
+        "02D596": "Compare wrapped X minus camera plus 64 against 384.",
+        "02D599": "Reject outside [-64,320) horizontally.",
+        "02D5A5": "The vertical comparison keeps [-64,288).",
+        "02D5A8": "Restore byte A without altering carry."
+      }
+    },
+    {
+      "at": "02D78E",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Move in 24-bit positions with an 8-bit fraction.",
+      "notes": {
+        "02D795": "Add the horizontal speed to the low position word.",
+        "02D79D": "Sign-extend the high speed byte.",
+        "02D7A2": "Include carry in the top position byte.",
+        "02D7A9": "Subtract vertical speed from the fraction and low integer Y byte.",
+        "02D7B4": "For negative vertical speed form a $FF extension in scratch.",
+        "02D7BB": "Include the previous borrow in the high Y calculation.",
+        "02D7BE": "Write the upper byte of Y.",
+        "02D7C0": "Restore caller widths."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Movement return.",
+      "notes": {
+        "02D7C1": "The patrol probe now sees the updated origin."
+      }
+    },
+    {
+      "at": "04C07F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Carry the rider by the integer displacement.",
+      "notes": {
+        "04C085": "Subtract saved integer X.",
+        "04C08B": "Add the displacement to player integer X.",
+        "04C091": "Subtract saved integer Y.",
+        "04C097": "Add the displacement to player integer Y without touching the player fraction.",
+        "04C09C": "Restore incoming flags."
+      }
+    },
+    {
+      "at": "04C09D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Transfer return.",
+      "notes": {
+        "04C09D": "Return to the actor."
+      }
+    },
+    {
+      "at": "04CB74",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the previous hit tag before checking inhibition.",
+      "notes": {
+        "04CB74": "Clear V and widen indices without changing M8.",
+        "04CB7A": "Strip bit 7 before the guards.",
+        "04CB7C": "Skip scanning when no HP remain.",
+        "04CB80": "A nonzero +30 blocks the scan. Ordinary patrol never decrements it.",
+        "04CB84": "A zero submission byte also prevents scanning.",
+        "04CB86": "Start with the first weapon record.",
+        "04CB8E": "Skip inactive weapons.",
+        "04CB93": "Skip a weapon with a nonzero timer.",
+        "04CB9A": "The special exclusion here is for weapon $12.",
+        "04CB9E": "Escanail's initialized +2F sends that weapon to the next slot.",
+        "04CBA0": "Other eligible targets could reach the common collision test."
+      }
+    },
+    {
+      "at": "04CBA2",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Weapon scan contact test.",
+      "notes": {
+        "04CBA4": "Weapon $0C exits the scan.",
+        "04CBA8": "Weapon $15 does too.",
+        "04CBAA": "Test the indexed weapon against this body.",
+        "04CBAE": "No contact advances the slot pointer.",
+        "04CBB0": "A hit tail-jumps to the common response."
+      }
+    },
+    {
+      "at": "04CBB3",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Scan stride and no-hit result.",
+      "notes": {
+        "04CBB6": "Advance by $40 bytes.",
+        "04CBBD": "Loop below $1318 for nine possible weapon slots.",
+        "04CBBF": "Narrow both registers.",
+        "04CBC1": "A zero result skips the shell test."
+      }
+    },
+    {
+      "at": "04CF6A",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Classify the attack for a surviving body.",
+      "notes": {
+        "04CF6F": "Column four uses the longer timer and adjacent response byte.",
+        "04CF73": "Column $17 enters the shorter stun.",
+        "04CF77": "All remaining columns except $0E skip mode ten and go directly to tagging.",
+        "04CF79": "Column $0E shares the shorter timer."
+      }
+    },
+    {
+      "at": "04CF7B",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Long stun preparation.",
+      "notes": {
+        "04CF81": "Store the next response byte in +33.",
+        "04CF85": "Seed $44 before any shell-loss overwrite.",
+        "04CF87": "Set up the shared mode and weapon link."
+      }
+    },
+    {
+      "at": "04CF89",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Short stun, link and shared surviving-hit tag.",
+      "notes": {
+        "04CF8D": "Keep a pre-existing nonzero timer.",
+        "04CF91": "Otherwise seed $10.",
+        "04CF95": "Request mode $0A.",
+        "04CF9A": "Store this actor's direct-page address in weapon +38 as a word.",
+        "04CFA1": "Set the high HP bit. Ordinary hits enter at $CF9F without writing the link."
+      }
+    },
+    {
+      "at": "04CFDB",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the scan result at the end of the contact path.",
+      "notes": {
+        "04CFDB": "Select byte widths.",
+        "04CFDE": "Skip setting V if the saved flag is zero.",
+        "04CFE2": "The last PLA supplies A, N and Z to the actor."
+      }
+    },
+    {
+      "at": "02DDF6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Enter shared stun with the visibility check enabled.",
+      "notes": {
+        "02DDF8": "Zero the global branch selector.",
+        "02DDFC": "Join the shared selection test."
+      }
+    },
+    {
+      "at": "02DE04",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Test the selected weapon before counting down.",
+      "notes": {
+        "02DE04": "Refresh flags through the shared helper.",
+        "02DE0C": "Selection $10 takes the zero-based exit path.",
+        "02DE10": "Selection $04 takes the linked-record route.",
+        "02DE14": "Bit 6 of HP chooses additional subtraction.",
+        "02DE18": "Without bit 6, only a negative post-decrement timer resumes ordinary mode.",
+        "02DE1A": "At zero the ordinary path still stays in stun."
+      }
+    },
+    {
+      "at": "02DE1C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Additional damage path.",
+      "notes": {
+        "02DE21": "Subtract +33 from the masked low six bits.",
+        "02DE25": "Zero selects defeat.",
+        "02DE27": "A negative result does too.",
+        "02DE2B": "A surviving result sets the timer to $20.",
+        "02DE2D": "Join the working-flag clear."
+      }
+    },
+    {
+      "at": "02DE2F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Resume ordinary control.",
+      "notes": {
+        "02DE31": "Clear HP bit 6.",
+        "02DE33": "Clear the scan inhibitor.",
+        "02DE37": "Select mode two.",
+        "02DE39": "Continue to visibility checks."
+      }
+    },
+    {
+      "at": "02DE3B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Selected $10 exits on zero.",
+      "notes": {
+        "02DE3D": "Only a remaining nonzero timer attempts another scan.",
+        "02DE41": "At zero, zero HP still requests defeat.",
+        "02DE45": "Otherwise resume mode two immediately.",
+        "02DE47": "Skip rescanning on the zero tick."
+      }
+    },
+    {
+      "at": "02DE49",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Selected $10 scan result.",
+      "notes": {
+        "02DE49": "Call the regular scan, which itself tests +30.",
+        "02DE4D": "Zero bypasses the flag clear.",
+        "02DE4F": "So does V set.",
+        "02DE51": "A negative result with V clear requests defeat.",
+        "02DE55": "Clear bits 1 through 3.",
+        "02DE57": "Rejoin the common tail."
+      }
+    },
+    {
+      "at": "02DE59",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Shared defeat request.",
+      "notes": {
+        "02DE59": "Clear HP.",
+        "02DE5D": "Mode four is intercepted by this actor's stun wrapper.",
+        "02DE5F": "Clear the phase before that wrapper regains control.",
+        "02DE61": "Continue to visibility checks."
+      }
+    },
+    {
+      "at": "02DE63",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Selected $04 checks an alternate record link.",
+      "notes": {
+        "02DE65": "A zero low byte returns to ordinary mode.",
+        "02DE69": "Otherwise read a word beginning at +33, overlapping the patrol timer at +34. This path's reachability is unproven.",
+        "02DE71": "Bit 6 set jumps to the coordinate copies with 16-bit A.",
+        "02DE73": "The other route narrows A while keeping X wide.",
+        "02DE7A": "Copy the linked record's +0E byte to the local phase.",
+        "02DE7C": "Zero requests mode four. Nonzero reaches the same copies with 8-bit A."
+      }
+    },
+    {
+      "at": "02DE7E",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Linked-coordinate copies with path-dependent accumulator width.",
+      "notes": {
+        "02DE7E": "Shown with M16 from the taken bit-6 branch. Fallthrough from $DE7C uses M8 and copies only the low bytes at the same instruction boundaries.",
+        "02DE81": "Write linked X to local +05.",
+        "02DE86": "Write linked Y to local +08."
+      }
+    },
+    {
+      "at": "02DE88",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Shared stun visibility and release decision.",
+      "notes": {
+        "02DE88": "Force byte registers on every incoming route.",
+        "02DE8E": "Nonzero would skip submission. The Escanail entry cleared the selector.",
+        "02DE90": "Submit the actor.",
+        "02DE94": "Check the wider lifetime margins.",
+        "02DE98": "An in-range result returns without overriding the mode.",
+        "02DE9E": "Out of range requests mode four, also caught by $05:B80F.",
+        "02DEA0": "Return with byte indices."
+      }
+    },
+    {
+      "at": "02D9C0",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate one small effect and initialize it on success.",
+      "notes": {
+        "02D9C5": "Keep the requested selector in scratch.",
+        "02D9CA": "Use effect ID $2B.",
+        "02D9CD": "Ask for the first free small slot.",
+        "02D9D1": "Nonzero bypasses every child write.",
+        "02D9D5": "Activate the selected child.",
+        "02D9DA": "Copy the assembly byte.",
+        "02D9DF": "Copy the resource byte.",
+        "02D9E5": "Copy the requested class from absolute scratch.",
+        "02D9EB": "Set the child ID.",
+        "02D9F1": "Put the selector in child +0B.",
+        "02D9F9": "The caller supplied $2B. Masking with $C0 yields zero, so child flags inherit the current +11 unchanged.",
+        "02DA00": "Clear absolute scratch $000C, not child +0C.",
+        "02DA05": "Copy the integer X word.",
+        "02DA0A": "Copy the integer Y word. Neither fraction is copied.",
+        "02DA12": "Return the child slot address through scratch $0002. The second request overwrites it.",
+        "02DA15": "Restore entry status before the success flag."
+      }
+    },
+    {
+      "at": "02DA16",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Successful effect return.",
+      "notes": {
+        "02DA16": "Return carry clear."
+      }
+    },
+    {
+      "at": "02DA18",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Failed effect allocation.",
+      "notes": {
+        "02DA18": "Restore entry status without child initialization."
+      }
+    },
+    {
+      "at": "02DA19",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Failed effect return.",
+      "notes": {
+        "02DA19": "Carry set is ignored by the shell-loss caller."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Small-slot search.",
+      "notes": {
+        "02D85B": "First record starts at $1818.",
+        "02D861": "A zero first word selects this slot.",
+        "02D865": "Increment by $20 bytes.",
+        "02D86C": "Stop at $1D18 exclusive, for 40 records.",
+        "02D870": "Report exhaustion with Z clear."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Small-slot success.",
+      "notes": {
+        "02D8C1": "Set M and Z while retaining the wide slot pointer."
+      }
+    },
+    {
+      "at": "02D917",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Direct retirement shared by lifetime and lethal exits.",
+      "notes": {
+        "02D91B": "Read the word at +0C.",
+        "02D91D": "Zero skips the external byte clear.",
+        "02D923": "Use bank $7E temporarily.",
+        "02D924": "Clear the indexed source byte.",
+        "02D927": "Restore DB.",
+        "02D92A": "Clear activity and mode.",
+        "02D92C": "Clear phase and its neighboring byte.",
+        "02D92E": "Clear the submission word.",
+        "02D930": "Narrow A and leave X wide."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Escanail direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. The ordinary loop admits nonzero records among 15 slots at $0D18 plus $40 times index.",
+      "refs": [
+        "80DCC8",
+        "80DCD7",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Escanail direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode byte offset for the six-entry primary table. Ordinary two, deferred release four and stun ten are written on reviewed paths.",
+      "refs": [
+        "05B7AC",
+        "05B7ED",
+        "05B87C",
+        "04CF95",
+        "05B817"
+      ]
+    },
+    {
+      "base": "Escanail direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Patrol byte offset. Zero and four wait, two descends, six ascends. Offset eight has a return-only handler.",
+      "refs": [
+        "05B84D",
+        "05B897",
+        "05B8B7",
+        "05B8C3",
+        "05B8E5",
+        "05B9A1"
+      ]
+    },
+    {
+      "base": "Escanail direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X position with low fraction and integer word at +05. Horizontal speed is initialized to zero.",
+      "refs": [
+        "02D791",
+        "02D795",
+        "80DD12"
+      ]
+    },
+    {
+      "base": "Escanail direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y position with low fraction and integer word at +08. Positive stored speed moves upward.",
+      "refs": [
+        "02D7A7",
+        "02D7AB",
+        "02D7BE",
+        "80DD16"
+      ]
+    },
+    {
+      "base": "Escanail direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy ID nine. Two times ID selects the dispatch word. Five times ID minus five selects the initialization row.",
+      "refs": [
+        "80DD20",
+        "02E160",
+        "02E16C"
+      ]
+    },
+    {
+      "base": "Escanail direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Variant high nibble is merged into flags and separately tested for each probe. Zero gives offsets -8 and +5. Nonzero gives +8 and -5.",
+      "refs": [
+        "05B7CA",
+        "05B936",
+        "05B957"
+      ]
+    },
+    {
+      "base": "Escanail direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Source offset in bank $7E, optional on direct retirement.",
+      "refs": [
+        "02D91B",
+        "02D924"
+      ]
+    },
+    {
+      "base": "Escanail direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission byte. Zero blocks a weapon scan.",
+      "refs": [
+        "80DD1E",
+        "04CB82"
+      ]
+    },
+    {
+      "base": "Escanail direct page",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Saved and working flag bytes. The ordinary update sets saved bits in +11 and a surviving hit clears mask $0E after the debris calls.",
+      "refs": [
+        "05B7D0",
+        "05B7D2",
+        "05B835",
+        "05B871"
+      ]
+    },
+    {
+      "base": "Escanail direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed in 1/256 pixel units. $FF00 persists during lower wait, $0040 drives ascent and upper wait clears it.",
+      "refs": [
+        "05B89E",
+        "05B8CA",
+        "05B8DA",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Escanail direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision record offset in DB $06. The first four bytes at $BCF7 decode to signed center (-12,-1) and half extents (12,20). At $BD01 they give (-16,0) and (16,5) before mirroring.",
+      "refs": [
+        "05B7D9",
+        "05B97F"
+      ]
+    },
+    {
+      "base": "Escanail direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Two integer coordinate words from the ordinary pass, used for rider transfer after patrol.",
+      "refs": [
+        "80DD14",
+        "80DD18",
+        "04C085",
+        "04C091"
+      ]
+    },
+    {
+      "base": "Escanail direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP starts at 63. A surviving hit tags bit 7. The next scan strips it before testing inhibition.",
+      "refs": [
+        "02E187",
+        "04CFA1",
+        "05B96A",
+        "04CB7A",
+        "05B81B"
+      ]
+    },
+    {
+      "base": "Escanail direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver two changes to one on shell loss.",
+      "refs": [
+        "02E18C",
+        "05B987"
+      ]
+    },
+    {
+      "base": "Escanail direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed point offsets in X and Y. Both probes use Y +26 descending or -41 ascending.",
+      "refs": [
+        "05B942",
+        "05B934",
+        "05B963",
+        "05B955"
+      ]
+    },
+    {
+      "base": "Escanail direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Platform flags. Ordinary processing tests the low seven bits. Stun tests bit zero.",
+      "refs": [
+        "05B847",
+        "05B852",
+        "05B823",
+        "05B829"
+      ]
+    },
+    {
+      "base": "Escanail direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Nonzero skips column $12 during the shared weapon scan.",
+      "refs": [
+        "05B7C8",
+        "04CB9C"
+      ]
+    },
+    {
+      "base": "Escanail direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Scan inhibitor or stun countdown. Shell loss writes one. The ordinary stun path resumes on negative, the selected $10 path on zero.",
+      "refs": [
+        "05B985",
+        "04CB7E",
+        "02DE16",
+        "02DE3B"
+      ]
+    },
+    {
+      "base": "Escanail direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Special response byte. The selected $04 branch can instead read a word here including the adjacent timer.",
+      "refs": [
+        "04CF81",
+        "02DE21",
+        "02DE63",
+        "02DE69"
+      ]
+    },
+    {
+      "base": "Escanail direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Wait countdown, reloaded to 120 at initialization and both endpoints.",
+      "refs": [
+        "05B7E7",
+        "05B88E",
+        "05B8B3",
+        "05B8BA",
+        "05B8E0"
+      ]
+    },
+    {
+      "base": "Escanail direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Shell absent when nonzero. Selects the platform and adjusts ordinary turns by two script indices.",
+      "refs": [
+        "05B7E9",
+        "05B972",
+        "05B841",
+        "05B905"
+      ]
+    },
+    {
+      "base": "Weapon record in X",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Special surviving hits store the Escanail record address in the attacking weapon.",
+      "refs": [
+        "04CF99",
+        "04CF9A"
+      ]
+    },
+    {
+      "base": "Small effect record in X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Effect ID $2B and selector $0A or $0B in adjacent bytes. The initializer does not install a parent address.",
+      "refs": [
+        "02D9EB",
+        "02D9F1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA41",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB34",
+      "use": "80DD24",
+      "meaning": "Enemy ID $09 at directory $80:FA2F plus $12."
+    },
+    {
+      "at": "80FB35",
+      "width": 3,
+      "bank": "05",
+      "target": "05B7AC",
+      "use": "80FB34",
+      "meaning": "Long operand for the native controller."
+    },
+    {
+      "at": "05B7B2",
+      "width": 2,
+      "bank": "05",
+      "target": "05B7BE",
+      "use": "05B7AE",
+      "meaning": "Mode $00 selects setup."
+    },
+    {
+      "at": "05B7B4",
+      "width": 2,
+      "bank": "05",
+      "target": "05B833",
+      "use": "05B7AE",
+      "meaning": "Mode $02 selects ordinary."
+    },
+    {
+      "at": "05B7B6",
+      "width": 2,
+      "bank": "05",
+      "target": "05B889",
+      "use": "05B7AE",
+      "meaning": "Mode $04 selects release."
+    },
+    {
+      "at": "05B7B8",
+      "width": 2,
+      "bank": "05",
+      "target": "05B7F8",
+      "use": "05B7AE",
+      "meaning": "Mode $06 selects conditional countdown."
+    },
+    {
+      "at": "05B7BA",
+      "width": 2,
+      "bank": "05",
+      "target": "05B805",
+      "use": "05B7AE",
+      "meaning": "Mode $08 selects resume."
+    },
+    {
+      "at": "05B7BC",
+      "width": 2,
+      "bank": "05",
+      "target": "05B80B",
+      "use": "05B7AE",
+      "meaning": "Mode $0A selects stun."
+    },
+    {
+      "at": "05B87F",
+      "width": 2,
+      "bank": "05",
+      "target": "05B88E",
+      "use": "05B84F",
+      "meaning": "Phase $00 selects upper wait."
+    },
+    {
+      "at": "05B881",
+      "width": 2,
+      "bank": "05",
+      "target": "05B8A3",
+      "use": "05B84F",
+      "meaning": "Phase $02 selects descent."
+    },
+    {
+      "at": "05B883",
+      "width": 2,
+      "bank": "05",
+      "target": "05B8BA",
+      "use": "05B84F",
+      "meaning": "Phase $04 selects lower wait."
+    },
+    {
+      "at": "05B885",
+      "width": 2,
+      "bank": "05",
+      "target": "05B8CF",
+      "use": "05B84F",
+      "meaning": "Phase $06 selects ascent."
+    },
+    {
+      "at": "05B887",
+      "width": 2,
+      "bank": "05",
+      "target": "05B8E9",
+      "use": "05B84F",
+      "meaning": "Phase $08 selects return only."
+    },
+    {
+      "at": "05B7BF",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "05B7BE",
+      "meaning": "Five-byte enemy initializer."
+    },
+    {
+      "at": "05B80C",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDF6",
+      "use": "05B80B",
+      "meaning": "Shared stun."
+    },
+    {
+      "at": "05B859",
+      "width": 3,
+      "bank": "04",
+      "target": "04C07F",
+      "use": "05B858",
+      "meaning": "Rider transfer."
+    },
+    {
+      "at": "05B865",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "05B864",
+      "meaning": "Weapon scan."
+    },
+    {
+      "at": "05B88A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "05B889",
+      "meaning": "Release."
+    },
+    {
+      "at": "05B8A4",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "05B8A3",
+      "meaning": "Move down."
+    },
+    {
+      "at": "05B8D0",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "05B8CF",
+      "meaning": "Move up."
+    },
+    {
+      "at": "05B997",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9C0",
+      "use": "05B996",
+      "meaning": "First debris request."
+    },
+    {
+      "at": "05B99D",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9C0",
+      "use": "05B99C",
+      "meaning": "Second debris request."
+    },
+    {
+      "at": "02D9CE",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "02D9CD",
+      "meaning": "Small pool search."
+    },
+    {
+      "at": "05B86D",
+      "width": 2,
+      "bank": "05",
+      "target": "05B96A",
+      "use": "05B86C",
+      "meaning": "Shell test."
+    },
+    {
+      "at": "05B975",
+      "width": 2,
+      "bank": "05",
+      "target": "05B98A",
+      "use": "05B974",
+      "meaning": "Debris pair."
+    },
+    {
+      "at": "05B978",
+      "width": 2,
+      "bank": "05",
+      "target": "05B9A1",
+      "use": "05B977",
+      "meaning": "Exposed script."
+    },
+    {
+      "at": "05B915",
+      "width": 2,
+      "bank": "05",
+      "target": "05B928",
+      "use": "05B914",
+      "meaning": "Open side."
+    },
+    {
+      "at": "05B91C",
+      "width": 2,
+      "bank": "05",
+      "target": "05B949",
+      "use": "05B91B",
+      "meaning": "Wall side."
+    }
+  ],
+  "gaps": [
+    "The project review records five event placements in each of the stage 11 and 14 streams. Directory membership and the actor initializer do not prove that all markers become active. The spawn allocator, alternate-stage routing, original traversal and rendering were not tested.",
+    "Escanail.AdvancePatrol, SelectTransition and OnDamaged model the four patrol phases, turn speeds, masked probes and exposed selectors. Escanail.ThinkOriginalControl and X3EnemyDamage.AdvanceDrillStun implement timed stun but have no corresponding selected-$04 linked-record transfer or general mode $06 and $08 dispatch in the inspected methods. Reaching these paths with this body in normal play is unconfirmed.",
+    "The native ordinary rider gate uses all low seven bits of +2C while stun checks only bit zero. The managed stun branch resolves a platform without applying the ordinary displacement. The possible contact values and any resulting observable motion difference still require a live trace.",
+    "Only the special hit classification, tag and selected portions of the shared scan, stun and contact helpers were reviewed. The full weapon response graph, effect lifetime and treatment of unusual untagged HP values are outside this result. No emulator or builds were run."
+  ]
+}

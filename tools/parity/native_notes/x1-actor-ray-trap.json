@@ -1,0 +1,1070 @@
+{
+  "id": "x1-actor-ray-trap",
+  "game": "X1",
+  "title": "Ray Trap arming, failed shots and laser retirement",
+  "summary": "Static X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Type 3 ID $44 occurs eleven times in the default stage streams at $85:82C2, five in $07 and three each in $09 and $0B. A nonspecial Ray Field trip writes one latch in every active trap slot. With ordinary actor passes enabled the projectile pass precedes the enemy pass. A newly allocated laser waits until a later projectile pass to initialize. The trap snapshots aim on charge decrement 28, selects release on decrement 32 and attempts allocation on its next dispatch. The eight-slot search clears the latch only on success. Failure returns to idle with the latch set, causing a fresh charge and aim sample on a surviving trap. Body death and distance exits both rearm the placement. The laser independently checks contact before terrain, and uses different retirement rules in flight and impact.",
+  "sources": [
+    "docs/enemies/native/review/X1-RayTrap.md",
+    "docs/enemies/native/review/X1-RayField.md",
+    "XSharp.Enemies.X1/Enemies/Functional/RayTrap.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/RayField.cs",
+    "XSharp.Enemies.Common/Native/OriginalAnimatedEnemy.cs",
+    "XSharp.Tests/X1RayTrapReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D24D",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the projectile pass before the enemy pass.",
+      "notes": {
+        "80D250": "Zero $1F14 selects the ordinary projectile loop.",
+        "80D252": "Otherwise enter the restricted path.",
+        "80D255": "Both branches rejoin at the next object group."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D257",
+      "m": 8,
+      "x": 8,
+      "role": "Run the ordinary projectile loop.",
+      "notes": {
+        "80D257": "Visit projectile slots before any trap can release in the later enemy pass.",
+        "80D25D": "Select the intervening group by $1F16.",
+        "80D25F": "Call its alternate handler.",
+        "80D262": "Continue to the enemy gate."
+      },
+      "count": 5
+    },
+    {
+      "at": "80D264",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the enemy pass.",
+      "notes": {
+        "80D264": "Run the ordinary intervening group.",
+        "80D26A": "Zero $1F15 selects normal enemy AI.",
+        "80D26C": "The alternate pass has separate admission rules.",
+        "80D26F": "Skip the ordinary call."
+      },
+      "count": 5
+    },
+    {
+      "at": "80D271",
+      "m": 8,
+      "x": 8,
+      "role": "Normal enemy pass.",
+      "notes": {
+        "80D271": "Handle enemy slots, including ID $44."
+      },
+      "count": 1
+    },
+    {
+      "at": "80D556",
+      "m": 8,
+      "x": 8,
+      "role": "Enemy slot ID dispatch.",
+      "notes": {
+        "80D558": "Double the byte ID to address words at $80:F8F3.",
+        "80D55A": "ID $44 reaches the word at $80:F97B."
+      },
+      "count": 4
+    },
+    {
+      "at": "80FB1B",
+      "m": 8,
+      "x": 8,
+      "role": "Trap veneer.",
+      "notes": {
+        "80FB1B": "Enter bank $87 with D at this enemy slot. The return can leave X widened on release, with no width-dependent operand before RTS."
+      },
+      "count": 2
+    },
+    {
+      "at": "87B9C7",
+      "m": 8,
+      "x": 16,
+      "role": "Trip branch after the field recognizes its ID $42 parent.",
+      "notes": {
+        "87B9C9": "Check bit 5 of the field child's parameter with byte A and word indexes.",
+        "87B9CB": "A clear bit selects trap arming. A set bit bypasses the broadcast."
+      },
+      "count": 3
+    },
+    {
+      "at": "87B9E4",
+      "m": 8,
+      "x": 16,
+      "role": "Call the arming routine from the field's ordinary trip.",
+      "notes": {
+        "87B9E4": "Write all matching enemy latches.",
+        "87B9E7": "Restore byte indexes.",
+        "87B9E9": "Join field cleanup."
+      },
+      "count": 3
+    },
+    {
+      "at": "87BA44",
+      "m": 8,
+      "x": 16,
+      "role": "Arm all active ID $44 slots without a range, subtype or phase test.",
+      "notes": {
+        "87BA47": "Save the invoking direct page in absolute scratch.",
+        "87BA4A": "Begin with the first enemy.",
+        "87BA4D": "Use the candidate slot as D.",
+        "87BA52": "Skip an inactive slot.",
+        "87BA58": "Only ID $44 is armed.",
+        "87BA5C": "Set the latch to 1, collapsing repeated trips.",
+        "87BA61": "Advance by $40 bytes.",
+        "87BA67": "Continue up to, but excluding, $1228. This is fifteen slots.",
+        "87BA6E": "Restore the field's direct page before returning."
+      },
+      "count": 23
+    },
+    {
+      "at": "87BA72",
+      "m": 8,
+      "x": 8,
+      "role": "Process the trap phase before checking weapon damage.",
+      "notes": {
+        "87BA74": "Use the even byte offset in +1 directly.",
+        "87BA79": "Skip the weapon scan for zero health.",
+        "87BA7B": "Call the shared player-weapon hit scan.",
+        "87BA7F": "A zero result continues to the live body path.",
+        "87BA83": "Ignore the high flag bit when checking remaining health.",
+        "87BA85": "Nonzero health also continues.",
+        "87BA87": "Invoke the lethal-path service.",
+        "87BA8B": "Death shares the placement-rearming exit with distance retirement."
+      },
+      "count": 11
+    },
+    {
+      "at": "87BA8D",
+      "m": 8,
+      "x": 8,
+      "role": "Run body services and retire outside the extended camera bounds.",
+      "notes": {
+        "87BA8F": "Install the body flag before the next service.",
+        "87BA91": "Run the shared actor interaction service.",
+        "87BA95": "Set the presentation eligibility byte.",
+        "87BA99": "Test relative X in [-64,320) and Y in [-64,288) using biased unsigned word comparisons.",
+        "87BA9D": "Carry clear retains this trap.",
+        "87BA9F": "Clear a linked placement byte and free the slot. This can return with X = 16.",
+        "87BAA3": "Return to the enemy veneer."
+      },
+      "count": 8
+    },
+    {
+      "at": "87BAAC",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the trap and clear any prior arming byte.",
+      "notes": {
+        "87BAAC": "Common setup sets phase 2, loads shared metadata and zeros the velocity words.",
+        "87BAB2": "Start with one health unit.",
+        "87BAB4": "Write one to the damage byte.",
+        "87BAB6": "Override the common +$28 setting.",
+        "87BABA": "Use presentation selector 6.",
+        "87BABC": "Clear the latch even if a prior field scan wrote it.",
+        "87BAC3": "Install the bank-$86 centered contact record.",
+        "87BAC9": "Select initial script zero."
+      },
+      "count": 15
+    },
+    {
+      "at": "87BACE",
+      "m": 8,
+      "x": 8,
+      "role": "Idle phase checks the arming latch.",
+      "notes": {
+        "87BAD0": "Any nonzero value enters charging.",
+        "87BAD2": "Unarmed traps only advance the current script here.",
+        "87BAD6": "Return without changing the phase."
+      },
+      "count": 4
+    },
+    {
+      "at": "87BAD9",
+      "m": 8,
+      "x": 8,
+      "role": "Start charging without consuming the latch.",
+      "notes": {
+        "87BADB": "Set phase 4.",
+        "87BADF": "Select script 1.",
+        "87BAE5": "Load 32. The first decrement occurs on a later dispatch."
+      },
+      "count": 7
+    },
+    {
+      "at": "87BAE8",
+      "m": 8,
+      "x": 8,
+      "role": "Charge countdown and one aim snapshot.",
+      "notes": {
+        "87BAE8": "Decrement first.",
+        "87BAEE": "Skip aiming except when four counts remain.",
+        "87BAF0": "Capture direction, script, facing and velocity.",
+        "87BAF5": "Zero switches to release preparation.",
+        "87BAF7": "Otherwise advance the charge script.",
+        "87BAFB": "Return without attempting allocation."
+      },
+      "count": 9
+    },
+    {
+      "at": "87BAFE",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the countdown.",
+      "notes": {
+        "87BB00": "Restore the idle script.",
+        "87BB06": "Select phase 6 for the next dispatch."
+      },
+      "count": 5
+    },
+    {
+      "at": "87BB09",
+      "m": 8,
+      "x": 8,
+      "role": "Quantize the player angle and fold the first half.",
+      "notes": {
+        "87BB09": "The shared integer helper selects an angle in 0..31 from actor and player integer coordinates.",
+        "87BB0D": "Latch the result before testing bit zero.",
+        "87BB11": "An even code needs no adjustment.",
+        "87BB13": "Round an odd code down, leaving 16 possible even angles.",
+        "87BB19": "Angles 16 through 30 take the reflected lookup.",
+        "87BB1B": "For 0 through 14, halve the code.",
+        "87BB1D": "Use this index for the script selector."
+      },
+      "count": 11
+    },
+    {
+      "at": "87BB20",
+      "m": 8,
+      "x": 8,
+      "role": "Reflect the other half into the same table.",
+      "notes": {
+        "87BB23": "Subtract the even angle from 32.",
+        "87BB25": "Divide by two. The maximum index of 8 occurs at angle 16."
+      },
+      "count": 5
+    },
+    {
+      "at": "87BB27",
+      "m": 8,
+      "x": 8,
+      "role": "Look up the shot kind and choose facing from the full angle.",
+      "notes": {
+        "87BB27": "Nine selector bytes at $86:D226 give kinds 10 through 2 in descending order.",
+        "87BB2A": "Reuse the trap parameter byte for the launch kind.",
+        "87BB30": "X = four times the full quantized angle, a byte offset into signed word pairs.",
+        "87BB33": "Offsets below $40 take the set-bit path.",
+        "87BB37": "Clear bit 6 and retain the remaining flag bits for angles 16 through 30.",
+        "87BB39": "Save the future child flags without turning the body.",
+        "87BB3B": "Join the velocity lookup."
+      },
+      "count": 12
+    },
+    {
+      "at": "87BB3E",
+      "m": 8,
+      "x": 8,
+      "role": "Set the mirrored flag for angles below 16 and scale the X component.",
+      "notes": {
+        "87BB40": "Set bit 6 for the right-facing half.",
+        "87BB42": "Latch flags at +$35.",
+        "87BB44": "Use word A but retain byte X for the table offset.",
+        "87BB46": "Read the signed horizontal component at $86:EE37 + 4*angle.",
+        "87BB49": "A nonnegative value needs only the three shifts.",
+        "87BB4E": "After shifting a negative component left three times, force the high nibble to $F.",
+        "87BB51": "Join the signed X store."
+      },
+      "count": 11
+    },
+    {
+      "at": "87BB54",
+      "m": 16,
+      "x": 8,
+      "role": "Save horizontal speed and scale vertical speed.",
+      "notes": {
+        "87BB57": "Store signed 8.8 X speed in the parent.",
+        "87BB59": "The adjacent word supplies native upward-positive Y speed.",
+        "87BB5C": "A nonnegative Y skips sign fill.",
+        "87BB61": "Restore the high nibble on a negative shifted value.",
+        "87BB64": "Join the vertical store."
+      },
+      "count": 11
+    },
+    {
+      "at": "87BB67",
+      "m": 16,
+      "x": 8,
+      "role": "Finish the launch vector.",
+      "notes": {
+        "87BB6A": "Store native Y speed. The motion helper subtracts it from screen Y.",
+        "87BB6C": "Restore byte A."
+      },
+      "count": 6
+    },
+    {
+      "at": "87BB6F",
+      "m": 8,
+      "x": 8,
+      "role": "Reserve a projectile and copy the snapshot to it on success only.",
+      "notes": {
+        "87BB6F": "Widen indexes for the slot pointer.",
+        "87BB71": "Request the first vacant record in the eight-slot enemy projectile pool.",
+        "87BB75": "Z clear skips all child writes, leaving the latch set.",
+        "87BB77": "Consume the latch only on success.",
+        "87BB79": "Set the vacant slot's activity byte to 1.",
+        "87BB7E": "Set the child ID to $1C.",
+        "87BB83": "Copy parent +$18.",
+        "87BB88": "Transfer the prepared flags from parent +$35.",
+        "87BB8D": "Copy parent +$16.",
+        "87BB92": "Copy the launch kind into the child's parameter.",
+        "87BB99": "Copy integer X only.",
+        "87BB9E": "Copy integer Y only. The parent does not write the child's fractions.",
+        "87BBA3": "Copy the X velocity word.",
+        "87BBA8": "Copy Y velocity before altering the parent's word.",
+        "87BBAE": "Set the parent's own +$1C to $FE00, leaving the copied child word unchanged.",
+        "87BBB3": "Post the success-only command after all slot writes."
+      },
+      "count": 28
+    },
+    {
+      "at": "87BBB7",
+      "m": 16,
+      "x": 16,
+      "role": "Both outcomes return the trap to idle.",
+      "notes": {
+        "87BBB7": "Normalize widths. A failed allocation arrives with byte A and word X.",
+        "87BBBB": "Set phase 2. With a retained latch the next idle dispatch starts another full charge."
+      },
+      "count": 4
+    },
+    {
+      "at": "828358",
+      "m": 8,
+      "x": 16,
+      "role": "Find the first free projectile in ascending address order.",
+      "notes": {
+        "828358": "Use word A and indexes for the occupancy test.",
+        "828360": "A zero word selects this record without writing it.",
+        "828364": "Advance by 64 bytes.",
+        "82835A": "Start at $1428.",
+        "82835D": "Check the activity and phase bytes together.",
+        "82836B": "Search through $15E8, excluding $1628.",
+        "82836F": "Exhaustion returns 1, clearing Z."
+      },
+      "count": 13
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "role": "Return the selected projectile address.",
+      "notes": {
+        "82833B": "Set both M and Z. X remains the 16-bit slot pointer."
+      },
+      "count": 2
+    },
+    {
+      "at": "80D4A3",
+      "m": 8,
+      "x": 8,
+      "role": "Visit eight normal projectile records in the same order as allocation.",
+      "notes": {
+        "80D4A5": "Set the first projectile address.",
+        "80D4A8": "Use that address as D.",
+        "80D4AD": "Inactive records are skipped.",
+        "80D4AF": "Dispatch the live projectile.",
+        "80D4B5": "Advance by one $40-byte record.",
+        "80D4BB": "Stop at the exclusive bound $1628."
+      },
+      "count": 14
+    },
+    {
+      "at": "80D4E9",
+      "m": 8,
+      "x": 8,
+      "role": "Save the pre-update position and dispatch by projectile ID.",
+      "notes": {
+        "80D4ED": "Save integer X.",
+        "80D4F1": "Save integer Y.",
+        "80D4F7": "Clear only bit 7 of the previous eligibility byte.",
+        "80D4FB": "Double the ID for the program-bank word table.",
+        "80D4FD": "ID $1C selects $80:F7CB."
+      },
+      "count": 12
+    },
+    {
+      "at": "80F880",
+      "m": 8,
+      "x": 8,
+      "role": "Laser veneer.",
+      "notes": {
+        "80F880": "Call the bank-$83 projectile routine."
+      },
+      "count": 2
+    },
+    {
+      "at": "83AC6A",
+      "m": 8,
+      "x": 8,
+      "role": "Laser phase dispatch.",
+      "notes": {
+        "83AC6A": "Load a byte offset 0, 2 or 4.",
+        "83AC6C": "Select initialization, flight or impact in program bank $83."
+      },
+      "count": 3
+    },
+    {
+      "at": "83AC76",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize laser contact and sample offsets without integrating movement.",
+      "notes": {
+        "83AC76": "Increment the existing +$28 byte.",
+        "83AC7A": "Select flight for the next dispatch.",
+        "83AC7C": "Set the health byte to 2.",
+        "83AC80": "Set contact damage to 2.",
+        "83AC84": "Select presentation group 6.",
+        "83AC89": "Compute index 10 minus kind, in 0..8 for the parent's nine kinds.",
+        "83AC8B": "Keep the unscaled index for the probe.",
+        "83AC94": "Store five times that index.",
+        "83AC9A": "Drop the neighboring byte from the word read.",
+        "83AC9E": "Add the stride offset to $C31D.",
+        "83ACA1": "Set the contact pointer in bank $86.",
+        "83ACA5": "Compute initial eligibility before choosing the script.",
+        "83ACAB": "Select the script from the launch kind.",
+        "83ACB1": "Double the retained index for the two-byte probe table.",
+        "83ACB6": "Save signed probe X from $86:C34A + 2*index.",
+        "83ACBB": "Save signed probe Y from the adjacent byte.",
+        "83ACC1": "If bit 6 is clear, keep the stored X value.",
+        "83ACC8": "Otherwise negate the X byte in two's complement. The contact record remains unchanged."
+      },
+      "count": 43
+    },
+    {
+      "at": "83ACCB",
+      "m": 8,
+      "x": 8,
+      "role": "Test body contact and terrain at the current origin before any clear movement.",
+      "notes": {
+        "83ACCB": "Call the shared player or vehicle contact service before the terrain probe.",
+        "83ACCF": "Sample the terrain using the offset pair in +$29 and +$2A.",
+        "83ACD3": "Compare the returned material byte explicitly.",
+        "83ACD5": "A zero material takes the movement path.",
+        "83ACDE": "Initialize a zero-extended X word in scratch.",
+        "83ACE4": "Keep that word if X is nonnegative.",
+        "83ACEB": "Otherwise sign-extend the negative offset.",
+        "83ACF3": "Initialize the Y scratch word.",
+        "83ACF9": "Skip sign fill for nonnegative Y.",
+        "83AD00": "Replace it with a signed negative Y word.",
+        "83AD09": "Move integer X to the sample point.",
+        "83AD11": "Move integer Y to the sample point. Neither velocity word is cleared.",
+        "83AD17": "Select impact script 11.",
+        "83AD1D": "Select phase 4, ending the flight contact path.",
+        "83AD1F": "Return directly, skipping movement, ordinary animation advance and the flight visibility check."
+      },
+      "count": 35
+    },
+    {
+      "at": "83AD22",
+      "m": 8,
+      "x": 8,
+      "role": "Clear flight advances first and then tests eligibility.",
+      "notes": {
+        "83AD22": "Integrate signed 8.8 velocity into the 24-bit positions.",
+        "83AD26": "Advance the flight script.",
+        "83AD2A": "Evaluate the moved origin against the presentation rectangle.",
+        "83AD30": "A nonzero eligibility byte keeps the laser.",
+        "83AD32": "A zero value releases the laser without touching an event marker."
+      },
+      "count": 7
+    },
+    {
+      "at": "83AD37",
+      "m": 8,
+      "x": 8,
+      "role": "Impact advances while the terminal bit is clear.",
+      "notes": {
+        "83AD39": "Bit 7 set before this update enters release.",
+        "83AD3B": "Advance the impact script only.",
+        "83AD3F": "Run presentation without checking +$0E afterward.",
+        "83AD43": "Skip release until the terminal test succeeds."
+      },
+      "count": 5
+    },
+    {
+      "at": "83AD46",
+      "m": 8,
+      "x": 8,
+      "role": "Release the completed impact.",
+      "notes": {
+        "83AD46": "Release this slot through the transient actor exit."
+      },
+      "count": 2
+    },
+    {
+      "at": "82820A",
+      "m": 8,
+      "x": 8,
+      "role": "Integrate horizontal and vertical velocity with carry propagation.",
+      "notes": {
+        "828211": "Add X speed to the fractional and low integer bytes.",
+        "828219": "Use zero as the high byte unless X speed is negative.",
+        "828227": "Subtract positive-up Y speed from fractional and low integer Y.",
+        "828230": "Use a zero extension for nonnegative Y speed.",
+        "828232": "Use $FF for a negative velocity's high byte.",
+        "82820B": "Select word A and clear carry.",
+        "82821E": "Apply sign extension and carry to the high X byte.",
+        "82823A": "Propagate subtraction and borrow into high Y.",
+        "82823C": "Restore entry status."
+      },
+      "count": 26
+    },
+    {
+      "at": "82823D",
+      "m": 8,
+      "x": 8,
+      "role": "Resume laser flight in byte mode.",
+      "notes": {
+        "82823D": "Return to the flight animation update."
+      },
+      "count": 1
+    },
+    {
+      "at": "8283A3",
+      "m": 8,
+      "x": 8,
+      "role": "Clear the transient slot's active and control words.",
+      "notes": {
+        "8283A5": "Clear activity and phase together.",
+        "8283A7": "Clear local +2 and +3.",
+        "8283A9": "Clear visibility and the script flags.",
+        "8283AB": "Clear +$2C and +$2D. Position and velocity fields survive."
+      },
+      "count": 7
+    }
+  ],
+  "fields": [
+    {
+      "base": "Ray Trap slot at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "The broadcast checks the activity byte of each $40-byte slot from $0E68 through $11E8.",
+      "refs": [
+        "87BA50",
+        "87BA61",
+        "87BA64"
+      ]
+    },
+    {
+      "base": "Ray Trap slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even trap phase. Zero initializes, 2 idles, 4 counts down and 6 attempts release. Both allocation outcomes return to 2.",
+      "refs": [
+        "87BA72",
+        "87BADB",
+        "87BB06",
+        "87BBBB"
+      ]
+    },
+    {
+      "base": "Ray Trap slot at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Trap ID $44, selected by the broadcast without an owner pointer.",
+      "refs": [
+        "87BA54",
+        "87BA56",
+        "80D556"
+      ]
+    },
+    {
+      "base": "Ray Trap slot at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Repurposed as the future laser's script kind, in the inclusive range 2..10.",
+      "refs": [
+        "87BB2A",
+        "87BB90"
+      ]
+    },
+    {
+      "base": "Ray Trap slot at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank-$86 pointer to the centered $D221 contact record. Offsets are zero and both half-extents are 10.",
+      "refs": [
+        "87BAC0",
+        "87BAC3"
+      ]
+    },
+    {
+      "base": "Ray Trap slot at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Starts at 1. A reported weapon hit with the low seven bits zero follows the death path.",
+      "refs": [
+        "87BAB2",
+        "87BA77",
+        "87BA81",
+        "87BA83"
+      ]
+    },
+    {
+      "base": "Ray Trap slot at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Byte countdown loaded with 32. The snapshot occurs at 4 after decrement, and zero changes phase without firing yet.",
+      "refs": [
+        "87BAE5",
+        "87BAE8",
+        "87BAEC",
+        "87BAF5"
+      ]
+    },
+    {
+      "base": "Ray Trap slot at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Captured angle, forced even in 0..30 before script and velocity lookup.",
+      "refs": [
+        "87BB0D",
+        "87BB13",
+        "87BB23",
+        "87BB2C"
+      ]
+    },
+    {
+      "base": "Ray Trap slot at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Copy of the parent's flags with bit 6 recomputed from angle. Passed to laser +$11 on a successful shot.",
+      "refs": [
+        "87BB39",
+        "87BB42",
+        "87BB86",
+        "87BB88"
+      ]
+    },
+    {
+      "base": "Ray Trap slot at D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Boolean latch. All active traps can receive it. Initialization or a successful release clears it. Pool exhaustion preserves it.",
+      "refs": [
+        "87BA5C",
+        "87BABC",
+        "87BACE",
+        "87BB75",
+        "87BB77"
+      ]
+    },
+    {
+      "base": "Ray Trap slot at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Y component copied to the projectile before the parent replaces its own value with $FE00.",
+      "refs": [
+        "87BB6A",
+        "87BBA6",
+        "87BBA8",
+        "87BBAE"
+      ]
+    },
+    {
+      "base": "Bank $86",
+      "offset": "$D226 + folded angle index",
+      "size": 1,
+      "meaning": "Nine descending script values. Index is min(angle, 32-angle) divided by two after clearing the low angle bit.",
+      "refs": [
+        "87BB1B",
+        "87BB25",
+        "87BB27"
+      ]
+    },
+    {
+      "base": "Bank $86",
+      "offset": "$EE37 + 4*angle",
+      "size": 4,
+      "meaning": "Two signed 16-bit components scaled by eight. For the 16 selected even angles the shifted words encode up to 16 pixels per update.",
+      "refs": [
+        "87BB30",
+        "87BB46",
+        "87BB59"
+      ]
+    },
+    {
+      "base": "Laser slot at D after dispatch or X during emission",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Allocation tests the full word for zero in eight records $1428..$15E8, stride $40. Emission increments only the low activity byte.",
+      "refs": [
+        "82835D",
+        "828364",
+        "828368",
+        "87BB79",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Laser slot at D after dispatch or X during emission",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Laser phase 0 initializes, 2 tries contact then terrain, 4 waits for the end of impact.",
+      "refs": [
+        "83AC6A",
+        "83AC7A",
+        "83AD1D"
+      ]
+    },
+    {
+      "base": "Laser slot at D after dispatch or X during emission",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID $1C. A separate dispatcher from the enemy ID table handles this slot.",
+      "refs": [
+        "87BB7E",
+        "80D4F9",
+        "80D4FD"
+      ]
+    },
+    {
+      "base": "Laser slot at D after dispatch or X during emission",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Launch kind selects a script and the reflected table index 10 minus kind.",
+      "refs": [
+        "87BB92",
+        "83AC89",
+        "83ACA9"
+      ]
+    },
+    {
+      "base": "Laser slot at D after dispatch or X during emission",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Flight reads this after movement and presentation. The standard presentation gate accepts relative X in [-32,288) and Y in [-16,240). Impact does not branch on this byte.",
+      "refs": [
+        "80D4F7",
+        "83AD2A",
+        "83AD2E",
+        "83AD3F"
+      ]
+    },
+    {
+      "base": "Laser slot at D after dispatch or X during emission",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Impact tests bit 7 before advancing. A set bit releases the slot.",
+      "refs": [
+        "83AD37",
+        "83AD39",
+        "8283A9"
+      ]
+    },
+    {
+      "base": "Laser slot at D after dispatch or X during emission",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherited flags. Bit 6 mirrors the probe's X component once during initialization.",
+      "refs": [
+        "87BB88",
+        "83ACBD",
+        "83ACBF",
+        "83ACC8"
+      ]
+    },
+    {
+      "base": "Laser slot at D after dispatch or X during emission",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fractional X byte followed by integer X word. Spawn and impact write only the integer part. Flight adds the signed fixed-point X speed.",
+      "refs": [
+        "87BB99",
+        "83AD09",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Laser slot at D after dispatch or X during emission",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fractional Y byte followed by integer Y word. Flight subtracts the signed upward-positive speed.",
+      "refs": [
+        "87BB9E",
+        "83AD11",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Laser slot at D after dispatch or X during emission",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "X and Y signed 8.8 velocity words. No velocity write occurs on the terrain impact branch.",
+      "refs": [
+        "87BBA3",
+        "87BBA8",
+        "82820F",
+        "828225"
+      ]
+    },
+    {
+      "base": "Laser slot at D after dispatch or X during emission",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Computed bank-$86 contact pointer $C31D + 5*index, where index 0..8. The horizontal kind 6 selects $C331.",
+      "refs": [
+        "83AC94",
+        "83AC9E",
+        "83ACA1"
+      ]
+    },
+    {
+      "base": "Laser slot at D after dispatch or X during emission",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed probe X and Y from $86:C34A + 2*index. Horizontal index 4 uses (-25,-5) before the facing mirror. A terrain hit adds these signed bytes to the integer origin.",
+      "refs": [
+        "83ACB6",
+        "83ACBB",
+        "83ACC8",
+        "83ACD9",
+        "83ACEE"
+      ]
+    },
+    {
+      "base": "Laser slot at D after dispatch or X during emission",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Unscaled orientation index in 0..8. Adjacent +$37 temporarily holds five times this value for the contact record.",
+      "refs": [
+        "83AC8B",
+        "83AC94",
+        "83ACAF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D258",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Ordinary projectile pass."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Normal enemy pass follows the projectile pass."
+    },
+    {
+      "at": "80F97B",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB1B",
+      "use": "80D55A",
+      "meaning": "Enemy word at $F8F3 + 2*$44."
+    },
+    {
+      "at": "80FB1C",
+      "width": 3,
+      "bank": "87",
+      "target": "87BA72",
+      "use": "80FB1B",
+      "meaning": "Long entry for Ray Trap."
+    },
+    {
+      "at": "87B9E5",
+      "width": 2,
+      "bank": "87",
+      "target": "87BA44",
+      "use": "87B9E4",
+      "meaning": "Arming broadcast from the field."
+    },
+    {
+      "at": "87BAA4",
+      "width": 2,
+      "bank": "87",
+      "target": "87BAAC",
+      "use": "87BA74",
+      "meaning": "Trap phase table, initialize."
+    },
+    {
+      "at": "87BAA6",
+      "width": 2,
+      "bank": "87",
+      "target": "87BACE",
+      "use": "87BA74",
+      "meaning": "Trap phase table, idle."
+    },
+    {
+      "at": "87BAA8",
+      "width": 2,
+      "bank": "87",
+      "target": "87BAE8",
+      "use": "87BA74",
+      "meaning": "Trap phase table, countdown."
+    },
+    {
+      "at": "87BAAA",
+      "width": 2,
+      "bank": "87",
+      "target": "87BB6F",
+      "use": "87BA74",
+      "meaning": "Trap phase table, release."
+    },
+    {
+      "at": "87BAA0",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "87BA9F",
+      "meaning": "Shared rearm exit for death and distance."
+    },
+    {
+      "at": "87BAC1",
+      "width": 2,
+      "bank": "86",
+      "target": "86D221",
+      "use": "87BAC0",
+      "meaning": "Immediate contact record word stored at +$20. DB = $86 for data."
+    },
+    {
+      "at": "87BAF1",
+      "width": 2,
+      "bank": "87",
+      "target": "87BB09",
+      "use": "87BAF0",
+      "meaning": "Capture the shot four counts before zero."
+    },
+    {
+      "at": "87BB0A",
+      "width": 3,
+      "bank": "84",
+      "target": "84A07C",
+      "use": "87BB09",
+      "meaning": "Integer actor-to-player angle selector."
+    },
+    {
+      "at": "87BB72",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "87BB71",
+      "meaning": "Enemy projectile allocation search."
+    },
+    {
+      "at": "80D4B0",
+      "width": 2,
+      "bank": "80",
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Per-projectile dispatcher."
+    },
+    {
+      "at": "80F7CB",
+      "width": 2,
+      "bank": "80",
+      "target": "80F880",
+      "use": "80D4FD",
+      "meaning": "Projectile word at $F793 + 2*$1C."
+    },
+    {
+      "at": "80F881",
+      "width": 3,
+      "bank": "83",
+      "target": "83AC6A",
+      "use": "80F880",
+      "meaning": "Long entry for the laser."
+    },
+    {
+      "at": "83AC70",
+      "width": 2,
+      "bank": "83",
+      "target": "83AC76",
+      "use": "83AC6C",
+      "meaning": "Laser phase table, initialize."
+    },
+    {
+      "at": "83AC72",
+      "width": 2,
+      "bank": "83",
+      "target": "83ACCB",
+      "use": "83AC6C",
+      "meaning": "Laser phase table, flight."
+    },
+    {
+      "at": "83AC74",
+      "width": 2,
+      "bank": "83",
+      "target": "83AD37",
+      "use": "83AC6C",
+      "meaning": "Laser phase table, impact."
+    },
+    {
+      "at": "83ACCC",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "83ACCB",
+      "meaning": "Contact service before the terrain branch."
+    },
+    {
+      "at": "83ACD0",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "83ACCF",
+      "meaning": "Terrain material sample."
+    },
+    {
+      "at": "83AD23",
+      "width": 3,
+      "bank": "82",
+      "target": "82820A",
+      "use": "83AD22",
+      "meaning": "Native X-add and Y-subtract integrator."
+    },
+    {
+      "at": "83AD2B",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "83AD2A",
+      "meaning": "Presentation and eligibility after flight movement."
+    },
+    {
+      "at": "83AD33",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "83AD32",
+      "meaning": "Offscreen flight removal."
+    },
+    {
+      "at": "83AD47",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "83AD46",
+      "meaning": "Terminal impact removal."
+    }
+  ],
+  "gaps": [
+    "RayTrap.ThinkOriginalControl gates a shot on Engine.Entities.Count < Consts.MAX_ENTITIES - 8. Global entity capacity and the eight native projectile slots can admit different launches. Both paths keep the latch after rejection. The C# class assigns its aim to the shot but has no equivalent of the parent's post-copy $FE00 store.",
+    "RayField.Trip filters live, unmarked traps. Native arming tests the activity byte and ID alone. A trap reached before initialization can have its latch cleared by initialization. No capture was used to establish whether such ordering occurs.",
+    "RayTrapLaser.ThinkOriginalControl probes before its movement and impact preserves the reported velocity in the focused tests. Engine-wide contact timing, actual slot contention, preexisting subpixels, offscreen behavior and complete scene parity remain unverified.",
+    "Ordinary bank $86 data addressing is assumed. This note follows the standard, nonrestricted dispatch paths. It does not infer a parent pointer in the laser or a distinct launch origin from the aim offsets."
+  ]
+}

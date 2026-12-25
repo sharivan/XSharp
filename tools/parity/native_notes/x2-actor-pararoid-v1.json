@@ -1,0 +1,1109 @@
+{
+  "id": "x2-actor-pararoid-v1",
+  "game": "X2",
+  "title": "Pararoid V-1 flight carry and lethal drop selection",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. All five earlier source spans match. On both standard type 3 update paths the carry entering the V-1 is known. The byte shift at $00:D223 doubles ID $10 to $20 and clears carry. The state and phase selectors preserve it. Both movement helpers save and restore P, and so does the optional animation selection. Without a turn, phases $00 and $04 therefore use zero carry at $01:BC88. The default entryCarry=false in PararoidV1Motion matches this route. Phases $02 and $06 use the anchor comparison, and a turn replaces either source with the horizontal subtraction carry. The fourteen matching ROM records from the $29:D3D1 directory agree with the X2 packages, eight in stage 01 and six in stage 11 decimal, all with subtype zero. Placement does not establish execution.",
+  "sources": [
+    "docs/enemies/native/review/X2-PararoidV1.md",
+    "docs/enemies/native/pararoid-v1-source.json",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidV1.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidV1Control.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidV1Motion.cs",
+    "XSharp.Tests/X2PararoidV1ReviewTests.cs",
+    "XSharp.Tests/PararoidV1MotionTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/01.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/11.xlevel",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00D1C7",
+      "m": 16,
+      "x": 8,
+      "role": "Normal pass in the fifteen-slot pool.",
+      "notes": {
+        "00D1C7": "SEP selects byte A and indexes. D starts at $0D18 and advances by $40 up to but excluding $10D8.",
+        "00D1CB": "Ignore a zero activity byte.",
+        "00D1CD": "Enter the saved-position path before type dispatch."
+      },
+      "count": 4
+    },
+    {
+      "at": "00D1E9",
+      "m": 16,
+      "x": 8,
+      "role": "Restricted pass in the same pool.",
+      "notes": {
+        "00D1E9": "Again narrow A and both indexes.",
+        "00D1ED": "Inactive slots skip dispatch.",
+        "00D1EF": "Nonnegative active slots only take the separate submission path.",
+        "00D1F1": "Negative slots enter the common selector directly.",
+        "00D1F4": "Rejoin the restricted loop."
+      },
+      "count": 6
+    },
+    {
+      "at": "00D211",
+      "m": 8,
+      "x": 8,
+      "role": "Derive the carry at the event veneer.",
+      "notes": {
+        "00D215": "Save previous integer X in the normal pass.",
+        "00D219": "Save previous integer Y.",
+        "00D21B": "Common path for both passes. A remains a byte and X is already narrow.",
+        "00D21F": "Clear the high bit of the submission byte.",
+        "00D221": "Read actor ID, $10 for V-1.",
+        "00D223": "The byte shift produces $20 and C=0. TAX, indirect JMP and JSL leave C unchanged.",
+        "00D225": "Read the bank-$00 word at $FB8E+$20. The corresponding bank-$80 mirror contains the same veneer."
+      },
+      "count": 12
+    },
+    {
+      "at": "00FCAE",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the V-1 controller.",
+      "notes": {
+        "00FCAE": "Pass the slot direct page and C=0 to bank $01.",
+        "00FCB2": "Return to the appropriate slot loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "01BBB2",
+      "m": 8,
+      "x": 8,
+      "role": "Restore masked attributes and dispatch the body.",
+      "notes": {
+        "01BBB4": "Restore bits saved in +$35 without changing C.",
+        "01BBB6": "Read the unscaled byte offset $00, $02, $04 or $06.",
+        "01BBB8": "Call a bank-$01 word at $BBF1 plus X. No carry-changing instruction precedes the handler.",
+        "01BBBF": "State $06 bypasses culling and both collision calls here.",
+        "01BBC1": "Compare camera-relative X plus 64 to 384, then Y plus 64 to 352, unsigned words. The helper returns with byte A.",
+        "01BBC5": "Either outside comparison goes straight to slot release without a drop draw.",
+        "01BBC7": "Scan weapons. The zero return and the hit exit restore byte registers.",
+        "01BBCB": "No reported hit skips the damage branch.",
+        "01BBCF": "Clear attribute bits 1 through 3 for this update.",
+        "01BBD3": "Use the low seven bits of health.",
+        "01BBD5": "A surviving hit continues to the contact gate.",
+        "01BBD7": "Request a destruction effect before selecting a drop. The path restores P at $08:E0EE.",
+        "01BBDB": "Select weight row five.",
+        "01BBDD": "One call to the drop picker, independent of the movement state.",
+        "01BBE1": "Tail-call common retirement, including on failed allocation."
+      },
+      "count": 20
+    },
+    {
+      "at": "01BBE5",
+      "m": 8,
+      "x": 8,
+      "role": "Optional contact and submission.",
+      "notes": {
+        "01BBE7": "A nonzero +$33 suppresses the contact call. Initialization clears this byte.",
+        "01BBE9": "Run the player and secondary contact helper.",
+        "01BBED": "Tail-call the narrow camera submission gate. Visibility here differs from the wider retirement test."
+      },
+      "count": 4
+    },
+    {
+      "at": "01BBF9",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the current slot and fall through to flight.",
+      "notes": {
+        "01BBF9": "The default initializer writes state $02 and reads attributes via the actor graphics key. It returns in byte mode.",
+        "01BBFF": "Replace the default damage response selector with row one.",
+        "01BC03": "Initialize vertical acceleration to $80.",
+        "01BC07": "Combine the full placement parameter with the inherited flags before choosing the initial direction.",
+        "01BC09": "Store the merged flags, not just the placement bit.",
+        "01BC0D": "Retain bits 1 through 3 for later updates.",
+        "01BC11": "Initialize health to four.",
+        "01BC15": "Store two as contact damage.",
+        "01BC19": "Select queue value four.",
+        "01BC1B": "Clear the local byte at +$2F.",
+        "01BC1D": "Enable the ordinary contact path.",
+        "01BC21": "Set the turn countdown to one.",
+        "01BC23": "Set the attack countdown to one.",
+        "01BC25": "Clear the vertical fraction only.",
+        "01BC30": "Use +$0080 if bit 6 is set in the merged byte.",
+        "01BC35": "Store signed horizontal speed in units of 1/256 pixel.",
+        "01BC39": "Anchor the integer Y before motion.",
+        "01BC3E": "Initial upward velocity is -640 subpixels.",
+        "01BC43": "Store the word $C2CE. With DBR=$06 the descriptor has zero center and half extents 11 by 13.",
+        "01BC49": "Select animation $0B. The service restores P at $08:C6D9.",
+        "01BC4D": "Initialize flight phase zero.",
+        "01BC4F": "Clear substep and enter the flight logic in the very same call."
+      },
+      "count": 40
+    },
+    {
+      "at": "01BC51",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the arc, turn if due and evaluate the charge gate.",
+      "notes": {
+        "01BC53": "Dispatch on the phase byte before either timer. Neither LDX nor the indexed JSR changes carry.",
+        "01BC58": "A nonzero turn timer preserves the carry returned by the arc.",
+        "01BC5C": "Reload 21 flight updates.",
+        "01BC60": "Clear facing bit 6 before the horizontal test.",
+        "01BC6B": "Player X minus body X. Its unsigned no-borrow flag survives until the vertical ADC if the attack timer also expires.",
+        "01BC6F": "The word sign selects left. SEP did not change N.",
+        "01BC73": "Nonnegative difference sets the right-facing bit.",
+        "01BC78": "Commit the new half-pixel velocity after the current move.",
+        "01BC7E": "Skip the gate until the attack timer reaches zero.",
+        "01BC82": "Reload ten flight updates.",
+        "01BC88": "Add six plus C to integer Y. DEC, STA and the width changes did not change C.",
+        "01BC8C": "Subtract player Y with a fresh SEC.",
+        "01BC8F": "Negate only a negative result.",
+        "01BC98": "Reject a magnitude of 24 or greater.",
+        "01BC9E": "Compute horizontal player displacement.",
+        "01BCA0": "X is still eight bits. Keep only the low byte, so offsets differing by 256 coincide.",
+        "01BCA7": "Use the right window when bit 6 is set.",
+        "01BCAC": "Left requires a byte in $C8..$FF, including -56 and excluding zero.",
+        "01BCAE": "Accept the left window."
+      },
+      "count": 46
+    },
+    {
+      "at": "01BCB0",
+      "m": 8,
+      "x": 8,
+      "role": "Accept a right-side window or save the interrupted arc.",
+      "notes": {
+        "01BCB3": "Right accepts $00..$37, including zero and excluding +56.",
+        "01BCB7": "Save the post-arc substep.",
+        "01BCBB": "Save the post-arc phase, which may have advanced during this call.",
+        "01BCBF": "Choose state $04 for the next dispatch.",
+        "01BCC1": "Clear phase for the interruption.",
+        "01BCC3": "Clear substep so charge setup runs once."
+      },
+      "count": 11
+    },
+    {
+      "at": "01BCC5",
+      "m": 8,
+      "x": 8,
+      "role": "Finish a flight update.",
+      "notes": {
+        "01BCC5": "Normalize byte widths. The vertical rejection path still had a 16-bit accumulator before SEP.",
+        "01BCC7": "Advance animation even when the charge has just been selected."
+      },
+      "count": 3
+    },
+    {
+      "at": "01BCD4",
+      "m": 8,
+      "x": 8,
+      "role": "Select phase zero setup or continuation.",
+      "notes": {
+        "01BCD6": "Index the two bank-$01 words by substep $00 or $02."
+      },
+      "count": 2
+    },
+    {
+      "at": "01BCDD",
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero changes from descent to ascent.",
+      "notes": {
+        "01BCDF": "Enter substep $02 for subsequent calls.",
+        "01BCE3": "Set acceleration to 128 subpixels per update squared.",
+        "01BCE5": "Add acceleration before integrating both axes. PHP at $00:D9A0 and PLP at $00:D9E1 preserve incoming carry.",
+        "01BCEB": "Load the signed upward velocity without affecting C.",
+        "01BCEF": "Stay in this phase while negative. This tests the sign from the word load.",
+        "01BCF3": "Select $0A with P preserved.",
+        "01BCF9": "Advance to $02 once velocity becomes nonnegative.",
+        "01BCFB": "Reset substep, leaving carry unchanged."
+      },
+      "count": 15
+    },
+    {
+      "at": "01BCFE",
+      "m": 8,
+      "x": 8,
+      "role": "Select phase two setup or continuation.",
+      "notes": {
+        "01BD00": "Index the two bank-$01 words at $BD03 by substep."
+      },
+      "count": 2
+    },
+    {
+      "at": "01BD07",
+      "m": 8,
+      "x": 8,
+      "role": "Phase two checks the anchor after movement.",
+      "notes": {
+        "01BD09": "Select continuation next time.",
+        "01BD0D": "Reduce acceleration to 32.",
+        "01BD0F": "Update both axes, preserving P.",
+        "01BD17": "Compare integer anchor with current Y. CMP sets C according to unsigned ordering.",
+        "01BD1B": "N set keeps phase $02. This branch tests the sign of anchor minus Y, not carry.",
+        "01BD1F": "Select $0A with comparison carry preserved.",
+        "01BD25": "Enter phase $04.",
+        "01BD27": "Reset substep."
+      },
+      "count": 16
+    },
+    {
+      "at": "01BD2A",
+      "m": 8,
+      "x": 8,
+      "role": "Select phase four setup or continuation.",
+      "notes": {
+        "01BD2C": "Index two words at $BD2F by substep."
+      },
+      "count": 2
+    },
+    {
+      "at": "01BD33",
+      "m": 8,
+      "x": 8,
+      "role": "Phase four reverses ascent as velocity becomes negative.",
+      "notes": {
+        "01BD35": "Mark setup complete.",
+        "01BD39": "Set acceleration magnitude 32.",
+        "01BD40": "Reset upward velocity to +640 before applying the first decrement.",
+        "01BD44": "Subtract acceleration and move. PHP at $00:D98D and PLP at $00:D9E1 preserve C.",
+        "01BD4A": "Read the signed upward velocity as a word. LDA leaves C alone.",
+        "01BD4E": "Keep this phase while velocity is zero or positive.",
+        "01BD52": "Select $0B while preserving the caller carry.",
+        "01BD58": "Advance to phase $06.",
+        "01BD5A": "Reset substep without changing carry."
+      },
+      "count": 19
+    },
+    {
+      "at": "01BD5D",
+      "m": 8,
+      "x": 8,
+      "role": "Select phase six setup or continuation.",
+      "notes": {
+        "01BD5F": "Index two words at $BD62 by substep."
+      },
+      "count": 2
+    },
+    {
+      "at": "01BD66",
+      "m": 8,
+      "x": 8,
+      "role": "Phase six descends past the anchor.",
+      "notes": {
+        "01BD68": "Enter continuation.",
+        "01BD6C": "Increase acceleration magnitude to 128.",
+        "01BD6E": "Subtract acceleration and integrate X and Y.",
+        "01BD76": "Replace C with the unsigned anchor versus Y comparison.",
+        "01BD7A": "N clear retains phase $06, including equality with the anchor.",
+        "01BD7E": "Select $0B while preserving C.",
+        "01BD84": "Return to phase zero only after crossing the anchor.",
+        "01BD86": "Reset substep. This update still has the phase six comparison carry unless a turn overrides it."
+      },
+      "count": 16
+    },
+    {
+      "at": "01BD89",
+      "m": 8,
+      "x": 8,
+      "role": "Select charge setup or continuation.",
+      "notes": {
+        "01BD8B": "Use substep $00 for setup and $02 for motion."
+      },
+      "count": 2
+    },
+    {
+      "at": "01BD92",
+      "m": 8,
+      "x": 8,
+      "role": "Charge on the horizontal axis, then restore the interrupted arc.",
+      "notes": {
+        "01BD94": "Subsequent calls skip setup.",
+        "01BD98": "Reuse the attack countdown for 25 charge movements.",
+        "01BDA3": "Use positive five-pixel speed for right-facing flight.",
+        "01BDA8": "Store signed velocity +$0500 or -$0500.",
+        "01BDAE": "Select animation $0C and immediately enter movement.",
+        "01BDB2": "The shared routine at $00:D9E3 integrates X only and restores P. Vertical speed, Y and turn countdown are held.",
+        "01BDB8": "A nonzero countdown keeps the charge running.",
+        "01BDC3": "Recover the half-pixel speed from the unchanged facing bit.",
+        "01BDC8": "Restore flight velocity after the last charge motion.",
+        "01BDCE": "Restart the ten-update attack timer.",
+        "01BDD2": "Restore the saved substep.",
+        "01BDD6": "Restore the saved phase.",
+        "01BDDA": "Select flight for the next call. This exit does not select a new animation.",
+        "01BDDC": "Advance animation on every charge update, including the last."
+      },
+      "count": 35
+    },
+    {
+      "at": "01BDE1",
+      "m": 8,
+      "x": 8,
+      "role": "State $06 returns immediately.",
+      "notes": {
+        "01BDE1": "The wrapper bypasses both interaction checks for this state. No transition into it occurs in the reviewed flight or charge code."
+      },
+      "count": 1
+    },
+    {
+      "at": "00D98D",
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the caller flags during deceleration.",
+      "notes": {
+        "00D98D": "Save status before any arithmetic.",
+        "00D996": "Subtract velocity from the zero-extended acceleration magnitude.",
+        "00D99C": "Store the negation, velocity minus magnitude.",
+        "00D99E": "Go to shared integration without another PHP."
+      },
+      "count": 10
+    },
+    {
+      "at": "00D9A0",
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the caller flags during acceleration.",
+      "notes": {
+        "00D9A0": "Save status before clearing carry.",
+        "00D9A9": "Add the positive magnitude to signed velocity.",
+        "00D9AB": "Store the result modulo 65536.",
+        "00D9AD": "Both paths bypass the separate PHP at $00:D9AF."
+      },
+      "count": 8
+    },
+    {
+      "at": "00D9B0",
+      "m": 16,
+      "x": 8,
+      "role": "Integrate the two fixed-point coordinates and restore the incoming carry.",
+      "notes": {
+        "00D9B0": "Widen A and clear the local carry.",
+        "00D9B6": "Store fraction and low integer byte of X.",
+        "00D9BE": "Nonnegative X velocity needs zero sign extension.",
+        "00D9C3": "Finish X with propagated carry and sign extension.",
+        "00D9CC": "Subtract upward speed from fraction and low Y byte.",
+        "00D9D5": "Nonnegative upward velocity needs no high-byte adjustment.",
+        "00D9DF": "Finish Y using the low subtraction borrow.",
+        "00D9E1": "Restore the status saved at $D98D or $D9A0, including C. The following RTL returns to the byte-mode actor."
+      },
+      "count": 25
+    },
+    {
+      "at": "08DFF5",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the single lethal-drop draw.",
+      "notes": {
+        "08DFF5": "With A=$05, three byte shifts produce $28.",
+        "08DFF9": "Use X=$27 before the first increment.",
+        "08DFFA": "Call the RNG once. It saves P, leaves X alone, and returns the new low byte of $09D6.",
+        "08DFFE": "First weight is at index $28. Rejected zero-width intervals still increment X.",
+        "08E000": "Subtract from the residual byte. With DBR=$06 the row starts at $06:B0BE.",
+        "08E003": "No borrow advances to the next weight. This row totals 256, so the loop ends at index $2C or earlier.",
+        "08E006": "Recover the bucket within the eight-byte row.",
+        "08E00A": "Double the bucket and dispatch a bank-$08 word. Only indices 0, 3 and 4 can be selected by row five."
+      },
+      "count": 15
+    },
+    {
+      "at": "08E01D",
+      "m": 8,
+      "x": 8,
+      "role": "Select pickup subtype zero.",
+      "notes": {
+        "08E01D": "Draw $E2..$FF selects subtype zero.",
+        "08E01F": "Share the allocation path."
+      },
+      "count": 2
+    },
+    {
+      "at": "08E021",
+      "m": 8,
+      "x": 8,
+      "role": "Select pickup subtype one or forward subtype zero.",
+      "notes": {
+        "08E021": "Draw $B2..$E1 selects subtype one.",
+        "08E023": "Tail-call the shared allocator, retaining the selected subtype."
+      },
+      "count": 2
+    },
+    {
+      "at": "08E035",
+      "m": 8,
+      "x": 8,
+      "role": "No pickup for the first interval.",
+      "notes": {
+        "08E035": "Draw $00..$B1 returns without requesting a slot."
+      },
+      "count": 1
+    },
+    {
+      "at": "08DFCB",
+      "m": 8,
+      "x": 8,
+      "role": "Request a separate item slot without linking its lifetime to the V-1.",
+      "notes": {
+        "08DFCD": "Save the chosen subtype in scratch.",
+        "08DFD0": "The allocator scans from $1518 in $30-byte steps below $1818. It returns with byte A and word indexes.",
+        "08DFD4": "If no free slot exists, restore byte indexes and return. The draw is not repeated.",
+        "08DFD6": "Activate the selected slot.",
+        "08DFDB": "Write item ID $01.",
+        "08DFE1": "Write the selected subtype.",
+        "08DFE8": "Copy integer X only.",
+        "08DFED": "Copy integer Y only.",
+        "08DFF2": "Restore byte index width before returning to the retirement jump."
+      },
+      "count": 17
+    }
+  ],
+  "fields": [
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Slot activity. The ordinary loop accepts nonzero, the restricted dispatch requires bit 7.",
+      "refs": [
+        "00D1C9",
+        "00D1EB"
+      ]
+    },
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Bank-$01 state table byte offset. $00 initializes, $02 flies, $04 charges, $06 is a do-nothing entry.",
+      "refs": [
+        "01BBB6",
+        "01BBBB",
+        "01BCBF",
+        "01BDDA"
+      ]
+    },
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Flight phase, an even byte offset $00..$06 restored after charging.",
+      "refs": [
+        "01BC4D",
+        "01BC51",
+        "01BCB9",
+        "01BCC1",
+        "01BCF9",
+        "01BD25",
+        "01BD58",
+        "01BD84",
+        "01BDD6"
+      ]
+    },
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Phase or charge substep. Offset zero initializes and falls through, offset two resumes.",
+      "refs": [
+        "01BC4F",
+        "01BCB5",
+        "01BCC3",
+        "01BCD4",
+        "01BCFE",
+        "01BD2A",
+        "01BD5D",
+        "01BD89",
+        "01BD94",
+        "01BDD2"
+      ]
+    },
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Little-endian X position in 1/256 pixels. Integer word begins at +$05.",
+      "refs": [
+        "00D9B2",
+        "00D9B6",
+        "00D9C3",
+        "01BC6B",
+        "01BC9E",
+        "08DFE6"
+      ]
+    },
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Little-endian Y position in 1/256 pixels. Initialization clears the fraction, leaving the integer word at +$08.",
+      "refs": [
+        "01BC25",
+        "01BC37",
+        "01BC86",
+        "01BD17",
+        "01BD76",
+        "00D9CC",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 actor ID. $10 clears carry when shifted left as a byte.",
+      "refs": [
+        "00D221",
+        "00D223"
+      ]
+    },
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement parameter ORed with the slot's current attribute byte.",
+      "refs": [
+        "01BC05",
+        "01BC07"
+      ]
+    },
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission status. The common dispatcher clears its high bit before the actor runs.",
+      "refs": [
+        "00D21F"
+      ]
+    },
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 selects right when set. Bits 1..3 are restored before dispatch and cleared on a reported weapon hit.",
+      "refs": [
+        "01BBB4",
+        "01BBCF",
+        "01BC07",
+        "01BC09",
+        "01BC2E",
+        "01BC60",
+        "01BC73",
+        "01BCA5",
+        "01BDA1",
+        "01BDC1"
+      ]
+    },
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel per update. Flight magnitude 128 and charge magnitude 1280.",
+      "refs": [
+        "01BC35",
+        "01BC78",
+        "01BDA8",
+        "01BDC8",
+        "00D9B4"
+      ]
+    },
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed, subtracted from position. Starts at -640 and resets to +640 on entering phase four.",
+      "refs": [
+        "01BC3E",
+        "01BCEB",
+        "01BD40",
+        "01BD4A",
+        "00D99C",
+        "00D9AB",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned change in upward speed. Helpers mask the wider read to its low byte.",
+      "refs": [
+        "01BC03",
+        "01BCE3",
+        "01BD0D",
+        "01BD39",
+        "01BD6C",
+        "00D991",
+        "00D9A4"
+      ]
+    },
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Hitbox word $C2CE for the data bank. Bank $06 gives a centered 11 by 13 half-size descriptor.",
+      "refs": [
+        "01BC43"
+      ]
+    },
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage initialized to two.",
+      "refs": [
+        "01BC15"
+      ]
+    },
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial health four. The wrapper checks only bits 0 through 6 after a weapon hit.",
+      "refs": [
+        "01BC11",
+        "01BBD1",
+        "01BBD3"
+      ]
+    },
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage response row set to one after initialization.",
+      "refs": [
+        "01BBFF"
+      ]
+    },
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Nonzero blocks the optional player contact call.",
+      "refs": [
+        "01BC1D",
+        "01BBE5"
+      ]
+    },
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Flight-only turn countdown, initialized to one and reloaded to 21.",
+      "refs": [
+        "01BC21",
+        "01BC56",
+        "01BC5C"
+      ]
+    },
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Saved mask of bits 1 through 3 of the merged attributes.",
+      "refs": [
+        "01BBB2",
+        "01BC0D"
+      ]
+    },
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Initial integer Y. Its unsigned CMP carry can differ from the sign that chooses a phase transition.",
+      "refs": [
+        "01BC39",
+        "01BD15",
+        "01BD74"
+      ]
+    },
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Saved substep, taken after the interrupted flight phase executes.",
+      "refs": [
+        "01BCB7",
+        "01BDD0"
+      ]
+    },
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Saved phase, taken after the interrupted flight phase executes.",
+      "refs": [
+        "01BCBB",
+        "01BDD4"
+      ]
+    },
+    {
+      "base": "V-1 direct page in the $40-byte type 3 pool",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Timer shared between the ten-update attack check and 25 charge movements. Initially one.",
+      "refs": [
+        "01BC23",
+        "01BC7C",
+        "01BC82",
+        "01BD98",
+        "01BDB6",
+        "01BDCE"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X. The turn tests a word difference but charge eligibility uses just its low byte.",
+      "refs": [
+        "01BC67",
+        "01BC9A",
+        "01BCA0"
+      ]
+    },
+    {
+      "base": "WRAM low mirror",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y in the strict vertical distance test.",
+      "refs": [
+        "01BC8C"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$B0BE",
+      "size": 8,
+      "meaning": "Drop row five. Weights $B2, zero, zero, $30, $1E, zero, zero, zero give 178, 48 and 30 possible byte values in the three selected buckets.",
+      "refs": [
+        "08DFF9",
+        "08DFFE",
+        "08E000"
+      ]
+    },
+    {
+      "base": "Allocated item base in X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Two distinct bytes. Item ID one and subtype zero or one. No parent pointer is assigned by this routine.",
+      "refs": [
+        "08DFDB",
+        "08DFE1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00D1CE",
+      "width": 2,
+      "bank": "00",
+      "target": "00D211",
+      "use": "00D1CD",
+      "meaning": "Normal dispatch with saved position."
+    },
+    {
+      "at": "00D1F2",
+      "width": 2,
+      "bank": "00",
+      "target": "00D21B",
+      "use": "00D1F1",
+      "meaning": "Restricted dispatch without a new position snapshot."
+    },
+    {
+      "at": "00FBAE",
+      "width": 2,
+      "bank": "00",
+      "target": "00FCAE",
+      "use": "00D225",
+      "meaning": "Word index $10 at base $FB8E, selected by byte offset $20."
+    },
+    {
+      "at": "00FCAF",
+      "width": 3,
+      "bank": "01",
+      "target": "01BBB2",
+      "use": "00FCAE",
+      "meaning": "Direct long call to the V-1 body."
+    },
+    {
+      "at": "01BBF1",
+      "width": 2,
+      "bank": "01",
+      "target": "01BBF9",
+      "use": "01BBB8",
+      "meaning": "Initialize and enter flight."
+    },
+    {
+      "at": "01BBF3",
+      "width": 2,
+      "bank": "01",
+      "target": "01BC51",
+      "use": "01BBB8",
+      "meaning": "Ordinary flight."
+    },
+    {
+      "at": "01BBF5",
+      "width": 2,
+      "bank": "01",
+      "target": "01BD89",
+      "use": "01BBB8",
+      "meaning": "Horizontal charge."
+    },
+    {
+      "at": "01BBF7",
+      "width": 2,
+      "bank": "01",
+      "target": "01BDE1",
+      "use": "01BBB8",
+      "meaning": "Immediate return."
+    },
+    {
+      "at": "01BCCC",
+      "width": 2,
+      "bank": "01",
+      "target": "01BCD4",
+      "use": "01BC53",
+      "meaning": "Flight phase 0. Bank-local absolute word."
+    },
+    {
+      "at": "01BCCE",
+      "width": 2,
+      "bank": "01",
+      "target": "01BCFE",
+      "use": "01BC53",
+      "meaning": "Flight phase 2. Bank-local absolute word."
+    },
+    {
+      "at": "01BCD0",
+      "width": 2,
+      "bank": "01",
+      "target": "01BD2A",
+      "use": "01BC53",
+      "meaning": "Flight phase 4. Bank-local absolute word."
+    },
+    {
+      "at": "01BCD2",
+      "width": 2,
+      "bank": "01",
+      "target": "01BD5D",
+      "use": "01BC53",
+      "meaning": "Flight phase 6. Bank-local absolute word."
+    },
+    {
+      "at": "01BCD9",
+      "width": 2,
+      "bank": "01",
+      "target": "01BCDD",
+      "use": "01BCD6",
+      "meaning": "Phase zero initialization at offset zero."
+    },
+    {
+      "at": "01BCDB",
+      "width": 2,
+      "bank": "01",
+      "target": "01BCE5",
+      "use": "01BCD6",
+      "meaning": "Phase zero continuation at offset two."
+    },
+    {
+      "at": "01BD03",
+      "width": 2,
+      "bank": "01",
+      "target": "01BD07",
+      "use": "01BD00",
+      "meaning": "Phase two initialization at offset zero."
+    },
+    {
+      "at": "01BD05",
+      "width": 2,
+      "bank": "01",
+      "target": "01BD0F",
+      "use": "01BD00",
+      "meaning": "Phase two continuation at offset two."
+    },
+    {
+      "at": "01BD2F",
+      "width": 2,
+      "bank": "01",
+      "target": "01BD33",
+      "use": "01BD2C",
+      "meaning": "Phase four initialization at offset zero."
+    },
+    {
+      "at": "01BD31",
+      "width": 2,
+      "bank": "01",
+      "target": "01BD44",
+      "use": "01BD2C",
+      "meaning": "Phase four continuation at offset two."
+    },
+    {
+      "at": "01BD62",
+      "width": 2,
+      "bank": "01",
+      "target": "01BD66",
+      "use": "01BD5F",
+      "meaning": "Phase six initialization at offset zero."
+    },
+    {
+      "at": "01BD64",
+      "width": 2,
+      "bank": "01",
+      "target": "01BD6E",
+      "use": "01BD5F",
+      "meaning": "Phase six continuation at offset two."
+    },
+    {
+      "at": "01BD8E",
+      "width": 2,
+      "bank": "01",
+      "target": "01BD92",
+      "use": "01BD8B",
+      "meaning": "Charge initialization at offset zero."
+    },
+    {
+      "at": "01BD90",
+      "width": 2,
+      "bank": "01",
+      "target": "01BDB2",
+      "use": "01BD8B",
+      "meaning": "Charge continuation at offset two."
+    },
+    {
+      "at": "01BC4A",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01BC49",
+      "meaning": "Initialize animation while preserving status."
+    },
+    {
+      "at": "01BCE6",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9A0",
+      "use": "01BCE5",
+      "meaning": "Phase zero acceleration."
+    },
+    {
+      "at": "01BD10",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9A0",
+      "use": "01BD0F",
+      "meaning": "Phase two acceleration."
+    },
+    {
+      "at": "01BD45",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "01BD44",
+      "meaning": "Phase four deceleration."
+    },
+    {
+      "at": "01BD6F",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "01BD6E",
+      "meaning": "Phase six deceleration."
+    },
+    {
+      "at": "01BDB3",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9E3",
+      "use": "01BDB2",
+      "meaning": "Charge integrates only X."
+    },
+    {
+      "at": "01BBC2",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "01BBC1",
+      "meaning": "Retirement region test."
+    },
+    {
+      "at": "01BBC8",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "01BBC7",
+      "meaning": "Weapon interaction scan."
+    },
+    {
+      "at": "01BBD8",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "01BBD7",
+      "meaning": "Destruction request."
+    },
+    {
+      "at": "01BBDE",
+      "width": 3,
+      "bank": "08",
+      "target": "08DFF5",
+      "use": "01BBDD",
+      "meaning": "Drop picker for row five."
+    },
+    {
+      "at": "01BBE2",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "01BBE1",
+      "meaning": "Tail transfer to release."
+    },
+    {
+      "at": "08DFFB",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "08DFFA",
+      "meaning": "Single random byte."
+    },
+    {
+      "at": "08DFD1",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA7D",
+      "use": "08DFD0",
+      "meaning": "Item allocation request."
+    },
+    {
+      "at": "08E00D",
+      "width": 2,
+      "bank": "08",
+      "target": "08E035",
+      "use": "08E00A",
+      "meaning": "Bucket zero returns without an item."
+    },
+    {
+      "at": "08E013",
+      "width": 2,
+      "bank": "08",
+      "target": "08E021",
+      "use": "08E00A",
+      "meaning": "Bucket three requests subtype one."
+    },
+    {
+      "at": "08E015",
+      "width": 2,
+      "bank": "08",
+      "target": "08E01D",
+      "use": "08E00A",
+      "meaning": "Bucket four requests subtype zero."
+    },
+    {
+      "at": "08E024",
+      "width": 2,
+      "bank": "08",
+      "target": "08DFCB",
+      "use": "08E023",
+      "meaning": "Allocate an item for either nonempty bucket."
+    }
+  ],
+  "gaps": [
+    "The initialization merge can inherit bit 6 from the resource flags loaded at $00:DA3E..DA42. The XSharp placement adapter uses subtype bit 6 directly. All observed subtype bytes were zero. Actual resource flags at admission were not captured, so no direction mismatch has been established.",
+    "A focused non-turn check for the carry result can start at (100,100) facing left, with the player at (500,500) for twenty uninterrupted flight updates. The next move ends at (109.5,85.375) in phase four. Player (120,115) then has vertical distance 24 with C clear and 23 if C is forced set. This is a calculated case, not an executed test or gameplay trace.",
+    "The row-five thresholds assume DBR=$06 as installed at $00:8038..803B, with no intervening change on the standard route. They count byte values, not empirical probabilities. The movement-only controller uses no RNG, while the lethal wrapper calls the picker. Shared XSharp destruction and pickup behavior was not validated.",
+    "The native flight and charge paths do not create a linked child. PararoidV1Control is a host-side companion for saved motion state. Collision response details, damage source, scheduler cadence and actual encounter timing still require separate validation."
+  ]
+}

@@ -1,0 +1,1520 @@
+{
+  "id": "x2-actor-garakuta-robot",
+  "game": "X2",
+  "title": "Garakuta Robot repair links and terminal weapon-energy drops",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Enemy $16 appears with subtype zero in 8, 2 and 3 default package placements in stages 01, 10 and 11 respectively (decimal). Allocation and repair run before the weapon check. Only the third break invokes drop row 3. Exhausting its 256 possible byte inputs gives 220 with no item, 24 requesting two units of weapon energy and 12 requesting eight. A full item pool cancels the request. The managed body inherits a different selector. The dispatchers enter with byte A and indexes. REP and SEP control word links, velocities and coordinates. Absolute ROM data assumes DBR $06, and the program-bank dispatch words use even byte offsets.",
+  "sources": [
+    "docs/enemies/native/review/X2-GarakutaRobot.md",
+    "docs/enemies/native/garakuta-robot-source.json",
+    "docs/enemies/native/garakuta-robot-validation.md",
+    "docs/enemies/native/captures/garakuta-combat.csv",
+    "docs/levels/native-level-animation.md",
+    "XSharp.Enemies.X2/Enemies/Functional/GarakutaRobot.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/GarakutaRobotMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/GarakutaRobotControl.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/GarakutaPiece.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/GarakutaPieceMotion.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.Enemies.Common/ContentEnemy.cs",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "XSharp/Engine/RNG.cs",
+    "XSharp.Tests/GarakutaRobotMotionTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/01.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/10.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/11.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "00D221",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Route the active body slot.",
+      "notes": {
+        "00D225": "Double ID $16 for a program-bank word at $00:FBBA."
+      }
+    },
+    {
+      "at": "00FCCC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the body controller.",
+      "notes": {
+        "00FCCC": "The long call keeps D on the enemy slot."
+      }
+    },
+    {
+      "at": "07A3D5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch lifetime phases.",
+      "notes": {
+        "07A3D7": "Mode 0 initializes, 2 updates and 4 orders linked cleanup."
+      }
+    },
+    {
+      "at": "07A3E0",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize pursuit and the intact layer.",
+      "notes": {
+        "07A3E0": "Shared initialization writes mode 2 and weapon class 3.",
+        "07A3ED": "Use the larger contact descriptor in bank $06.",
+        "07A3EF": "Clear both 16-bit child links.",
+        "07A3F6": "Store half a pixel per update in signed 8.8 units.",
+        "07A401": "Unsigned integer X equality keeps the default rightward sign.",
+        "07A405": "A smaller player X sets the negative direction.",
+        "07A40B": "Set downward acceleration to 64 subpixels per update squared.",
+        "07A413": "Preserve the initial attributes.",
+        "07A418": "Layer zero starts with 6 HP.",
+        "07A41C": "Contact damage is one.",
+        "07A41E": "Clear the layer and protection state.",
+        "07A424": "Select script 2.",
+        "07A42A": "Begin the intact wait at step zero."
+      }
+    },
+    {
+      "at": "07A42D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test the camera before the repair step.",
+      "notes": {
+        "07A431": "Carry set goes directly to mode 4, skipping damage, fragments and the drop draw.",
+        "07A435": "Restore saved attribute bits.",
+        "07A437": "Run one repair step. Successful allocation returns X16. Other paths here use X8."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the camera rejection used by the body.",
+      "notes": {
+        "00D818": "Subtract camera X from actor X modulo 65536.",
+        "00D81F": "The biased unsigned test admits relative X from -64 through 319.",
+        "00D822": "Reject X immediately while preserving carry.",
+        "00D82E": "Relative Y must be -64 through 287. The comparison leaves carry set on rejection.",
+        "00D831": "Restore byte A without altering carry."
+      }
+    },
+    {
+      "at": "07A43A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Move after repair, shown for the usual X8 route.",
+      "notes": {
+        "07A43A": "Retarget after copying any new child. Successful spawn instead keeps X16 through these width-independent caller instructions.",
+        "07A43D": "Update velocity and integrate before terrain.",
+        "07A441": "Resolve terrain with the current descriptor.",
+        "07A449": "Without floor bit 2 restore gravity for the next update.",
+        "07A44B": "Floor contact cancels gravity and both upward velocity bytes.",
+        "07A451": "Join the animation tick."
+      }
+    },
+    {
+      "at": "07A453",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the body before weapon contact.",
+      "notes": {
+        "07A455": "Restore 64 subpixels of gravity when airborne.",
+        "07A457": "Advance even while protected.",
+        "07A45B": "The weapon probe masks HP to seven bits. This normalizes raw $FF to $7F. Its return restores byte widths."
+      }
+    },
+    {
+      "at": "07A45F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Separate break, contact and flicker decisions.",
+      "notes": {
+        "07A45F": "A zero weapon result goes straight to player contact.",
+        "07A461": "A negative result bypasses player contact and drawing for this turn.",
+        "07A465": "A positive result clears attribute bits 1 through 3.",
+        "07A467": "Check player contact before the flicker test.",
+        "07A46D": "Unprotected bodies present on every surviving turn.",
+        "07A474": "While protected, suppress presentation on odd counter values."
+      }
+    },
+    {
+      "at": "07A47B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Branch on the newly installed layer.",
+      "notes": {
+        "07A47B": "The helper increments the layer without resetting the current repair step.",
+        "07A482": "At layer 3 take the item path. Earlier breaks only request debris here.",
+        "07A484": "Issue fragment attempts on the two nonterminal breaks."
+      }
+    },
+    {
+      "at": "07A488",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Request the terminal item roll.",
+      "notes": {
+        "07A488": "Supply row index 3.",
+        "07A48A": "One draw occurs even if the selected outcome allocates nothing."
+      }
+    },
+    {
+      "at": "07A48E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule body removal.",
+      "notes": {
+        "07A490": "Mode 4 is shared by offscreen rejection and the terminal break."
+      }
+    },
+    {
+      "at": "07A493",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch repair by a byte offset.",
+      "notes": {
+        "07A495": "The four words represent wait, allocation, arrival and rebuild."
+      }
+    },
+    {
+      "at": "07A4A0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Test the remaining wait before decrementing.",
+      "notes": {
+        "07A4A2": "Layer zero ignores the timer.",
+        "07A4A6": "Only a zero value at the start of this step arms allocation.",
+        "07A4A9": "Decrement to zero still returns without a spawn."
+      }
+    },
+    {
+      "at": "07A4AD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the first allocation.",
+      "notes": {
+        "07A4AF": "Set step 2 for a later body turn.",
+        "07A4B1": "Reset the index only when entering allocation from the wait."
+      }
+    },
+    {
+      "at": "07A4B4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Try one projectile slot.",
+      "notes": {
+        "07A4B8": "The shared pool uses $40-byte entries from $1318 to below $1518.",
+        "07A4BC": "Success leaves X16 on the free slot. Failure restores X8 and preserves both the step and index."
+      }
+    },
+    {
+      "at": "07A4C1",
+      "count": 38,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize one linked returning piece.",
+      "notes": {
+        "07A4C3": "Activate the selected slot.",
+        "07A4C8": "Child ID $04 uses the projectile dispatcher.",
+        "07A4CE": "Layer 1 or 2 gives a shifted base of 0 or 2 with carry clear.",
+        "07A4CF": "Add the live allocation index. The layer is read afresh for each success.",
+        "07A4D1": "Write the resulting subtype 0 through 3.",
+        "07A4D4": "Clear all three child state bytes.",
+        "07A4DF": "Copy the body attributes before this turn's retarget.",
+        "07A4E7": "Zero the accumulated arrival count.",
+        "07A4EE": "Copy integer X only, retaining the slot fraction.",
+        "07A4F3": "Copy integer Y only.",
+        "07A4F7": "TDC supplied the 16-bit body slot address as the child's backlink.",
+        "07A4FD": "Mask after doubling. The adjacent attribute byte cannot affect the 0 or 2 displacement.",
+        "07A501": "Preserve the allocated slot address in A while TYX selects a link.",
+        "07A503": "Store the word at +$3C or +$3E of the body.",
+        "07A50A": "Increment after success only.",
+        "07A50E": "The first piece leaves class 3 vulnerable. Only success two changes protection."
+      }
+    },
+    {
+      "at": "07A511",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Start protection on the second success.",
+      "notes": {
+        "07A511": "Select class zero before the same update's weapon check.",
+        "07A515": "Set the flicker flag.",
+        "07A519": "Store raw $FF before the later normalization.",
+        "07A51D": "Step 4 waits for the two nonzero arrival bytes."
+      }
+    },
+    {
+      "at": "07A520",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Join the two child acknowledgments.",
+      "notes": {
+        "07A529": "Return if the first child's arrival byte is zero.",
+        "07A530": "Require a nonzero byte from the second as well.",
+        "07A536": "Order the first child to enter mode 4.",
+        "07A53B": "Order the second child to retire.",
+        "07A541": "Clear both links without changing class or protection.",
+        "07A547": "Step 6 runs on the next body dispatch."
+      }
+    },
+    {
+      "at": "07A54C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Remove a damage layer on the rebuild turn.",
+      "notes": {
+        "07A551": "Decrement the live layer once.",
+        "07A558": "Normal rebuilds start at 1 or 2 and end at 0 or 1. The special descriptor branch would require a starting layer of 3.",
+        "07A55D": "The terminal third break instead schedules retirement."
+      }
+    },
+    {
+      "at": "07A55F",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Restore health, class and visibility.",
+      "notes": {
+        "07A562": "Use $C491 for the ordinary repaired states.",
+        "07A569": "Restore HP from the decremented layer.",
+        "07A56E": "Restart the corresponding animation.",
+        "07A574": "Write 90 regardless of the prior delay.",
+        "07A578": "Class 3 is restored before the weapon check.",
+        "07A57A": "Clear flicker and return to step zero."
+      }
+    },
+    {
+      "at": "07A57F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Clean up any still-linked children on removal.",
+      "notes": {
+        "07A587": "A zero first link skips its write.",
+        "07A589": "Mark a surviving first projectile for retirement.",
+        "07A58E": "Check the second pointer independently.",
+        "07A590": "This also covers partial allocation.",
+        "07A595": "Release the body through the shared service."
+      }
+    },
+    {
+      "at": "07A599",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Retarget on the shared 64-update boundary.",
+      "notes": {
+        "07A5A1": "Only low six bits zero admit a direction refresh.",
+        "07A5B0": "Carry set keeps right, including equal integer X.",
+        "07A5BA": "Start with the positive half-pixel velocity.",
+        "07A5C2": "Set facing bit 6.",
+        "07A5C6": "A nonnegative direction skips negation.",
+        "07A5D0": "Write the two's complement speed when facing left.",
+        "07A5D8": "Clear bit 6 for the negative direction.",
+        "07A5DA": "Restore the incoming widths, including X16 after a successful allocation."
+      }
+    },
+    {
+      "at": "07A5DB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from pursuit.",
+      "notes": {
+        "07A5DB": "This listing shows the X8 entry case."
+      }
+    },
+    {
+      "at": "07A5DC",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Increment the layer on every break.",
+      "notes": {
+        "07A5DF": "Request the common break effect first.",
+        "07A5E6": "Install the new layer, leaving +$03 and +$34 unchanged.",
+        "07A5ED": "Only new layer 2 selects the smaller descriptor.",
+        "07A5EF": "Use $06:C487 for that layer."
+      }
+    },
+    {
+      "at": "07A5F4",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Load the new layer's fields.",
+      "notes": {
+        "07A5F7": "Set the hitbox pointer without a weapon class write.",
+        "07A5FE": "Layers 1, 2 and 3 receive 6, 10 and 0 HP.",
+        "07A603": "The corresponding delays are 90, 75 and 60.",
+        "07A608": "Select scripts 3, 1 and 0.",
+        "07A60C": "Restore caller widths."
+      }
+    },
+    {
+      "at": "07A60D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the break helper.",
+      "notes": {
+        "07A60D": "The caller tests the updated layer."
+      }
+    },
+    {
+      "at": "00D1BA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch enemy projectiles.",
+      "notes": {
+        "00D1BE": "ID 4 doubles to offset 8 from $FA37."
+      }
+    },
+    {
+      "at": "00FAAC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the piece handler.",
+      "notes": {
+        "00FAAC": "D addresses the allocated projectile slot."
+      }
+    },
+    {
+      "at": "07E509",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the returning piece.",
+      "notes": {
+        "07E50B": "The body writes mode 4 directly when both arrivals are seen or the owner retires."
+      }
+    },
+    {
+      "at": "07E514",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the chosen subtype.",
+      "notes": {
+        "07E51A": "Mask the subtype before multiplying by two.",
+        "07E51F": "Load a bank-$06 word from the four-entry collision descriptor table.",
+        "07E524": "Each piece takes one random draw on initialization.",
+        "07E52C": "Use the low byte minus 128, spanning -128 through 127 pixels.",
+        "07E532": "Apply the horizontal offset to integer X.",
+        "07E53A": "Begin 64 pixels below the copied integer Y.",
+        "07E544": "Set contact damage to one.",
+        "07E548": "Set the weapon gate before clearing the class byte.",
+        "07E553": "Selector equals subtype plus 4.",
+        "07E55B": "Switch to active movement without homing on this call."
+      }
+    },
+    {
+      "at": "07E562",
+      "count": 42,
+      "m": 8,
+      "x": 8,
+      "role": "Home toward the linked owner and count arrivals.",
+      "notes": {
+        "07E56E": "Read the owner address with 16-bit X.",
+        "07E573": "The owner's integer X and Y are target coordinates.",
+        "07E57C": "Select an angle from the source and target pairs in scratch RAM.",
+        "07E584": "Limit to 32 directions before multiplication by four.",
+        "07E58A": "Read signed horizontal speed from the first word of each pair.",
+        "07E590": "Positive second words point upward.",
+        "07E596": "Integrate before measuring arrival.",
+        "07E59C": "Reload the owner pointer and compare integer positions.",
+        "07E5A4": "Take the two's complement magnitude of the wrapped X difference.",
+        "07E5AD": "Reject a magnitude of 2 or more. This branch bypasses the width change at $E5BE.",
+        "07E5BE": "The Y path explicitly narrows A and preserves comparison carry.",
+        "07E5C0": "Y must independently be within one pixel.",
+        "07E5C2": "Increment the byte modulo 256. Later misses leave it intact."
+      }
+    },
+    {
+      "at": "07E5C4",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Offer contact on the Y-test path.",
+      "notes": {
+        "07E5C4": "The shown path has M8/X16. An X miss enters this same opcode with M16/X16.",
+        "07E5C8": "Present without advancing the animation."
+      }
+    },
+    {
+      "at": "07E5CC",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the projectile.",
+      "notes": {
+        "07E5CC": "Mode 4 reaches the slot cleanup service."
+      }
+    },
+    {
+      "at": "08DFF5",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Consume one random byte against eight weights.",
+      "notes": {
+        "08DFF8": "After three shifts, row 3 starts from a pre-increment index of $17.",
+        "08DFFA": "Call the generator once before the loop.",
+        "08DFFE": "Each subtraction advances the index, including zero weights.",
+        "08E000": "The first row-3 weight is at $06:B0AE. Subtract it from the remaining byte with carry set.",
+        "08E003": "No borrow continues, so equality selects the next nonempty bucket.",
+        "08E006": "Keep the index within the selected row.",
+        "08E00A": "Dispatch by twice the bucket number. Only 0, 3 and 4 are reachable in row 3."
+      }
+    },
+    {
+      "at": "08E035",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return without an item.",
+      "notes": {
+        "08E035": "Inputs 0 through 219 reach this return without asking for a slot."
+      }
+    },
+    {
+      "at": "08E01D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the larger energy item.",
+      "notes": {
+        "08E01D": "Inputs 244 through 255 set subtype zero.",
+        "08E01F": "Skip the small-item subtype load."
+      }
+    },
+    {
+      "at": "08E021",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the smaller energy item.",
+      "notes": {
+        "08E021": "Inputs 220 through 243 set subtype one.",
+        "08E023": "Both paths tail-jump to the same ID 1 initializer."
+      }
+    },
+    {
+      "at": "08DFCB",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Try the independent item pool once.",
+      "notes": {
+        "08DFCD": "Save the selected subtype across allocation.",
+        "08DFD0": "Request a $30-byte slot.",
+        "08DFD4": "Nonzero indicates exhaustion. No retry or replacement draw.",
+        "08DFD6": "Activate the first successful slot.",
+        "08DFDB": "Write item ID 1.",
+        "08DFE1": "Store subtype zero or one.",
+        "08DFE8": "Copy integer X from the defeated body.",
+        "08DFED": "Copy integer Y.",
+        "08DFF2": "Restore byte indexes on either path."
+      }
+    },
+    {
+      "at": "00DA7D",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search sixteen item records.",
+      "notes": {
+        "00DA7F": "Begin at $1518, immediately beyond the projectile pool.",
+        "00DA85": "A zero leading word returns success through $DAFF.",
+        "00DA89": "Use a $30-byte stride.",
+        "00DA90": "Stop below $1818.",
+        "00DA94": "A=1 indicates failure."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free index.",
+      "notes": {
+        "00DAFF": "Set Z and byte A while preserving the 16-bit slot address in X."
+      }
+    },
+    {
+      "at": "00D001",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve ID 1 in the item pool.",
+      "notes": {
+        "00D005": "The doubled item ID leads to $00:F59C."
+      }
+    },
+    {
+      "at": "00F5D1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the native item controller.",
+      "notes": {
+        "00F5D1": "Item ID 1 enters the controller at $01:D15E."
+      }
+    },
+    {
+      "at": "01D15E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the item lifetime phase.",
+      "notes": {
+        "01D160": "Phase 2 selects the active item logic.",
+        "01D163": "Update the collider after processing the phase."
+      }
+    },
+    {
+      "at": "01D198",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Cull or dispatch the active item.",
+      "notes": {
+        "01D19C": "Continue to the action table only within the camera window.",
+        "01D1A0": "Both drop subtypes have bit 7 clear and take the ordinary retirement branch on rejection."
+      }
+    },
+    {
+      "at": "01D1AC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch item movement or collection.",
+      "notes": {
+        "01D1AE": "Action 6 enters the collection controller."
+      }
+    },
+    {
+      "at": "01D248",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Follow a successful falling-item pickup.",
+      "notes": {
+        "01D248": "Test contact with the player.",
+        "01D24C": "A miss bypasses collection.",
+        "01D250": "Select action 6.",
+        "01D252": "Reset the collection phase before entering it immediately."
+      }
+    },
+    {
+      "at": "01D2A5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the collection phase.",
+      "notes": {
+        "01D2A7": "Offsets 0, 2 and 4 select amount, refill and cleanup."
+      }
+    },
+    {
+      "at": "01D2B0",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Map subtype to weapon-energy units.",
+      "notes": {
+        "01D2B5": "A zero low-seven-bit player HP value skips the award.",
+        "01D2B7": "Default to eight units for subtype zero.",
+        "01D2BD": "Zero retains the larger amount.",
+        "01D2BF": "Subtype one instead receives two units.",
+        "01D2C1": "Save the award in the item slot.",
+        "01D2C3": "Load the selected weapon offset.",
+        "01D2C6": "Offset zero invokes the fallback scan.",
+        "01D2CA": "Offsets at least $12 also use fallback.",
+        "01D2CC": "Test the selected weapon's existing energy."
+      }
+    },
+    {
+      "at": "01D2CE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the fallback and retire.",
+      "notes": {
+        "01D2CE": "Try the eight ordinary weapon slots.",
+        "01D2D3": "Select item retirement, also used by the no-HP branch."
+      }
+    },
+    {
+      "at": "01D2D6",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Check the selected resource and arm refill.",
+      "notes": {
+        "01D2D9": "Ignore the two high resource flags.",
+        "01D2DD": "Exactly 28 whole units triggers the fallback scan.",
+        "01D2E1": "Enter paced refill.",
+        "01D2E5": "Set the shared phase gates through $1F2B.",
+        "01D304": "Keep this item eligible in the restricted slot pass.",
+        "01D308": "Set the first delay to four updates."
+      }
+    },
+    {
+      "at": "01D30F",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Apply one selected-weapon increment.",
+      "notes": {
+        "01D314": "Stop if the player loses all HP.",
+        "01D318": "Wait for the item countdown to reach zero.",
+        "01D31C": "Reload four before processing a unit.",
+        "01D323": "Read the selected packed resource word.",
+        "01D329": "Add one unit in 8.8 representation.",
+        "01D32F": "Below 28 units retain the fractional byte.",
+        "01D33B": "Offer remaining whole units to the fallback scan when capped.",
+        "01D340": "Mark the refill phase complete at the cap.",
+        "01D348": "Write the resource with both high flags set.",
+        "01D34B": "Return to byte A."
+      }
+    },
+    {
+      "at": "01D353",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Count down the award.",
+      "notes": {
+        "01D355": "A positive remainder leaves the current phase in place.",
+        "01D359": "When exhausted, switch to cleanup."
+      }
+    },
+    {
+      "at": "01D397",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Distribute unused energy across owned weapons.",
+      "notes": {
+        "01D397": "Save status. The direct fallback enters with A8 and the spill path enters with A16.",
+        "01D3A2": "Convert the remaining byte to whole 8.8 units.",
+        "01D3A6": "Start at weapon offset 2.",
+        "01D3AE": "Bit 14 clear skips an unowned weapon.",
+        "01D3B6": "Skip a full resource.",
+        "01D3B8": "The preceding comparison supplies clear carry.",
+        "01D3BE": "A sub-cap result can be written without continuing.",
+        "01D3C3": "Save any excess above 28 units.",
+        "01D3D1": "Commit the packed resource.",
+        "01D3DE": "End if the carryover indicator is zero.",
+        "01D3E4": "Advance by two through offset $10 inclusive.",
+        "01D3E6": "Restore the original caller width."
+      }
+    },
+    {
+      "at": "01D3E7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the byte-entry fallback.",
+      "notes": {
+        "01D3E7": "The caller entered via $D2CE here. The spill path restores A16."
+      }
+    },
+    {
+      "at": "01D3E8",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Complete an uncapped award.",
+      "notes": {
+        "01D3E8": "Clear the spill indicator.",
+        "01D3EB": "Rejoin the packed resource write."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search eight projectile records.",
+      "notes": {
+        "00DB1E": "Start at $1318.",
+        "00DB24": "A zero leading word reaches the same success exit as the item pool.",
+        "00DB28": "Stride 64 bytes.",
+        "00DB2F": "Stop before $1518.",
+        "00DB33": "A=1 returns failure to the retry step."
+      }
+    },
+    {
+      "at": "08D79A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Normalize the receiver HP.",
+      "notes": {
+        "08D79A": "Use 16-bit indexes and preserve byte A.",
+        "08D79E": "Strip the upper HP flag.",
+        "08D7A0": "The protected body now holds 127."
+      }
+    },
+    {
+      "at": "01D35C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "End the paced refill.",
+      "notes": {
+        "01D35C": "Release the per-pool gates through $1F2B.",
+        "01D371": "Clear the shared control flag.",
+        "01D376": "Select retirement.",
+        "01D37A": "Drop the restricted-pass bit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifetime offset 0, 2 or 4. The third break and culling both select retirement.",
+      "refs": [
+        "07A3D5",
+        "07A490"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Repair step in bytes. 0 waits, 2 allocates, 4 joins arrivals and 6 rebuilds.",
+      "refs": [
+        "07A493",
+        "07A4AF",
+        "07A51D",
+        "07A547",
+        "07A57C"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank-$06 descriptor address. Both terrain halves are (1,-3) with radii (9,19). The contact half changes at layer 2.",
+      "refs": [
+        "07A3ED",
+        "07A562",
+        "07A5F7"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP byte including the high flag. Protection starts with raw $FF, normalized to $7F by the weapon scan.",
+      "refs": [
+        "07A418",
+        "07A519",
+        "08D7A0",
+        "07A569",
+        "07A5FE"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon class 3 until both slots are allocated, then 0 until the actual rebuild.",
+      "refs": [
+        "07A511",
+        "07A578"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Remaining repair delay in active body updates. Zero must be observed before allocation begins.",
+      "refs": [
+        "07A4A4",
+        "07A4A9",
+        "07A574",
+        "07A603"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Number of successful allocations this cycle. Retries do not advance it. It also selects the link word.",
+      "refs": [
+        "07A4B1",
+        "07A4CF",
+        "07A4FA",
+        "07A50A"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Damage layer 0..3. The current value selects both the piece subtype base and layer parameters.",
+      "refs": [
+        "07A41E",
+        "07A4CB",
+        "07A551",
+        "07A5E6"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Protected flicker flag. Odd ticks omit presentation after contact.",
+      "refs": [
+        "07A46B",
+        "07A515",
+        "07A57A"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Horizontal speed magnitude $0080 in 8.8 pixels per update.",
+      "refs": [
+        "07A3F6",
+        "07A5B8",
+        "07A5CA"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Pursuit sign 1 or $FF. The body refreshes it at initialization and multiples of 64 on the global counter.",
+      "refs": [
+        "07A3E6",
+        "07A405",
+        "07A5A5",
+        "07A5B4",
+        "07A5C4"
+      ]
+    },
+    {
+      "base": "Body slot",
+      "offset": "+$3C",
+      "size": 4,
+      "meaning": "Two little-endian slot offsets spaced two bytes apart. Zero denotes an absent link at cleanup.",
+      "refs": [
+        "07A3EF",
+        "07A3F1",
+        "07A503",
+        "07A524",
+        "07A52B",
+        "07A541",
+        "07A543",
+        "07A585",
+        "07A58C"
+      ]
+    },
+    {
+      "base": "Projectile $04",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Twice the current layer minus two, plus allocation index. Values 0..3 select distinct descriptors.",
+      "refs": [
+        "07A4D1",
+        "07E518",
+        "07E550"
+      ]
+    },
+    {
+      "base": "Projectile $04",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Owner slot offset copied from D and read with 16-bit X before and after movement.",
+      "refs": [
+        "07A4F7",
+        "07E56E",
+        "07E59C"
+      ]
+    },
+    {
+      "base": "Projectile $04",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Wrapping count of post-move integer arrivals within one pixel on both axes. The body requires a nonzero count on both pieces.",
+      "refs": [
+        "07A4E7",
+        "07A526",
+        "07A52D",
+        "07E5C2"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$C49B",
+      "size": 4,
+      "meaning": "Animation selectors 2, 3, 1 and 0 by layer.",
+      "refs": [
+        "07A56B",
+        "07A605"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$C49F",
+      "size": 4,
+      "meaning": "HP 6, 6, 10 and 0. The terminal byte also occupies the unused delay index zero.",
+      "refs": [
+        "07A415",
+        "07A566",
+        "07A5FB"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$C4A2",
+      "size": 4,
+      "meaning": "Wait table. The break code indexes 1, 2 or 3 for 90, 75 or 60.",
+      "refs": [
+        "07A600"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$DE1E",
+      "size": 8,
+      "meaning": "Four bank-relative descriptor words at stride two, indexed by subtype doubled.",
+      "refs": [
+        "07E51F"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$F2A4",
+      "size": 128,
+      "meaning": "32 four-byte pairs of signed 8.8 velocities in X then upward Y order.",
+      "refs": [
+        "07E58A",
+        "07E590"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B0AE",
+      "size": 8,
+      "meaning": "Row 3 weights 220,0,0,24,12,0,0,0. Total 256 bounds the subtract loop for a byte input.",
+      "refs": [
+        "08E000"
+      ]
+    },
+    {
+      "base": "Item ID 1",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype 0 requests eight units and 1 requests two. Both have the high bit clear.",
+      "refs": [
+        "08DFE1",
+        "01D2B9"
+      ]
+    },
+    {
+      "base": "Item ID 1",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Weapon energy remaining, in whole units. It is reused as the fallback scan's byte input.",
+      "refs": [
+        "01D2C1",
+        "01D331",
+        "01D339",
+        "01D353",
+        "01D39D"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$0A0B",
+      "size": 1,
+      "meaning": "Selected weapon byte offset. The scanner handles zero, offsets at least $12 and a full selected weapon.",
+      "refs": [
+        "01D2C3",
+        "01D31E"
+      ]
+    },
+    {
+      "base": "WRAM mirror",
+      "offset": "$1FBA",
+      "size": 16,
+      "meaning": "Eight packed weapon words, offsets 2..16 from $1FB8 at stride two. Bit 14 denotes ownership. The low fourteen bits store energy capped at $1C00.",
+      "refs": [
+        "01D323",
+        "01D348",
+        "01D3A8",
+        "01D3AB",
+        "01D3D1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FBBA",
+      "use": "00D225",
+      "target": "00FCCC",
+      "meaning": "Body $16.",
+      "width": 2,
+      "bank": "00"
+    },
+    {
+      "at": "07A3DA",
+      "use": "07A3D7",
+      "target": "07A3E0",
+      "meaning": "Initialize.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07A3DC",
+      "use": "07A3D7",
+      "target": "07A42D",
+      "meaning": "Active turn.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07A3DE",
+      "use": "07A3D7",
+      "target": "07A57F",
+      "meaning": "Retire.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07A498",
+      "use": "07A495",
+      "target": "07A4A0",
+      "meaning": "Wait.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07A49A",
+      "use": "07A495",
+      "target": "07A4B4",
+      "meaning": "Try one slot.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07A49C",
+      "use": "07A495",
+      "target": "07A520",
+      "meaning": "Read both counts.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07A49E",
+      "use": "07A495",
+      "target": "07A54C",
+      "meaning": "Rebuild.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "00FA3F",
+      "use": "00D1BE",
+      "target": "00FAAC",
+      "meaning": "Projectile $04.",
+      "width": 2,
+      "bank": "00"
+    },
+    {
+      "at": "07E50E",
+      "use": "07E50B",
+      "target": "07E514",
+      "meaning": "Initialize piece.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07E510",
+      "use": "07E50B",
+      "target": "07E562",
+      "meaning": "Home.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07E512",
+      "use": "07E50B",
+      "target": "07E5CC",
+      "meaning": "Release slot.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "06DE1E",
+      "use": "07E51F",
+      "target": "06DE26",
+      "meaning": "Piece 0.",
+      "width": 2,
+      "bank": "06"
+    },
+    {
+      "at": "06DE20",
+      "use": "07E51F",
+      "target": "06DE30",
+      "meaning": "Piece 1.",
+      "width": 2,
+      "bank": "06"
+    },
+    {
+      "at": "06DE22",
+      "use": "07E51F",
+      "target": "06DE3A",
+      "meaning": "Piece 2.",
+      "width": 2,
+      "bank": "06"
+    },
+    {
+      "at": "06DE24",
+      "use": "07E51F",
+      "target": "06DE44",
+      "meaning": "Piece 3.",
+      "width": 2,
+      "bank": "06"
+    },
+    {
+      "at": "08E00D",
+      "use": "08E00A",
+      "target": "08E035",
+      "meaning": "No item.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08E013",
+      "use": "08E00A",
+      "target": "08E021",
+      "meaning": "Small energy.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08E015",
+      "use": "08E00A",
+      "target": "08E01D",
+      "meaning": "Large energy.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "00F59C",
+      "use": "00D005",
+      "target": "00F5D1",
+      "meaning": "Item 1.",
+      "width": 2,
+      "bank": "00"
+    },
+    {
+      "at": "01D169",
+      "use": "01D160",
+      "target": "01D198",
+      "meaning": "Active item.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01D1B7",
+      "use": "01D1AE",
+      "target": "01D2A5",
+      "meaning": "Collection action.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01D2AA",
+      "use": "01D2A7",
+      "target": "01D2B0",
+      "meaning": "Choose amount.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01D2AC",
+      "use": "01D2A7",
+      "target": "01D30F",
+      "meaning": "Pace refill.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01D2AE",
+      "use": "01D2A7",
+      "target": "01D35C",
+      "meaning": "Release gates.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "00FCCD",
+      "use": "00FCCC",
+      "target": "07A3D5",
+      "meaning": "Body controller.",
+      "width": 3,
+      "bank": "07"
+    },
+    {
+      "at": "00FAAD",
+      "use": "00FAAC",
+      "target": "07E509",
+      "meaning": "Piece controller.",
+      "width": 3,
+      "bank": "07"
+    },
+    {
+      "at": "00F5D2",
+      "use": "00F5D1",
+      "target": "01D15E",
+      "meaning": "Item controller.",
+      "width": 3,
+      "bank": "01"
+    },
+    {
+      "at": "07A42E",
+      "use": "07A42D",
+      "target": "00D813",
+      "meaning": "Camera gate.",
+      "width": 3,
+      "bank": "00"
+    },
+    {
+      "at": "07A438",
+      "use": "07A437",
+      "target": "07A493",
+      "meaning": "Repair dispatch.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07A43B",
+      "use": "07A43A",
+      "target": "07A599",
+      "meaning": "Pursuit update.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07A45C",
+      "use": "07A45B",
+      "target": "08D79A",
+      "meaning": "Weapon scan.",
+      "width": 3,
+      "bank": "08"
+    },
+    {
+      "at": "07A468",
+      "use": "07A467",
+      "target": "08D752",
+      "meaning": "Player contact.",
+      "width": 3,
+      "bank": "08"
+    },
+    {
+      "at": "07A47C",
+      "use": "07A47B",
+      "target": "07A5DC",
+      "meaning": "Layer transition.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07A485",
+      "use": "07A484",
+      "target": "07A60E",
+      "meaning": "Debris attempts.",
+      "width": 2,
+      "bank": "07"
+    },
+    {
+      "at": "07A48B",
+      "use": "07A48A",
+      "target": "08DFF5",
+      "meaning": "Drop row 3.",
+      "width": 3,
+      "bank": "08"
+    },
+    {
+      "at": "07A4B9",
+      "use": "07A4B8",
+      "target": "00DB1C",
+      "meaning": "Projectile allocator.",
+      "width": 3,
+      "bank": "00"
+    },
+    {
+      "at": "07A596",
+      "use": "07A595",
+      "target": "00DB4B",
+      "meaning": "Body release.",
+      "width": 3,
+      "bank": "00"
+    },
+    {
+      "at": "07E525",
+      "use": "07E524",
+      "target": "08CB42",
+      "meaning": "Piece draw.",
+      "width": 3,
+      "bank": "08"
+    },
+    {
+      "at": "07E57D",
+      "use": "07E57C",
+      "target": "08DD85",
+      "meaning": "Direction helper.",
+      "width": 3,
+      "bank": "08"
+    },
+    {
+      "at": "07E597",
+      "use": "07E596",
+      "target": "00D9AF",
+      "meaning": "Velocity integration.",
+      "width": 3,
+      "bank": "00"
+    },
+    {
+      "at": "07E5CD",
+      "use": "07E5CC",
+      "target": "00DB67",
+      "meaning": "Piece release.",
+      "width": 3,
+      "bank": "00"
+    },
+    {
+      "at": "08DFFB",
+      "use": "08DFFA",
+      "target": "08CB42",
+      "meaning": "Drop draw.",
+      "width": 3,
+      "bank": "08"
+    },
+    {
+      "at": "08E024",
+      "use": "08E023",
+      "target": "08DFCB",
+      "meaning": "Shared item allocation.",
+      "width": 2,
+      "bank": "08"
+    },
+    {
+      "at": "08DFD1",
+      "use": "08DFD0",
+      "target": "00DA7D",
+      "meaning": "Item pool.",
+      "width": 3,
+      "bank": "00"
+    },
+    {
+      "at": "01D249",
+      "use": "01D248",
+      "target": "01D40B",
+      "meaning": "Pickup contact.",
+      "width": 3,
+      "bank": "01"
+    },
+    {
+      "at": "01D255",
+      "use": "01D254",
+      "target": "01D2A5",
+      "meaning": "Collection phase.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01D2CF",
+      "use": "01D2CE",
+      "target": "01D397",
+      "meaning": "Fallback award.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "01D33C",
+      "use": "01D33B",
+      "target": "01D397",
+      "meaning": "Excess award.",
+      "width": 2,
+      "bank": "01"
+    },
+    {
+      "at": "07A3EB",
+      "use": "07A3EA",
+      "target": "06C491",
+      "meaning": "Immediate collision descriptor word, data bank $06.",
+      "width": 2,
+      "bank": "06"
+    },
+    {
+      "at": "07A55B",
+      "use": "07A55A",
+      "target": "06C487",
+      "meaning": "Immediate collision descriptor word, data bank $06.",
+      "width": 2,
+      "bank": "06"
+    },
+    {
+      "at": "07A560",
+      "use": "07A55F",
+      "target": "06C491",
+      "meaning": "Immediate collision descriptor word, data bank $06.",
+      "width": 2,
+      "bank": "06"
+    },
+    {
+      "at": "07A5F0",
+      "use": "07A5EF",
+      "target": "06C487",
+      "meaning": "Immediate collision descriptor word, data bank $06.",
+      "width": 2,
+      "bank": "06"
+    },
+    {
+      "at": "07A5F5",
+      "use": "07A5F4",
+      "target": "06C491",
+      "meaning": "Immediate collision descriptor word, data bank $06.",
+      "width": 2,
+      "bank": "06"
+    }
+  ],
+  "gaps": [
+    "GarakutaRobot.OnBreak delegates the terminal break. ContentEnemy.OnSpawn sets small health, small ammo and nothing weights of 5, 5 and 90. The inherited Enemy.DropItems reads the current 16-bit RNG.Value. The native selector advances once and uses the returned low byte, with no health branch and a large weapon-energy outcome. No implementation was changed.",
+    "The supplied combat CSV shows body slot $0D18 entering step 4 with 127 HP at frame 17182. Both children enter mode 4 at 17217 while the body is still protected in step 6. The rebuild follows at 17218. The final captured body row shows layer 3 at 17363. These rows do not identify a successful pickup or measure the random distribution.",
+    "A hit breaking layer 1 after the first successful allocation can leave index 1 and step 2 intact. If that happens, the next success computes subtype 3 after subtype 0. GarakutaRobotMotion also preserves these fields. The capture shows an ordinary 2,3 pair. A mixed pair under slot contention remains a conditional case for a regression.",
+    "The piece's X miss at $07:E5AD skips SEP and reaches $07:E5C4 with M16, while the Y-test path reaches the same call with M8. Only the Y-test entry width is listed at that call. Full contact behavior across both widths, live culling and managed slot scheduling are unverified."
+  ]
+}

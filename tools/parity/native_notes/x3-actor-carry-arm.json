@@ -1,0 +1,1554 @@
+{
+  "id": "x3-actor-carry-arm",
+  "game": "X3",
+  "title": "Carry Arm arena and scripted player centering",
+  "summary": "USA X3 SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Enemy $0F dispatches through $00:FA4D to a bank-$07 encounter with twelve active phases. The documented stage $01 placement at ($1390,$0580) matches the C# automatic binding condition. On exit, an unmounted player must reach action $66 and substate $08. The native handler accepts integer X of $142F, $1430 or $1431 without snapping or clearing stored velocity. It tests that tolerance before floor contact. A mounted actor instead requires ride state $28. The encounter reapplies the player command if the expected player action is absent. These are specific control and timing differences from the managed direction overlay.",
+  "sources": [
+    "docs/enemies/native/review/X3-CarryArm.md",
+    "EnemyExtractor/Data/catalog.json",
+    "XSharp.Enemies.X3/Enemies/Functional/CarryArm.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/CarryArmArena.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/CarryArmPayload.cs",
+    "XSharp.Tests/X3CarryArmReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Find active enemy records and set the direct page.",
+      "notes": {
+        "00DCC0": "Widen A before loading the initial slot base. Index width is normalized by SEP before dispatch.",
+        "00DCC5": "Each record is the direct page for its own controller.",
+        "00DCC6": "Select byte accumulator and indexes.",
+        "00DCCA": "Ignore an empty active byte.",
+        "00DCCC": "Save the old integer coordinates and select the enemy handler.",
+        "00DCD2": "A nonzero $1F27 diverts to the alternate loop tail.",
+        "00DCD7": "Step by $40 bytes.",
+        "00DCDD": "Continue up to the exclusive $10D8 bound, fifteen candidate records."
+      }
+    },
+    {
+      "at": "00DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve enemy ID $0F to the Carry Arm veneer.",
+      "notes": {
+        "00DD14": "Copy integer X to +$22 and Y to +$24.",
+        "00DD1A": "Restore byte A. The alternate pass can also enter here.",
+        "00DD1E": "Clear bit 7 of +$0E.",
+        "00DD22": "Double the ID to select a two-byte directory entry.",
+        "00DD24": "Read bank-$00 word $FB52 at $FA2F + $1E for ID $0F."
+      }
+    },
+    {
+      "at": "00FB52",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the enemy directory to the long controller.",
+      "notes": {
+        "00FB52": "Call the bank-$07 root and resume at the short return.",
+        "00FB56": "Return to the enemy loop."
+      }
+    },
+    {
+      "at": "07B030",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the arena lifetime.",
+      "notes": {
+        "07B030": "Load the unscaled mode byte.",
+        "07B032": "The three words select initialization, the active phase table and delayed removal."
+      }
+    },
+    {
+      "at": "07B03B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Reject a disabled encounter.",
+      "notes": {
+        "07B040": "Only a clear $1FC6 bit 6 continues to setup.",
+        "07B042": "Tail-call the shared local record clear without preparing the arena."
+      }
+    },
+    {
+      "at": "07B046",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the arena and attempt the separate link allocation.",
+      "notes": {
+        "07B046": "The common initializer writes mode $02, restores byte widths and clears the velocity words.",
+        "07B04C": "Seed +$12 with $0C.",
+        "07B050": "Clear both local phase bytes.",
+        "07B054": "Clear the full global occupancy byte.",
+        "07B05D": "Add 96 to camera top as a 16-bit word.",
+        "07B060": "Seed the moving screen coordinate.",
+        "07B065": "Install descriptor offset $BD79.",
+        "07B06A": "Give deployment $0960 or 2400 updates.",
+        "07B06F": "Store body speed -128 in native Q8. The position adder subtracts this speed.",
+        "07B073": "Allocate the separately moving link. No success branch follows this call.",
+        "07B078": "Set +$37 to $80 until retraction.",
+        "07B07C": "Request the initial pose."
+      }
+    },
+    {
+      "at": "07B081",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of twelve active phases.",
+      "notes": {
+        "07B081": "Use +$02 as an even offset from $00 to $16 on this path.",
+        "07B083": "Select a bank-$07 word. Transition pairs increment by two and return without an implicit second dispatch."
+      }
+    },
+    {
+      "at": "07B09E",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Constrain the arena and request centering when the camera arrives.",
+      "notes": {
+        "07B0A6": "Wait for integer camera left at least $1380.",
+        "07B0AB": "Set both horizontal camera bounds to $1400.",
+        "07B0B4": "Save the previous vertical bound.",
+        "07B0B9": "Set its arena replacement to $0500.",
+        "07B0BF": "Pass the 16-bit goal $1430 to the player or ride service.",
+        "07B0C5": "Advance to the final scroll check."
+      }
+    },
+    {
+      "at": "07B0CC",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Wait until the camera reaches the fixed left edge.",
+      "notes": {
+        "07B0D4": "Below $1400 branch to the common screen update without progressing.",
+        "07B0D8": "Select phase $04.",
+        "07B0DC": "Prepare screen-control records and update the position.",
+        "07B0E1": "Start the request counter at $78, well before it is first incremented."
+      }
+    },
+    {
+      "at": "07B0E4",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Request the entrance transition.",
+      "notes": {
+        "07B0E7": "A busy $0040 postpones the change.",
+        "07B0ED": "Temporarily set D to zero.",
+        "07B0F3": "Write the entrance selector to the retained stage byte.",
+        "07B0F6": "Call the transfer service. Only the control transfer is reviewed here.",
+        "07B0FA": "Restore the enemy direct page.",
+        "07B0FB": "Advance to the second busy check."
+      }
+    },
+    {
+      "at": "07B100",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Save player flags and optional ride bits.",
+      "notes": {
+        "07B103": "Wait again for a clear transition flag.",
+        "07B10E": "Save the entire player byte at $0A7A, not only bits $30.",
+        "07B112": "Set both bits on the player.",
+        "07B118": "No ride skips the second save.",
+        "07B11F": "Save only mask $30 of $0CFB.",
+        "07B123": "Set those bits on the ride."
+      }
+    },
+    {
+      "at": "07B127",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Lower the screen, switching on the low-byte boundary.",
+      "notes": {
+        "07B129": "Decrement the 16-bit coordinate.",
+        "07B12D": "The test reads only its low byte.",
+        "07B12F": "Keep updating the screen until that byte is zero.",
+        "07B137": "Set the body byte +$12 to eight.",
+        "07B13B": "Load the wide companion pointer from +$3A.",
+        "07B13F": "Set companion byte +$12 to six.",
+        "07B147": "Set integer body X to $14C0.",
+        "07B14C": "Set integer body Y to $0548. These word writes leave both fractional bytes as found."
+      }
+    },
+    {
+      "at": "07B14E",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Common screen and actor tail.",
+      "notes": {
+        "07B14E": "Normalize both widths even when entered from a wide movement path.",
+        "07B150": "Apply the screen coordinate.",
+        "07B153": "Tail-call the shared actor update. No additional vertical integration appears here."
+      }
+    },
+    {
+      "at": "07B157",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Lower the link and body, in that order.",
+      "notes": {
+        "07B15E": "Use the sign of the 16-bit subtraction Y minus $058E. At the threshold choose deployment before integration.",
+        "07B161": "Fetch the link address while D still points at the body.",
+        "07B163": "Change D to the link slot.",
+        "07B164": "Subtract its signed Q8 vertical speed from position.",
+        "07B168": "Restore the body direct page.",
+        "07B169": "Integrate body speed separately.",
+        "07B16D": "Finish through the screen path."
+      }
+    },
+    {
+      "at": "07B170",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Enter deployment.",
+      "notes": {
+        "07B172": "Advance phase to $0C.",
+        "07B176": "Release the scripted command. The first timer decrement occurs on the next deployment pass.",
+        "07B17A": "Join shared processing."
+      }
+    },
+    {
+      "at": "07B17D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish expiration from the last decrement.",
+      "notes": {
+        "07B181": "Zero at entry goes to the exit gates.",
+        "07B183": "A value of one still permits this update to evaluate a spawn request.",
+        "07B185": "Keep the request path separate from expiration."
+      }
+    },
+    {
+      "at": "07B187",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Wait for projectile and occupancy gates after expiration.",
+      "notes": {
+        "07B189": "Scan all eight projectile records for active type $0A.",
+        "07B18C": "Set carry postpones departure.",
+        "07B18E": "Read the entire occupancy byte here. The spawn path masks it to three bits.",
+        "07B191": "Enter the exit command only if every bit is clear.",
+        "07B193": "Remain deployed without advancing the request counter."
+      }
+    },
+    {
+      "at": "07B196",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Request a child only when the counter starts at zero.",
+      "notes": {
+        "07B19A": "A nonzero counter takes the shared increment directly.",
+        "07B19F": "Mask to the two bays and capsule bit.",
+        "07B1A3": "All three set takes the short retry route.",
+        "07B1A7": "Only $03 requests a capsule.",
+        "07B1A9": "Create the ceiling capsule if an enemy slot is available.",
+        "07B1AC": "Increment even after allocation failure."
+      }
+    },
+    {
+      "at": "07B1AE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule the shortened retry.",
+      "notes": {
+        "07B1B0": "Load $C4. The common increment immediately makes this $C5.",
+        "07B1B2": "The next zero-at-entry check is sixty deployment passes later."
+      }
+    },
+    {
+      "at": "07B1B4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request a transport when the capsule and at least one bay are absent.",
+      "notes": {
+        "07B1B6": "An occupied capsule bit also takes the short retry when either bay is free.",
+        "07B1B8": "Ask the ordinary enemy pool for event $0A. No bay flag is set by this call."
+      }
+    },
+    {
+      "at": "07B1BB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the wrapping byte counter.",
+      "notes": {
+        "07B1BB": "Starting at $78, the first zero-at-entry test succeeds on deployment pass 137. An ordinary attempt then recurs after 256 passes.",
+        "07B1BD": "Continue through the common tail."
+      }
+    },
+    {
+      "at": "07B1BF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Latch the exit wait once.",
+      "notes": {
+        "07B1BF": "Advance to phase $0E and fall through to the command. Retries at $B1C3 skip these increments."
+      }
+    },
+    {
+      "at": "07B1C3",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Issue or reissue the exit target.",
+      "notes": {
+        "07B1C5": "Always use the same integer X goal as the entrance.",
+        "07B1C8": "Submit the player command, or request the ride command.",
+        "07B1CE": "Return through the common tail without waiting inline."
+      }
+    },
+    {
+      "at": "07B1D1",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Read ride readiness before considering the player action.",
+      "notes": {
+        "07B1D4": "No active ride selects the player check.",
+        "07B1D9": "A ride also needs $0CD3 bit 6 to use its own gate.",
+        "07B1E0": "Ride state $28 allows retraction.",
+        "07B1E2": "Other ride states wait without another target request."
+      }
+    },
+    {
+      "at": "07B1E4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Require player action $66 and substate $08.",
+      "notes": {
+        "07B1E9": "A different action reissues the command instead of advancing.",
+        "07B1F0": "Only substate eight of action $66 allows retraction.",
+        "07B1F2": "Keep waiting while the expected action is in progress."
+      }
+    },
+    {
+      "at": "07B1F4",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse both velocities and restore different player and ride flag scopes.",
+      "notes": {
+        "07B1FC": "Store the two's complement of the body velocity.",
+        "07B200": "Look up the companion slot again.",
+        "07B209": "Store its independently negated speed.",
+        "07B20E": "Clear +$37 and +$2C.",
+        "07B214": "Restore the full saved player byte.",
+        "07B21A": "Test ride presence at restore time.",
+        "07B21E": "Clear just bits $30 in the current ride byte.",
+        "07B223": "Merge the saved bits while keeping all other live ride flags.",
+        "07B226": "Advance to raising, phase $10.",
+        "07B22A": "The two wait branches also join here, with no reversal on those paths."
+      }
+    },
+    {
+      "at": "07B22F",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Raise until integer body Y falls below $0530.",
+      "notes": {
+        "07B236": "BMI tests the signed subtraction result before movement. At equality the movement still executes.",
+        "07B23B": "Use the companion as D for the first integration.",
+        "07B23C": "Subtract its now-positive velocity.",
+        "07B241": "The body moves only after its direct page is restored.",
+        "07B245": "Continue to the shared tail."
+      }
+    },
+    {
+      "at": "07B248",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Drop the body link before raising the screen.",
+      "notes": {
+        "07B248": "Clear the full pointer, not the companion record itself.",
+        "07B24C": "Advance to phase $12.",
+        "07B252": "Restore the body byte +$12 to $0C."
+      }
+    },
+    {
+      "at": "07B257",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Raise the screen until the low byte is $60.",
+      "notes": {
+        "07B259": "Increment the full word.",
+        "07B261": "Only compare the low byte with $60.",
+        "07B263": "While unequal, continue to the screen service."
+      }
+    },
+    {
+      "at": "07B266",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Issue the exit transfer and fall into its busy check.",
+      "notes": {
+        "07B266": "Advance to $14.",
+        "07B26E": "The service uses temporary D zero.",
+        "07B274": "Request the exit transition.",
+        "07B278": "Return D to the arena.",
+        "07B27C": "Copy the camera top into $0973 and $0974 byte by byte. The next check executes on this pass."
+      }
+    },
+    {
+      "at": "07B285",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start the release delay once the exit transition is free.",
+      "notes": {
+        "07B288": "Wait while busy.",
+        "07B28A": "Enter phase $16.",
+        "07B290": "Seed the byte at +$36 with sixty."
+      }
+    },
+    {
+      "at": "07B293",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait sixty decrement passes.",
+      "notes": {
+        "07B295": "Only a zero already present at entry advances.",
+        "07B297": "The decrement from one to zero still returns for this pass."
+      }
+    },
+    {
+      "at": "07B29A",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Remove the arena bounds and start the final timer.",
+      "notes": {
+        "07B29D": "A busy transition extends the wait even after the counter expires.",
+        "07B2A1": "Set outer mode $04.",
+        "07B2A3": "Disable both temporary screen controls.",
+        "07B2AE": "Clear the retained arena screen flag and its register mirror.",
+        "07B2BB": "Set camera left minimum $0C00.",
+        "07B2C1": "Set camera left maximum $1600. These are constants.",
+        "07B2C8": "Reload +$36 with 120."
+      }
+    },
+    {
+      "at": "07B2CB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Count down in outer mode four.",
+      "notes": {
+        "07B2CB": "Unlike phase $16, this path decrements before testing for zero.",
+        "07B2CD": "The 120th decrement runs final restoration immediately."
+      }
+    },
+    {
+      "at": "07B2D0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the vertical camera bound and retire.",
+      "notes": {
+        "07B2D4": "Restore the word saved during arena lock.",
+        "07B2D9": "Release the scripted command again.",
+        "07B2DF": "Restore the two fixed screen register values.",
+        "07B2E7": "Clear the retained entrance selector.",
+        "07B2EA": "The shared clear removes local words +$00, +$02 and +$0E."
+      }
+    },
+    {
+      "at": "07B325",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Update the screen coordinate without advancing either movement timer.",
+      "notes": {
+        "07B325": "Force a word read of the local screen coordinate.",
+        "07B329": "Refresh the current coordinate.",
+        "07B32F": "Keep the camera top in its separate word.",
+        "07B33D": "Isolate the low eight bits for the subtraction.",
+        "07B347": "Compute $0060 minus the masked coordinate.",
+        "07B357": "Temporarily use the control block at $0002 as direct page.",
+        "07B358": "Invoke the shared screen service. Transfer contents are outside this review.",
+        "07B35C": "Restore D to the arena slot.",
+        "07B35D": "Restore byte A before returning."
+      }
+    },
+    {
+      "at": "07B399",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request an ordinary enemy slot for the transport.",
+      "notes": {
+        "07B399": "$02:D8A7 scans $0D18 through $1098 at stride $40. The helper returns byte A, wide indexes and Z set on a free header word."
+      }
+    },
+    {
+      "at": "07B39D",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the transport only on successful allocation.",
+      "notes": {
+        "07B39D": "A full pool bypasses all writes.",
+        "07B39F": "Increment the free header byte.",
+        "07B3A4": "Set enemy type $0A.",
+        "07B3A7": "Set the transport subtype to zero. This is separate from projectile type $0A.",
+        "07B3AA": "Normalize both widths."
+      }
+    },
+    {
+      "at": "07B3AD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Search the smaller effect records for the link.",
+      "notes": {
+        "07B3AD": "$02:D859 returns a wide index with Z set on the first vacant word among forty slots starting at $1818 with $20 stride."
+      }
+    },
+    {
+      "at": "07B3B1",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Construct the reciprocal link during initialization.",
+      "notes": {
+        "07B3B1": "Failure skips both pointer stores. This path does not install a replacement slot.",
+        "07B3B3": "Set the first byte of the chosen empty record.",
+        "07B3B8": "Use effect type $10.",
+        "07B3BD": "Use $1E for both +$02 and +$03.",
+        "07B3C5": "Use subtype $20.",
+        "07B3CA": "Copy the body flags.",
+        "07B3D2": "Write link integer X.",
+        "07B3D8": "Write link integer Y = $0560.",
+        "07B3DD": "Compute body direct page plus $003A.",
+        "07B3E0": "The backlink points to the word containing the effect base, not the body base itself.",
+        "07B3E6": "Write signed Q8 vertical speed -80.",
+        "07B3E9": "Store the effect base in the body link.",
+        "07B3EB": "Both return paths restore byte registers."
+      }
+    },
+    {
+      "at": "07B3EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Search the same enemy pool for the capsule.",
+      "notes": {
+        "07B3EE": "As with the transport request, X returns wide and Z signals success."
+      }
+    },
+    {
+      "at": "07B3F2",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Mark the capsule only after successful allocation.",
+      "notes": {
+        "07B3F2": "Pool exhaustion leaves occupancy unchanged.",
+        "07B3F6": "Set bit two of the shared occupancy byte.",
+        "07B3F9": "Mark the new record active.",
+        "07B3FE": "Write enemy ID $16.",
+        "07B403": "Write subtype three.",
+        "07B40B": "Set integer X to $1484.",
+        "07B411": "Set integer Y to $0562.",
+        "07B414": "Return to byte registers, including on failure."
+      }
+    },
+    {
+      "at": "07B417",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Search projectile records for an active type $0A.",
+      "notes": {
+        "07B419": "Start at projectile base $1318.",
+        "07B41C": "Only the ID and active byte are tested. Y stays 16 bits.",
+        "07B423": "Ignore nonmatching IDs.",
+        "07B428": "Any nonzero active byte on a match blocks exit. No phase or owner test follows.",
+        "07B42E": "Step by $40 bytes.",
+        "07B434": "Stop before $1518, after at most eight records.",
+        "07B437": "Re-enter the byte test with the next base."
+      }
+    },
+    {
+      "at": "07B439",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "No active matching projectile.",
+      "notes": {
+        "07B43B": "Return carry clear and both register widths at eight bits."
+      }
+    },
+    {
+      "at": "07B43D",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "An active matching projectile remains.",
+      "notes": {
+        "07B43D": "SEP #$31 sets carry and restores byte widths at once."
+      }
+    },
+    {
+      "at": "04D24B",
+      "count": 24,
+      "m": 16,
+      "x": 8,
+      "role": "Queue the player target unless commands are blocked or redirected to a ride.",
+      "notes": {
+        "04D24E": "Keep the incoming integer goal as a word in scratch.",
+        "04D251": "Select byte registers for the player flag tests.",
+        "04D258": "If $0A7D bit 4 is set, restore status and return without queueing a command.",
+        "04D25D": "Ride bit 6 redirects the target to its own controller.",
+        "04D261": "Write $E6, a pending player action $66 at player +$A3.",
+        "04D266": "Clear the pending explicit substate override.",
+        "04D269": "Write $80 to player +$6E.",
+        "04D26F": "Increment the global command byte.",
+        "04D27B": "Copy the low goal byte into player +$B0.",
+        "04D281": "Complete the target with the high byte.",
+        "04D284": "Increment $1F4F only on an accepted command.",
+        "04D287": "Restore the caller flags and widths."
+      }
+    },
+    {
+      "at": "04D288",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return to the entrance or exit command site.",
+      "notes": {
+        "04D288": "Both arena calls supplied a 16-bit target and byte indexes."
+      }
+    },
+    {
+      "at": "04D289",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Queue the target for a ride.",
+      "notes": {
+        "04D289": "Increment the ride command byte.",
+        "04D28E": "Write ride action $26. The arena later waits for $28.",
+        "04D291": "Zero its substate.",
+        "04D297": "Copy the target into the word at $0D04.",
+        "04D2A0": "Account for an accepted ride command.",
+        "04D2A3": "Restore the original status."
+      }
+    },
+    {
+      "at": "04D2A4",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return from ride submission.",
+      "notes": {
+        "04D2A4": "Resume the same arena caller."
+      }
+    },
+    {
+      "at": "04D169",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Release an unmounted player at deployment or removal.",
+      "notes": {
+        "04D16F": "The current ride flag determines which release path runs.",
+        "04D175": "Request action zero using the pending bit.",
+        "04D17A": "Clear the explicit substate override.",
+        "04D17D": "Clear player +$6E.",
+        "04D180": "Decrement $1F4F.",
+        "04D183": "Clear the global command byte.",
+        "04D186": "Restore the caller status."
+      }
+    },
+    {
+      "at": "04D187",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after player command release.",
+      "notes": {
+        "04D187": "Restore control to the arena."
+      }
+    },
+    {
+      "at": "04D188",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Release the mounted actor.",
+      "notes": {
+        "04D18A": "Set ride action two.",
+        "04D18D": "Clear the ride substate.",
+        "04D190": "Clear player +$6E.",
+        "04D193": "Decrement the command count.",
+        "04D196": "Clear the ride and global command bytes.",
+        "04D19C": "Restore the caller status."
+      }
+    },
+    {
+      "at": "04D19D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after ride release.",
+      "notes": {
+        "04D19D": "Both release paths return via RTL."
+      }
+    },
+    {
+      "at": "04823F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the accepted command through the player dispatch.",
+      "notes": {
+        "048241": "The indexed word at $04:82B1 selects $04:A1BA.",
+        "04823F": "After the player request consumer masks away bit seven, the action byte is $66."
+      }
+    },
+    {
+      "at": "04A1BA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the action $66 centering phase.",
+      "notes": {
+        "04A1BA": "Use player +$03 as the raw byte offset.",
+        "04A1BC": "Five words select setup, airborne wait, direction selection, movement and arrival."
+      }
+    },
+    {
+      "at": "04A1C9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize scripted motion and defer direction selection.",
+      "notes": {
+        "04A1CB": "Write the default pose base.",
+        "04A1CD": "Prepare the player pose.",
+        "04A1D4": "Existing floor support bypasses airborne initialization.",
+        "04A1D8": "Select phase two for airborne waiting.",
+        "04A1DC": "Use selector $57.",
+        "04A1E1": "Offset $AE at $06:B272 gives zero initial velocities and gravity $40 at $06:B320 through $06:B324."
+      }
+    },
+    {
+      "at": "04A1E4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Start the grounded route.",
+      "notes": {
+        "04A1E6": "Write phase four and return without moving."
+      }
+    },
+    {
+      "at": "04A151",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for floor in the shared airborne phase.",
+      "notes": {
+        "04A155": "Without floor contact, use the air mover.",
+        "04A159": "On landing select phase four, again without moving this pass."
+      }
+    },
+    {
+      "at": "04A15C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the player in air.",
+      "notes": {
+        "04A15C": "Tail-call the normal air mover via $04:B86C."
+      }
+    },
+    {
+      "at": "04A1E9",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a signed approach velocity once.",
+      "notes": {
+        "04A1EB": "Select phase six.",
+        "04A1F1": "Select the walking pose.",
+        "04A1F4": "Widen both A and X for coordinate and speed words.",
+        "04A1F6": "Start with +376 subpixels per movement call.",
+        "04A1FD": "Only X strictly below the target keeps positive speed.",
+        "04A1FF": "X at or above the target chooses -376, even on equality.",
+        "04A202": "Set the stored velocity without integrating it.",
+        "04A20A": "Negative speed keeps facing zero.",
+        "04A20E": "Use bit 6 for positive speed."
+      }
+    },
+    {
+      "at": "04A211",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Accept three adjacent integer X values before checking support.",
+      "notes": {
+        "04A216": "Subtract the player target from integer X as a wrapping word.",
+        "04A218": "Negate a negative difference to obtain the magnitude.",
+        "04A21E": "Compare the magnitude with two.",
+        "04A223": "Carry set means at least two pixels away. Only this branch checks the floor.",
+        "04A227": "Distances zero or one set phase eight. No target snap or velocity clear is performed here.",
+        "04A22B": "Set the idle pose.",
+        "04A230": "Set facing right on arrival."
+      }
+    },
+    {
+      "at": "04A233",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check for loss of floor only outside the arrival interval.",
+      "notes": {
+        "04A237": "A supported player can move horizontally.",
+        "04A239": "On lost support, restore the setup phase.",
+        "04A23B": "Skip horizontal integration and continue animation."
+      }
+    },
+    {
+      "at": "04A23D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Perform the actual horizontal step.",
+      "notes": {
+        "04A23D": "The helper adds the previously selected Q8 speed to horizontal position.",
+        "04A240": "Advance animation. The distance check repeats on the next player pass."
+      }
+    },
+    {
+      "at": "04A243",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Hold the arrived pose.",
+      "notes": {
+        "04A243": "Phase eight tails to the idle selector service until another command is accepted."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Carry Arm direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer lifetime byte. The normal sequence is initialization $00, active $02, final delay $04.",
+      "refs": [
+        "07B030",
+        "07B2A1"
+      ]
+    },
+    {
+      "base": "Carry Arm direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active phase in two-byte steps from $00 through $16. The entry resets it to zero.",
+      "refs": [
+        "07B081",
+        "07B050",
+        "07B0C5",
+        "07B172",
+        "07B1BF",
+        "07B226",
+        "07B24C",
+        "07B266",
+        "07B28A"
+      ]
+    },
+    {
+      "base": "Carry Arm direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer body X, written without clearing +$04.",
+      "refs": [
+        "07B147"
+      ]
+    },
+    {
+      "base": "Carry Arm direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer body Y. The threshold checks precede movement and preserve fractional +$07.",
+      "refs": [
+        "07B14C",
+        "07B159",
+        "07B231"
+      ]
+    },
+    {
+      "base": "Carry Arm direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Body byte alternates between $0C and $08. The companion has its own value.",
+      "refs": [
+        "07B04C",
+        "07B137",
+        "07B252"
+      ]
+    },
+    {
+      "base": "Carry Arm direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed native vertical speed, initially -128 subpixels per pass. Position subtracts speed. Exit negates the stored value.",
+      "refs": [
+        "07B06F",
+        "07B1F6",
+        "07B1FC"
+      ]
+    },
+    {
+      "base": "Carry Arm direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor offset $BD79. Reads depend on the data bank, ordinarily $06.",
+      "refs": [
+        "07B065"
+      ]
+    },
+    {
+      "base": "Carry Arm direct page",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Camera-top word plus 96 at initialization. Lower and raise operations update all sixteen bits but test only the low byte.",
+      "refs": [
+        "07B060",
+        "07B129",
+        "07B12D",
+        "07B259",
+        "07B25D",
+        "07B327"
+      ]
+    },
+    {
+      "base": "Carry Arm direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Wrapping request counter while deployed. Later reused for independent 60 and 120 update delays.",
+      "refs": [
+        "07B0E1",
+        "07B198",
+        "07B1B0",
+        "07B1BB",
+        "07B290",
+        "07B297",
+        "07B2C8",
+        "07B2CB"
+      ]
+    },
+    {
+      "base": "Carry Arm direct page",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Remaining deployment updates, initially 2400. Child gates are checked only at zero on entry.",
+      "refs": [
+        "07B06A",
+        "07B17F",
+        "07B183"
+      ]
+    },
+    {
+      "base": "Carry Arm direct page",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Companion record base. Used as a direct page during movement and cleared after raising.",
+      "refs": [
+        "07B3E9",
+        "07B13B",
+        "07B161",
+        "07B200",
+        "07B239",
+        "07B248"
+      ]
+    },
+    {
+      "base": "Carry Arm direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Full saved player flag byte.",
+      "refs": [
+        "07B10E",
+        "07B212"
+      ]
+    },
+    {
+      "base": "Carry Arm direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Only bits $30 of the ride byte are saved when a ride is present.",
+      "refs": [
+        "07B11F",
+        "07B221"
+      ]
+    },
+    {
+      "base": "Carry Arm direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Previous vertical camera bound saved before replacement.",
+      "refs": [
+        "07B0B4",
+        "07B2D2"
+      ]
+    },
+    {
+      "base": "Companion record reached through +$3A",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Absolute low-RAM offset to the owning body pointer word, computed as body D plus $003A.",
+      "refs": [
+        "07B3DD",
+        "07B3E0"
+      ]
+    },
+    {
+      "base": "Companion record reached through +$3A",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed Q8 vertical speed, initially -80 and reversed independently of the body.",
+      "refs": [
+        "07B3E6",
+        "07B202",
+        "07B209"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1FC6",
+      "size": 1,
+      "meaning": "Bit 6 suppresses initialization. The writer and campaign mapping remain unestablished.",
+      "refs": [
+        "07B03B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "meaning": "Bits zero and one track occupied payload bays. Bit two tracks the capsule. The expired gate requires the full byte to be zero.",
+      "refs": [
+        "07B054",
+        "07B18E",
+        "07B19C",
+        "07B3F6"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E6E",
+      "size": 4,
+      "meaning": "Consecutive camera-left minimum and maximum words. Lock both to $1400, later restore the hard-coded pair $0C00 and $1600.",
+      "refs": [
+        "07B0AB",
+        "07B0AE",
+        "07B2BB",
+        "07B2C1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E78",
+      "size": 2,
+      "meaning": "Vertical camera bound. Saved and restored separately from the two horizontal limits.",
+      "refs": [
+        "07B0B1",
+        "07B0B9",
+        "07B2D4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A7A",
+      "size": 1,
+      "meaning": "The player byte is saved whole before the arena sets bits $30. Restore overwrites the entire byte.",
+      "refs": [
+        "07B10B",
+        "07B112",
+        "07B214"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CFB",
+      "size": 1,
+      "meaning": "Only ride bits $30 are replaced during restoration.",
+      "refs": [
+        "07B11A",
+        "07B123",
+        "07B21E",
+        "07B223"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CD3",
+      "size": 1,
+      "meaning": "Bit 6 selects the ride target and release routes. The arena additionally checks $0CC8 for ride readiness.",
+      "refs": [
+        "07B1D6",
+        "04D25A",
+        "04D16C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CCA",
+      "size": 1,
+      "meaning": "Ride action $26 is submitted for centering. Readiness tests $28. Release selects $02.",
+      "refs": [
+        "04D28E",
+        "07B1DB",
+        "04D18A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0D04",
+      "size": 2,
+      "meaning": "Ride target X, set with two byte stores.",
+      "refs": [
+        "04D297",
+        "04D29D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A7D",
+      "size": 1,
+      "meaning": "Player +$A5. Bit four vetoes command submission. Bit seven is cleared for normal submission.",
+      "refs": [
+        "04D253",
+        "04D266"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A7B",
+      "size": 1,
+      "meaning": "Player +$A3. The command service queues $E6 for centering and $80 for idle.",
+      "refs": [
+        "04D261",
+        "04D175"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Current action. The arena waits for $66 on the player route.",
+      "refs": [
+        "04823F",
+        "07B1E4"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Player action phase. The arena accepts $08. The action sets this phase when the integer target error is less than two.",
+      "refs": [
+        "04A1BA",
+        "04A1EB",
+        "04A227",
+        "07B1EB"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed Q8 centering speed, selected in phase four and used in phase six.",
+      "refs": [
+        "04A202",
+        "04A23D"
+      ]
+    },
+    {
+      "base": "Player direct page $09D8",
+      "offset": "+$B0",
+      "size": 2,
+      "meaning": "Integer goal X at $0A88, set to $1430 by both arena calls.",
+      "refs": [
+        "04D27B",
+        "04D281",
+        "04A1FB",
+        "04A216"
+      ]
+    },
+    {
+      "base": "Projectile pool $1318 through $1517, stride $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID must be $0A and the active byte at offset zero must be nonzero to delay exit.",
+      "refs": [
+        "07B41E",
+        "07B425"
+      ]
+    },
+    {
+      "base": "Transport or capsule enemy slot, stride $40",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID and subtype bytes. Transport uses $0A and $00. Capsule uses $16 and $03.",
+      "refs": [
+        "07B3A4",
+        "07B3A7",
+        "07B3FE",
+        "07B403"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FA4D",
+      "target": "00FB52",
+      "use": "00DD24",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Enemy $0F at word offset $1E of $FA2F."
+    },
+    {
+      "at": "00FB53",
+      "target": "07B030",
+      "use": "00FB52",
+      "width": 3,
+      "bank": "07",
+      "meaning": "Long call to the arena root."
+    },
+    {
+      "at": "07B035",
+      "target": "07B03B",
+      "use": "07B032",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "07B037",
+      "target": "07B081",
+      "use": "07B032",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Dispatch active phases."
+    },
+    {
+      "at": "07B039",
+      "target": "07B2CB",
+      "use": "07B032",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Finish restoration."
+    },
+    {
+      "at": "07B0C0",
+      "target": "04D24B",
+      "use": "07B0BF",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Entrance target."
+    },
+    {
+      "at": "07B1C9",
+      "target": "04D24B",
+      "use": "07B1C8",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Exit target and retries."
+    },
+    {
+      "at": "07B177",
+      "target": "04D169",
+      "use": "07B176",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Release for deployment."
+    },
+    {
+      "at": "07B2DA",
+      "target": "04D169",
+      "use": "07B2D9",
+      "width": 3,
+      "bank": "04",
+      "meaning": "Release at retirement."
+    },
+    {
+      "at": "07B074",
+      "target": "07B3AD",
+      "use": "07B073",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Create the companion link."
+    },
+    {
+      "at": "07B3AE",
+      "target": "02D859",
+      "use": "07B3AD",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Small-effect slot search."
+    },
+    {
+      "at": "07B18A",
+      "target": "07B417",
+      "use": "07B189",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Projectile exit gate."
+    },
+    {
+      "at": "07B1AA",
+      "target": "07B3EE",
+      "use": "07B1A9",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Request a capsule."
+    },
+    {
+      "at": "07B1B9",
+      "target": "07B399",
+      "use": "07B1B8",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Request a transport."
+    },
+    {
+      "at": "07B39A",
+      "target": "02D8A7",
+      "use": "07B399",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Enemy allocator for a transport."
+    },
+    {
+      "at": "07B3EF",
+      "target": "02D8A7",
+      "use": "07B3EE",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Enemy allocator for a capsule."
+    },
+    {
+      "at": "07B165",
+      "target": "02D812",
+      "use": "07B164",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Lower the companion."
+    },
+    {
+      "at": "07B16A",
+      "target": "02D812",
+      "use": "07B169",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Lower the body."
+    },
+    {
+      "at": "07B23D",
+      "target": "02D812",
+      "use": "07B23C",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Raise the companion."
+    },
+    {
+      "at": "07B242",
+      "target": "02D812",
+      "use": "07B241",
+      "width": 3,
+      "bank": "02",
+      "meaning": "Raise the body."
+    },
+    {
+      "at": "07B151",
+      "target": "07B325",
+      "use": "07B150",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Update the screen coordinate."
+    },
+    {
+      "at": "0482B1",
+      "target": "04A1BA",
+      "use": "048241",
+      "width": 2,
+      "bank": "04",
+      "meaning": "Player action $66 at word table base $824B plus $66."
+    },
+    {
+      "at": "04A1BF",
+      "target": "04A1C9",
+      "use": "04A1BC",
+      "width": 2,
+      "bank": "04",
+      "meaning": "Initialize centering."
+    },
+    {
+      "at": "04A1C1",
+      "target": "04A151",
+      "use": "04A1BC",
+      "width": 2,
+      "bank": "04",
+      "meaning": "Wait for floor."
+    },
+    {
+      "at": "04A1C3",
+      "target": "04A1E9",
+      "use": "04A1BC",
+      "width": 2,
+      "bank": "04",
+      "meaning": "Choose velocity."
+    },
+    {
+      "at": "04A1C5",
+      "target": "04A211",
+      "use": "04A1BC",
+      "width": 2,
+      "bank": "04",
+      "meaning": "Check arrival and move."
+    },
+    {
+      "at": "04A1C7",
+      "target": "04A243",
+      "use": "04A1BC",
+      "width": 2,
+      "bank": "04",
+      "meaning": "Stay at arrival."
+    },
+    {
+      "at": "07B086",
+      "target": "07B09E",
+      "use": "07B083",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Phase $00. Arena threshold."
+    },
+    {
+      "at": "07B088",
+      "target": "07B0CC",
+      "use": "07B083",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Phase $02. Scroll threshold."
+    },
+    {
+      "at": "07B08A",
+      "target": "07B0E4",
+      "use": "07B083",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Phase $04. Entrance request."
+    },
+    {
+      "at": "07B08C",
+      "target": "07B100",
+      "use": "07B083",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Phase $06. Save protection bits."
+    },
+    {
+      "at": "07B08E",
+      "target": "07B127",
+      "use": "07B083",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Phase $08. Lower screen."
+    },
+    {
+      "at": "07B090",
+      "target": "07B157",
+      "use": "07B083",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Phase $0A. Lower body."
+    },
+    {
+      "at": "07B092",
+      "target": "07B17D",
+      "use": "07B083",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Phase $0C. Deployment."
+    },
+    {
+      "at": "07B094",
+      "target": "07B1D1",
+      "use": "07B083",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Phase $0E. Exit readiness."
+    },
+    {
+      "at": "07B096",
+      "target": "07B22F",
+      "use": "07B083",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Phase $10. Raise body."
+    },
+    {
+      "at": "07B098",
+      "target": "07B257",
+      "use": "07B083",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Phase $12. Raise screen."
+    },
+    {
+      "at": "07B09A",
+      "target": "07B285",
+      "use": "07B083",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Phase $14. Exit transition."
+    },
+    {
+      "at": "07B09C",
+      "target": "07B293",
+      "use": "07B083",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Phase $16. Unlock delay."
+    }
+  ],
+  "gaps": [
+    "This is static code evidence. The event location comes from the existing Carry Arm review and binding. The level stream and actual controller scheduling were not replayed. The $1FC6 bit 6 campaign writer remains open.",
+    "CarryArmArena.SampleArena sets PlayerReady from a neutral scripted overlay, including crossing, blocked movement and input lock. It does not run the native $66 phase machine. For example, from integer X=$142F, the native grounded route sets positive speed, then accepts the one-pixel gap before a move. DirectPlayer initially requests Right there. The resulting frame divergence has not been measured.",
+    "The ride command and readiness bytes are identified, but the internal ride transition from $26 to $28 has not been established here. The local player and ride status writes are more specific than testing only for a mounted actor.",
+    "The native link allocation can fail without assigning +$3A. Later uses of this word have no local success check. Whether the slot is guaranteed available is unresolved. The managed encounter tracks LinkY and linkSpeed without a separate companion allocation.",
+    "Camera transitions and service calls are traced at the control level. Transfer contents, rendering, subsequent transport and payload behavior, independent slot contention and full gameplay equivalence remain outside this pass. No emulator or managed tests were run."
+  ]
+}

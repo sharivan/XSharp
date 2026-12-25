@@ -1,0 +1,3424 @@
+{
+  "id": "x3-actor-meta-capsule",
+  "game": "X3",
+  "title": "Meta Capsule launch, owner loss and late floor detachment",
+  "sources": [
+    "docs/enemies/native/review/X3-MetaCapsule.md",
+    "docs/enemies/native/review/X3-CarryArm.md",
+    "docs/parity/native-code/x3/x3-terrain-motion.md",
+    "XSharp.Enemies.X3/Enemies/Functional/MetaCapsule.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/MetaCapsuleShot.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/CarryArm.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/CarryArmArena.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3ProjectileSlots.cs",
+    "XSharp/Engine/Collision/X3ProjectileTerrain.cs",
+    "XSharp.Tests/X3MetaCapsuleReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Establish the default data bank after the startup copy.",
+      "notes": {
+        "008036": "The preceding copy uses word registers. Enter the byte setup path here.",
+        "00803B": "Install DBR $06. Absolute data offsets in the capsule and spark controllers use this bank on the ordinary path."
+      }
+    },
+    {
+      "at": "00DF1E",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Claim a camera row using its source record in bank $3C.",
+      "notes": {
+        "00DF1E": "Inspect the low byte of the five-byte WRAM row.",
+        "00DF23": "Skip an already occupied row.",
+        "00DF27": "Read the bank-relative ROM record offset from row +3 with Y now 3.",
+        "00DF31": "Switch the data bank from WRAM to $3C for the seven-byte placement.",
+        "00DF36": "Mask the type nibble. A Meta Capsule row has type 3.",
+        "00DF3B": "Use X = 6 for the normal enemy pool."
+      }
+    },
+    {
+      "at": "00DF3F",
+      "count": 34,
+      "m": 8,
+      "x": 16,
+      "role": "Success returns byte A, word X. Copy integer coordinates and the unmodified placement parameter.",
+      "notes": {
+        "00DF3F": "Failure leaves the row available and bypasses the slot writes.",
+        "00DF4A": "Mark the row occupied in bank $7E.",
+        "00DF53": "Copy the low byte of Y. Record offsets 1 and 2 make the word.",
+        "00DF5F": "Source offset 3 becomes ID $16 on the twelve capsule rows.",
+        "00DF65": "Source offset 4 distinguishes the floor and ceiling mounts.",
+        "00DF70": "Strip the three upper bits of the packed X word.",
+        "00DF75": "Activate the reserved slot.",
+        "00DF7C": "Retain the WRAM row offset for release.",
+        "00DF81": "Restore the data bank at the end of the allocation attempt.",
+        "00DF7F": "Failure enters with byte A, success with word A. Both select a word before restoring DBR."
+      }
+    },
+    {
+      "at": "02D832",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Dispatch by twice the type nibble in program bank $02.",
+      "notes": {
+        "02D834": "Type 3 selects word $D83D."
+      }
+    },
+    {
+      "at": "02D8A7",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Search fifteen enemy slots. Carry Arm calls this same entry directly with byte registers.",
+      "notes": {
+        "02D8A7": "Force word registers even on the direct call from $07:B3EE.",
+        "02D8AC": "The activity and mode bytes must both be zero.",
+        "02D8B3": "Advance by 64 bytes.",
+        "02D8B7": "Stop before the weapon pool.",
+        "02D8BE": "Return with Z clear if the pool is full."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Enter the success path from the word-width vacancy test.",
+      "notes": {
+        "02D8C1": "Force Z set and byte A. X still holds the word slot address."
+      }
+    },
+    {
+      "at": "00D9B1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose ordinary or restricted projectile, intermediate and enemy passes in order.",
+      "notes": {
+        "00D9B1": "Check the projectile restriction byte.",
+        "00D9B6": "Invoke the restricted scan when set."
+      }
+    },
+    {
+      "at": "00D9BB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary sparks run before normal enemy bodies.",
+      "notes": {
+        "00D9BB": "Ordinary sparks run before normal enemy bodies.",
+        "00D9BE": "Test the intervening pool independently."
+      }
+    },
+    {
+      "at": "00D9C8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "This scan separates the spark and body passes.",
+      "notes": {
+        "00D9C8": "This scan separates the spark and body passes.",
+        "00D9CB": "Select how enemies will run.",
+        "00D9D0": "The restricted route can skip active controllers."
+      }
+    },
+    {
+      "at": "00D9D5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the ordinary enemy scan after projectiles. A new body-launched spark has missed this earlier scan.",
+      "notes": {
+        "00D9D5": "Enter the ordinary enemy scan after projectiles. A new body-launched spark has missed this earlier scan."
+      }
+    },
+    {
+      "at": "00D9F7",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Bracket the player terrain test with the longer lower reach. Then choose the effect scan.",
+      "notes": {
+        "00D9F9": "Set the shared reach selector to $80 after the controller scans.",
+        "00D9FF": "The player call can be skipped, but the clear still runs.",
+        "00DA01": "Switch to the player direct page for the ordinary terrain check.",
+        "00DA05": "Restore the zero default before later work.",
+        "00DA16": "Choose the small-effect pass after enemy dispatch.",
+        "00DA1B": "Restricted effect route."
+      }
+    },
+    {
+      "at": "00DA20",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary effect dispatch can see a mount allocated by the body in the same update.",
+      "notes": {
+        "00DA20": "Ordinary effect dispatch can see a mount allocated by the body in the same update."
+      }
+    },
+    {
+      "at": "04B58A",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Identify which object receives the temporary longer probe.",
+      "notes": {
+        "04B58D": "Use the player direct page.",
+        "04B595": "A nonzero player +$64 bypasses the terrain call.",
+        "04B597": "The shared selector is set on this scheduler path.",
+        "04B5AB": "Restore the previous direct page."
+      }
+    },
+    {
+      "at": "00DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary pass over fifteen $40-byte enemy slots.",
+      "notes": {
+        "00DCC5": "Set the first record as D.",
+        "00DCC6": "Set byte A and indices for each active body.",
+        "00DCCC": "Snapshot the prior position and dispatch by actor ID.",
+        "00DCD2": "A changed restriction can redirect the rest of this scan.",
+        "00DCD7": "Add one enemy stride.",
+        "00DCDA": "The end is exclusive."
+      }
+    },
+    {
+      "at": "00DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save integer position and use the program-bank enemy directory.",
+      "notes": {
+        "00DD14": "Snapshot integer X for the current enemy.",
+        "00DD18": "Snapshot integer Y.",
+        "00DD1E": "Clear just bit 7 in the last submission byte.",
+        "00DD22": "Double the actor byte for a word index.",
+        "00DD24": "Enemy $16 uses $FA5B. Carry Arm $0F uses $FA4D."
+      }
+    },
+    {
+      "at": "00FB75",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the capsule from the enemy pass.",
+      "notes": {
+        "00FB75": "Long call to the body controller.",
+        "00FB79": "Return to the enemy loop."
+      }
+    },
+    {
+      "at": "00DC59",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Scan the eight sparks and other enemy projectiles by ascending slot.",
+      "notes": {
+        "00DC5B": "Start the projectile pool.",
+        "00DC65": "A newly allocated later record can still be visited.",
+        "00DC6B": "A changed restriction can alter the remaining visits.",
+        "00DC70": "Add $40 to the direct page.",
+        "00DC73": "Stop at the start of the next pool."
+      }
+    },
+    {
+      "at": "00DCA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot projectile coordinates and clear only the high submission bit.",
+      "notes": {
+        "00DCAD": "Save the integer X before any movement.",
+        "00DCB1": "Save the integer Y for the later direction test.",
+        "00DCB7": "A previous $81 becomes $01. A skipped submission can therefore remain eligible for contact.",
+        "00DCBD": "Select a word by twice the projectile ID."
+      }
+    },
+    {
+      "at": "00F96B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the spark from projectile ID $0A.",
+      "notes": {
+        "00F96B": "The destination is independent of enemy ID $0A."
+      }
+    },
+    {
+      "at": "00DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Use the separate $20-byte effect pool for the mount.",
+      "notes": {
+        "00DB09": "Begin the forty-slot pool at $1818.",
+        "00DB15": "Keep the low submission bit.",
+        "00DB1B": "Effect $16 selects a different word from enemy $16.",
+        "00DB21": "Advance 32 bytes.",
+        "00DB24": "End immediately before $1D18."
+      }
+    },
+    {
+      "at": "00F61D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Effect $16 wrapper.",
+      "notes": {
+        "00F61D": "Call the independent mount controller."
+      }
+    },
+    {
+      "at": "02E15C",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Load the five-byte enemy row before the capsule overrides its receiver.",
+      "notes": {
+        "02E15E": "Clear the word at +$30.",
+        "02E160": "Read ID and parameter as a word.",
+        "02E165": "Subtract one from the masked ID.",
+        "02E16C": "Add the saved index after two shifts, giving 5 times 21 for ID $16.",
+        "02E17F": "Load contact damage 2 from $06:E2F9.",
+        "02E184": "Load HP 5 from $06:E2FA.",
+        "02E189": "Load active receiver 4 from $06:E2FB.",
+        "02E18E": "Read row byte zero at $06:E2F7.",
+        "02E193": "Row byte one is $29. It indexes two WRAM pages.",
+        "02E19B": "Fetch the per-set byte that will also be copied to children.",
+        "02E1A1": "A second page supplies initial flags.",
+        "02E1A9": "Restore byte registers."
+      }
+    },
+    {
+      "at": "00FB52",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the stage $01 producer through the same enemy directory.",
+      "notes": {
+        "00FB52": "Enemy $0F is the Carry Arm controller."
+      }
+    },
+    {
+      "at": "07B030",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Carry Arm indexes mode words with byte X.",
+      "notes": {
+        "07B032": "Select initialization or the deployed phase dispatcher."
+      }
+    },
+    {
+      "at": "07B03B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Carry Arm can reject itself before installing its encounter state.",
+      "notes": {
+        "07B03E": "Test the persistent disable bit.",
+        "07B042": "Disabled encounters release without producing a capsule."
+      }
+    },
+    {
+      "at": "07B046",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the encounter actor.",
+      "notes": {
+        "07B046": "Initialize the encounter actor.",
+        "07B054": "Clear both payload flags and the capsule flag together.",
+        "07B06A": "Initialize the deployment clock to $0960.",
+        "07B073": "Request a companion.",
+        "07B078": "Seed the request counter with $80."
+      }
+    },
+    {
+      "at": "07B081",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Index the arena phases by even byte displacement.",
+      "notes": {
+        "07B083": "The $0C entry selects the deployment timer and occupancy checks."
+      }
+    },
+    {
+      "at": "07B17D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Service the deployment clock before testing the request counter.",
+      "notes": {
+        "07B17F": "Test the full clock before decrementing.",
+        "07B183": "This visit still belongs to the spawn window even if the result is zero."
+      }
+    },
+    {
+      "at": "07B187",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "After expiry wait for both sparks and the full occupancy byte to clear.",
+      "notes": {
+        "07B187": "After expiry wait for both sparks and the full occupancy byte to clear.",
+        "07B189": "Test every projectile slot for an active ID $0A.",
+        "07B18E": "The exit test reads the entire byte, unlike the request mask.",
+        "07B193": "Continue the common arm update while occupied."
+      }
+    },
+    {
+      "at": "07B196",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "A non-expired deployment uses the byte request counter.",
+      "notes": {
+        "07B196": "A non-expired deployment uses the byte request counter.",
+        "07B19F": "Only the low three bits select spawn actions.",
+        "07B1A3": "All three occupants force the short retry.",
+        "07B1A7": "Bits 0 and 1 alone request the single-use capsule.",
+        "07B1A9": "A failed allocation leaves bit 2 clear. The counter still advances."
+      }
+    },
+    {
+      "at": "07B1AE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Load $C4 before increment, reaching zero after 60 total increments.",
+      "notes": {
+        "07B1AE": "Load $C4 before increment, reaching zero after 60 total increments."
+      }
+    },
+    {
+      "at": "07B1B4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "If a capsule exists without both payloads, use the same short retry.",
+      "notes": {
+        "07B1B4": "If a capsule exists without both payloads, use the same short retry.",
+        "07B1B8": "The other request is enemy $0A, separate from the projectile ID.",
+        "07B1BB": "Increment even when no new actor was allocated."
+      }
+    },
+    {
+      "at": "07B3EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a ceiling single-use actor independently of the placement stream.",
+      "notes": {
+        "07B3EE": "Ask for one of fifteen ordinary $40-byte enemy records."
+      }
+    },
+    {
+      "at": "07B3F2",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "The enemy allocator returns byte A and word X, with the reservation result in Z.",
+      "notes": {
+        "07B3F2": "Failure skips the occupancy write.",
+        "07B3F6": "Set bit 2 only on success.",
+        "07B3FE": "Set enemy ID $16.",
+        "07B403": "Parameter 3 sets both ceiling and single-use bits.",
+        "07B40B": "Fixed integer X is $1484.",
+        "07B411": "Fixed integer Y is $0562. No event-row link is assigned here.",
+        "07B414": "Failure has byte A and success has word A. Restore both byte widths on either exit."
+      }
+    },
+    {
+      "at": "07B417",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Delay the arena exit while any occupied projectile slot has ID $0A.",
+      "notes": {
+        "07B419": "Begin at $1318.",
+        "07B421": "Check ID first. Empty records can retain old IDs.",
+        "07B428": "Any nonzero activity counts, including a spark pending release.",
+        "07B431": "Stop before $1518."
+      }
+    },
+    {
+      "at": "07B439",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "A full miss returns carry clear.",
+      "notes": {
+        "07B439": "A full miss returns carry clear."
+      }
+    },
+    {
+      "at": "07B43D",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Return carry set for an occupied spark.",
+      "notes": {
+        "07B43D": "Return carry set for an occupied spark."
+      }
+    },
+    {
+      "at": "07C064",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the body by even mode byte in program bank $07.",
+      "notes": {
+        "07C064": "Load the raw mode offset.",
+        "07C066": "Use one of the six mode words before $C076."
+      }
+    },
+    {
+      "at": "07C076",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the body, then follow the controller and two contact passes.",
+      "notes": {
+        "07C076": "Load the default ID row in bank $06 using the generic initializer.",
+        "07C07C": "Preserve the active receiver before setting the closed value.",
+        "07C080": "Install receiver $0D.",
+        "07C084": "Use submission class 6.",
+        "07C088": "Enable ordinary mode 2.",
+        "07C08C": "Clear the mount release byte.",
+        "07C090": "Test parameter bit 0.",
+        "07C096": "Add the vertical flip for ceiling placements.",
+        "07C09A": "Preserve orientation for later visits and the independent mount.",
+        "07C0A1": "Install the bank-$06 descriptor offset.",
+        "07C0A5": "The body has no initial vertical velocity.",
+        "07C0AD": "Reset the action phase index.",
+        "07C0B1": "Try allocating a mount. Failure does not cancel initialization.",
+        "07C0B6": "Set the waiting script.",
+        "07C0BC": "Test parameter bit 1.",
+        "07C0C2": "Automatic mounts start in opening state 2, bypassing the X test.",
+        "07C0C6": "Select the opening script."
+      }
+    },
+    {
+      "at": "07C0CB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Auxiliary mode 6 resets the mode before joining the ordinary body.",
+      "notes": {
+        "07C0CB": "Auxiliary mode 6 resets the mode before joining the ordinary body.",
+        "07C0CF": "Continue directly at the common submission path."
+      }
+    },
+    {
+      "at": "07C0D1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Auxiliary mode 8 performs the same mode reset.",
+      "notes": {
+        "07C0D1": "Auxiliary mode 8 performs the same mode reset.",
+        "07C0D5": "Rejoin ordinary submission."
+      }
+    },
+    {
+      "at": "07C0D7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Auxiliary mode $0A delegates to a shared routine.",
+      "notes": {
+        "07C0D7": "Auxiliary mode $0A delegates to a shared routine."
+      }
+    },
+    {
+      "at": "07C0DC",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Reapply the saved flags.",
+      "notes": {
+        "07C0DC": "Reapply the saved flags.",
+        "07C0E0": "Submit and update the in-window byte before state dispatch.",
+        "07C0E6": "Failed submission bypasses actions and weapons.",
+        "07C0EA": "State words are indexed by the raw byte, with no additional shift.",
+        "07C0ED": "Re-read the substate after the handler, including a closing transition to 4.",
+        "07C0EF": "Only a zero substate bypasses both contact passes here.",
+        "07C0F1": "A nonzero action phase selects the stored receiver.",
+        "07C0F7": "Phase zero uses $0D, including the last closing update."
+      }
+    },
+    {
+      "at": "07C0FB",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the ID-row receiver for the exposed period.",
+      "notes": {
+        "07C0FB": "Restore the ID-row receiver for the exposed period.",
+        "07C0FF": "Try the first eligible weapon before advancing animation.",
+        "07C105": "A negative result bypasses the remaining checks and selects the lethal exit.",
+        "07C109": "Clear mask $0E on a positive result.",
+        "07C10B": "Advance the current script.",
+        "07C10F": "Player contact runs after the state and receiver checks."
+      }
+    },
+    {
+      "at": "07C114",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Exit code zero selects fragments and a drop on the next visit.",
+      "notes": {
+        "07C114": "Exit code zero selects fragments and a drop on the next visit.",
+        "07C116": "Skip the silent-exit selector."
+      }
+    },
+    {
+      "at": "07C118",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Exit code 2 records offscreen release.",
+      "notes": {
+        "07C118": "Exit code 2 records offscreen release.",
+        "07C11E": "Request mode 4. Storage is still occupied until a later visit."
+      }
+    },
+    {
+      "at": "07C12B",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the body and distinguish the camera row from the Carry Arm flag.",
+      "notes": {
+        "07C130": "Word write releases the independent mount with low byte 2.",
+        "07C132": "Clear both bytes at +$3E.",
+        "07C138": "Any nonzero exit code skips the lethal effects.",
+        "07C146": "First of seven fragment requests.",
+        "07C15E": "Selector input 2 is requested three times.",
+        "07C16A": "The last request uses input 3.",
+        "07C16E": "Request the small explosion.",
+        "07C172": "Use the last weapon index as a byte.",
+        "07C175": "Read the override at $06:BC26 plus the index.",
+        "07C17B": "A nonzero override of 1 chooses row 7.",
+        "07C17D": "Larger nonzero values choose row 8."
+      }
+    },
+    {
+      "at": "07C181",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select row 7.",
+      "notes": {
+        "07C181": "Select row 7."
+      }
+    },
+    {
+      "at": "07C185",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Zero selects the ordinary row 3.",
+      "notes": {
+        "07C185": "Zero selects the ordinary row 3.",
+        "07C187": "Apply the chosen drop row.",
+        "07C18D": "Single-use bit 1 determines release semantics even after lethal damage.",
+        "07C193": "Remove only the capsule bit from the arena occupancy byte.",
+        "07C196": "Free the actor directly, leaving any stale +$0C unexamined."
+      }
+    },
+    {
+      "at": "07C19B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reusable actors instead rearm the linked camera row if present.",
+      "notes": {
+        "07C19B": "Reusable actors instead rearm the linked camera row if present."
+      }
+    },
+    {
+      "at": "02D917",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm a reusable placement before falling through to common release.",
+      "notes": {
+        "02D91B": "Read the bank-$7E row offset.",
+        "02D91D": "Zero suppresses the external write.",
+        "02D924": "Clear the occupied byte at that exact offset."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release a body or mount. Direct calls use byte X and rearm fallthrough retains word X.",
+      "notes": {
+        "02D92A": "Clear activity and mode together.",
+        "02D92C": "Clear the two substate bytes.",
+        "02D92E": "Clear submission and script status. The marker link itself is not erased."
+      }
+    },
+    {
+      "at": "07C1A0",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Compare whole X coordinates only while waiting.",
+      "notes": {
+        "07C1A5": "Subtract player integer X from body X.",
+        "07C1A8": "Negate a negative difference.",
+        "07C1AE": "Test magnitude against 112 with the word subtraction result.",
+        "07C1B3": "BPL rejects equality and larger ordinary stage distances. SEP preserved N.",
+        "07C1B7": "Latch the opening state.",
+        "07C1BB": "Install selector 1 before the shared animation pass."
+      }
+    },
+    {
+      "at": "07C1C0",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "React to completion of the opening script.",
+      "notes": {
+        "07C1C2": "Wait until the previously stored status is negative.",
+        "07C1C6": "Select the ready script.",
+        "07C1CA": "Consume a random draw even though firing later replaces the timer.",
+        "07C1CF": "Release the mount.",
+        "07C1D3": "Enter action state 4."
+      }
+    },
+    {
+      "at": "07C1D6",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Use the prior script status to sequence extension, shot, hold and retraction.",
+      "notes": {
+        "07C1D8": "Hold the current action until the end marker.",
+        "07C1DC": "Phase 0 selects extension.",
+        "07C1E0": "Phase 1 requests a shot.",
+        "07C1E4": "Phase 2 enters or continues the hold.",
+        "07C1E8": "Completing retraction selects the ready script.",
+        "07C1EC": "Draw the cooldown before testing the single-use flag on the next state.",
+        "07C1EF": "Return to the closed receiver on this very visit.",
+        "07C1F3": "Enter rest state 6."
+      }
+    },
+    {
+      "at": "07C1F6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Extension starts with selector 3.",
+      "notes": {
+        "07C1F6": "Extension starts with selector 3.",
+        "07C1FC": "Advance the phase and expose the body for the common checks."
+      }
+    },
+    {
+      "at": "07C1FE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Select firing script 6.",
+      "notes": {
+        "07C1FE": "Select firing script 6.",
+        "07C204": "Attempt one spark allocation.",
+        "07C209": "Store 48 regardless of allocation success.",
+        "07C20B": "Proceed even when no slot was available."
+      }
+    },
+    {
+      "at": "07C20D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Select script 4 before decrementing the hold.",
+      "notes": {
+        "07C20D": "Select script 4 before decrementing the hold.",
+        "07C213": "Spend the first hold count immediately.",
+        "07C215": "Continue to hold while nonzero.",
+        "07C219": "Select retraction on the zero visit.",
+        "07C21D": "Increment the action phase after each of these transitions."
+      }
+    },
+    {
+      "at": "07C220",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Reusable rest and automatic closure have different continuations.",
+      "notes": {
+        "07C224": "Single-use mounts skip the rest countdown.",
+        "07C226": "Reusable mounts decrement even when the player has moved away.",
+        "07C22C": "Re-enter action state 4 without the original distance check."
+      }
+    },
+    {
+      "at": "07C22F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start closure with selector 13.",
+      "notes": {
+        "07C22F": "Start closure with selector 13.",
+        "07C235": "Reopen the mount latch.",
+        "07C237": "A fresh effect request can fail without blocking closure.",
+        "07C23C": "Enter state 8."
+      }
+    },
+    {
+      "at": "07C23F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Check the previous script status.",
+      "notes": {
+        "07C23F": "Check the previous script status.",
+        "07C245": "Release the mount again on completion.",
+        "07C249": "Schedule mode 4.",
+        "07C24B": "Store exit reason 4. The subsequent read at $C0ED sees nonzero and continues."
+      }
+    },
+    {
+      "at": "07C24E",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Spawn projectile $0A, preserving coordinate fractions owned by its slot.",
+      "notes": {
+        "07C250": "Reserve a projectile. The allocation helper returns word X.",
+        "07C254": "Failure reaches the return without the success cue.",
+        "07C25B": "Write projectile ID $0A.",
+        "07C260": "Copy the per-set byte.",
+        "07C265": "Copy the script set.",
+        "07C268": "Parameter zero selects the single known initializer.",
+        "07C26E": "Clear the copied-flight flag.",
+        "07C271": "Initialize the movement selector.",
+        "07C279": "Copy current body orientation.",
+        "07C27C": "A negative vertical orientation bit selects Y index zero.",
+        "07C282": "Floor launch uses word offset two instead.",
+        "07C28C": "Copy integer X only.",
+        "07C292": "Add +8 for a ceiling body or -8 for a floor body from bank $06.",
+        "07C298": "The current D register is the raw owner address.",
+        "07C299": "Store the word link at projectile +$3E.",
+        "07C2A0": "Request the cue after all writes.",
+        "07C2A4": "Normalize indices. Allocation failure arrives with word X."
+      }
+    },
+    {
+      "at": "07C2A7",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Attach a distinct small-effect record to the same owner.",
+      "notes": {
+        "07C2A9": "Reserve a $20-byte effect record instead of a projectile.",
+        "07C2AD": "Skip the mount if none is available.",
+        "07C2B4": "Set the effect ID to $16.",
+        "07C2C3": "Use the stable orientation rather than the current frame flags.",
+        "07C2C8": "Pass selector 8 to the effect.",
+        "07C2CD": "Parameter bit 0 chooses the signed word after doubling.",
+        "07C2D5": "Write only the integer part of X.",
+        "07C2DB": "Add +32 for a floor mount or -32 for a ceiling mount.",
+        "07C2E1": "Capture D while it still identifies the body.",
+        "07C2E2": "The short record keeps its owner at +$1E.",
+        "07C2E5": "Failure reaches here with byte A and success with word A. Both have word X until this instruction."
+      }
+    },
+    {
+      "at": "07C2E8",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Choose one of two cooldowns from the updated generator byte.",
+      "notes": {
+        "07C2E8": "Advance the generator even on the single-use path.",
+        "07C2EF": "Select using only bit 0.",
+        "07C2F3": "Odd chooses 176."
+      }
+    },
+    {
+      "at": "07C2F7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Even chooses 240.",
+      "notes": {
+        "07C2F7": "Even chooses 240.",
+        "07C2F9": "Overwrite the shared hold and cooldown byte."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "The shared small-effect allocator tests a two-byte vacancy.",
+      "notes": {
+        "02D85B": "First effect record.",
+        "02D861": "Success shares the word-X return at $D8C1.",
+        "02D865": "Advance by $20.",
+        "02D869": "Stop before $1D18.",
+        "02D870": "Return nonzero for exhaustion."
+      }
+    },
+    {
+      "at": "02F6F6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch effect $16 by mode.",
+      "notes": {
+        "02F6F8": "Three mode words precede the initialization code."
+      }
+    },
+    {
+      "at": "02F702",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The mount submits before reading the body latch.",
+      "notes": {
+        "02F704": "Select submission class zero.",
+        "02F708": "Move into ordinary mode.",
+        "02F70C": "Clear bits 4 and 5.",
+        "02F712": "Select the script supplied by the body."
+      }
+    },
+    {
+      "at": "02F717",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The normal mount pass does not test an owner ID.",
+      "notes": {
+        "02F717": "The normal mount pass does not test an owner ID.",
+        "02F719": "Submit before the latch test.",
+        "02F71F": "Load the saved owner address as a word.",
+        "02F721": "Read one byte from owner +$3B without an activity or generation check.",
+        "02F728": "Only the value 2 causes this branch to release."
+      }
+    },
+    {
+      "at": "02F72B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Free the mount immediately after the final submission.",
+      "notes": {
+        "02F72B": "Free the mount immediately after the final submission."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Common window test updates the submission byte before the priority queue dispatch.",
+      "notes": {
+        "02D63B": "Compare integer X relative to camera left.",
+        "02D642": "The accepted X interval is [-32,288).",
+        "02D64A": "Compare integer Y relative to camera top.",
+        "02D651": "The accepted Y interval is [-32,256).",
+        "02D658": "Outside the window clear both submission bits."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "In the window restore byte A.",
+      "notes": {
+        "02D65B": "In the window restore byte A.",
+        "02D65F": "Set both the persistent and fresh bits.",
+        "02D669": "Dispatch through the queue class word."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find one free projectile among eight word-tested records.",
+      "notes": {
+        "02D8E0": "Begin at $1318.",
+        "02D8E6": "Success arrives at $D8F8 with word A and indices.",
+        "02D8EA": "Add the projectile stride.",
+        "02D8EE": "Compare to the exclusive upper bound.",
+        "02D8F5": "Exhaustion returns Z clear."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Enter the success path from the word-width vacancy test.",
+      "notes": {
+        "02D8F8": "Restore byte A before writing the provisional receiver.",
+        "02D8FC": "This default is overwritten by spark initialization.",
+        "02D8FF": "Set Z to indicate success and retain word X."
+      }
+    },
+    {
+      "at": "04F242",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the spark by its even mode offset.",
+      "notes": {
+        "04F244": "Use the six words preceding $F254."
+      }
+    },
+    {
+      "at": "04F254",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize without movement, contact, timer debit or normal submission.",
+      "notes": {
+        "04F256": "Change the mode to 2.",
+        "04F25C": "Clear the override that suppresses lower reach.",
+        "04F25E": "Both producers explicitly pass zero. Only one word precedes the initializer.",
+        "04F260": "Dispatch the parameter directly."
+      }
+    },
+    {
+      "at": "04F266",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Configure the original or an inherited spark without spending a travel count.",
+      "notes": {
+        "04F268": "Set submission class 4.",
+        "04F26C": "Set contact damage to 2.",
+        "04F270": "Set HP to 3.",
+        "04F276": "Replace the provisional receiver with 1.",
+        "04F27A": "Copied state preserves the inherited timer, tangent and movement selector.",
+        "04F27E": "The original waits for 30 active visits.",
+        "04F280": "Clear the initial surface mask.",
+        "04F286": "Start in suspended state 6.",
+        "04F291": "Use the ten-byte descriptor at $06:D211.",
+        "04F297": "Script 7 is common to both producers."
+      }
+    },
+    {
+      "at": "04F29C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Auxiliary mode 6 combines the sign of +$33 and a countdown.",
+      "notes": {
+        "04F29C": "Auxiliary mode 6 combines the sign of +$33 and a countdown.",
+        "04F2A2": "A nonzero countdown can still reach the active pass.",
+        "04F2A4": "Delegate an expired or negative case."
+      }
+    },
+    {
+      "at": "04F2A9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Auxiliary mode 8 reinstates normal mode.",
+      "notes": {
+        "04F2A9": "Auxiliary mode 8 reinstates normal mode.",
+        "04F2AD": "Continue directly to movement."
+      }
+    },
+    {
+      "at": "04F2AF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Auxiliary mode $0A delegates.",
+      "notes": {
+        "04F2AF": "Auxiliary mode $0A delegates."
+      }
+    },
+    {
+      "at": "04F2B4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Load the raw movement offset.",
+      "notes": {
+        "04F2B4": "Load the raw movement offset.",
+        "04F2B6": "Shared return point also receives handlers that just set mode 4.",
+        "04F2B9": "Advance animation before player contact.",
+        "04F2BD": "Check contact even on the suspended-owner failure path.",
+        "04F2C1": "Debit or skip the timer based on the new movement selector.",
+        "04F2C6": "If lifetime reached zero, request release without running the camera-top check.",
+        "04F2C8": "Otherwise check integer Y against the camera."
+      }
+    },
+    {
+      "at": "04F2CC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "This separate mode-4 setter has no incoming edge in the traced ordinary path.",
+      "notes": {
+        "04F2CC": "This separate mode-4 setter has no incoming edge in the traced ordinary path.",
+        "04F2D0": "Its substate differs from the lifetime-zero case."
+      }
+    },
+    {
+      "at": "04F2D3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Expiry sets mode 4.",
+      "notes": {
+        "04F2D3": "Expiry sets mode 4.",
+        "04F2D7": "Clear the movement byte on this exit."
+      }
+    },
+    {
+      "at": "04F2E2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Release in mode 4, or move and test the initial free flight.",
+      "notes": {
+        "04F2E4": "Both paths lead to the same release call.",
+        "04F2E6": "The occupied record is freed here, one mode dispatch after the request."
+      }
+    },
+    {
+      "at": "04F2EB",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate both components in free flight.",
+      "notes": {
+        "04F2EB": "Integrate both components in free flight.",
+        "04F2EF": "Run side then vertical probes.",
+        "04F2F5": "Continue flying on a clear result.",
+        "04F2F7": "Resolve an impact and re-probe before considering the copy.",
+        "04F2FC": "A previous attempt or copied spark suppresses splitting.",
+        "04F2FE": "Try reserving another record only once.",
+        "04F301": "Consume the opportunity even when the pool was full."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release a projectile without clearing its entire record.",
+      "notes": {
+        "02D935": "Clear the activity and mode word.",
+        "02D937": "Clear the movement pair.",
+        "02D939": "Clear submission and script status.",
+        "02D93B": "Clear the word at +$2C. Fractions and owner storage are untouched."
+      }
+    },
+    {
+      "at": "04F304",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Move horizontally on a floor or ceiling, then interpret the new contacts.",
+      "notes": {
+        "04F306": "Losing the previous submission requests retirement.",
+        "04F308": "Integrate X alone. Stored vertical velocity still affects equal-Y terrain selection.",
+        "04F30C": "Recheck terrain with the saved velocity words.",
+        "04F312": "Prioritize a wall before testing whether the old support remains.",
+        "04F316": "Intersect the new contact bits with the old surface mask."
+      }
+    },
+    {
+      "at": "04F31B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Set mode and selector to 4, returning to the active tail.",
+      "notes": {
+        "04F31B": "Set mode and selector to 4, returning to the active tail."
+      }
+    },
+    {
+      "at": "04F322",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Lost support requires different handling for the floor and ceiling.",
+      "notes": {
+        "04F322": "Lost support requires different handling for the floor and ceiling.",
+        "04F326": "A former ceiling uses two extra material reads.",
+        "04F328": "Floor loss enters a downward turn.",
+        "04F32A": "Native Y speed is positive up, so $FE00 is downward by two pixels."
+      }
+    },
+    {
+      "at": "04F331",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "The branch at $F326 bypasses REP and enters with byte A. Check the two extra upper samples.",
+      "notes": {
+        "04F331": "Sample at (+8,-14).",
+        "04F336": "Sample at (-10,-14) only when the first material was below $33.",
+        "04F33D": "With neither sample solid, move up by two.",
+        "04F342": "Use the prior tangent X sign to choose an outside wall.",
+        "04F348": "A nonnegative X selects wall mask 2, the left-wall state."
+      }
+    },
+    {
+      "at": "04F34E",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Choose the right-wall state when the horizontal tangent pointed left.",
+      "notes": {
+        "04F34E": "A negative X selects mask 1, the right-wall state."
+      }
+    },
+    {
+      "at": "04F356",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "A solid material keeps the current attachment.",
+      "notes": {
+        "04F356": "A solid material keeps the current attachment."
+      }
+    },
+    {
+      "at": "04F357",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "A wall hit while horizontal selects the inside turn.",
+      "notes": {
+        "04F357": "A wall hit while horizontal selects the inside turn.",
+        "04F35B": "Test the original floor bit.",
+        "04F360": "From a ceiling select downward velocity."
+      }
+    },
+    {
+      "at": "04F365",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "From the floor select upward velocity.",
+      "notes": {
+        "04F365": "From the floor select upward velocity.",
+        "04F368": "Store the wall tangent. Do not clear the unused X word here.",
+        "04F36C": "Use the actual wall contact to choose the new side.",
+        "04F373": "Set mask 2 when contact bit 0 is absent."
+      }
+    },
+    {
+      "at": "04F379",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Otherwise set mask 1.",
+      "notes": {
+        "04F379": "Otherwise set mask 1.",
+        "04F381": "Clear both horizontal surface bits.",
+        "04F385": "Select wall movement."
+      }
+    },
+    {
+      "at": "04F388",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Move vertically on a wall and decide whether to resume free flight.",
+      "notes": {
+        "04F38A": "A submitted record can move.",
+        "04F38E": "Otherwise request mode 4 and return to the common tail."
+      }
+    },
+    {
+      "at": "04F393",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate Y alone.",
+      "notes": {
+        "04F393": "Integrate Y alone.",
+        "04F397": "Resolve terrain at the current position.",
+        "04F39F": "Floor or ceiling contact takes priority here.",
+        "04F3A3": "If the old wall no longer intersects, check raw material samples."
+      }
+    },
+    {
+      "at": "04F3A6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Move vertically on a wall and decide whether to resume free flight.",
+      "notes": {
+        "04F3AC": "Select the negative X side for mask 2.",
+        "04F3AE": "First right-wall sample at (+14,+8).",
+        "04F3B3": "Continue with the same X and opposite Y."
+      }
+    },
+    {
+      "at": "04F3B5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "First left-wall sample at (-14,+8).",
+      "notes": {
+        "04F3B5": "First left-wall sample at (-14,+8).",
+        "04F3BA": "Both sides share the second sample at Y -8.",
+        "04F3BF": "Either solid sample preserves the wall state."
+      }
+    },
+    {
+      "at": "04F3C0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "An outside wall exit negates the stored vertical velocity.",
+      "notes": {
+        "04F3C0": "An outside wall exit negates the stored vertical velocity.",
+        "04F3C8": "Preserve any reduced magnitude when reversing vertical speed.",
+        "04F3D2": "Use the wall side to choose the new free-flight X sign."
+      }
+    },
+    {
+      "at": "04F3D9",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Mask 2 launches toward negative X.",
+      "notes": {
+        "04F3D9": "Mask 2 launches toward negative X.",
+        "04F3DC": "Set the new horizontal component to two pixels per visit.",
+        "04F3E0": "Resume free flight. The split latch stays set."
+      }
+    },
+    {
+      "at": "04F3E3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal contact changes a wall follower to a horizontal follower.",
+      "notes": {
+        "04F3E3": "Horizontal contact changes a wall follower to a horizontal follower.",
+        "04F3EA": "Choose the away-from-wall X sign."
+      }
+    },
+    {
+      "at": "04F3F1",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Left wall gives positive X.",
+      "notes": {
+        "04F3F1": "Left wall gives positive X.",
+        "04F3F4": "Write a new X tangent without clearing Y.",
+        "04F3FA": "The Y sign decides whether the new mask is ceiling or floor.",
+        "04F3FE": "Negative Y marks the floor."
+      }
+    },
+    {
+      "at": "04F402",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Nonnegative Y marks the ceiling.",
+      "notes": {
+        "04F402": "Nonnegative Y marks the ceiling.",
+        "04F408": "Clear side bits only.",
+        "04F40C": "Select the horizontal follower."
+      }
+    },
+    {
+      "at": "04F40F",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Check a raw owner address only while the spark is suspended.",
+      "notes": {
+        "04F411": "Read the body link with word X.",
+        "04F416": "Reject zero activity.",
+        "04F41B": "Also reject a body waiting in mode 4. No owner ID comparison follows.",
+        "04F421": "Spend one suspension visit only for a valid owner.",
+        "04F427": "Start with 120 on the launch visit.",
+        "04F429": "Select free flight, so the common tail spends the first travel count immediately.",
+        "04F42B": "Compute the launch angle once.",
+        "04F431": "The angle multiplied by four indexes pairs of signed words.",
+        "04F434": "Bank $06 supplies horizontal speed.",
+        "04F439": "The adjacent word is vertical speed, positive upward."
+      }
+    },
+    {
+      "at": "04F441",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Invalid ownership restores byte indices.",
+      "notes": {
+        "04F441": "Invalid ownership restores byte indices.",
+        "04F445": "Set 48 before the common tail.",
+        "04F449": "Request mode 4 now.",
+        "04F44B": "Selector 4 allows the common tail to decrement to 47. It returns to $F2B9 rather than leaving the controller."
+      }
+    },
+    {
+      "at": "04F44E",
+      "count": 46,
+      "m": 8,
+      "x": 8,
+      "role": "Duplicate the post-impact state once and submit the copy before returning.",
+      "notes": {
+        "04F450": "Search from the first projectile slot again.",
+        "04F454": "A full pool skips all writes and returns to the attempt increment.",
+        "04F45B": "Use the same ID $0A.",
+        "04F46D": "Parameter zero reaches the shared initializer.",
+        "04F472": "The original has not spent this visit yet.",
+        "04F477": "Inherit the selected surface movement.",
+        "04F47C": "Mark the copy as already split.",
+        "04F481": "Inherit the attachment mask.",
+        "04F488": "Snapshot integer X for the new record.",
+        "04F493": "Copy integer Y only. There is no store to the fractional bytes or +$3E.",
+        "04F49C": "Negate the native vertical component.",
+        "04F4A5": "Negate horizontal speed too.",
+        "04F4AA": "Redirect D temporarily to the child.",
+        "04F4AF": "Set its script without waiting for the child's dispatcher.",
+        "04F4B3": "Submit now, regardless of the relative slot order.",
+        "04F4B7": "Restore the source direct page.",
+        "04F4B8": "Allocation failure arrives with word X and success with byte X."
+      }
+    },
+    {
+      "at": "04F4BB",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the first impact with a one-pixel normal displacement and a second probe.",
+      "notes": {
+        "04F4BD": "Start a fresh surface mask.",
+        "04F4C3": "With no side bits use the horizontal surface branch.",
+        "04F4C7": "Side bit 1 selects the negative X case.",
+        "04F4CD": "Save the corrected integer X before nudging it.",
+        "04F4CF": "Decrement X by one with its fraction intact.",
+        "04F4D5": "Preserve mask 2."
+      }
+    },
+    {
+      "at": "04F4D9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "The other wall uses positive X.",
+      "notes": {
+        "04F4D9": "The other wall uses positive X.",
+        "04F4DF": "Increment integer X.",
+        "04F4E5": "Preserve mask 1.",
+        "04F4E7": "Re-run terrain with the new snapshot and displaced X.",
+        "04F4EF": "Use the incoming vertical sign for the tangent direction."
+      }
+    },
+    {
+      "at": "04F4F6",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Negative vertical speed stays downward.",
+      "notes": {
+        "04F4F6": "Negative vertical speed stays downward.",
+        "04F4FB": "Zero horizontal speed only on this initial attachment.",
+        "04F501": "Start vertical following."
+      }
+    },
+    {
+      "at": "04F504",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Check the floor bit first when there was no wall.",
+      "notes": {
+        "04F504": "Check the floor bit first when there was no wall.",
+        "04F510": "Nudge the integer Y downward by one after preserving it at +$24.",
+        "04F516": "Retain floor mask 4."
+      }
+    },
+    {
+      "at": "04F51A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Non-floor impact uses the ceiling path.",
+      "notes": {
+        "04F51A": "Non-floor impact uses the ceiling path.",
+        "04F520": "Nudge upward by one.",
+        "04F526": "Retain ceiling mask 8.",
+        "04F528": "Re-probe the displaced integer Y before copying.",
+        "04F530": "Keep the incoming X sign. Zero takes the positive branch."
+      }
+    },
+    {
+      "at": "04F537",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Set negative horizontal velocity.",
+      "notes": {
+        "04F537": "Set negative horizontal velocity.",
+        "04F53C": "Zero vertical speed at the initial horizontal attachment.",
+        "04F542": "Start horizontal following."
+      }
+    },
+    {
+      "at": "04F545",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Second-chance support checks compare the returned material against $33.",
+      "notes": {
+        "04F54D": "Set the pair (+14,+8).",
+        "04F553": "Compare using carry. Greater or equal retains support."
+      }
+    },
+    {
+      "at": "04F556",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Use the paired negative X entry.",
+      "notes": {
+        "04F556": "Use the paired negative X entry.",
+        "04F55E": "Set offsets (-14,+8)."
+      }
+    },
+    {
+      "at": "04F567",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Reuse the prior X offset.",
+      "notes": {
+        "04F567": "Reuse the prior X offset.",
+        "04F56D": "Complement then increment for -8.",
+        "04F574": "Return the comparison carry."
+      }
+    },
+    {
+      "at": "04F577",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Start the upper pair.",
+      "notes": {
+        "04F577": "Start the upper pair.",
+        "04F57F": "Set offsets (+8,-14).",
+        "04F585": "Test the first upper sample."
+      }
+    },
+    {
+      "at": "04F588",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Reuse the upper Y offset.",
+      "notes": {
+        "04F588": "Reuse the upper Y offset.",
+        "04F58E": "Complement then decrement, yielding -10 from +8.",
+        "04F595": "Return the second upper comparison."
+      }
+    },
+    {
+      "at": "04F5AE",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Debit travel, choose the submission cadence and rewrite both stored speeds.",
+      "notes": {
+        "04F5B4": "Suspended state 6 bypasses lifetime decay and submits directly.",
+        "04F5B6": "Decrement before every other cadence decision.",
+        "04F5BC": "Counts 48 to 119 submit without a speed rewrite.",
+        "04F5C0": "Counts 32 to 47 choose the first speed pair.",
+        "04F5C4": "Counts 16 to 31 choose the second pair.",
+        "04F5C7": "Counts 0 to 15 choose byte displacement 8.",
+        "04F5CD": "Submit multiples of eight, including zero."
+      }
+    },
+    {
+      "at": "04F5D3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "First speed pair for the 32 to 47 band.",
+      "notes": {
+        "04F5D3": "First speed pair for the 32 to 47 band.",
+        "04F5DA": "Submit even counts. A skipped odd count still updates velocities."
+      }
+    },
+    {
+      "at": "04F5E0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Second speed pair for the 16 to 31 band.",
+      "notes": {
+        "04F5E0": "Second speed pair for the 16 to 31 band.",
+        "04F5E7": "Submit multiples of four.",
+        "04F5EB": "Refresh both submission bits using the current position.",
+        "04F5EF": "Skipped submissions leave the previous low bit in place."
+      }
+    },
+    {
+      "at": "04F5F0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "After nonzero lifetime check vertical position relative to the top.",
+      "notes": {
+        "04F5F0": "After nonzero lifetime check vertical position relative to the top.",
+        "04F5F8": "The normal-stage threshold is eight pixels below camera top.",
+        "04F5FD": "BPL accepts equality and ordinary larger signed differences.",
+        "04F601": "Request release when too high."
+      }
+    },
+    {
+      "at": "04F606",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Read the new movement selector.",
+      "notes": {
+        "04F606": "Read the new movement selector.",
+        "04F608": "Free flight keeps both velocities unchanged.",
+        "04F610": "Nonnegative X, including zero, reads the positive entry."
+      }
+    },
+    {
+      "at": "04F615",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Negative X reads the following negative word.",
+      "notes": {
+        "04F615": "Negative X reads the following negative word.",
+        "04F618": "Update X even when only Y is integrated.",
+        "04F61C": "The Y sign is tested independently.",
+        "04F61E": "Zero Y is rewritten as positive, not kept at rest."
+      }
+    },
+    {
+      "at": "04F623",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Use the paired negative value for downward Y.",
+      "notes": {
+        "04F623": "Use the paired negative value for downward Y.",
+        "04F626": "Store Y even when only X is integrated. This changes the next equal-Y branch."
+      }
+    },
+    {
+      "at": "02D7F3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "The horizontal attachment integrator never changes Y or its speed.",
+      "notes": {
+        "02D7F4": "Clear carry for the fixed-point X addition.",
+        "02D7F8": "Add signed X speed to the fraction and low integer byte.",
+        "02D800": "Negative speed requires a sign extension.",
+        "02D806": "Propagate carry into the high integer byte."
+      }
+    },
+    {
+      "at": "02D809",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the saved byte-width caller.",
+      "notes": {
+        "02D809": "Restore the saved byte-width caller."
+      }
+    },
+    {
+      "at": "02D80A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative case adds $FF with carry.",
+      "notes": {
+        "02D80A": "Negative case adds $FF with carry.",
+        "02D810": "Restore the saved flags."
+      }
+    },
+    {
+      "at": "02D811",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the horizontal follower.",
+      "notes": {
+        "02D811": "Return to the horizontal follower."
+      }
+    },
+    {
+      "at": "02D812",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "The wall attachment integrator subtracts native Y velocity.",
+      "notes": {
+        "02D818": "Subtract the speed from the low word. Positive moves up.",
+        "02D820": "Propagate the sign into the high byte.",
+        "02D826": "Store the updated high byte for positive motion."
+      }
+    },
+    {
+      "at": "02D829",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the caller with byte registers.",
+      "notes": {
+        "02D829": "Return to the caller with byte registers."
+      }
+    },
+    {
+      "at": "02D82A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative speed moves down.",
+      "notes": {
+        "02D82A": "Negative speed moves down.",
+        "02D830": "Restore the caller flags."
+      }
+    },
+    {
+      "at": "02D831",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from negative Y integration.",
+      "notes": {
+        "02D831": "Return from negative Y integration."
+      }
+    },
+    {
+      "at": "04C0F7",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary terrain entry discards stale hit bits and uses two sequential probes.",
+      "notes": {
+        "04C0FB": "Test the actor descriptor word.",
+        "04C100": "Preserve the slot as X.",
+        "04C104": "Switch to the shared scratch direct page.",
+        "04C105": "A zero $14 gives the ordinary zero-speed fallback.",
+        "04C109": "Clear only the previous contact byte in the two-byte pair.",
+        "04C10E": "Resolve the side first.",
+        "04C111": "Then choose the vertical direction.",
+        "04C115": "Restore saved widths before the return."
+      }
+    },
+    {
+      "at": "04C116",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the ordinary spark terrain call.",
+      "notes": {
+        "04C116": "These spark callers save and restore byte registers."
+      }
+    },
+    {
+      "at": "04C117",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Use the stored vertical speed when the integer Y coordinate did not move.",
+      "notes": {
+        "04C117": "The ordinary entry cleared this scratch word.",
+        "04C119": "With zero velocity and ordinary mode, choose the lower probe."
+      }
+    },
+    {
+      "at": "04C11E",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "A direct branch from the 16-bit integer comparison tests stored Y velocity.",
+      "notes": {
+        "04C11E": "Read the full signed native Y word even on a horizontal-only move.",
+        "04C120": "Only an actual zero velocity goes to the ordinary fallback.",
+        "04C122": "A positive word chooses the upper probe, including the first reduced speed +$0100.",
+        "04C124": "Negative moves toward the floor."
+      }
+    },
+    {
+      "at": "04C126",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Enter from the ordinary terrain call with A and both indices at word width.",
+      "notes": {
+        "04C126": "Compare current and snapshotted integer Y.",
+        "04C12A": "Equality tests the speed. A positive coordinate difference chooses the floor directly."
+      }
+    },
+    {
+      "at": "04C12E",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Compute the upper sample offset from the terrain half of the descriptor.",
+      "notes": {
+        "04C130": "Read the bank-relative descriptor offset.",
+        "04C136": "Subtract half-height from the signed center. For the spark this gives 1 minus 6.",
+        "04C139": "Save -5 as the top sample offset."
+      }
+    },
+    {
+      "at": "04C17B",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "Compute the lower probe and its independent search reach.",
+      "notes": {
+        "04C17D": "Start with a four-pixel reach.",
+        "04C180": "A temporary player flag can extend this to six.",
+        "04C188": "The spark clears its local override in initialization.",
+        "04C18C": "A nonzero override would suppress the extra reach.",
+        "04C192": "Set the center-sample flag alongside the selected reach.",
+        "04C19A": "Add half-height to center Y, giving +7.",
+        "04C19D": "Store the descriptor edge before applying reach."
+      }
+    },
+    {
+      "at": "04C1E5",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Select a moving side only when the whole X position changed.",
+      "notes": {
+        "04C1EA": "Subtract the dispatcher snapshot.",
+        "04C1F0": "Equality skips the side. REP at $C23E restores word widths before returning.",
+        "04C1F4": "Descriptor offset 5 supplies the X center.",
+        "04C1F9": "Bit 6 of the flags mirrors it.",
+        "04C200": "Select the side from the low displacement byte sign.",
+        "04C203": "Subtract the terrain half-width."
+      }
+    },
+    {
+      "at": "04C208",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Add half-width for positive movement.",
+      "notes": {
+        "04C208": "Add half-width for positive movement.",
+        "04C20C": "Save the signed X probe offset."
+      }
+    },
+    {
+      "at": "04CB31",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check whether a pending exit can still reach player or vehicle overlap.",
+      "notes": {
+        "04CB35": "A nonzero HP byte, as initialized for both of these actors, reaches the submission check.",
+        "04CB37": "Zero HP bypasses collision."
+      }
+    },
+    {
+      "at": "04CB3A",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Inspect the current submission byte before fresh spark submission.",
+      "notes": {
+        "04CB3A": "Inspect the current submission byte before fresh spark submission.",
+        "04CB41": "A separate global condition can still suppress the test.",
+        "04CB48": "The two player fields route to a separate target when active.",
+        "04CB4D": "Select the player slot.",
+        "04CB50": "Attempt overlap without an intervening +$01 mode rejection.",
+        "04CB56": "Continue to the player response."
+      }
+    },
+    {
+      "at": "04CB59",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "The second route requires an active vehicle slot.",
+      "notes": {
+        "04CB59": "The second route requires an active vehicle slot.",
+        "04CB66": "Test overlap on the alternate slot.",
+        "04CB6C": "Continue to the alternate response."
+      }
+    },
+    {
+      "at": "04CB6F",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return zero on the skipped paths.",
+      "notes": {
+        "04CB6F": "Return zero on the skipped paths."
+      }
+    },
+    {
+      "at": "04CB74",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Body weapon eligibility depends on HP, contact lock and submission.",
+      "notes": {
+        "04CB78": "Remove the high flag before the zero check.",
+        "04CB7C": "Bypass on zero remaining HP.",
+        "04CB80": "A nonzero contact lock also suppresses the scan.",
+        "04CB84": "Finally require submission.",
+        "04CB86": "Start at the first player weapon.",
+        "04CB89": "The first record enters with byte A and subsequent records with word A. Set byte A on every iteration.",
+        "04CB93": "Skip a locked weapon.",
+        "04CBA0": "One eligible class jumps straight to overlap."
+      }
+    },
+    {
+      "at": "04CBA2",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Special IDs can stop the scan.",
+      "notes": {
+        "04CBA2": "Special IDs can stop the scan.",
+        "04CBAA": "Attempt overlap before any new body mode check in this path.",
+        "04CBB0": "Continue to the weapon response on success."
+      }
+    },
+    {
+      "at": "04CBB3",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Move on by $40.",
+      "notes": {
+        "04CBB3": "Move on by $40.",
+        "04CBBA": "Stop before the enemy projectile pool.",
+        "04CBBF": "The exhausted scan arrives with word A. Earlier rejections arrive with byte A. Normalize both widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body direct page, 64 bytes",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "07C064",
+        "07C11E",
+        "07C249"
+      ],
+      "meaning": "Even mode offset. Mode 4 remains occupied until the next dispatch."
+    },
+    {
+      "base": "Body direct page, 64 bytes",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "07C0E8",
+        "07C0ED",
+        "07C114",
+        "07C118",
+        "07C136",
+        "07C24B"
+      ],
+      "meaning": "Active state offset. On retirement zero means lethal, 2 means offscreen and 4 means withdrawal."
+    },
+    {
+      "base": "Body direct page, 64 bytes",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "00DF5F",
+        "07B3FE"
+      ],
+      "meaning": "Actor ID $16, from a camera record or an encounter allocator."
+    },
+    {
+      "base": "Body direct page, 64 bytes",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "00DF65",
+        "07B403",
+        "07C08E",
+        "07C0BA",
+        "07C18B",
+        "07C220"
+      ],
+      "meaning": "Bit 0 selects a ceiling mount and bit 1 selects automatic opening with a single closure."
+    },
+    {
+      "base": "Body direct page, 64 bytes",
+      "offset": "+$0C",
+      "size": 2,
+      "refs": [
+        "00DF7C",
+        "02D91B"
+      ],
+      "meaning": "Offset of the camera row in bank $7E. Single-use actors bypass this link on release."
+    },
+    {
+      "base": "Body direct page, 64 bytes",
+      "offset": "+$0E",
+      "size": 1,
+      "refs": [
+        "00DD1E",
+        "07C0E4"
+      ],
+      "meaning": "Submission. The body tests the refreshed value before dispatching its substate."
+    },
+    {
+      "base": "Body direct page, 64 bytes",
+      "offset": "+$0F",
+      "size": 1,
+      "refs": [
+        "07C1C0",
+        "07C1D6",
+        "07C23F"
+      ],
+      "meaning": "Bit 7 of prior script status gates opening, action transitions and closure."
+    },
+    {
+      "base": "Body direct page, 64 bytes",
+      "offset": "+$10",
+      "size": 1,
+      "refs": [
+        "07C09A",
+        "07C0DC",
+        "07C2C1"
+      ],
+      "meaning": "Saved orientation flags for restoration and effect creation."
+    },
+    {
+      "base": "Body direct page, 64 bytes",
+      "offset": "+$11",
+      "size": 1,
+      "refs": [
+        "07C096",
+        "07C0DE",
+        "07C277"
+      ],
+      "meaning": "Current flags. Bit 7 selects a vertical flip and the signed launch displacement."
+    },
+    {
+      "base": "Body direct page, 64 bytes",
+      "offset": "+$20",
+      "size": 2,
+      "refs": [
+        "07C0A1"
+      ],
+      "meaning": "Bank-$06 descriptor offset $C079."
+    },
+    {
+      "base": "Body direct page, 64 bytes",
+      "offset": "+$28",
+      "size": 1,
+      "refs": [
+        "02E18C",
+        "07C080",
+        "07C0F7",
+        "07C0FD"
+      ],
+      "meaning": "Current receiver. Changes occur after the substate call."
+    },
+    {
+      "base": "Body direct page, 64 bytes",
+      "offset": "+$35",
+      "size": 1,
+      "refs": [
+        "07C0AD",
+        "07C0F1",
+        "07C1DA",
+        "07C21D"
+      ],
+      "meaning": "Action index. Zero keeps the shielded receiver. Values 1, 2 and 3 lead to firing, holding and the return to rest."
+    },
+    {
+      "base": "Body direct page, 64 bytes",
+      "offset": "+$37",
+      "size": 1,
+      "refs": [
+        "07C209",
+        "07C213",
+        "07C226",
+        "07C2F9"
+      ],
+      "meaning": "Hold count 48 or rest count 176 or 240. One count is spent at hold entry."
+    },
+    {
+      "base": "Body direct page, 64 bytes",
+      "offset": "+$39",
+      "size": 1,
+      "refs": [
+        "07C07C",
+        "07C0FB"
+      ],
+      "meaning": "Saved open receiver 4 from the last byte of the five-byte actor row."
+    },
+    {
+      "base": "Body direct page, 64 bytes",
+      "offset": "+$3B",
+      "size": 1,
+      "refs": [
+        "07C08C",
+        "07C1CF",
+        "07C235",
+        "07C245",
+        "02F721"
+      ],
+      "meaning": "The effect tests this byte for equality with 2. Retirement also writes a whole word starting here."
+    },
+    {
+      "base": "Body direct page, 64 bytes",
+      "offset": "+$3B",
+      "size": 2,
+      "refs": [
+        "07C130"
+      ],
+      "meaning": "Retirement writes $0002, clearing the adjacent byte."
+    },
+    {
+      "base": "Small effect direct page, 32 bytes",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "07C2C8",
+        "02F710"
+      ],
+      "meaning": "Selector 8, supplied independently of the body state."
+    },
+    {
+      "base": "Small effect direct page, 32 bytes",
+      "offset": "+$1E",
+      "size": 2,
+      "refs": [
+        "07C2E2",
+        "02F71F"
+      ],
+      "meaning": "Owner slot address used as an index to read the release latch."
+    },
+    {
+      "base": "Carry Arm direct page",
+      "offset": "+$36",
+      "size": 1,
+      "refs": [
+        "07B198",
+        "07B1B0",
+        "07B1BB"
+      ],
+      "meaning": "Request counter. A failed capsule allocation still increments it from zero."
+    },
+    {
+      "base": "Carry Arm direct page",
+      "offset": "+$38",
+      "size": 2,
+      "refs": [
+        "07B06A",
+        "07B17F",
+        "07B183"
+      ],
+      "meaning": "Deployment countdown in visits. Expiration is tested before decrement."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F54",
+      "size": 1,
+      "refs": [
+        "07B054",
+        "07B18E",
+        "07B19C",
+        "07B3F6",
+        "07C193"
+      ],
+      "meaning": "Low two bits represent the payload occupants. Bit 2 owns the single-use capsule. The arena exit requires the full byte to be zero."
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2E",
+      "size": 1,
+      "refs": [
+        "00D9F9",
+        "00DA05",
+        "04C180"
+      ],
+      "meaning": "Temporary selector set to $80 around the player terrain call and cleared afterward."
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E2F7",
+      "size": 5,
+      "refs": [
+        "02E17F",
+        "02E184",
+        "02E189",
+        "02E18E",
+        "02E193"
+      ],
+      "meaning": "ID $16 row. Set $2B, WRAM lookup index $29, contact damage 2, HP 5 and receiver 4."
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C083",
+      "size": 4,
+      "refs": [
+        "07C2DB"
+      ],
+      "meaning": "Signed mount Y displacement pair +32 and -32."
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C087",
+      "size": 4,
+      "refs": [
+        "07C292"
+      ],
+      "meaning": "Signed launch Y displacement pair +8 and -8, in ceiling then floor order."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$00",
+      "size": 1,
+      "refs": [
+        "07C256",
+        "04F456",
+        "07B425"
+      ],
+      "meaning": "Activity byte. The arena checks it in addition to the projectile ID."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "04F242",
+        "04F256",
+        "04F2D5",
+        "04F449",
+        "04F601"
+      ],
+      "meaning": "Even mode offset. A requested release still occupies the record until the mode-4 call."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "07C271",
+        "04F286",
+        "04F2B4",
+        "04F429",
+        "04F44B",
+        "04F477",
+        "04F5B0",
+        "04F606"
+      ],
+      "meaning": "Raw movement offset 0 free, 2 horizontal, 4 wall or 6 held. Several exit requests also leave it at 4."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$04",
+      "size": 3,
+      "refs": [
+        "02D7F6",
+        "02D7FA",
+        "02D806",
+        "02D80E"
+      ],
+      "meaning": "Fraction at +$04 and integer X at +$05..06. The horizontal integrator adds a signed 8.8 velocity."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "07C28C",
+        "04F48B",
+        "04F4CF",
+        "04F4DF",
+        "04C1E7"
+      ],
+      "meaning": "Integer X is copied or displaced without changing the fraction."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$07",
+      "size": 3,
+      "refs": [
+        "02D815",
+        "02D81A",
+        "02D826",
+        "02D82E"
+      ],
+      "meaning": "Fraction at +$07 and integer Y at +$08..09. Vertical movement subtracts a signed 8.8 velocity."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "07C295",
+        "04F493",
+        "04F510",
+        "04F520",
+        "04C126",
+        "04F5F2"
+      ],
+      "meaning": "Integer Y supports the normal nudge, terrain direction and top cutoff."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "07C25B",
+        "04F45B",
+        "07B41E"
+      ],
+      "meaning": "Projectile class $0A. The encounter exit scan reads this even when the activity byte is clear."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$0B",
+      "size": 1,
+      "refs": [
+        "07C268",
+        "04F46D",
+        "04F25E"
+      ],
+      "meaning": "Parameter zero on both allocation paths. This is a byte offset into the initializer table."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$0E",
+      "size": 1,
+      "refs": [
+        "00DCB7",
+        "04F304",
+        "04F388",
+        "04CB3A",
+        "02D65F"
+      ],
+      "meaning": "The scan clears bit 7. Successful submission writes $81. A skipped blink can preserve bit 0 into a later contact test."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$12",
+      "size": 1,
+      "refs": [
+        "04F268",
+        "02D663"
+      ],
+      "meaning": "Queue class 4."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$1A",
+      "size": 2,
+      "refs": [
+        "04F437",
+        "04F4A5",
+        "04F4FB",
+        "04F53A",
+        "04F618"
+      ],
+      "meaning": "Signed 8.8 X speed. Reduced even while only Y is integrated."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$1C",
+      "size": 2,
+      "refs": [
+        "04F43C",
+        "04F49C",
+        "04F53C",
+        "04F626",
+        "04C11E"
+      ],
+      "meaning": "Signed 8.8 Y speed. Upper or lower probe selection can consult it even with stationary Y."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$20",
+      "size": 2,
+      "refs": [
+        "04F291",
+        "04C0FB",
+        "04C130"
+      ],
+      "meaning": "Bank-$06 descriptor word $D211."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$22",
+      "size": 2,
+      "refs": [
+        "00DCAD",
+        "04F488",
+        "04F4CD",
+        "04F4DD",
+        "04C1EA"
+      ],
+      "meaning": "Previous integer X. Side impact refreshes this before its one-pixel displacement."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$24",
+      "size": 2,
+      "refs": [
+        "00DCB1",
+        "04F490",
+        "04F50E",
+        "04F51E",
+        "04C128"
+      ],
+      "meaning": "Previous integer Y. A horizontal surface impact replaces this before probing again."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$26",
+      "size": 1,
+      "refs": [
+        "04F26C"
+      ],
+      "meaning": "Contact damage 2."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$27",
+      "size": 1,
+      "refs": [
+        "04F270",
+        "04CB33"
+      ],
+      "meaning": "Nonzero HP 3 lets the spark reach submission and player checks."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$28",
+      "size": 1,
+      "refs": [
+        "02D8FC",
+        "04F276"
+      ],
+      "meaning": "The allocator's default 3 changes to 1 during initialization."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$29",
+      "size": 1,
+      "refs": [
+        "04F549",
+        "04F55A",
+        "04F57F",
+        "04F58F",
+        "04C20C"
+      ],
+      "meaning": "Signed local probe X. In the second upper sample it is complement minus one rather than two's-complement negation."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$2A",
+      "size": 1,
+      "refs": [
+        "04F54D",
+        "04F55E",
+        "04F56E",
+        "04F57B",
+        "04C139",
+        "04C19D"
+      ],
+      "meaning": "Signed probe Y. Outside wall samples use +8 then -8. Outside upper samples use -14."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$2B",
+      "size": 1,
+      "refs": [
+        "04F2F3",
+        "04F310",
+        "04F39B",
+        "04F4BF"
+      ],
+      "meaning": "Terrain flags, cleared at the start of each call. Masks 1 and 2 distinguish sides, 4 floor and 8 ceiling."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$2F",
+      "size": 1,
+      "refs": [
+        "04F25C",
+        "04C188"
+      ],
+      "meaning": "Zero permits the ordinary lower search reach."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$34",
+      "size": 1,
+      "refs": [
+        "04F280",
+        "04F316",
+        "04F381",
+        "04F408",
+        "04F481",
+        "04F4BD"
+      ],
+      "meaning": "Current support mask. The duplicate inherits this, while a new free-flight collision rebuilds it from scratch."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$37",
+      "size": 1,
+      "refs": [
+        "04F27E",
+        "04F421",
+        "04F427",
+        "04F445",
+        "04F472",
+        "04F5B6"
+      ],
+      "meaning": "One byte reused as delay then lifetime. The duplicate receives the pre-decrement time. Lost ownership loads 48 before the common debit."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$38",
+      "size": 1,
+      "refs": [
+        "07C26E",
+        "04F27A",
+        "04F2FA",
+        "04F301",
+        "04F47C"
+      ],
+      "meaning": "Zero allows the first split. Both the original after its attempt and the new copy are marked spent."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$3E",
+      "size": 2,
+      "refs": [
+        "07C299",
+        "04F411"
+      ],
+      "meaning": "Direct-page owner address for the suspended spark. The copied follower never reads a new owner through this path."
+    },
+    {
+      "base": "Body reached through spark +$3E",
+      "offset": "+$00",
+      "size": 1,
+      "refs": [
+        "04F413"
+      ],
+      "meaning": "Reject a vacant owner."
+    },
+    {
+      "base": "Body reached through spark +$3E",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "04F418"
+      ],
+      "meaning": "Reject mode 4 even if the activity byte is still nonzero."
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$D211",
+      "size": 5,
+      "refs": [
+        "04F28E",
+        "04F291"
+      ],
+      "meaning": "Leading contact descriptor. Center (+1,+1), half-extents (8,8), fifth byte zero."
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$D216",
+      "size": 5,
+      "refs": [
+        "04C132",
+        "04C136",
+        "04C19A",
+        "04C1F4",
+        "04C203"
+      ],
+      "meaning": "Terrain half. Center (+1,+1), half-extents (6,6), inset 4."
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$D225",
+      "size": 12,
+      "refs": [
+        "04F610",
+        "04F615",
+        "04F61E",
+        "04F623"
+      ],
+      "meaning": "Three signed positive and negative word pairs. Magnitudes 256, 170 and 128 subpixels per movement, selected by offsets 0, 4 and 8."
+    },
+    {
+      "base": "Shared terrain scratch, D = 0",
+      "offset": "+$14",
+      "size": 2,
+      "refs": [
+        "04C105",
+        "04C117"
+      ],
+      "meaning": "Ordinary zero-speed vertical probing uses the lower branch because this word is clear."
+    },
+    {
+      "base": "Body direct page, 64 bytes",
+      "offset": "+$0A",
+      "size": 2,
+      "refs": [
+        "02E160"
+      ],
+      "meaning": "Initialization reads ID and parameter together, masking off the parameter before computing the row stride."
+    },
+    {
+      "base": "Spark direct page, 64 bytes",
+      "offset": "+$2B",
+      "size": 2,
+      "refs": [
+        "04C107",
+        "04C10C"
+      ],
+      "meaning": "The terrain prologue preserves the adjacent high byte and clears only the contact bits in the low byte."
+    }
+  ],
+  "pointers": [
+    {
+      "at": "02D83D",
+      "target": "02D8A7",
+      "width": 2,
+      "use": "02D834",
+      "meaning": "Type 3 selects the enemy allocator from the four word entries in bank $02.",
+      "bank": "02"
+    },
+    {
+      "at": "00FA5B",
+      "target": "00FB75",
+      "width": 2,
+      "use": "00DD24",
+      "meaning": "Enemy $16, at $FA2F plus $2C.",
+      "bank": "00"
+    },
+    {
+      "at": "00F8EC",
+      "target": "00F96B",
+      "width": 2,
+      "use": "00DCBD",
+      "meaning": "Projectile $0A, at $F8D8 plus $14.",
+      "bank": "00"
+    },
+    {
+      "at": "00F553",
+      "target": "00F61D",
+      "width": 2,
+      "use": "00DB1B",
+      "meaning": "Effect $16, at $F527 plus $2C.",
+      "bank": "00"
+    },
+    {
+      "at": "00FA4D",
+      "target": "00FB52",
+      "width": 2,
+      "use": "00DD24",
+      "meaning": "Enemy $0F, at $FA2F plus $1E.",
+      "bank": "00"
+    },
+    {
+      "at": "07B035",
+      "target": "07B03B",
+      "width": 2,
+      "use": "07B032",
+      "meaning": "Carry Arm initialization.",
+      "bank": "07"
+    },
+    {
+      "at": "07B037",
+      "target": "07B081",
+      "width": 2,
+      "use": "07B032",
+      "meaning": "Carry Arm active phase dispatcher.",
+      "bank": "07"
+    },
+    {
+      "at": "07B092",
+      "target": "07B17D",
+      "width": 2,
+      "use": "07B083",
+      "meaning": "Phase $0C counts down the deployment.",
+      "bank": "07"
+    },
+    {
+      "at": "07C06A",
+      "target": "07C076",
+      "width": 2,
+      "use": "07C066",
+      "meaning": "Offset $00. Initialize from the ID row.",
+      "bank": "07"
+    },
+    {
+      "at": "07C06C",
+      "target": "07C0DC",
+      "width": 2,
+      "use": "07C066",
+      "meaning": "Offset $02. Submit, advance and test contact.",
+      "bank": "07"
+    },
+    {
+      "at": "07C06E",
+      "target": "07C12B",
+      "width": 2,
+      "use": "07C066",
+      "meaning": "Offset $04. Process the selected exit.",
+      "bank": "07"
+    },
+    {
+      "at": "07C070",
+      "target": "07C0CB",
+      "width": 2,
+      "use": "07C066",
+      "meaning": "Offset $06. Reset mode to 2.",
+      "bank": "07"
+    },
+    {
+      "at": "07C072",
+      "target": "07C0D1",
+      "width": 2,
+      "use": "07C066",
+      "meaning": "Offset $08. Reset mode to 2 from the other auxiliary entry.",
+      "bank": "07"
+    },
+    {
+      "at": "07C074",
+      "target": "07C0D7",
+      "width": 2,
+      "use": "07C066",
+      "meaning": "Offset $0A. Delegate special handling.",
+      "bank": "07"
+    },
+    {
+      "at": "07C121",
+      "target": "07C1A0",
+      "width": 2,
+      "use": "07C0EA",
+      "meaning": "Offset $00. Check player X.",
+      "bank": "07"
+    },
+    {
+      "at": "07C123",
+      "target": "07C1C0",
+      "width": 2,
+      "use": "07C0EA",
+      "meaning": "Offset $02. Finish opening.",
+      "bank": "07"
+    },
+    {
+      "at": "07C125",
+      "target": "07C1D6",
+      "width": 2,
+      "use": "07C0EA",
+      "meaning": "Offset $04. Run the action phases.",
+      "bank": "07"
+    },
+    {
+      "at": "07C127",
+      "target": "07C220",
+      "width": 2,
+      "use": "07C0EA",
+      "meaning": "Offset $06. Choose cooldown or closure.",
+      "bank": "07"
+    },
+    {
+      "at": "07C129",
+      "target": "07C23F",
+      "width": 2,
+      "use": "07C0EA",
+      "meaning": "Offset $08. Complete the automatic withdrawal.",
+      "bank": "07"
+    },
+    {
+      "at": "02F6FC",
+      "target": "02F702",
+      "width": 2,
+      "use": "02F6F8",
+      "meaning": "Offset $00. Start the mount.",
+      "bank": "02"
+    },
+    {
+      "at": "02F6FE",
+      "target": "02F717",
+      "width": 2,
+      "use": "02F6F8",
+      "meaning": "Offset $02. Submit and check the owner.",
+      "bank": "02"
+    },
+    {
+      "at": "02F700",
+      "target": "02F72B",
+      "width": 2,
+      "use": "02F6F8",
+      "meaning": "Offset $04. Release.",
+      "bank": "02"
+    },
+    {
+      "at": "07C09F",
+      "target": "06C079",
+      "width": 2,
+      "use": "07C09E",
+      "meaning": "Immediate descriptor word for the body. The later probes use DBR $06.",
+      "bank": "06"
+    },
+    {
+      "at": "07C2DC",
+      "target": "06C083",
+      "width": 2,
+      "use": "07C2DB",
+      "meaning": "Data bank $06. Y is zero or two according to parameter bit 0.",
+      "bank": "06"
+    },
+    {
+      "at": "07C293",
+      "target": "06C087",
+      "width": 2,
+      "use": "07C292",
+      "meaning": "Data bank $06. The negative orientation flag selects the first word.",
+      "bank": "06"
+    },
+    {
+      "at": "02E18F",
+      "target": "06E28E",
+      "width": 2,
+      "use": "02E18E",
+      "meaning": "Data bank $06. The five-byte row for ID $16 starts at base +$69.",
+      "bank": "06"
+    },
+    {
+      "at": "00DF3C",
+      "target": "02D832",
+      "width": 3,
+      "use": "00DF3B",
+      "meaning": "Use X = 6 for the normal enemy pool."
+    },
+    {
+      "at": "00D9BC",
+      "target": "00DC59",
+      "width": 2,
+      "use": "00D9BB",
+      "meaning": "Ordinary sparks run before normal enemy bodies.",
+      "bank": "00"
+    },
+    {
+      "at": "00D9D6",
+      "target": "00DCC0",
+      "width": 2,
+      "use": "00D9D5",
+      "meaning": "Enter the ordinary enemy scan after projectiles. A new body-launched spark has missed this earlier scan.",
+      "bank": "00"
+    },
+    {
+      "at": "00DA02",
+      "target": "04B58A",
+      "width": 3,
+      "use": "00DA01",
+      "meaning": "Switch to the player direct page for the ordinary terrain check."
+    },
+    {
+      "at": "00DA21",
+      "target": "00DB07",
+      "width": 2,
+      "use": "00DA20",
+      "meaning": "Ordinary effect dispatch can see a mount allocated by the body in the same update.",
+      "bank": "00"
+    },
+    {
+      "at": "04B598",
+      "target": "04C0F7",
+      "width": 3,
+      "use": "04B597",
+      "meaning": "The shared selector is set on this scheduler path."
+    },
+    {
+      "at": "00DCCD",
+      "target": "00DD10",
+      "width": 2,
+      "use": "00DCCC",
+      "meaning": "Snapshot the prior position and dispatch by actor ID.",
+      "bank": "00"
+    },
+    {
+      "at": "00FB76",
+      "target": "07C064",
+      "width": 3,
+      "use": "00FB75",
+      "meaning": "Long call to the body controller."
+    },
+    {
+      "at": "00DC66",
+      "target": "00DCA9",
+      "width": 2,
+      "use": "00DC65",
+      "meaning": "A newly allocated later record can still be visited.",
+      "bank": "00"
+    },
+    {
+      "at": "00F96C",
+      "target": "04F242",
+      "width": 3,
+      "use": "00F96B",
+      "meaning": "The destination is independent of enemy ID $0A."
+    },
+    {
+      "at": "00F61E",
+      "target": "02F6F6",
+      "width": 3,
+      "use": "00F61D",
+      "meaning": "Call the independent mount controller."
+    },
+    {
+      "at": "00FB53",
+      "target": "07B030",
+      "width": 3,
+      "use": "00FB52",
+      "meaning": "Enemy $0F is the Carry Arm controller."
+    },
+    {
+      "at": "07B18A",
+      "target": "07B417",
+      "width": 2,
+      "use": "07B189",
+      "meaning": "Test every projectile slot for an active ID $0A.",
+      "bank": "07"
+    },
+    {
+      "at": "07B1AA",
+      "target": "07B3EE",
+      "width": 2,
+      "use": "07B1A9",
+      "meaning": "A failed allocation leaves bit 2 clear. The counter still advances.",
+      "bank": "07"
+    },
+    {
+      "at": "07B3EF",
+      "target": "02D8A7",
+      "width": 3,
+      "use": "07B3EE",
+      "meaning": "Ask for one of fifteen ordinary $40-byte enemy records."
+    },
+    {
+      "at": "07C077",
+      "target": "02E15C",
+      "width": 3,
+      "use": "07C076",
+      "meaning": "Load the default ID row in bank $06 using the generic initializer."
+    },
+    {
+      "at": "07C0B2",
+      "target": "07C2A7",
+      "width": 2,
+      "use": "07C0B1",
+      "meaning": "Try allocating a mount. Failure does not cancel initialization.",
+      "bank": "07"
+    },
+    {
+      "at": "07C0E1",
+      "target": "02D636",
+      "width": 3,
+      "use": "07C0E0",
+      "meaning": "Submit and update the in-window byte before state dispatch."
+    },
+    {
+      "at": "07C100",
+      "target": "04CB74",
+      "width": 3,
+      "use": "07C0FF",
+      "meaning": "Try the first eligible weapon before advancing animation."
+    },
+    {
+      "at": "07C110",
+      "target": "04CB31",
+      "width": 3,
+      "use": "07C10F",
+      "meaning": "Player contact runs after the state and receiver checks."
+    },
+    {
+      "at": "07C197",
+      "target": "02D928",
+      "width": 3,
+      "use": "07C196",
+      "meaning": "Free the actor directly, leaving any stale +$0C unexamined."
+    },
+    {
+      "at": "07C19C",
+      "target": "02D917",
+      "width": 3,
+      "use": "07C19B",
+      "meaning": "Reusable actors instead rearm the linked camera row if present."
+    },
+    {
+      "at": "07C1CB",
+      "target": "07C2E8",
+      "width": 2,
+      "use": "07C1CA",
+      "meaning": "Consume a random draw even though firing later replaces the timer.",
+      "bank": "07"
+    },
+    {
+      "at": "07C1ED",
+      "target": "07C2E8",
+      "width": 2,
+      "use": "07C1EC",
+      "meaning": "Draw the cooldown before testing the single-use flag on the next state.",
+      "bank": "07"
+    },
+    {
+      "at": "07C205",
+      "target": "07C24E",
+      "width": 2,
+      "use": "07C204",
+      "meaning": "Attempt one spark allocation.",
+      "bank": "07"
+    },
+    {
+      "at": "07C238",
+      "target": "07C2A7",
+      "width": 2,
+      "use": "07C237",
+      "meaning": "A fresh effect request can fail without blocking closure.",
+      "bank": "07"
+    },
+    {
+      "at": "07C251",
+      "target": "02D8DE",
+      "width": 3,
+      "use": "07C250",
+      "meaning": "Reserve a projectile. The allocation helper returns word X."
+    },
+    {
+      "at": "07C2AA",
+      "target": "02D859",
+      "width": 3,
+      "use": "07C2A9",
+      "meaning": "Reserve a $20-byte effect record instead of a projectile."
+    },
+    {
+      "at": "07C2E9",
+      "target": "04BE35",
+      "width": 3,
+      "use": "07C2E8",
+      "meaning": "Advance the generator even on the single-use path."
+    },
+    {
+      "at": "02F71A",
+      "target": "02D636",
+      "width": 3,
+      "use": "02F719",
+      "meaning": "Submit before the latch test."
+    },
+    {
+      "at": "02F72C",
+      "target": "02D928",
+      "width": 3,
+      "use": "02F72B",
+      "meaning": "Free the mount immediately after the final submission."
+    },
+    {
+      "at": "04F248",
+      "target": "04F254",
+      "width": 2,
+      "use": "04F244",
+      "meaning": "Offset $00. Initialize the spark.",
+      "bank": "04"
+    },
+    {
+      "at": "04F24A",
+      "target": "04F2B4",
+      "width": 2,
+      "use": "04F244",
+      "meaning": "Offset $02. Run motion and the common tail.",
+      "bank": "04"
+    },
+    {
+      "at": "04F24C",
+      "target": "04F2E2",
+      "width": 2,
+      "use": "04F244",
+      "meaning": "Offset $04. Release.",
+      "bank": "04"
+    },
+    {
+      "at": "04F24E",
+      "target": "04F29C",
+      "width": 2,
+      "use": "04F244",
+      "meaning": "Offset $06. Test the auxiliary delay.",
+      "bank": "04"
+    },
+    {
+      "at": "04F250",
+      "target": "04F2A9",
+      "width": 2,
+      "use": "04F244",
+      "meaning": "Offset $08. Reinstate mode 2.",
+      "bank": "04"
+    },
+    {
+      "at": "04F252",
+      "target": "04F2AF",
+      "width": 2,
+      "use": "04F244",
+      "meaning": "Offset $0A. Delegate auxiliary handling.",
+      "bank": "04"
+    },
+    {
+      "at": "04F264",
+      "target": "04F266",
+      "width": 2,
+      "use": "04F260",
+      "meaning": "Offset $00. Only parameter zero is supplied by both producers.",
+      "bank": "04"
+    },
+    {
+      "at": "04F2DA",
+      "target": "04F2EB",
+      "width": 2,
+      "use": "04F2B6",
+      "meaning": "Offset $00. Free flight.",
+      "bank": "04"
+    },
+    {
+      "at": "04F2DC",
+      "target": "04F304",
+      "width": 2,
+      "use": "04F2B6",
+      "meaning": "Offset $02. Horizontal attachment.",
+      "bank": "04"
+    },
+    {
+      "at": "04F2DE",
+      "target": "04F388",
+      "width": 2,
+      "use": "04F2B6",
+      "meaning": "Offset $04. Wall attachment.",
+      "bank": "04"
+    },
+    {
+      "at": "04F2E0",
+      "target": "04F40F",
+      "width": 2,
+      "use": "04F2B6",
+      "meaning": "Offset $06. Suspended owner validation.",
+      "bank": "04"
+    },
+    {
+      "at": "04F28F",
+      "target": "06D211",
+      "width": 2,
+      "use": "04F28E",
+      "meaning": "Immediate word stored at +$20. Descriptor reads use DBR $06.",
+      "bank": "06"
+    },
+    {
+      "at": "04F435",
+      "target": "06E18E",
+      "width": 2,
+      "use": "04F434",
+      "meaning": "Signed horizontal launch component, indexed by four times the angle.",
+      "bank": "06"
+    },
+    {
+      "at": "04F43A",
+      "target": "06E190",
+      "width": 2,
+      "use": "04F439",
+      "meaning": "Second word of each launch pair. Native positive Y points up.",
+      "bank": "06"
+    },
+    {
+      "at": "04F611",
+      "target": "06D225",
+      "width": 2,
+      "use": "04F610",
+      "meaning": "Bank $06. Three four-byte pairs selected by Y = 0, 4 or 8. Nonnegative X, including zero, reads the positive entry.",
+      "bank": "06"
+    },
+    {
+      "at": "04F616",
+      "target": "06D227",
+      "width": 2,
+      "use": "04F615",
+      "meaning": "Bank $06. Three four-byte pairs selected by Y = 0, 4 or 8. Negative X reads the following negative word.",
+      "bank": "06"
+    },
+    {
+      "at": "04F61F",
+      "target": "06D225",
+      "width": 2,
+      "use": "04F61E",
+      "meaning": "Bank $06. Three four-byte pairs selected by Y = 0, 4 or 8. Zero Y is rewritten as positive, not kept at rest.",
+      "bank": "06"
+    },
+    {
+      "at": "04F624",
+      "target": "06D227",
+      "width": 2,
+      "use": "04F623",
+      "meaning": "Bank $06. Three four-byte pairs selected by Y = 0, 4 or 8. Use the paired negative value for downward Y.",
+      "bank": "06"
+    },
+    {
+      "at": "04F2BA",
+      "target": "04B94A",
+      "width": 3,
+      "use": "04F2B9",
+      "meaning": "Advance animation before player contact."
+    },
+    {
+      "at": "04F2BE",
+      "target": "04CB31",
+      "width": 3,
+      "use": "04F2BD",
+      "meaning": "Check contact even on the suspended-owner failure path."
+    },
+    {
+      "at": "04F2C2",
+      "target": "04F5AE",
+      "width": 2,
+      "use": "04F2C1",
+      "meaning": "Debit or skip the timer based on the new movement selector.",
+      "bank": "04"
+    },
+    {
+      "at": "04F2C9",
+      "target": "04F5F0",
+      "width": 2,
+      "use": "04F2C8",
+      "meaning": "Otherwise check integer Y against the camera.",
+      "bank": "04"
+    },
+    {
+      "at": "04F2E7",
+      "target": "02D933",
+      "width": 3,
+      "use": "04F2E6",
+      "meaning": "The occupied record is freed here, one mode dispatch after the request."
+    },
+    {
+      "at": "04F2EC",
+      "target": "02D78E",
+      "width": 3,
+      "use": "04F2EB",
+      "meaning": "Integrate both components in free flight."
+    },
+    {
+      "at": "04F2F0",
+      "target": "04C0F7",
+      "width": 3,
+      "use": "04F2EF",
+      "meaning": "Run side then vertical probes."
+    },
+    {
+      "at": "04F2F8",
+      "target": "04F4BB",
+      "width": 2,
+      "use": "04F2F7",
+      "meaning": "Resolve an impact and re-probe before considering the copy.",
+      "bank": "04"
+    },
+    {
+      "at": "04F2FF",
+      "target": "04F44E",
+      "width": 2,
+      "use": "04F2FE",
+      "meaning": "Try reserving another record only once.",
+      "bank": "04"
+    },
+    {
+      "at": "04F309",
+      "target": "02D7F3",
+      "width": 3,
+      "use": "04F308",
+      "meaning": "Integrate X alone. Stored vertical velocity still affects equal-Y terrain selection."
+    },
+    {
+      "at": "04F30D",
+      "target": "04C0F7",
+      "width": 3,
+      "use": "04F30C",
+      "meaning": "Recheck terrain with the saved velocity words."
+    },
+    {
+      "at": "04F332",
+      "target": "04F577",
+      "width": 2,
+      "use": "04F331",
+      "meaning": "Sample at (+8,-14).",
+      "bank": "04"
+    },
+    {
+      "at": "04F337",
+      "target": "04F588",
+      "width": 2,
+      "use": "04F336",
+      "meaning": "Sample at (-10,-14) only when the first material was below $33.",
+      "bank": "04"
+    },
+    {
+      "at": "04F394",
+      "target": "02D812",
+      "width": 3,
+      "use": "04F393",
+      "meaning": "Integrate Y alone."
+    },
+    {
+      "at": "04F398",
+      "target": "04C0F7",
+      "width": 3,
+      "use": "04F397",
+      "meaning": "Resolve terrain at the current position."
+    },
+    {
+      "at": "04F3AF",
+      "target": "04F545",
+      "width": 2,
+      "use": "04F3AE",
+      "meaning": "First right-wall sample at (+14,+8).",
+      "bank": "04"
+    },
+    {
+      "at": "04F3B6",
+      "target": "04F556",
+      "width": 2,
+      "use": "04F3B5",
+      "meaning": "First left-wall sample at (-14,+8).",
+      "bank": "04"
+    },
+    {
+      "at": "04F3BB",
+      "target": "04F567",
+      "width": 2,
+      "use": "04F3BA",
+      "meaning": "Both sides share the second sample at Y -8.",
+      "bank": "04"
+    },
+    {
+      "at": "04F42C",
+      "target": "04D308",
+      "width": 3,
+      "use": "04F42B",
+      "meaning": "Compute the launch angle once."
+    },
+    {
+      "at": "04F451",
+      "target": "02D8DE",
+      "width": 3,
+      "use": "04F450",
+      "meaning": "Search from the first projectile slot again."
+    },
+    {
+      "at": "04F4B0",
+      "target": "04B967",
+      "width": 3,
+      "use": "04F4AF",
+      "meaning": "Set its script without waiting for the child's dispatcher."
+    },
+    {
+      "at": "04F4B4",
+      "target": "02D636",
+      "width": 3,
+      "use": "04F4B3",
+      "meaning": "Submit now, regardless of the relative slot order."
+    },
+    {
+      "at": "04F4E8",
+      "target": "04C0F7",
+      "width": 3,
+      "use": "04F4E7",
+      "meaning": "Re-run terrain with the new snapshot and displaced X."
+    },
+    {
+      "at": "04F529",
+      "target": "04C0F7",
+      "width": 3,
+      "use": "04F528",
+      "meaning": "Re-probe the displaced integer Y before copying."
+    },
+    {
+      "at": "04F5EC",
+      "target": "02D636",
+      "width": 3,
+      "use": "04F5EB",
+      "meaning": "Refresh both submission bits using the current position."
+    },
+    {
+      "at": "04C10F",
+      "target": "04C1E5",
+      "width": 2,
+      "use": "04C10E",
+      "meaning": "Resolve the side first.",
+      "bank": "04"
+    },
+    {
+      "at": "04C112",
+      "target": "04C126",
+      "width": 2,
+      "use": "04C111",
+      "meaning": "Then choose the vertical direction.",
+      "bank": "04"
+    },
+    {
+      "at": "04CB51",
+      "target": "04CC5C",
+      "width": 3,
+      "use": "04CB50",
+      "meaning": "Attempt overlap without an intervening +$01 mode rejection."
+    },
+    {
+      "at": "04CB67",
+      "target": "04CC5C",
+      "width": 3,
+      "use": "04CB66",
+      "meaning": "Test overlap on the alternate slot."
+    },
+    {
+      "at": "04CBAB",
+      "target": "04CC5C",
+      "width": 3,
+      "use": "04CBAA",
+      "meaning": "Attempt overlap before any new body mode check in this path."
+    }
+  ],
+  "gaps": [
+    "Static comparison only. A useful test would follow an isolated spark on a long unbroken floor across remaining counts 48, 47 and 46 and record both speed words, the two integer Y samples and contact flags. Specific in-stage reachability and later collision corrections were not traced.",
+    "Test withdrawal and owner loss with an already submitted overlapping actor. Eligibility for the contact routine does not establish damage, invulnerability or the exact host removal order. The body uses a raw slot address without a generation check. Reuse before the child reads it remains unmeasured.",
+    "The stage streams establish placement. Camera admission, Carry Arm progression, successful pool reservations, rendering and real update timing were not observed. This review follows ordinary updates and the explicit auxiliary entries. Special global cleanup, unusual materials and weapon response $84 remain separate questions."
+  ],
+  "summary": "X3 USA, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Across the 15 streams indexed by $3C:CE4B, type 3 ID $16 occurs twelve times. Stages $05, $08, $0A and $0B have 2, 6, 2 and 2 rows respectively. Nine have parameter 1 and three have 0. Only stage $08 includes the floor variant. None sets bit 1. The single-use ceiling body instead has a verified producer in Carry Arm, stage $01 ID $0F at $3C:D39C. Its occupied flag clears on body release. The arena also checks for sparks independently. The ordinary dispatcher visits sparks before enemies and small effects afterward. On the final closing visit, $07:C24B writes a nonzero substate. The body still selects receiver $0D and enters the contact path. MetaCapsule.UpdateController returns as soon as it requests withdrawal. Similarly, losing the owner in suspension writes mode 4 and time 48, then returns into the spark's common contact and timer path. A previously submitted spark can still reach the overlap test. MetaCapsuleShot returns before that pass. These are control-flow differences, without proof of player damage. The late limiter at $04:F606 rewrites both speed words while attached. Consider an ordinary floor follower with zero Y speed, positive submission, no side or overhead obstruction and time 48. At 47 it stores +$0100 in the otherwise unused Y component. The next X-only move leaves integer Y equal, so $04:C122 selects the ceiling. With no hit, the old floor bit is absent from the result and $04:F328 starts a downward wall turn. The C# limiter keeps Y zero and ProbeBothAxes tests the floor. This distinguishes two testable paths even on plain ground. The first native impact also nudges an integer coordinate and probes again before copying, while Travel uses one combined sweep."
+}

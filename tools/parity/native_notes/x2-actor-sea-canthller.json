@@ -1,0 +1,1058 @@
+{
+  "id": "x2-actor-sea-canthller",
+  "game": "X2",
+  "title": "Sea Canthller part allocation, breakage and drifting debris",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Stage 03 event 14 places the type $03 body id $29 at (384,1216). The body resets to (128,1200) and claims eight $2A parts in descending order. A failed allocation leaves earlier claims intact and a later call in that startup state begins again at seven. Each lethal part response decrements the parent's byte before the explosion attempt. For parts 5..7 only, a second allocation attempts scene id $2B. Both requests compete for the same forty-slot pool. The explosion uses a signed offset, whereas debris starts at the restored integer position with the parent's velocities. Its subtype skips randomized motion and its slot index selects the display phase. This trace covers construction, breakage and the part's alternate exit path. Gate motion is covered separately. It is a static analysis, with no assumption that pool exhaustion occurred in a recorded run. Code bank $80 denotes the ROM mirror of $00. The indexed jumps use the program bank. Absolute data reads assume DBR $06, established by the boot setup at $00:8038..803B and consistent with the pinned tables and route receipt. Both ordinary object loops set M and X to byte mode before dispatch.",
+  "sources": [
+    "docs/enemies/native/review/X2-SeaCanthller.md",
+    "docs/enemies/native/sea-canthller-source.json",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-sea-canthller.md",
+    "XSharp.Enemies.X2/Enemies/Functional/SeaCanthller.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerPart.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/SeaCanthllerRoute.cs",
+    "XSharp.Tests/X2SeaCanthllerReviewTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/03.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D1C1",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary scan of the main actor pool.",
+      "notes": {
+        "80D1C3": "First slot is $0D18.",
+        "80D1C6": "Install its address as D.",
+        "80D1C7": "Force byte A and byte indices.",
+        "80D1CB": "Skip a zero status.",
+        "80D1CD": "Dispatch this occupied record.",
+        "80D1D3": "A mode change leaves this ordinary loop.",
+        "80D1D8": "Step $40 bytes.",
+        "80D1DE": "Continue below $10D8, the exclusive limit."
+      },
+      "count": 16
+    },
+    {
+      "at": "80D211",
+      "m": 8,
+      "x": 8,
+      "role": "Save integer position and select the main actor handler.",
+      "notes": {
+        "80D215": "Save old X as a word.",
+        "80D219": "Save old Y.",
+        "80D21F": "Clear display marker bit 7.",
+        "80D223": "Double the actor id.",
+        "80D225": "Read a word from $FB8E in the program bank."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FD27",
+      "m": 8,
+      "x": 8,
+      "role": "Body bridge.",
+      "notes": {
+        "80FD27": "Enter bank $07 with D pointing at the body."
+      },
+      "count": 2
+    },
+    {
+      "at": "80FD2C",
+      "m": 8,
+      "x": 8,
+      "role": "Part bridge.",
+      "notes": {
+        "80FD2C": "Enter bank $03 with D pointing at one piece."
+      },
+      "count": 2
+    },
+    {
+      "at": "07D762",
+      "m": 8,
+      "x": 8,
+      "role": "Select the parent phase.",
+      "notes": {
+        "07D764": "Indexed word jump using even offsets 0, 2 or 4."
+      },
+      "count": 2
+    },
+    {
+      "at": "07D76D",
+      "m": 8,
+      "x": 8,
+      "role": "Select initialization or child allocation.",
+      "notes": {
+        "07D76F": "Use the parent's +$02 as a byte offset into two words."
+      },
+      "count": 2
+    },
+    {
+      "at": "07D776",
+      "m": 8,
+      "x": 8,
+      "role": "Reset parent geometry, encounter flags and loss count.",
+      "notes": {
+        "07D778": "Set attribute bit $40.",
+        "07D77F": "Override placed X with 128.",
+        "07D784": "Override placed Y with 1200.",
+        "07D789": "Install the body descriptor word $CB2C.",
+        "07D78B": "Clear the route cursor word.",
+        "07D792": "Initialize shared word $1F57 to four.",
+        "07D797": "Clear shared exit signal.",
+        "07D79A": "Clear its companion flag.",
+        "07D7A1": "Seed +$27 with $7F.",
+        "07D7AD": "Set the part-loss budget to six, despite requesting eight slots.",
+        "07D7B4": "Set $1F5C to one.",
+        "07D7BC": "Select the allocation stage and return."
+      },
+      "count": 32
+    },
+    {
+      "at": "07D7BF",
+      "m": 8,
+      "x": 8,
+      "role": "Start a descending pass. Allocation failure does not undo earlier claims.",
+      "notes": {
+        "07D7C1": "Use 16-bit X for slot addresses.",
+        "07D7C5": "Overwrite the cursor with seven every time this startup phase is entered.",
+        "07D7C7": "Request a free main-pool slot.",
+        "07D7CB": "Z set means success. The loop back edge comes directly here.",
+        "07D7CD": "Failure restores byte indices and returns without advancing the parent phase."
+      },
+      "count": 8
+    },
+    {
+      "at": "00DAE5",
+      "m": 8,
+      "x": 16,
+      "role": "Find a free main actor slot.",
+      "notes": {
+        "00DAE5": "Widen A and indices.",
+        "00DAEA": "Test the first two bytes as one word.",
+        "00DAED": "A zero header goes to the common success return.",
+        "00DAF1": "Advance by $40 bytes.",
+        "00DAF8": "Check the fifteen records at $0D18 through $1098.",
+        "00DAFC": "Signal exhaustion with A=1 and Z clear."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Return the address in word X with Z set.",
+      "notes": {
+        "00DAFF": "SEP #$22 sets Z and restores byte A. The caller must claim the slot."
+      },
+      "count": 2
+    },
+    {
+      "at": "07D7D0",
+      "m": 8,
+      "x": 16,
+      "role": "Build each child and enter the route only on a complete pass.",
+      "notes": {
+        "07D7D0": "Claim the low header byte.",
+        "07D7D5": "Set main id $2A.",
+        "07D7DA": "Store the current subtype.",
+        "07D7DD": "Start its outer phase at zero.",
+        "07D7E2": "Clear both substate bytes.",
+        "07D7E7": "Copy integer X.",
+        "07D7EC": "Copy integer Y.",
+        "07D7EF": "TDC obtains the parent's low WRAM address.",
+        "07D7F0": "Store that word in the child's +$33.",
+        "07D7F7": "Repeat at the allocator for subtypes 6 through 0, skipping the reset to seven.",
+        "07D7FE": "Set +$37 to $0200 after the last successful claim.",
+        "07D800": "Restore byte widths.",
+        "07D804": "Switch the parent to active processing.",
+        "07D806": "Read the first command at $06:CB7D.",
+        "07D809": "Set the route operation.",
+        "07D80B": "Clear its substate."
+      },
+      "count": 27
+    },
+    {
+      "at": "07D80E",
+      "m": 8,
+      "x": 8,
+      "role": "A nonpositive signed loss count branches to the exit before route processing.",
+      "notes": {
+        "07D810": "Zero goes to the shared exit signal writer.",
+        "07D812": "A wrapped count with bit 7 set does so too."
+      },
+      "count": 3
+    },
+    {
+      "at": "07D833",
+      "m": 8,
+      "x": 8,
+      "role": "Signal all parts and prepare the body exit.",
+      "notes": {
+        "07D835": "Set $1F5A to one, a nonzero but nonnegative value.",
+        "07D83C": "Skip the companion flag for operation $0A.",
+        "07D840": "Otherwise set $1F5B.",
+        "07D845": "Switch to the exit handler.",
+        "07D847": "Reset its phase."
+      },
+      "count": 11
+    },
+    {
+      "at": "07DAA2",
+      "m": 8,
+      "x": 8,
+      "role": "The later drop step changes the release condition.",
+      "notes": {
+        "07DAA2": "Attempt drops before changing the signal.",
+        "07DAA5": "Ensure byte A.",
+        "07DAA9": "Write $FF. Its sign bit allows the remaining pieces to retire."
+      },
+      "count": 4
+    },
+    {
+      "at": "0390C5",
+      "m": 8,
+      "x": 8,
+      "role": "Select initialization, active or exit logic for id $2A.",
+      "notes": {
+        "0390C7": "Select by outer-state byte offset in bank $03."
+      },
+      "count": 2
+    },
+    {
+      "at": "0390D0",
+      "m": 8,
+      "x": 8,
+      "role": "Delay part setup while $0040 is nonzero.",
+      "notes": {
+        "0390D3": "Zero permits setup. The other path returns with state unchanged."
+      },
+      "count": 3
+    },
+    {
+      "at": "0390D6",
+      "m": 8,
+      "x": 8,
+      "role": "Use an eight-byte descriptor selected by subtype.",
+      "notes": {
+        "0390D6": "Install actor defaults, returning with byte A and indices.",
+        "0390DE": "Force bit $40 in live attributes.",
+        "0390E0": "Save baseline attributes.",
+        "0390E4": "Reset the detached-piece marker.",
+        "0390EA": "The third shift gives X=8*subtype, offsets $00..$38.",
+        "0390EE": "Fetch the two-byte contact descriptor at $06:CC5A + X.",
+        "0390F1": "Install it at +$20.",
+        "0390F9": "Set +$26 to three.",
+        "039100": "Set health from record byte two.",
+        "039105": "Set queue selector from byte three.",
+        "03910A": "Use byte six for the behavior byte offset.",
+        "03910F": "Request the initial animation selected by byte four.",
+        "039117": "Only behavior $08, subtype one, installs the additional block.",
+        "039125": "Copy 14 bytes from $06:CD10 to $00:08ED. MVN names destination then source in the encoded operands.",
+        "039128": "Restore DBR.",
+        "03912D": "Enter active state two.",
+        "03912F": "Clear its substate."
+      },
+      "count": 43
+    },
+    {
+      "at": "039132",
+      "m": 8,
+      "x": 8,
+      "role": "The encounter exit path bypasses normal attacks and damage.",
+      "notes": {
+        "039135": "Zero continues normal logic. Any nonzero value first schedules follow mode.",
+        "03913B": "Only behavior $08 needs the searchlight resets.",
+        "03913D": "Clear the window state.",
+        "039140": "Update the parity-selected transfer buffers.",
+        "039146": "Restore the three saved color-control bytes at $CB..$CD.",
+        "039157": "Set saved bits in the live attributes.",
+        "03915B": "Write four to +$30.",
+        "03915D": "Select state four and return without running it this update."
+      },
+      "count": 19
+    },
+    {
+      "at": "039160",
+      "m": 8,
+      "x": 8,
+      "role": "On an active update, follow the body, run the behavior, then test damage.",
+      "notes": {
+        "039160": "Snap integer position to the parent.",
+        "039169": "Dispatch using the behavior offset from the part descriptor.",
+        "03916C": "Restore byte widths before collision processing.",
+        "039173": "When $1F5C is nonzero leave +$28 cleared.",
+        "039177": "Otherwise select value two.",
+        "039179": "Call the damage service. The no-hit path returns byte widths at $08:D7D0.",
+        "03917D": "Zero skips both the break and attribute mask.",
+        "03917F": "A positive result only reaches the attribute mask.",
+        "039181": "A negative result invokes the part-loss routine.",
+        "039186": "Clear bits $0E of attributes on either nonzero result.",
+        "039188": "Continue into contact processing even after the part-loss call.",
+        "03918C": "Tick the animation before checking display eligibility.",
+        "039192": "Read the parent link as a word.",
+        "039199": "A zero parent +$0B takes the display path directly.",
+        "0391A0": "Otherwise allow only even logic ticks."
+      },
+      "count": 28
+    },
+    {
+      "at": "0391A3",
+      "m": 8,
+      "x": 8,
+      "role": "Submit eligible active parts.",
+      "notes": {
+        "0391A3": "Tail-call the wide camera gate."
+      },
+      "count": 1
+    },
+    {
+      "at": "03946B",
+      "m": 8,
+      "x": 8,
+      "role": "State four copies the parent position before deciding whether to retire.",
+      "notes": {
+        "03946B": "Follow the parent even on the retirement update.",
+        "039470": "The detached marker bypasses the encounter flag and blink test.",
+        "039475": "A negative shared signal retires any remaining piece.",
+        "03947C": "Even ticks return without a display call.",
+        "03947E": "Odd ticks use the wide camera gate."
+      },
+      "count": 9
+    },
+    {
+      "at": "039482",
+      "m": 8,
+      "x": 8,
+      "role": "Skip presentation.",
+      "notes": {
+        "039482": "Return with the linked part still allocated."
+      },
+      "count": 1
+    },
+    {
+      "at": "039483",
+      "m": 8,
+      "x": 8,
+      "role": "Release an exiting piece.",
+      "notes": {
+        "039483": "Clear the part header through the common release helper."
+      },
+      "count": 1
+    },
+    {
+      "at": "039487",
+      "m": 8,
+      "x": 8,
+      "role": "Read integer coordinates through the parent's slot word.",
+      "notes": {
+        "039489": "Read the link from +$33 with word X.",
+        "03948E": "Copy integer X only.",
+        "039493": "Copy integer Y only.",
+        "039495": "Return to byte widths."
+      },
+      "count": 8
+    },
+    {
+      "at": "0396F4",
+      "m": 8,
+      "x": 8,
+      "role": "Decrement the parent, request the offset explosion, then consult the broken pose.",
+      "notes": {
+        "0396F6": "Address the body through the part's link word.",
+        "0396F8": "Decrement the parent's +$3F in byte mode. There is no saturating check.",
+        "039703": "Select a four-byte displacement record with (subtype * 4) AND $FF.",
+        "039709": "Back up integer X.",
+        "03970C": "Add a signed X offset at $06:CCF0 + 4*subtype.",
+        "039713": "Back up integer Y.",
+        "039716": "Add the signed Y offset at the next word.",
+        "03971D": "Request the first effect using the displaced coordinates.",
+        "039725": "Restore integer X even after failed allocation.",
+        "039729": "Restore integer Y before any separate debris request.",
+        "039731": "Compute 8*subtype for the original part descriptor.",
+        "039733": "Read replacement selector byte five.",
+        "039736": "Only subtypes 5..7 have bit 7 set ($FF). They take the detached path.",
+        "039738": "Subtypes 0..4 instead request broken poses 1, 3, 5, 7 and 9."
+      },
+      "count": 37
+    },
+    {
+      "at": "08E0F0",
+      "m": 8,
+      "x": 8,
+      "role": "Save the temporary coordinates for the primary effect.",
+      "notes": {
+        "08E0F0": "Save entry status for both allocation outcomes.",
+        "08E0F3": "Issue the common command request before checking the pool.",
+        "08E0FB": "Stage displaced X.",
+        "08E100": "Stage displaced Y.",
+        "08E106": "Stage bytes $08 and $05 for the effect.",
+        "08E109": "Continue at the common scene allocator wrapper."
+      },
+      "count": 11
+    },
+    {
+      "at": "08E0BF",
+      "m": 16,
+      "x": 8,
+      "role": "The primary effect takes a scene slot before detached debris gets a chance.",
+      "notes": {
+        "08E0C3": "Try the same allocator later used by the detached branch.",
+        "08E0C7": "A full pool skips all writes to the slot.",
+        "08E0C9": "Claim the slot.",
+        "08E0CE": "Install scene id two.",
+        "08E0D4": "Set +$16 from staged byte $08.",
+        "08E0DA": "Set +$0B from staged byte $05.",
+        "08E0E5": "Copy the staged X word.",
+        "08E0EB": "Copy the staged Y word.",
+        "08E0EE": "Restore the status saved at $08:E0F0."
+      },
+      "count": 18
+    },
+    {
+      "at": "08E0EF",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the part-loss caller.",
+      "notes": {
+        "08E0EF": "The status restored from this caller selects byte A and indices."
+      },
+      "count": 1
+    },
+    {
+      "at": "03973D",
+      "m": 8,
+      "x": 8,
+      "role": "Subtypes 5..7 try a second allocation with inherited motion.",
+      "notes": {
+        "03973D": "Mark this source part for retirement before asking for another slot.",
+        "039741": "Try the scene pool again after the explosion.",
+        "039745": "On failure skip initialization but still change the source state.",
+        "039747": "Claim the low header byte.",
+        "03974C": "Set scene id $2B.",
+        "039752": "Add $5F to the original subtype.",
+        "039754": "Store $64, $65 or $66.",
+        "039757": "Reset scene state.",
+        "03975E": "Copy source attributes without palette bits $0E.",
+        "039761": "Set horizontal velocity decrement to zero.",
+        "039766": "Set vertical velocity decrement to eight subpixels per update.",
+        "03976B": "Disable the optional Y threshold with a zero word.",
+        "039770": "Copy restored X, without the explosion offset.",
+        "039775": "Copy restored Y.",
+        "039778": "Use Y for the link to the body, not the source piece.",
+        "03977D": "Copy the body's horizontal velocity word.",
+        "039783": "Copy the body's vertical velocity word.",
+        "039786": "Clear two local state bytes.",
+        "039789": "Both outcomes restore byte widths.",
+        "03978D": "Set source state four. Return to the remainder of the active update."
+      },
+      "count": 34
+    },
+    {
+      "at": "00DA97",
+      "m": 8,
+      "x": 16,
+      "role": "Search the scene pool in ascending address order.",
+      "notes": {
+        "00DA97": "Widen A and indices.",
+        "00DA9C": "Require a zero header word.",
+        "00DA9F": "Success uses the same Z-set return as the main allocator.",
+        "00DAA3": "Stride $20 bytes.",
+        "00DAAA": "Forty candidates from $1818 to $1CF8 inclusive.",
+        "00DAAE": "Report failure with Z clear."
+      },
+      "count": 13
+    },
+    {
+      "at": "80D008",
+      "m": 8,
+      "x": 8,
+      "role": "Find the separate scene handler for debris.",
+      "notes": {
+        "80D00D": "Install the scene slot direct page.",
+        "80D00E": "Reset A and indices to byte mode.",
+        "80D012": "Skip a zero status.",
+        "80D016": "Clear display bit 7.",
+        "80D01A": "Double the scene id.",
+        "80D01C": "Use the scene table at $F653.",
+        "80D022": "Step $20 bytes.",
+        "80D028": "Stop below the type 2 pool at $1D18."
+      },
+      "count": 19
+    },
+    {
+      "at": "80F7AE",
+      "m": 8,
+      "x": 8,
+      "role": "Debris bridge.",
+      "notes": {
+        "80F7AE": "Call the shared scene handler."
+      },
+      "count": 2
+    },
+    {
+      "at": "01F068",
+      "m": 8,
+      "x": 8,
+      "role": "Scene startup or motion.",
+      "notes": {
+        "01F06A": "Zero state enters initialization.",
+        "01F06C": "Subsequent calls jump to the motion path."
+      },
+      "count": 3
+    },
+    {
+      "at": "01F06F",
+      "m": 8,
+      "x": 8,
+      "role": "Read a four-byte descriptor and bypass random motion for Sea Canthller.",
+      "notes": {
+        "01F06F": "Set state one.",
+        "01F07A": "Id $2B keeps $EB38. The alternate base is only for $37.",
+        "01F07F": "Build the indirect table pointer in +$0E.",
+        "01F085": "Use the low seven subtype bits.",
+        "01F08A": "Y is four times the masked index.",
+        "01F08F": "Zero the high accumulator byte before transferring a byte index to word X.",
+        "01F090": "Read descriptor byte zero through the DBR-relative pointer.",
+        "01F097": "Set the tile binding from the indexed map.",
+        "01F09D": "Nonzero palette bits bypass defaults. The producer cleared these bits.",
+        "01F0A9": "Merge the low attribute nibble from the mapping.",
+        "01F0AE": "Read descriptor byte three.",
+        "01F0B0": "Set the display queue selector.",
+        "01F0B4": "Read descriptor byte one.",
+        "01F0B6": "Install the assembly selector.",
+        "01F0B8": "Zero the local parity clock.",
+        "01F0BC": "BIT in word mode uses bit 15 of the word at +$0A. This is bit 7 of subtype +$0B.",
+        "01F0BE": "All three subtypes are below $80. Jump over the alternate acceleration and randomized velocities, preserving the inherited values."
+      },
+      "count": 42
+    },
+    {
+      "at": "01F0DF",
+      "m": 16,
+      "x": 16,
+      "role": "Replace the spent subtype with a display-phase selector.",
+      "notes": {
+        "01F0E1": "Subtract the scene pool base from D.",
+        "01F0E6": "Bit $20 distinguishes adjacent $20-byte slots.",
+        "01F0E8": "Save zero for an even slot or $20 for an odd slot, replacing the original subtype.",
+        "01F0EB": "Fetch byte two with Y still selecting the original descriptor.",
+        "01F0ED": "Tail-call animation setup. No movement or display submission in this initialization path."
+      },
+      "count": 9
+    },
+    {
+      "at": "01F0F1",
+      "m": 8,
+      "x": 8,
+      "role": "The producer disables the optional threshold handling.",
+      "notes": {
+        "01F0F3": "Read the threshold word set to zero by the detached branch.",
+        "01F0F5": "Zero branches directly to the update counter, bypassing the generic bounce."
+      },
+      "count": 3
+    },
+    {
+      "at": "01F108",
+      "m": 16,
+      "x": 8,
+      "role": "Check bounds before moving.",
+      "notes": {
+        "01F10A": "Advance local counter +$10.",
+        "01F10C": "Use the carry-only camera test on the pre-motion position.",
+        "01F110": "Carry clear permits movement.",
+        "01F116": "On rejection id $2B branches to removal, skipping the id $08 counter adjustment."
+      },
+      "count": 7
+    },
+    {
+      "at": "01F11B",
+      "m": 8,
+      "x": 8,
+      "role": "Release rejected debris.",
+      "notes": {
+        "01F11B": "Clear the current scene record's header."
+      },
+      "count": 1
+    },
+    {
+      "at": "01F11F",
+      "m": 8,
+      "x": 8,
+      "role": "Advance motion and animation even on updates without presentation.",
+      "notes": {
+        "01F11F": "Subtract the two byte decrements from their velocity words and integrate the result.",
+        "01F123": "Advance animation before the display test.",
+        "01F129": "Shift local counter bit zero into carry.",
+        "01F12C": "Even-numbered slots use the other carry test.",
+        "01F12E": "Odd slots skip odd counter values.",
+        "01F130": "Odd slots submit on even values."
+      },
+      "count": 8
+    },
+    {
+      "at": "01F132",
+      "m": 8,
+      "x": 8,
+      "role": "Submit the other parity.",
+      "notes": {
+        "01F132": "Even slots skip even counter values.",
+        "01F134": "Eligible parity still has to pass the narrow camera gate and queue capacity check."
+      },
+      "count": 2
+    },
+    {
+      "at": "01F138",
+      "m": 8,
+      "x": 8,
+      "role": "Return on skipped display parity.",
+      "notes": {
+        "01F138": "Motion and animation already advanced."
+      },
+      "count": 1
+    },
+    {
+      "at": "00D919",
+      "m": 8,
+      "x": 8,
+      "role": "Preserve horizontal velocity and apply gravity for this caller.",
+      "notes": {
+        "00D919": "Save P before widening A.",
+        "00D91F": "Zero-extend +$1E.",
+        "00D928": "Negating (decrement minus velocity) stores vertical velocity minus eight modulo 65536.",
+        "00D92D": "Zero-extend +$1F.",
+        "00D936": "Same identity with zero decrement preserves horizontal velocity.",
+        "00D938": "Continue at the shared position integrator."
+      },
+      "count": 17
+    },
+    {
+      "at": "00D9B0",
+      "m": 16,
+      "x": 8,
+      "role": "Integrate signed velocities in 16.8 positions.",
+      "notes": {
+        "00D9B0": "Word A and clear carry for X.",
+        "00D9B6": "Write the low position word after adding horizontal velocity.",
+        "00D9BE": "Use the sign of velocity high byte for extension.",
+        "00D9C3": "Apply sign extension and carry to the top X byte.",
+        "00D9CA": "Subtract vertical velocity, so positive values move upward.",
+        "00D9CC": "Store the low Y position word.",
+        "00D9D5": "A negative vertical speed requires a $FF extension byte.",
+        "00D9DF": "Write the high Y byte after accounting for borrow.",
+        "00D9E1": "Restore the original P."
+      },
+      "count": 25
+    },
+    {
+      "at": "00D9E2",
+      "m": 8,
+      "x": 8,
+      "role": "Return to debris motion.",
+      "notes": {
+        "00D9E2": "The caller resumes in byte mode."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even parent phase offset. Startup stays zero until a full pass succeeds. Two selects the route and four selects the exit.",
+      "refs": [
+        "07D762",
+        "07D804",
+        "07D845"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Descending child index during startup, reset to seven on reentry and decremented per successful allocation.",
+      "refs": [
+        "07D7C5",
+        "07D7D8",
+        "07D7F5"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Six-loss budget, tested for zero or bit 7 before another route update. Each linked break decrements the byte through X.",
+      "refs": [
+        "07D7AD",
+        "0396F8",
+        "07D80E"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F5A",
+      "size": 1,
+      "meaning": "Shared exit signal. Zero permits normal part updates. One selects follow mode. $FF releases following parts.",
+      "refs": [
+        "07D797",
+        "07D835",
+        "07DAA9",
+        "039132",
+        "039472"
+      ]
+    },
+    {
+      "base": "Linked part direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer state zero, two or four. Both detached destruction and encounter exit select four.",
+      "refs": [
+        "0390C5",
+        "03912D",
+        "03915D",
+        "03978D"
+      ]
+    },
+    {
+      "base": "Linked part direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Behavior offset from descriptor byte six. Only subtype one has value $08 for searchlight cleanup.",
+      "refs": [
+        "039107",
+        "03910A",
+        "039137",
+        "039167"
+      ]
+    },
+    {
+      "base": "Linked part direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Part index 0..7 written in descending order. Scaled by eight for setup and by four for the explosion offsets.",
+      "refs": [
+        "07D7DA",
+        "0390E6",
+        "0396FF",
+        "03972D"
+      ]
+    },
+    {
+      "base": "Linked part direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Low WRAM slot address of the body copied from D. Used for position, velocity and the shared loss counter.",
+      "refs": [
+        "07D7F0",
+        "039489",
+        "0396F6",
+        "039778"
+      ]
+    },
+    {
+      "base": "Linked part direct page",
+      "offset": "+$38",
+      "size": 4,
+      "meaning": "Saved integer X and Y words around the displaced explosion request.",
+      "refs": [
+        "039709",
+        "039713",
+        "039723",
+        "039727"
+      ]
+    },
+    {
+      "base": "Linked part direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Detached flag. Set before the debris attempt so even a failed request forces removal on the next state-four visit.",
+      "refs": [
+        "0390E4",
+        "03973D",
+        "03946E"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$CC5A",
+      "size": 64,
+      "meaning": "Eight records of eight bytes. The contact pointer word is followed by health, queue, initial pose, broken pose and behavior offset. Byte seven is not interpreted here. Health by subtype is 12, 40, 30, 24, 120, 30, 12 and 72.",
+      "refs": [
+        "0390EE",
+        "0390FD",
+        "039102",
+        "03910C",
+        "039733",
+        "039107"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$CCF0",
+      "size": 32,
+      "meaning": "Eight signed X/Y displacement pairs, four bytes each. Detached subtypes 5, 6 and 7 use (15,12), (50,7) and (-12,20) pixels for the initial explosion only.",
+      "refs": [
+        "03970C",
+        "039716"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$ECC8",
+      "size": 12,
+      "meaning": "Three four-byte descriptors selected by $EB38 + 4*($64..$66). Bytes 0, 1, 2 and 3 select mapping, assembly, animation and display queue. Only this subset is bounded here.",
+      "refs": [
+        "01F073",
+        "01F090",
+        "01F0AE",
+        "01F0B4",
+        "01F0EB"
+      ]
+    },
+    {
+      "base": "Detached scene direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype $64..$66 during setup. Replaced by (D minus $1818) AND $20 once descriptor offsets have been computed.",
+      "refs": [
+        "039754",
+        "01F083",
+        "01F0BC",
+        "01F0E8",
+        "01F12A"
+      ]
+    },
+    {
+      "base": "Detached scene direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Zero threshold bypasses generic bounce.",
+      "refs": [
+        "03976B",
+        "01F0F3"
+      ]
+    },
+    {
+      "base": "Detached scene direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Local byte clock, initialized to zero and incremented before each motion test. Display eligibility uses its low bit.",
+      "refs": [
+        "01F0B8",
+        "01F10A",
+        "01F127"
+      ]
+    },
+    {
+      "base": "Detached scene direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal velocity, signed subpixels per update, copied from the body and integrated by addition.",
+      "refs": [
+        "03977A",
+        "03977D",
+        "00D936",
+        "00D9B4"
+      ]
+    },
+    {
+      "base": "Detached scene direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical velocity, signed subpixels per update, copied from the body and integrated by subtraction after decrement.",
+      "refs": [
+        "039780",
+        "039783",
+        "00D928",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Detached scene direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical decrement of eight subpixels per update squared.",
+      "refs": [
+        "039766",
+        "00D91D"
+      ]
+    },
+    {
+      "base": "Detached scene direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal decrement set to zero.",
+      "refs": [
+        "039761",
+        "00D92B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FBE0",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD27",
+      "use": "80D225",
+      "meaning": "Main id $29 selects the parent veneer."
+    },
+    {
+      "at": "80FBE2",
+      "width": 2,
+      "bank": "80",
+      "target": "80FD2C",
+      "use": "80D225",
+      "meaning": "Main id $2A selects the part veneer."
+    },
+    {
+      "at": "80FD28",
+      "width": 3,
+      "bank": "07",
+      "target": "07D762",
+      "use": "80FD27",
+      "meaning": "Long call to the parent."
+    },
+    {
+      "at": "80FD2D",
+      "width": 3,
+      "bank": "03",
+      "target": "0390C5",
+      "use": "80FD2C",
+      "meaning": "Long call to the linked piece."
+    },
+    {
+      "at": "07D767",
+      "width": 2,
+      "bank": "07",
+      "target": "07D76D",
+      "use": "07D764",
+      "meaning": "Offset zero selects startup."
+    },
+    {
+      "at": "07D769",
+      "width": 2,
+      "bank": "07",
+      "target": "07D80E",
+      "use": "07D764",
+      "meaning": "Offset two selects active processing."
+    },
+    {
+      "at": "07D76B",
+      "width": 2,
+      "bank": "07",
+      "target": "07DA54",
+      "use": "07D764",
+      "meaning": "Offset four selects the separate sink and restoration program."
+    },
+    {
+      "at": "07D772",
+      "width": 2,
+      "bank": "07",
+      "target": "07D776",
+      "use": "07D76F",
+      "meaning": "Initialize one time."
+    },
+    {
+      "at": "07D774",
+      "width": 2,
+      "bank": "07",
+      "target": "07D7BF",
+      "use": "07D76F",
+      "meaning": "Every allocation pass restarts here."
+    },
+    {
+      "at": "07D7C8",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "07D7C7",
+      "meaning": "Request a main record, distinct from the later effect requests."
+    },
+    {
+      "at": "0390CA",
+      "width": 2,
+      "bank": "03",
+      "target": "0390D0",
+      "use": "0390C7",
+      "meaning": "State zero waits for initialization."
+    },
+    {
+      "at": "0390CC",
+      "width": 2,
+      "bank": "03",
+      "target": "039132",
+      "use": "0390C7",
+      "meaning": "State two checks the encounter exit flag first."
+    },
+    {
+      "at": "0390CE",
+      "width": 2,
+      "bank": "03",
+      "target": "03946B",
+      "use": "0390C7",
+      "meaning": "State four follows or retires."
+    },
+    {
+      "at": "039182",
+      "width": 2,
+      "bank": "03",
+      "target": "0396F4",
+      "use": "039181",
+      "meaning": "A negative damage response enters the break routine."
+    },
+    {
+      "at": "03971E",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "03971D",
+      "meaning": "First request uses a temporary offset from the linked piece."
+    },
+    {
+      "at": "08E0C4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "08E0C3",
+      "meaning": "The explosion claims from the same pool as debris."
+    },
+    {
+      "at": "039742",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "039741",
+      "meaning": "The second request can fail even after the primary effect succeeds."
+    },
+    {
+      "at": "80F6A9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7AE",
+      "use": "80D01C",
+      "meaning": "Scene id $2B indexes $F653 + $56. This is not an enemy id."
+    },
+    {
+      "at": "80F7AF",
+      "width": 3,
+      "bank": "01",
+      "target": "01F068",
+      "use": "80F7AE",
+      "meaning": "Long transfer to the scene routine used for detached pieces."
+    },
+    {
+      "at": "01F120",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "01F11F",
+      "meaning": "Movement helper called for every in-range debris update."
+    }
+  ],
+  "gaps": [
+    "SeaCanthllerEncounter.Advance checks global room for eight entities before entering its creation loop. Native startup returns as soon as a single slot request fails, with no rollback or saved resume index. How often a partial retry can occur in stage 03 depends on the scheduler and prior occupancy.",
+    "SeaCanthllerPart.OnBreak requests an explosion and kills the part immediately for a negative replacement selector. No separate inherited-velocity debris request appears in that method. Native code attempts $2B and switches the source part to a retirement state even if this second request fails. Native loss decrements a byte unconditionally, while SeaCanthller.LosePart guards at zero.",
+    "Only the linked-part exit and ordinary debris paths are traced here. Searchlight window generation, weapon contact internals, exact intra-frame scheduling, actual pool pressure and displayed pixels were not measured. The boot DBR setting was checked statically, not sampled at runtime."
+  ]
+}

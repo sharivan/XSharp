@@ -1,0 +1,1125 @@
+{
+  "id": "x1-actor-scrap",
+  "game": "X1",
+  "title": "Scrap candidate resolves to a passenger and its attached flash",
+  "summary": "X1 USA v1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The Scrap review found no direct enemy $32 placement. A dynamic producer is present. Carrier state $08 tries effect $2D first and then enemy $32. The carrier stores the passenger address. The passenger stores the clamp address and later tests its timer for exactly one to release in seven steps. The hit effect $2C holds a separate link back to its passenger. On this image, effect directory word $80:F427 selects $80:F527, which calls $83:F9F4. The flash uses assembly $4F with selector $0D. Enemy $32 and $67 both have the pair $52/$49 in the resource directory. Shared identifiers do not establish a Scrap actor. The XSharp variant remains generic idle.",
+  "sources": [
+    "docs/enemies/native/review/X1-Scrap.md",
+    "docs/enemies/native/review/X1-ScrapRobo.md",
+    "XSharp.Enemies.X1/Enemies/Functional/Scrap.cs",
+    "XSharp.Enemies.X1/Roster.cs",
+    "XSharp.Tests/X1ScrapReviewTests.cs",
+    "tools/parity/x1_vile_poses.py",
+    "docs/parity/x1-intro/vile-impact.md",
+    "docs/parity/x1-intro/README.md",
+    "XSharp.Enemies.X1/Enemies/Functional/RoadAttackerCarrier.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroArmorEncounter.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroArmorEffects.cs",
+    "XSharp.Tests/IntroArmorFlashTests.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/RoadAttackerArrival.cs",
+    "docs/parity/native-code/x1/x1-proximity.md",
+    "docs/parity/native-code/x1/x1-armored-armadillo.md"
+  ],
+  "blocks": [
+    {
+      "at": "889558",
+      "m": 8,
+      "x": 8,
+      "role": "Carrier substate dispatch and conditional passenger tracking.",
+      "notes": {
+        "889558": "Use the byte substate as an offset into the 13 words before the first target at $958C.",
+        "889561": "Zero skips tracking.",
+        "889568": "Carrier Y of 256 or more also skips tracking.",
+        "88955A": "Offset eight selects the allocation sequence and offset ten selects the following wait.",
+        "88955D": "Restore both word widths for the slot link and coordinates.",
+        "88955F": "Read the full passenger address after the substate returns.",
+        "88956D": "For lower unsigned Y values copy the passenger integer X to the carrier.",
+        "88956F": "Return with byte registers."
+      },
+      "count": 12
+    },
+    {
+      "at": "88963C",
+      "m": 8,
+      "x": 8,
+      "role": "The carrier requests a clamp and then a passenger.",
+      "notes": {
+        "889643": "Advance the carrier substate to $0A before either allocation.",
+        "889647": "Start the low timer byte at $E8.",
+        "889650": "Call the passenger allocator unconditionally. The carrier does not test whether the preceding effect request succeeded.",
+        "88963C": "Read the low-memory work byte. This is absolute $0040, not an offset in the current carrier.",
+        "88963F": "A nonzero value leaves the state and allocation sequence pending.",
+        "88964B": "Clear the high timer byte, giving 232.",
+        "88964D": "Try to allocate effect $2D first."
+      },
+      "count": 11
+    },
+    {
+      "at": "889750",
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the carrier attachment in the effect pool.",
+      "notes": {
+        "889750": "This search is independent of the regular enemy pool. Return with A8, X16 and Z set for an available record."
+      },
+      "count": 1
+    },
+    {
+      "at": "889754",
+      "m": 8,
+      "x": 16,
+      "role": "Write the attachment and publish its address in scratch.",
+      "notes": {
+        "889754": "Failure skips the scratch write. Neither the caller nor this search clears the old word before the passenger call.",
+        "889756": "Activate the effect slot.",
+        "889761": "Widen A and clear carry.",
+        "889765": "Offset the carrier integer Y by minus 32.",
+        "889768": "Set the initial attachment Y.",
+        "88975B": "Use effect selector $2D.",
+        "88975E": "Publish its 16-bit address at absolute $0000 for the next call.",
+        "88976D": "Copy the carrier integer X."
+      },
+      "count": 11
+    },
+    {
+      "at": "889770",
+      "m": 8,
+      "x": 16,
+      "role": "Return from the attachment request.",
+      "notes": {
+        "889770": "The failure branch has byte A and success has word A. Normalize A and indexes to bytes."
+      },
+      "count": 2
+    },
+    {
+      "at": "889773",
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a regular enemy slot for the passenger.",
+      "notes": {
+        "889773": "Search the 15 enemy slots at $0E68..$1227, stride $40. The allocator returns byte A and word indexes with Z set on success."
+      },
+      "count": 1
+    },
+    {
+      "at": "889777",
+      "m": 8,
+      "x": 16,
+      "role": "Identify the dynamic $32 actor by its creation and links.",
+      "notes": {
+        "889777": "If the pool is exhausted, skip all child writes and the carrier link update.",
+        "889779": "Activate the low byte of the previously zero first word.",
+        "889781": "Save the full passenger slot address at carrier +$3B.",
+        "889783": "Use word A and clear carry.",
+        "889787": "Add minus 64 to carrier integer Y.",
+        "889792": "Read the absolute scratch word, not the carrier status in direct page.",
+        "889795": "Store the scratch address at passenger +$0C. On successful prior effect allocation it points to effect $2D.",
+        "88977C": "Use regular enemy selector $32.",
+        "88977E": "Write the selector to the newly allocated slot.",
+        "88978A": "Write passenger integer Y without touching fractional Y.",
+        "88978F": "Copy integer X from the carrier. Fractional X also survives."
+      },
+      "count": 13
+    },
+    {
+      "at": "889798",
+      "m": 8,
+      "x": 16,
+      "role": "Normalize widths after either passenger outcome.",
+      "notes": {
+        "889798": "Return to byte A and indexes. The successful path arrives with word A, the failed search with byte A."
+      },
+      "count": 2
+    },
+    {
+      "at": "889654",
+      "m": 8,
+      "x": 8,
+      "role": "Observe the next carrier substate after the allocation attempts.",
+      "notes": {
+        "889654": "Use word A for the full timer.",
+        "889656": "Count down the 232 updates seeded before either allocation.",
+        "889658": "Remain here until the timer expires.",
+        "889662": "Start a 180-update timer.",
+        "889666": "Select carrier substate $0C with byte X.",
+        "889668": "Restore byte A.",
+        "88965D": "Install the new vertical speed."
+      },
+      "count": 11
+    },
+    {
+      "at": "80D556",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch an enemy by the regular object directory.",
+      "notes": {
+        "80D556": "Read the current enemy selector after the byte-accumulator setup at $D550.",
+        "80D558": "Double it for 16-bit directory entries.",
+        "80D55A": "Enemy $32 indexes $F8F3 plus $64. Effect IDs are resolved through another directory."
+      },
+      "count": 4
+    },
+    {
+      "at": "80FAC1",
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $32 dispatch veneer.",
+      "notes": {
+        "80FAC1": "The regular actor table word at $80:F957 reaches this call to bank $83.",
+        "80FAC5": "Return to the enemy slot scan after the long return."
+      },
+      "count": 2
+    },
+    {
+      "at": "83CF70",
+      "m": 8,
+      "x": 8,
+      "role": "Select the primary state of enemy $32.",
+      "notes": {
+        "83CF70": "Read the primary byte as an even byte displacement.",
+        "83CF72": "Jump through three program-bank words at $CF75. The first handler starts at $CF7B."
+      },
+      "count": 2
+    },
+    {
+      "at": "83CF7B",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the passenger slot.",
+      "notes": {
+        "83CF7B": "Common setup selects primary phase two and clears the motion words.",
+        "83CF81": "Set actor byte +$12 to four.",
+        "83CF83": "Clear the mask merged into actor flags.",
+        "83CF85": "Clear the actor byte at +$2F.",
+        "83CF89": "Write two to +$26.",
+        "83CF8D": "Set the health byte to $7F.",
+        "83CF8F": "Initialize the previous-health snapshot to the same value.",
+        "83CF93": "Set +$28 to three.",
+        "83CF95": "Clear local mode flags.",
+        "83CF97": "Select the idle recoil handler.",
+        "83CF99": "Use word fields for the descriptor and motion parameters.",
+        "83CF9E": "Store the descriptor offset $CF3B.",
+        "83CFA0": "Clear the first recoil word.",
+        "83CFA2": "Clear the second word.",
+        "83CFA7": "Set the acceleration word to $0040.",
+        "83CFA9": "Return with byte A."
+      },
+      "count": 23
+    },
+    {
+      "at": "83CFAC",
+      "m": 8,
+      "x": 8,
+      "role": "Perform the passenger substate, presentation and weapon scan before testing the flash cooldown.",
+      "notes": {
+        "83CFAC": "Read the runtime flag byte for resource $49.",
+        "83CFB2": "Store it combined with the actor mask.",
+        "83CFB4": "Use the secondary state as a byte displacement.",
+        "83CFB6": "Call the selected movement or encounter routine through program-bank words at $D03C.",
+        "83CFB9": "Request ordinary object visibility and submission before the weapon scan.",
+        "83CFBF": "Retain the low seven health bits.",
+        "83CFC1": "Cache the pre-scan value in this passenger slot.",
+        "83CFC3": "Scan weapon contact. The following branches distinguish zero, positive and negative returns.",
+        "83CFC7": "Zero skips flash allocation and goes straight to timer maintenance.",
+        "83CFC9": "A positive result bypasses the special health rewrite.",
+        "83CFCD": "A negative result resets this actor health byte to $30.",
+        "83CFD4": "Add $30 to the cached pre-scan value on the same path.",
+        "83CFD9": "Test the shared byte at $1F1D against $1C.",
+        "83CFDB": "Other values go directly to common hit handling.",
+        "83CFDD": "Read actor flag bit 6 into V.",
+        "83CFDF": "A set bit skips the separate one-time sequence at $CFE1..$CFF6, which is outside this review."
+      },
+      "count": 23
+    },
+    {
+      "at": "83D064",
+      "m": 8,
+      "x": 8,
+      "role": "Descend before evaluating the attachment timing.",
+      "notes": {
+        "83D064": "Read the tertiary state in the passenger slot.",
+        "83D066": "Later calls continue with the timer.",
+        "83D068": "Mark entry setup complete.",
+        "83D06C": "Select the initial passenger pose.",
+        "83D070": "Widen A for the movement words.",
+        "83D075": "Set upward-positive speed to minus 128 subpixels, a half-pixel descent.",
+        "83D07A": "Set the acceleration word to $0040.",
+        "83D07C": "Resume byte A.",
+        "83D080": "Start an 84-update countdown.",
+        "83D082": "Consume the first update immediately.",
+        "83D084": "While nonzero, proceed straight to movement.",
+        "83D088": "Request secondary state two at expiration.",
+        "83D08B": "Apply vertical movement on the transition update as well."
+      },
+      "count": 19
+    },
+    {
+      "at": "83D090",
+      "m": 8,
+      "x": 8,
+      "role": "Read the linked attachment timer to drive the seven vertical corrections.",
+      "notes": {
+        "83D090": "This substate uses its own entry latch.",
+        "83D092": "Skip initialization on repeated visits.",
+        "83D094": "Mark setup complete.",
+        "83D096": "Start at correction byte zero.",
+        "83D09A": "Request seven correction steps.",
+        "83D09C": "Use word X for the attachment pointer.",
+        "83D09E": "Follow the word stored at passenger +$0C during creation.",
+        "83D0A0": "Read the linked slot timer directly. There is no status, pool or selector check here.",
+        "83D0A3": "Require a timer value of exactly one.",
+        "83D0A5": "Restore byte indexes while retaining Z.",
+        "83D0A7": "Any other value leaves both correction counters unchanged.",
+        "83D0A9": "Select word A and clear carry for the signed correction.",
+        "83D0AB": "Initialize the sign correction word in absolute scratch.",
+        "83D0AE": "Load the byte index 0..6 with byte X.",
+        "83D0B0": "Read a word at DB:$CFF3 plus the byte index. The ordinary actor-bank interpretation is $86, matching the seven signed steps in RoadAttackerArrival.",
+        "83D0B3": "Mask away the next table byte.",
+        "83D0B9": "A clear sign bit leaves the low byte zero-extended.",
+        "83D0BB": "Set the sign correction word to $FFFF.",
+        "83D0BE": "Sign-extend the negative correction.",
+        "83D0C1": "Add to the passenger integer Y, with carry still clear from $D0A9.",
+        "83D0C3": "Commit the 16-bit integer Y sum.",
+        "83D0C5": "Restore byte A without changing the carry from the word addition.",
+        "83D0C9": "Add the scratch sign byte and the preceding carry to the low Y byte. In ordinary nonwrapping moves these cancel for a negative offset.",
+        "83D0CC": "Write only the low Y byte. A wrapped word sum can therefore differ from simple signed addition.",
+        "83D0CE": "Advance the correction index.",
+        "83D0D0": "Consume one of seven corrections.",
+        "83D0D2": "Stay in this phase until the seventh timer match.",
+        "83D0D6": "Set secondary state $24 and reset the tertiary latch."
+      },
+      "count": 32
+    },
+    {
+      "at": "83D0D9",
+      "m": 8,
+      "x": 8,
+      "role": "Return from the attachment timing step.",
+      "notes": {
+        "83D0D9": "Resume passenger processing whether or not a correction was applied."
+      },
+      "count": 1
+    },
+    {
+      "at": "8386F1",
+      "m": 8,
+      "x": 8,
+      "role": "Change passenger secondary state.",
+      "notes": {
+        "8386F1": "Store the requested even table offset.",
+        "8386F3": "Clear the tertiary state so the next phase sees first entry."
+      },
+      "count": 3
+    },
+    {
+      "at": "83CFF7",
+      "m": 8,
+      "x": 8,
+      "role": "Gate one visual attachment independently of the recoil request.",
+      "notes": {
+        "83CFF9": "Clear bits 1 through 3 of the current actor flags.",
+        "83CFFB": "Read the shared hit-side value.",
+        "83CFFE": "Keep a copy for the recoil path.",
+        "83D000": "Use that same value as the owner flag mask.",
+        "83D002": "Read the passenger flash cooldown.",
+        "83D004": "A pending cooldown skips only the allocation request.",
+        "83D008": "Load five before trying to allocate any effect.",
+        "83D00A": "Pass selector $0D to the attachment routine.",
+        "83D00C": "Request effect $2C, even if the pool search will fail.",
+        "83D011": "Bit 6 of the actor mode byte bypasses the additional service call.",
+        "83D015": "Call the shared request service on the clear-bit path. Its internals are outside this review.",
+        "83D01B": "Select recoil offset two even when no new flash was created.",
+        "83D01D": "Both hit and no-hit paths reach timer maintenance.",
+        "83D01F": "Skip decrement at zero to avoid wraparound.",
+        "83D021": "Decrement on the request update itself, leaving four after a new request.",
+        "83D023": "Run the independent recoil dispatcher.",
+        "83D028": "Clear the two high flag bits before merging the current mask.",
+        "83D02C": "Store the recombined actor flags.",
+        "83D032": "Skip the optional contact service when bit 0 of $0C2F is set.",
+        "83D034": "Call the common contact service before the final terrain pass."
+      },
+      "count": 29
+    },
+    {
+      "at": "83D038",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the passenger update.",
+      "notes": {
+        "83D038": "Tail-call the terrain service after hit and recoil processing."
+      },
+      "count": 1
+    },
+    {
+      "at": "83CD18",
+      "m": 8,
+      "x": 8,
+      "role": "Save the selector before a separate effect allocation.",
+      "notes": {
+        "83CD18": "Stage the requested selector in absolute low WRAM.",
+        "83CD1B": "Search the 31 effect records at $1928..$1D07, stride $20. Both returns use byte A and word indexes."
+      },
+      "count": 2
+    },
+    {
+      "at": "83CD1F",
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the effect header and parent link only.",
+      "notes": {
+        "83CD1F": "On exhaustion, return without clearing the parent cooldown.",
+        "83CD21": "Activate the chosen empty effect record.",
+        "83CD26": "Write effect ID $2C. This uses the effect pool and its own dispatch table.",
+        "83CD29": "Recover the caller-supplied selector from scratch.",
+        "83CD2C": "Copy the requested selector to the effect parameter.",
+        "83CD31": "Combine the armor flags with the owner mask.",
+        "83CD33": "Store that combined byte in the child.",
+        "83CD36": "Use word A to capture D.",
+        "83CD38": "Read the owner direct-page address.",
+        "83CD39": "Save the full owner address. No X or Y field is initialized on this path.",
+        "83CD3C": "Return to byte A."
+      },
+      "count": 13
+    },
+    {
+      "at": "83CD3E",
+      "m": 8,
+      "x": 16,
+      "role": "End the effect request.",
+      "notes": {
+        "83CD3E": "Restore byte indexes regardless of allocation outcome."
+      },
+      "count": 2
+    },
+    {
+      "at": "80D36B",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the occupied effect record in the regular scan.",
+      "notes": {
+        "80D36B": "The scan has D on the current $20-byte effect record, with byte registers selected at $D361.",
+        "80D36D": "Double the effect ID for two-byte entries.",
+        "80D36F": "Effect $2C uses word $F427 at $F3CF plus $58. The alternate scan at $D396 reads the same table."
+      },
+      "count": 4
+    },
+    {
+      "at": "80F527",
+      "m": 8,
+      "x": 8,
+      "role": "Effect $2C dispatch veneer on USA v1.0.",
+      "notes": {
+        "80F527": "Call the attached effect controller. The USA Rev 1 impact notes give a different veneer address.",
+        "80F52B": "Return to the near effect scanner."
+      },
+      "count": 2
+    },
+    {
+      "at": "83F9F4",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the attached effect on its first visit.",
+      "notes": {
+        "83F9F4": "Read the effect phase byte, separate from the passenger phase.",
+        "83F9F6": "Nonzero skips initialization and proceeds to the owner copy.",
+        "83F9F8": "Mark this record initialized.",
+        "83F9FE": "Copy the runtime byte indexed by resource $49.",
+        "83FA02": "Preserve bit 6 of the inherited flags.",
+        "83FA04": "Merge the resource flags from $7F:8349.",
+        "83FA08": "Replace the effect flags.",
+        "83FA0A": "Clear effect +$12.",
+        "83FA0E": "Select assembly $4F for this effect. The enemy $32 association in the catalog uses $52.",
+        "83FA10": "Read the parameter, $0D on the passenger impact path.",
+        "83FA12": "Tail-call initialization with that selector. There is no owner-coordinate copy or draw request on this first visit."
+      },
+      "count": 14
+    },
+    {
+      "at": "83FA16",
+      "m": 8,
+      "x": 8,
+      "role": "Copy integer coordinates before checking terminal status.",
+      "notes": {
+        "83FA16": "Use word A and indexes for the slot link and integer coordinates.",
+        "83FA18": "Use the saved parent slot directly. This block has no owner selector or active-byte guard.",
+        "83FA1A": "Read current parent integer X.",
+        "83FA1D": "Replace only integer X, preserving the effect fraction at +$04.",
+        "83FA1F": "Read current parent integer Y.",
+        "83FA22": "Keep the effect fraction at +$07 as well.",
+        "83FA24": "Return to byte A and indexes.",
+        "83FA26": "Read the previously stored playback flags after both coordinate writes.",
+        "83FA28": "A clear sign bit selects the advance-and-submit path.",
+        "83FA2A": "Bit 7 set retires the effect at the slot-only entry, bypassing the parent-byte clear at $82:8394."
+      },
+      "count": 10
+    },
+    {
+      "at": "83FA2E",
+      "m": 8,
+      "x": 8,
+      "role": "Advance and submit nonterminal effects.",
+      "notes": {
+        "83FA2E": "Advance once after the terminal test.",
+        "83FA32": "Tail-call the visibility and submission helper without retesting the new flags."
+      },
+      "count": 2
+    }
+  ],
+  "fields": [
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Reused scratch, first the clamp address, later the sign extension word during correction. Flash requests separately stage one selector byte here.",
+      "refs": [
+        "88975E",
+        "889792",
+        "83D0AB",
+        "83D0BB",
+        "83D0C9",
+        "83CD18",
+        "83CD29"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "A nonzero value stalls the carrier substate before either allocation.",
+      "refs": [
+        "88963C"
+      ]
+    },
+    {
+      "base": "Actor data bank $86",
+      "offset": "$CFF3",
+      "size": 7,
+      "meaning": "Seven signed pixel corrections in byte order. A word read followed by an eight-bit mask makes the effective stride one. Only seven low bytes feed the normal countdown.",
+      "refs": [
+        "83D0B0",
+        "83D0B3",
+        "83D0CE"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Carrier substate, changed to $0A before seeking slots.",
+      "refs": [
+        "889643",
+        "889558",
+        "889666"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer carrier X copied to both new records.",
+      "refs": [
+        "88976B",
+        "88978D"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer carrier Y. Attachment starts 32 pixels higher and passenger 64 pixels higher.",
+      "refs": [
+        "889763",
+        "889785"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical speed installed when the wait ends.",
+      "refs": [
+        "88965D"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Word countdown set to 232 by two byte writes.",
+      "refs": [
+        "889647",
+        "88964B",
+        "889656",
+        "889662"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Passenger enemy slot address. The failed enemy search skips this write.",
+      "refs": [
+        "889781",
+        "88955F"
+      ]
+    },
+    {
+      "base": "Effect slot at X during allocation or D during update, stride $20",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "First-visit latch for effect $2C.",
+      "refs": [
+        "83F9F4",
+        "83F9F8"
+      ]
+    },
+    {
+      "base": "Effect slot at X during allocation or D during update, stride $20",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Effect integer X. The active flash copies this word only, retaining its own fraction.",
+      "refs": [
+        "83FA1D"
+      ]
+    },
+    {
+      "base": "Effect slot at X during allocation or D during update, stride $20",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Effect integer Y. The final visit also performs this copy before testing the terminal bit.",
+      "refs": [
+        "83FA22"
+      ]
+    },
+    {
+      "base": "Effect slot at X during allocation or D during update, stride $20",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect ID $2D for the attachment and $2C for the flash. Both use the smaller pool.",
+      "refs": [
+        "88975B",
+        "83CD26",
+        "80D36B"
+      ]
+    },
+    {
+      "base": "Effect slot at X during allocation or D during update, stride $20",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Flash selector saved by the requester and used on first visit. The hit path supplies $0D.",
+      "refs": [
+        "83CD2C",
+        "83FA10"
+      ]
+    },
+    {
+      "base": "Effect slot at X during allocation or D during update, stride $20",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Raw address of the passenger owning the flash, distinct from the passenger link to the clamp.",
+      "refs": [
+        "83CD39",
+        "83FA18"
+      ]
+    },
+    {
+      "base": "Effect slot at X during allocation or D during update, stride $20",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 indicates terminal status before the next advance.",
+      "refs": [
+        "83FA26"
+      ]
+    },
+    {
+      "base": "Effect slot at X during allocation or D during update, stride $20",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Initial owner flags, narrowed to bit 6 and combined with the runtime resource flags.",
+      "refs": [
+        "83CD33",
+        "83FA00",
+        "83FA08"
+      ]
+    },
+    {
+      "base": "Effect slot at X during allocation or D during update, stride $20",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Timer read through the clamp address during passenger release.",
+      "refs": [
+        "83D0A0"
+      ]
+    },
+    {
+      "base": "Effect slot at X during allocation or D during update, stride $20",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "The attached effect initializes its own assembly selector to $4F.",
+      "refs": [
+        "83FA0E"
+      ]
+    },
+    {
+      "base": "Passenger direct page, enemy pool stride $40",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset into three words at $83:CF75. Common setup selects two.",
+      "refs": [
+        "83CF70",
+        "83CF7B"
+      ]
+    },
+    {
+      "base": "Passenger direct page, enemy pool stride $40",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset into the 20-word passenger substate table. Offsets zero and two control descent and release.",
+      "refs": [
+        "83CFB4",
+        "8386F1"
+      ]
+    },
+    {
+      "base": "Passenger direct page, enemy pool stride $40",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "First-entry latch reset by each secondary state change.",
+      "refs": [
+        "83D064",
+        "83D068",
+        "83D090",
+        "83D094",
+        "8386F3"
+      ]
+    },
+    {
+      "base": "Passenger direct page, enemy pool stride $40",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, copied from carrier X and later read through the flash owner link.",
+      "refs": [
+        "88978F",
+        "83FA1A"
+      ]
+    },
+    {
+      "base": "Passenger direct page, enemy pool stride $40",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y, initially carrier Y minus 64. The release applies signed steps here.",
+      "refs": [
+        "88978A",
+        "83D0C3",
+        "83D0CC",
+        "83FA1F"
+      ]
+    },
+    {
+      "base": "Passenger direct page, enemy pool stride $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Regular enemy ID $32, written only on successful passenger allocation.",
+      "refs": [
+        "88977E",
+        "80D556"
+      ]
+    },
+    {
+      "base": "Passenger direct page, enemy pool stride $40",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Attachment address copied from absolute scratch. This points at the $2D clamp on a successful pair of allocations. The release step reads its timer without validating its identity.",
+      "refs": [
+        "889795",
+        "83D09E",
+        "83D0A0"
+      ]
+    },
+    {
+      "base": "Passenger direct page, enemy pool stride $40",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Bit 6 gates the special branch and the optional shared request during a hit.",
+      "refs": [
+        "83CF95",
+        "83CFDD",
+        "83D00F"
+      ]
+    },
+    {
+      "base": "Passenger direct page, enemy pool stride $40",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Actor flags merged with the stored mask and copied into the new flash record.",
+      "refs": [
+        "83CFB2",
+        "83CFF9",
+        "83CD2F",
+        "83D02C"
+      ]
+    },
+    {
+      "base": "Passenger direct page, enemy pool stride $40",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in units of 1/256 pixel. Minus 128 produces half a pixel downward.",
+      "refs": [
+        "83D075",
+        "83D08B"
+      ]
+    },
+    {
+      "base": "Passenger direct page, enemy pool stride $40",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health. The scan snapshot uses its low seven bits.",
+      "refs": [
+        "83CF8D",
+        "83CFBD",
+        "83CFCD"
+      ]
+    },
+    {
+      "base": "Passenger direct page, enemy pool stride $40",
+      "offset": "+$32",
+      "size": 1,
+      "meaning": "Recoil selector set to two for eligible hits even if the flash gate is closed.",
+      "refs": [
+        "83CF97",
+        "83D01B",
+        "83D023"
+      ]
+    },
+    {
+      "base": "Passenger direct page, enemy pool stride $40",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Mask merged into the current flags. Updated from the shared hit-side byte and copied into the flash flags.",
+      "refs": [
+        "83CF83",
+        "83CFB0",
+        "83D000",
+        "83CD31",
+        "83D02A"
+      ]
+    },
+    {
+      "base": "Passenger direct page, enemy pool stride $40",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Initially 84 descent updates. Reused for the correction index zero through six.",
+      "refs": [
+        "83D080",
+        "83D082",
+        "83D096",
+        "83D0AE",
+        "83D0CE"
+      ]
+    },
+    {
+      "base": "Passenger direct page, enemy pool stride $40",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Remaining correction matches. Seven exact reads of timer value one advance the state.",
+      "refs": [
+        "83D09A",
+        "83D0D0"
+      ]
+    },
+    {
+      "base": "Passenger direct page, enemy pool stride $40",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Pre-scan health snapshot, increased by $30 after a negative scan return. This is separate from carrier +$3B.",
+      "refs": [
+        "83CF8F",
+        "83CFC1",
+        "83CFD4"
+      ]
+    },
+    {
+      "base": "Passenger direct page, enemy pool stride $40",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Flash gate. A new request sets five before allocation and immediately decrements to four.",
+      "refs": [
+        "83D002",
+        "83D008",
+        "83D01D",
+        "83D021"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F427",
+      "width": 2,
+      "bank": "80",
+      "target": "80F527",
+      "use": "80D36F",
+      "meaning": "Effect table entry $2C in bank $80."
+    },
+    {
+      "at": "80F528",
+      "width": 3,
+      "bank": "83",
+      "target": "83F9F4",
+      "use": "80F527",
+      "meaning": "Long transfer to the attachment controller."
+    },
+    {
+      "at": "80F957",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAC1",
+      "use": "80D55A",
+      "meaning": "Regular enemy table entry $32 in bank $80."
+    },
+    {
+      "at": "80FAC2",
+      "width": 3,
+      "bank": "83",
+      "target": "83CF70",
+      "use": "80FAC1",
+      "meaning": "Long transfer to the passenger controller."
+    },
+    {
+      "at": "83CD1C",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "83CD1B",
+      "meaning": "Search the effect pool for the attached flash."
+    },
+    {
+      "at": "83CF75",
+      "width": 2,
+      "bank": "83",
+      "target": "83CF7B",
+      "use": "83CF72",
+      "meaning": "Passenger primary offset zero selects setup."
+    },
+    {
+      "at": "83CF77",
+      "width": 2,
+      "bank": "83",
+      "target": "83CFAC",
+      "use": "83CF72",
+      "meaning": "Primary byte offset two selects the active path."
+    },
+    {
+      "at": "83CF79",
+      "width": 2,
+      "bank": "83",
+      "target": "83D6E3",
+      "use": "83CF72",
+      "meaning": "Primary offset four selects the third handler."
+    },
+    {
+      "at": "83CF7C",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "83CF7B",
+      "meaning": "Initialize the common enemy fields."
+    },
+    {
+      "at": "83CFBA",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "83CFB9",
+      "meaning": "Evaluate passenger visibility and queue submission."
+    },
+    {
+      "at": "83CFC4",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "83CFC3",
+      "meaning": "Test weapon contacts before the cooldown check."
+    },
+    {
+      "at": "83D00D",
+      "width": 2,
+      "bank": "83",
+      "target": "83CD18",
+      "use": "83D00C",
+      "meaning": "Create an attached effect for a qualifying hit."
+    },
+    {
+      "at": "83D016",
+      "width": 3,
+      "bank": "80",
+      "target": "8088A2",
+      "use": "83D015",
+      "meaning": "Shared request service gated by actor bit 6."
+    },
+    {
+      "at": "83D024",
+      "width": 2,
+      "bank": "83",
+      "target": "83CBB2",
+      "use": "83D023",
+      "meaning": "Recoil is selected independently of the attachment request."
+    },
+    {
+      "at": "83D035",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "83D034",
+      "meaning": "Optional contact service."
+    },
+    {
+      "at": "83D039",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "83D038",
+      "meaning": "Tail transfer to terrain handling."
+    },
+    {
+      "at": "83D03C",
+      "width": 2,
+      "bank": "83",
+      "target": "83D064",
+      "use": "83CFB6",
+      "meaning": "First of 20 secondary words before $D064. Start descent."
+    },
+    {
+      "at": "83D03E",
+      "width": 2,
+      "bank": "83",
+      "target": "83D090",
+      "use": "83CFB6",
+      "meaning": "Secondary offset two uses the clamp timer."
+    },
+    {
+      "at": "83D060",
+      "width": 2,
+      "bank": "83",
+      "target": "83D63B",
+      "use": "83CFB6",
+      "meaning": "Secondary offset $24 follows the seven-step release."
+    },
+    {
+      "at": "83D06D",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83D06C",
+      "meaning": "Choose the arrival pose."
+    },
+    {
+      "at": "83D089",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D088",
+      "meaning": "Set the next passenger substate."
+    },
+    {
+      "at": "83D08C",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "83D08B",
+      "meaning": "Apply vertical motion."
+    },
+    {
+      "at": "83D0D7",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D0D6",
+      "meaning": "Advance to secondary offset $24 after seven timer matches."
+    },
+    {
+      "at": "83FA13",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83FA12",
+      "meaning": "Initialize the selector and return directly to the veneer."
+    },
+    {
+      "at": "83FA2B",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "83FA2A",
+      "meaning": "Retire the effect without clearing its owner byte."
+    },
+    {
+      "at": "83FA2F",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "83FA2E",
+      "meaning": "Advance the active effect once."
+    },
+    {
+      "at": "83FA33",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "83FA32",
+      "meaning": "Tail transfer to ordinary visibility and submission."
+    },
+    {
+      "at": "88957A",
+      "width": 2,
+      "bank": "88",
+      "target": "88963C",
+      "use": "88955A",
+      "meaning": "Carrier state $08 reaches the two independent allocations."
+    },
+    {
+      "at": "88957C",
+      "width": 2,
+      "bank": "88",
+      "target": "889654",
+      "use": "88955A",
+      "meaning": "Carrier state $0A waits without retrying either reservation."
+    },
+    {
+      "at": "88964E",
+      "width": 2,
+      "bank": "88",
+      "target": "889750",
+      "use": "88964D",
+      "meaning": "Try to create the clamp before the passenger."
+    },
+    {
+      "at": "889651",
+      "width": 2,
+      "bank": "88",
+      "target": "889773",
+      "use": "889650",
+      "meaning": "Always try to create the passenger after the clamp request."
+    },
+    {
+      "at": "889751",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "889750",
+      "meaning": "Reserve an effect slot for the clamp."
+    },
+    {
+      "at": "889774",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "889773",
+      "meaning": "Search regular enemies separately from effects."
+    }
+  ],
+  "gaps": [
+    "The two reservations are independent. Failed clamp allocation leaves absolute $0000 unwritten by that request, yet successful passenger creation copies it. The eventual scratch value and occurrence in gameplay are unverified. The managed carrier instead creates its passenger before deploying the clamp and stops on passenger failure. RoadAttackerArrival uses local delays in place of the raw link.",
+    "IntroArmorFlash rejects a dead or missing owner. The native copy checks neither owner status nor selector. Whether an owner disappears or its slot is reused during this effect is unknown. The USA Rev 1 impact captures are a different image and do not establish timing here.",
+    "The $86 data-bank assumption for the signed offsets agrees with the pinned bytes and the managed table. The low-byte carry correction can matter at 16-bit Y wrap. No live bank trace, full boss behavior, distinct Scrap mapping, placement or gameplay comparison is claimed."
+  ]
+}

@@ -1,0 +1,2257 @@
+{
+  "id": "x3-actor-snow-rider",
+  "game": "X3",
+  "title": "Snow Rider terrain probes and pilot handoff",
+  "sources": [
+    "docs/enemies/native/review/X3-SnowRider.md",
+    "docs/enemies/native/review/X3-SnowRiderPilot.md",
+    "XSharp.Enemies.X3/Enemies/Functional/SnowRider.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/SnowRiderPilot.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharp.Tests/X3SnowRiderReviewTests.cs",
+    "XSharp.Tests/X3SnowRiderPilotReviewTests.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "docs/levels/native-stage-variants.md",
+    "XSharp.Enemies.Common/ContentEnemyRegistration.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00DCC0",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary enemy pass. The first SEP normalizes both widths.",
+      "notes": {
+        "00DCC2": "First enemy slot.",
+        "00DCC5": "Use each slot as direct page D.",
+        "00DCC6": "Force byte registers.",
+        "00DCCA": "Skip inactive slots.",
+        "00DCCC": "Run the enemy dispatcher.",
+        "00DCD2": "A nonzero restriction diverts the pass.",
+        "00DCD7": "Advance by 64 bytes.",
+        "00DCDA": "Exclusive endpoint after fifteen slots.",
+        "00DCDD": "Continue within the pool."
+      },
+      "count": 16
+    },
+    {
+      "at": "00DD10",
+      "m": 8,
+      "x": 8,
+      "role": "Save integer coordinates then index the two-byte event directory.",
+      "notes": {
+        "00DD14": "Preserve pre-update X.",
+        "00DD18": "Preserve pre-update Y.",
+        "00DD1E": "Clear the high range flag.",
+        "00DD20": "Load the event ID.",
+        "00DD22": "Double ID $23 to byte offset $46.",
+        "00DD24": "Jump through bank zero at $FA75 for this ID."
+      },
+      "count": 12
+    },
+    {
+      "at": "00FBB6",
+      "m": 8,
+      "x": 8,
+      "role": "Enter bank seven and return through the slot loop.",
+      "notes": {
+        "00FBB6": "Long call shared by all forms.",
+        "00FBBA": "RTS is independent of the returned index width."
+      },
+      "count": 2
+    },
+    {
+      "at": "07DE81",
+      "m": 8,
+      "x": 8,
+      "role": "Primary offset in slot byte one.",
+      "notes": {
+        "07DE81": "Read the primary state.",
+        "07DE83": "Index six program-bank words without a bounds check.",
+        "07DE86": "Return to the veneer."
+      },
+      "count": 3
+    },
+    {
+      "at": "07DE93",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the shared record before splitting by form.",
+      "notes": {
+        "07DE93": "Read event properties and clear movement words.",
+        "07DE99": "Set slot byte $12.",
+        "07DE9D": "Select the active primary state.",
+        "07DE9F": "Clear the airborne flag.",
+        "07DEA3": "Start the mounted firing clock at 48.",
+        "07DEA5": "Face the player, including right on an X tie.",
+        "07DEAB": "Preserve the resulting flags.",
+        "07DEAD": "Clear the ejection marker.",
+        "07DEB3": "Ordinary parameters zero and two pass through.",
+        "07DEB5": "Preserve synthetic parameter $80 as a launch flag.",
+        "07DEB9": "Normalize the form to two.",
+        "07DEBD": "Select the form using a byte offset.",
+        "07DEC0": "Start the script returned in A."
+      },
+      "count": 22
+    },
+    {
+      "at": "07DEC9",
+      "m": 8,
+      "x": 8,
+      "role": "Mounted defaults and positive motion.",
+      "notes": {
+        "07DEC9": "Clear the rider latch only in mounted setup.",
+        "07DECD": "Begin the sixteen-move trail interval.",
+        "07DED1": "Test facing bit 6.",
+        "07DED5": "Clear bit selects negative motion. REP preserves Z.",
+        "07DEDA": "Save positive acceleration.",
+        "07DEDF": "Join with positive speed $0280."
+      },
+      "count": 11
+    },
+    {
+      "at": "07DEE1",
+      "m": 16,
+      "x": 8,
+      "role": "Negative motion and shared vehicle setup.",
+      "notes": {
+        "07DEE4": "Save signed acceleration minus 16.",
+        "07DEE9": "Store signed speed in 1/256 pixels per update.",
+        "07DEEB": "Clear vertical speed.",
+        "07DEF0": "Select the mounted collision pair at $06:C1A0.",
+        "07DEF4": "Enter riding state zero.",
+        "07DEF6": "Return script zero."
+      },
+      "count": 11
+    },
+    {
+      "at": "07DEF9",
+      "m": 8,
+      "x": 8,
+      "role": "Both pilot forms receive the same stored launch velocity.",
+      "notes": {
+        "07DEFB": "Set vertical acceleration to $40.",
+        "07DEFD": "Clear horizontal acceleration.",
+        "07DF04": "Store positive-up speed $0560 even for a standing placement.",
+        "07DF06": "Clear horizontal velocity.",
+        "07DF0B": "Select the pilot collision pair at $06:C1AA.",
+        "07DF11": "A clear launch flag bypasses aerial motion.",
+        "07DF15": "Choose rising state six.",
+        "07DF19": "Set the airborne flag until ground contact.",
+        "07DF1B": "Return script eight."
+      },
+      "count": 18
+    },
+    {
+      "at": "07DF1E",
+      "m": 8,
+      "x": 8,
+      "role": "Direct foot placement skips integration.",
+      "notes": {
+        "07DF20": "Enter state $0A despite the latent velocity word.",
+        "07DF22": "Return the standing script."
+      },
+      "count": 4
+    },
+    {
+      "at": "07DF25",
+      "m": 8,
+      "x": 8,
+      "role": "Primary offset six tests a status byte and timer.",
+      "notes": {
+        "07DF27": "A set sign bypasses the decrement.",
+        "07DF29": "Decrement the byte clock.",
+        "07DF2B": "A nonzero timer joins active processing.",
+        "07DF2D": "Invoke the common status service."
+      },
+      "count": 6
+    },
+    {
+      "at": "07DF32",
+      "m": 8,
+      "x": 8,
+      "role": "Primary offset eight resumes ordinary processing.",
+      "notes": {
+        "07DF34": "Restore active state two.",
+        "07DF36": "Run the active path immediately."
+      },
+      "count": 3
+    },
+    {
+      "at": "07DF38",
+      "m": 8,
+      "x": 8,
+      "role": "Primary offset ten.",
+      "notes": {
+        "07DF38": "Invoke the separate shared status service."
+      },
+      "count": 2
+    },
+    {
+      "at": "07DF3D",
+      "m": 8,
+      "x": 8,
+      "role": "Visibility, retirement and post-update damage order.",
+      "notes": {
+        "07DF3F": "OR saved flags into the current flags.",
+        "07DF41": "Refresh the inner camera indication.",
+        "07DF45": "Test the wider camera rectangle.",
+        "07DF49": "Carry clear enters the active controller directly.",
+        "07DF4D": "Outside the rectangle a pilot always retires.",
+        "07DF4F": "A mounted rider receives a second player-distance test.",
+        "07DF52": "Zero chooses retirement, skipping destruction effects.",
+        "07DF56": "Dispatch one active state.",
+        "07DF5D": "Re-read the state after motion. Only rising state six skips weapon damage.",
+        "07DF5F": "Process weapon interaction even on the first transition to descent.",
+        "07DF63": "Zero proceeds to animation.",
+        "07DF65": "A negative result chooses the break path.",
+        "07DF69": "Clear bits one through three after the positive result.",
+        "07DF6B": "Advance animation after the state handler.",
+        "07DF6F": "Then test player contact."
+      },
+      "count": 22
+    },
+    {
+      "at": "07DF74",
+      "m": 8,
+      "x": 8,
+      "role": "Select lethal damage.",
+      "notes": {
+        "07DF74": "Zero distinguishes break from retirement.",
+        "07DF76": "Share the primary-state write."
+      },
+      "count": 2
+    },
+    {
+      "at": "07DF78",
+      "m": 8,
+      "x": 8,
+      "role": "Defer release to the next primary dispatch.",
+      "notes": {
+        "07DF7A": "Secondary offset two suppresses debris and ejection.",
+        "07DF7E": "Primary offset four handles either exit reason."
+      },
+      "count": 5
+    },
+    {
+      "at": "07DF91",
+      "m": 8,
+      "x": 8,
+      "role": "Handle a break without allocating another enemy.",
+      "notes": {
+        "07DF93": "A nonzero reason bypasses every effect and the form change.",
+        "07DF95": "Select four fragment IDs by current form.",
+        "07DF9A": "Set the effect request category.",
+        "07DF9F": "Use the common fragment type $2B.",
+        "07DFA4": "Submit the first fragment.",
+        "07DFAA": "Submit the second independently.",
+        "07DFB0": "Submit the third independently.",
+        "07DFB6": "Submit the fourth independently.",
+        "07DFBA": "Invoke the first shared break service.",
+        "07DFC0": "Invoke the second shared break service with A zero.",
+        "07DFC6": "An already dismounted pilot releases its slot.",
+        "07DFCA": "Write the special launch parameter in the same record.",
+        "07DFCC": "Restart initialization, leaving the placement link and position in place."
+      },
+      "count": 24
+    },
+    {
+      "at": "07DFCF",
+      "m": 8,
+      "x": 8,
+      "role": "Release without launching a pilot.",
+      "notes": {
+        "07DFCF": "Rearm the source marker where present and clear the slot."
+      },
+      "count": 1
+    },
+    {
+      "at": "07DFD3",
+      "m": 8,
+      "x": 16,
+      "role": "Release return.",
+      "notes": {
+        "07DFD3": "The release routine leaves 16-bit indexes. RTS ignores width."
+      },
+      "count": 1
+    },
+    {
+      "at": "07E0B6",
+      "m": 8,
+      "x": 8,
+      "role": "Mounted fragment request values.",
+      "notes": {
+        "07E0B8": "Any nonzero form chooses pilot fragments.",
+        "07E0BC": "Overwrite the turn clock with selector four.",
+        "07E0C0": "Replace the trail clock.",
+        "07E0C4": "Third selector.",
+        "07E0C8": "Replace the shot clock with selector seven."
+      },
+      "count": 11
+    },
+    {
+      "at": "07E0CB",
+      "m": 8,
+      "x": 8,
+      "role": "Pilot fragment request values.",
+      "notes": {
+        "07E0CD": "Begin with selector thirteen.",
+        "07E0D1": "Second pilot selector.",
+        "07E0D5": "Third pilot selector.",
+        "07E0D9": "Final selector sixteen."
+      },
+      "count": 9
+    },
+    {
+      "at": "07E0DC",
+      "m": 8,
+      "x": 8,
+      "role": "The mounted fallback requires each integer distance to be below 336 pixels.",
+      "notes": {
+        "07E0E2": "Subtract actor X from player X.",
+        "07E0E4": "Negate negative word differences only.",
+        "07E0ED": "A nonnegative comparison result rejects equality as well as larger magnitudes.",
+        "07E0F3": "Repeat on Y.",
+        "07E0F5": "Keep a nonnegative difference.",
+        "07E0FE": "Reject vertical distances at or above $0150.",
+        "07E102": "Return one to keep updating."
+      },
+      "count": 20
+    },
+    {
+      "at": "07E105",
+      "m": 16,
+      "x": 8,
+      "role": "Player-distance rejection.",
+      "notes": {
+        "07E107": "Return zero to select the nonlethal exit."
+      },
+      "count": 3
+    },
+    {
+      "at": "07DFD4",
+      "m": 8,
+      "x": 8,
+      "role": "Cruise requires a clear upper probe and a supporting lower probe.",
+      "notes": {
+        "07DFD4": "Integrate signed X before probing.",
+        "07DFD8": "Consume the firing timer.",
+        "07DFDB": "Advance the trail clock.",
+        "07DFE0": "Probe Y plus ten.",
+        "07DFE3": "Nonzero low bits immediately stop the rider and skip the second probe.",
+        "07DFE7": "Only a clear upper sample reaches Y plus eighteen.",
+        "07DFEA": "Nonzero low bits here keep the rider cruising. A second zero falls through to stop.",
+        "07DFEE": "Select stopped state two.",
+        "07DFF2": "Set the byte timer to $80 without clearing stored velocity."
+      },
+      "count": 14
+    },
+    {
+      "at": "07DFF5",
+      "m": 8,
+      "x": 8,
+      "role": "Stop for 129 dispatches while the firing clock continues.",
+      "notes": {
+        "07DFF7": "Attempt timed fire without moving or advancing the trail clock.",
+        "07DFFA": "Decrement $80 to $7F on entry.",
+        "07DFFC": "BPL continues through zero. The next decrement to $FF turns.",
+        "07E006": "Negate the acceleration word.",
+        "07E008": "Zero velocity at reversal.",
+        "07E00E": "Toggle facing bit six.",
+        "07E010": "Commit the new orientation.",
+        "07E012": "Save it for the next active pass.",
+        "07E016": "Enter acceleration."
+      },
+      "count": 18
+    },
+    {
+      "at": "07E019",
+      "m": 8,
+      "x": 8,
+      "role": "Move before testing the current speed magnitude.",
+      "notes": {
+        "07E01B": "Integrate even the first zero-speed step.",
+        "07E01F": "Run the shot clock.",
+        "07E022": "Run the trail clock.",
+        "07E029": "Skip negation for nonnegative velocity.",
+        "07E032": "Branch on the sign of magnitude minus $0280 for reachable speeds.",
+        "07E036": "Return to cruise after one full-speed movement. No probes on this pass."
+      },
+      "count": 14
+    },
+    {
+      "at": "07E039",
+      "m": 16,
+      "x": 8,
+      "role": "Build speed for the next pass.",
+      "notes": {
+        "07E03C": "Add signed acceleration after movement.",
+        "07E03E": "Store the new word without clamping."
+      },
+      "count": 6
+    },
+    {
+      "at": "07E043",
+      "m": 8,
+      "x": 8,
+      "role": "Rising pilot uses positive-up vertical velocity.",
+      "notes": {
+        "07E043": "Subtract acceleration and then integrate the updated velocity.",
+        "07E049": "Test the sign of the updated word.",
+        "07E04D": "Keep rising for zero or positive speed. SEP does not change N.",
+        "07E051": "Negative speed selects descent, enabling weapon processing this pass."
+      },
+      "count": 8
+    },
+    {
+      "at": "07E054",
+      "m": 8,
+      "x": 8,
+      "role": "Descending pilot checks terrain after moving.",
+      "notes": {
+        "07E056": "Integrate acceleration first.",
+        "07E05A": "Sweep the pilot collision box.",
+        "07E062": "Require floor bit two.",
+        "07E064": "Clear the airborne byte.",
+        "07E068": "Select landing script nine.",
+        "07E06E": "Enter the animation wait."
+      },
+      "count": 12
+    },
+    {
+      "at": "07E071",
+      "m": 8,
+      "x": 8,
+      "role": "Landing or initial standing pose.",
+      "notes": {
+        "07E073": "Stay here until bit seven is set.",
+        "07E077": "Select standing script ten.",
+        "07E07D": "Set the 60-count byte clock.",
+        "07E081": "Begin tracking."
+      },
+      "count": 9
+    },
+    {
+      "at": "07E084",
+      "m": 8,
+      "x": 8,
+      "role": "Tracking includes the final countdown tick.",
+      "notes": {
+        "07E084": "Recompute facing before the timer.",
+        "07E08A": "Save flags for the windup.",
+        "07E08C": "Decrement the byte timer.",
+        "07E08E": "Continue through zero. Starting at 60 takes 61 visits to underflow.",
+        "07E092": "Start the shooting script.",
+        "07E098": "Freeze aim in state fourteen."
+      },
+      "count": 10
+    },
+    {
+      "at": "07E09B",
+      "m": 8,
+      "x": 8,
+      "role": "Shooting gives an animation end priority over a fire pulse.",
+      "notes": {
+        "07E09D": "Nonnegative flags reach the exact-value test.",
+        "07E0A1": "Restart the tracking timer.",
+        "07E0A5": "Restore the standing script.",
+        "07E0AB": "Return to tracking."
+      },
+      "count": 9
+    },
+    {
+      "at": "07E0AE",
+      "m": 8,
+      "x": 8,
+      "role": "Check the entire animation event byte.",
+      "notes": {
+        "07E0B0": "Only value one fires, not every value with bit zero set.",
+        "07E0B2": "Attempt one pilot bullet before animation advances."
+      },
+      "count": 4
+    },
+    {
+      "at": "07E168",
+      "m": 8,
+      "x": 8,
+      "role": "Trail clock counts cruise and acceleration updates only.",
+      "notes": {
+        "07E168": "Decrement the movement clock.",
+        "07E16A": "Skip when still positive.",
+        "07E16C": "Submit the trail request.",
+        "07E171": "Reset even if the request failed."
+      },
+      "count": 6
+    },
+    {
+      "at": "07E174",
+      "m": 8,
+      "x": 8,
+      "role": "Build the shared trail request.",
+      "notes": {
+        "07E179": "Horizontal distance 28.",
+        "07E17F": "Vertical offset 16.",
+        "07E182": "Clear horizontal motion.",
+        "07E188": "Supply vertical speed $00C0.",
+        "07E18D": "Submit the movement trail effect."
+      },
+      "count": 11
+    },
+    {
+      "at": "07E192",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the signed horizontal probe offset and leave Z from BIT.",
+      "notes": {
+        "07E192": "Store the caller-supplied vertical offset.",
+        "07E196": "Default horizontal offset $E0 is minus 32.",
+        "07E19C": "Keep the default with bit six clear.",
+        "07E1A0": "Right-facing offset is plus sixteen.",
+        "07E1A2": "Read the collision byte at the signed offsets.",
+        "07E1A6": "Test the low two bits. RTS preserves Z for the opposite branches at $07:DFE3 and $07:DFEA."
+      },
+      "count": 11
+    },
+    {
+      "at": "04BE4F",
+      "m": 8,
+      "x": 8,
+      "role": "Call the map reader with D still identifying the rider.",
+      "notes": {
+        "04BE4F": "Read the foreground collision property.",
+        "04BE52": "Return A for the caller to test."
+      },
+      "count": 2
+    },
+    {
+      "at": "04BE53",
+      "m": 8,
+      "x": 8,
+      "role": "Switch from the direct-page actor to an indexed actor.",
+      "notes": {
+        "04BE56": "Enable word indexes before copying D to X.",
+        "04BE5D": "Set D to zero for scratch storage.",
+        "04BE60": "Join the indexed collision sampler with byte A."
+      },
+      "count": 10
+    },
+    {
+      "at": "04BE69",
+      "m": 8,
+      "x": 16,
+      "role": "Read the actual collision table byte without reversing the low bits.",
+      "notes": {
+        "04BE69": "Clear the high byte for signed X extension.",
+        "04BE6D": "A nonnegative offset needs no extension.",
+        "04BE6F": "Extend negative X offsets with $FF.",
+        "04BE74": "Save sampled X low.",
+        "04BE7A": "Save its high byte including carry.",
+        "04BE7C": "Clear high Y.",
+        "04BE80": "Test Y offset sign.",
+        "04BE82": "Sign extend negative Y.",
+        "04BE87": "Save sampled Y low.",
+        "04BE8B": "Cache the aligned Y row.",
+        "04BE91": "Save Y high.",
+        "04BE93": "Duplicate high Y.",
+        "04BE9A": "Cache the in-cell X plus one.",
+        "04BEA1": "Cache the in-cell Y plus one.",
+        "04BEA5": "Resolve the map word offset through the scene grid.",
+        "04BEA8": "Load the map ID.",
+        "04BEB0": "Use the persistent collision address.",
+        "04BEB5": "Install the collision bank.",
+        "04BEB7": "Index by the map ID.",
+        "04BEB9": "Keep exactly one byte.",
+        "04BEBC": "Restore caller widths."
+      },
+      "count": 42
+    },
+    {
+      "at": "04BEBD",
+      "m": 8,
+      "x": 8,
+      "role": "Restore X and D before returning to the probe.",
+      "notes": {
+        "04BEBE": "Restore the actor direct page. The later BIT sets the relevant flags."
+      },
+      "count": 3
+    },
+    {
+      "at": "04BF2F",
+      "m": 16,
+      "x": 16,
+      "role": "Convert sampled pixel coordinates into scene and map offsets.",
+      "notes": {
+        "04BF32": "Set grid base $E800.",
+        "04BF37": "Select WRAM bank $7E.",
+        "04BF3F": "Each in-scene map row contributes 32 bytes.",
+        "04BF4F": "Add two bytes per map column.",
+        "04BF57": "Save the scene column.",
+        "04BF62": "Add the scene row times 32.",
+        "04BF65": "Read the scene ID.",
+        "04BF6C": "Scale the scene ID by $0200 after XBA.",
+        "04BF6E": "Add the map offset within the scene.",
+        "04BF70": "Return X for the $7E:2800 read."
+      },
+      "count": 38
+    },
+    {
+      "at": "07E10A",
+      "m": 8,
+      "x": 8,
+      "role": "Mounted timer and allocation.",
+      "notes": {
+        "07E10A": "Count down even during a stop.",
+        "07E10C": "Only zero attempts allocation.",
+        "07E110": "Request a free projectile slot.",
+        "07E114": "Failure still resets the clock.",
+        "07E116": "Write projectile parameter zero.",
+        "07E119": "Link the rear pellet to the current actor."
+      },
+      "count": 7
+    },
+    {
+      "at": "07E11C",
+      "m": 8,
+      "x": 16,
+      "role": "Restart the 48-count interval.",
+      "notes": {
+        "07E11C": "Normalize byte widths. Failure arrives with word indexes and success with byte indexes.",
+        "07E120": "Reset on either outcome."
+      },
+      "count": 4
+    },
+    {
+      "at": "07E123",
+      "m": 8,
+      "x": 8,
+      "role": "Pilot firing consumes one animation opportunity.",
+      "notes": {
+        "07E125": "Request a projectile record.",
+        "07E129": "Failure ends the opportunity without retry logic.",
+        "07E12D": "Select parameter two.",
+        "07E130": "Use the same ownership and position copy as the rider."
+      },
+      "count": 6
+    },
+    {
+      "at": "07E133",
+      "m": 8,
+      "x": 16,
+      "role": "Converge after a pilot allocation attempt.",
+      "notes": {
+        "07E133": "Set byte widths on either outcome, including word X on failure."
+      },
+      "count": 2
+    },
+    {
+      "at": "07E136",
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a projectile with an address link to the shooter.",
+      "notes": {
+        "07E13A": "Write event ID one.",
+        "07E13D": "Make the free record active.",
+        "07E142": "Copy byte $18.",
+        "07E147": "Copy byte $16.",
+        "07E14C": "Inherit facing and flags.",
+        "07E14F": "Reset primary state.",
+        "07E152": "Reset secondary state.",
+        "07E159": "Copy integer X without the fraction at offset four.",
+        "07E15E": "Copy integer Y without offset seven.",
+        "07E161": "Read the current enemy base from D.",
+        "07E162": "Store the 16-bit owner address in projectile offset $3C.",
+        "07E165": "Restore byte widths."
+      },
+      "count": 21
+    },
+    {
+      "at": "02D8DE",
+      "m": 8,
+      "x": 16,
+      "role": "Scan the eight enemy projectile records.",
+      "notes": {
+        "02D8E0": "Start at $1318.",
+        "02D8E6": "A zero first word identifies a free record.",
+        "02D8EA": "Step by 64 bytes.",
+        "02D8F1": "Test against exclusive end $1518.",
+        "02D8F5": "Return Z clear on exhaustion."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D8F8",
+      "m": 16,
+      "x": 16,
+      "role": "Allocation success preserves the slot address in word X.",
+      "notes": {
+        "02D8FC": "Set a default receiver before projectile initialization.",
+        "02D8FF": "Force Z set and byte A."
+      },
+      "count": 5
+    },
+    {
+      "at": "00DCA9",
+      "m": 8,
+      "x": 8,
+      "role": "Projectile slot dispatch.",
+      "notes": {
+        "00DCAD": "Save previous integer X.",
+        "00DCB1": "Save previous integer Y.",
+        "00DCB7": "Remove the range sign.",
+        "00DCB9": "Read ID one.",
+        "00DCBD": "Index the projectile directory."
+      },
+      "count": 12
+    },
+    {
+      "at": "00F93E",
+      "m": 8,
+      "x": 8,
+      "role": "Projectile long-call veneer.",
+      "notes": {
+        "00F93E": "Enter the shared pellet and bullet routine."
+      },
+      "count": 2
+    },
+    {
+      "at": "08BC6B",
+      "m": 8,
+      "x": 8,
+      "role": "Projectile primary dispatcher.",
+      "notes": {
+        "08BC6D": "Jump through bank eight by the primary offset."
+      },
+      "count": 2
+    },
+    {
+      "at": "08BC7C",
+      "m": 8,
+      "x": 8,
+      "role": "Select muzzle data by form and firing direction.",
+      "notes": {
+        "08BC80": "Four times parameter zero or two gives offsets zero or eight.",
+        "08BC85": "Bit six selects the right-facing branch.",
+        "08BC87": "Left-facing muzzle and speed.",
+        "08BC8A": "Resume initialization."
+      },
+      "count": 9
+    },
+    {
+      "at": "08BC8C",
+      "m": 8,
+      "x": 8,
+      "role": "Set shared projectile state then initialize the form.",
+      "notes": {
+        "08BC8C": "Right-facing muzzle and speed.",
+        "08BC93": "Temporary value four.",
+        "08BC97": "Receiver two.",
+        "08BC9B": "Overwrite offset $27 with sixteen.",
+        "08BC9D": "Clear the inherited $18 byte.",
+        "08BCA1": "Set primary state two.",
+        "08BCA3": "Start substate zero.",
+        "08BCA7": "Initialize by parameter.",
+        "08BCAA": "Enter the animation setup as a tail call."
+      },
+      "count": 15
+    },
+    {
+      "at": "08BCB2",
+      "m": 8,
+      "x": 8,
+      "role": "Rear pellet geometry and initial flags.",
+      "notes": {
+        "08BCB7": "Select the $06:D0FF pair.",
+        "08BCBB": "Set the upward launch and acceleration.",
+        "08BCBE": "Clear the local latch sample.",
+        "08BCC0": "Clear direct damage.",
+        "08BCC4": "Set byte $12."
+      },
+      "count": 11
+    },
+    {
+      "at": "08BCC9",
+      "m": 8,
+      "x": 8,
+      "role": "Pilot bullet lifetime.",
+      "notes": {
+        "08BCCE": "Select $06:D109 for contact.",
+        "08BCD0": "Clear vertical velocity.",
+        "08BCD4": "Clear horizontal acceleration.",
+        "08BCD6": "Clear vertical acceleration.",
+        "08BCDA": "Write byte $12.",
+        "08BCDE": "Two contact damage.",
+        "08BCE2": "Load 66 into the lifetime byte."
+      },
+      "count": 15
+    },
+    {
+      "at": "08BCFD",
+      "m": 8,
+      "x": 8,
+      "role": "Refresh visibility and dispatch the current form.",
+      "notes": {
+        "08BCFF": "Sample camera range before motion.",
+        "08BD05": "Use projectile parameter as a byte offset."
+      },
+      "count": 5
+    },
+    {
+      "at": "08BD09",
+      "m": 8,
+      "x": 8,
+      "role": "Terminal dispatch.",
+      "notes": {
+        "08BD0B": "Clear slot words at offsets zero, two, fourteen and $2C via the common release."
+      },
+      "count": 2
+    },
+    {
+      "at": "08BD13",
+      "m": 8,
+      "x": 8,
+      "role": "Pellet substate dispatcher.",
+      "notes": {
+        "08BD15": "Choose free flight, capture or shattering."
+      },
+      "count": 3
+    },
+    {
+      "at": "08BD1F",
+      "m": 8,
+      "x": 8,
+      "role": "Retire a pellet before motion on either exit.",
+      "notes": {
+        "08BD21": "Zero range indicator selects retirement.",
+        "08BD23": "Sweep the preceding displacement.",
+        "08BD2B": "Clear low collision nibble permits continued flight.",
+        "08BD2F": "Set primary offset four. No move or contact follows."
+      },
+      "count": 9
+    },
+    {
+      "at": "08BD32",
+      "m": 8,
+      "x": 8,
+      "role": "Capture uses an unchecked owner address.",
+      "notes": {
+        "08BD32": "Advance the free-flight script.",
+        "08BD36": "Integrate before contact.",
+        "08BD3C": "Read the stored enemy base.",
+        "08BD3E": "Sample offset $3B directly without validating ID or generation.",
+        "08BD41": "Store the sample locally.",
+        "08BD48": "Reject zero player health.",
+        "08BD4A": "Reject negative health.",
+        "08BD4F": "Skip immune players.",
+        "08BD51": "Test player contact.",
+        "08BD55": "Skip misses.",
+        "08BD59": "Reject an occupied owner latch.",
+        "08BD5B": "Toggle the owner latch.",
+        "08BD5E": "Request capture.",
+        "08BD64": "Start the 30-count interval.",
+        "08BD66": "Clear new-press count.",
+        "08BD68": "Reset the capture phase flag.",
+        "08BD6C": "Enter capture.",
+        "08BD70": "Start the capture script."
+      },
+      "count": 27
+    },
+    {
+      "at": "08BD75",
+      "m": 8,
+      "x": 8,
+      "role": "Continue capture only in the expected player action.",
+      "notes": {
+        "08BD7C": "Loss of action skips the release request but still toggles the latch.",
+        "08BD83": "A set low bit forces release.",
+        "08BD8A": "Nonzero character byte adds eight.",
+        "08BD8C": "Otherwise use zero offset.",
+        "08BD8E": "Join the anchor calculation."
+      },
+      "count": 12
+    },
+    {
+      "at": "08BD90",
+      "m": 16,
+      "x": 8,
+      "role": "Anchor and release the capture.",
+      "notes": {
+        "08BD93": "Store the alternate character adjustment.",
+        "08BD98": "Follow integer X.",
+        "08BDA4": "Set integer Y to player Y minus one plus adjustment.",
+        "08BDA8": "Advance capture presentation.",
+        "08BDAB": "Check the input window.",
+        "08BDAE": "Carry clear retains capture.",
+        "08BDB0": "Request release.",
+        "08BDB4": "Toggle the same owner byte.",
+        "08BDB9": "Enter shatter for the next dispatch."
+      },
+      "count": 19
+    },
+    {
+      "at": "08BDBC",
+      "m": 8,
+      "x": 8,
+      "role": "Shattering requests three independent effects.",
+      "notes": {
+        "08BDC0": "Set effect category.",
+        "08BDC5": "Select effect $2B.",
+        "08BDCA": "Submit selector three.",
+        "08BDD0": "Submit again.",
+        "08BDD6": "Submit a third time.",
+        "08BDDC": "Schedule retirement."
+      },
+      "count": 14
+    },
+    {
+      "at": "08BDDF",
+      "m": 8,
+      "x": 8,
+      "role": "Pilot bullet terminal decision.",
+      "notes": {
+        "08BDDF": "Decrement before motion.",
+        "08BDE1": "Sixty-five nonzero results reach movement.",
+        "08BDE5": "Zero schedules retirement without moving."
+      },
+      "count": 5
+    },
+    {
+      "at": "08BDE8",
+      "m": 8,
+      "x": 8,
+      "role": "Pilot bullet continues even after contact.",
+      "notes": {
+        "08BDE8": "Move horizontally.",
+        "08BDEC": "Check player contact.",
+        "08BDF0": "Advance animation unconditionally."
+      },
+      "count": 4
+    },
+    {
+      "at": "08BE04",
+      "m": 8,
+      "x": 8,
+      "role": "Toggle the live slot latch.",
+      "notes": {
+        "08BE06": "Reload the raw owner pointer.",
+        "08BE0B": "XOR bit zero, preserving the other bits.",
+        "08BE0D": "Write back through the same address."
+      },
+      "count": 7
+    },
+    {
+      "at": "08BE13",
+      "m": 8,
+      "x": 8,
+      "role": "Left-facing muzzle.",
+      "notes": {
+        "08BE15": "Read X from the bank-six record.",
+        "08BE1B": "Apply signed X.",
+        "08BE23": "Apply signed Y.",
+        "08BE28": "Set horizontal speed."
+      },
+      "count": 13
+    },
+    {
+      "at": "08BE2D",
+      "m": 8,
+      "x": 8,
+      "role": "Right-facing muzzle.",
+      "notes": {
+        "08BE2F": "Use the second X word for this form.",
+        "08BE35": "Store integer X.",
+        "08BE3D": "Store integer Y.",
+        "08BE42": "Set signed horizontal speed."
+      },
+      "count": 13
+    },
+    {
+      "at": "08BE47",
+      "m": 8,
+      "x": 8,
+      "role": "Launch the rear pellet.",
+      "notes": {
+        "08BE4C": "Positive-up speed $0400.",
+        "08BE52": "Set vertical acceleration $40.",
+        "08BE54": "Zero horizontal acceleration."
+      },
+      "count": 8
+    },
+    {
+      "at": "08BE57",
+      "m": 8,
+      "x": 8,
+      "role": "Count at most one new input per capture update.",
+      "notes": {
+        "08BE5D": "No new bits skips the increment.",
+        "08BE5F": "Count before decrementing the remaining time.",
+        "08BE63": "Wait until the end of the window.",
+        "08BE69": "BPL after comparing with eight accepts eight through thirty possible presses.",
+        "08BE6D": "Reset the interval on failure.",
+        "08BE6F": "Clear its count."
+      },
+      "count": 14
+    },
+    {
+      "at": "08BE73",
+      "m": 8,
+      "x": 8,
+      "role": "Successful window.",
+      "notes": {
+        "08BE73": "Return carry set for release."
+      },
+      "count": 2
+    },
+    {
+      "at": "02E15C",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the common packed five-byte record using the normal DBR $06.",
+      "notes": {
+        "02E15E": "Clear both timer bytes.",
+        "02E162": "Isolate ID $23.",
+        "02E165": "Convert to a zero-based index.",
+        "02E166": "Save the index.",
+        "02E16C": "Add it to four times itself.",
+        "02E16F": "Offset $00AA selects $06:E338.",
+        "02E173": "Clear horizontal velocity.",
+        "02E175": "Clear vertical velocity.",
+        "02E177": "Clear accelerations.",
+        "02E17D": "Enter primary state two.",
+        "02E17F": "Read contact damage.",
+        "02E182": "Set three.",
+        "02E184": "Read HP.",
+        "02E187": "Set nine on each fresh initialization.",
+        "02E189": "Read receiver ID.",
+        "02E18C": "Set two.",
+        "02E18E": "Read the assembly ID.",
+        "02E191": "Store $21.",
+        "02E193": "Load resource index $12.",
+        "02E19F": "Save the first lookup result.",
+        "02E1A5": "Save initial flags.",
+        "02E1A7": "Reset saved flags.",
+        "02E1A9": "Return with both widths eight."
+      },
+      "count": 38
+    },
+    {
+      "at": "02D58A",
+      "m": 8,
+      "x": 8,
+      "role": "Outer camera gate using unsigned biased differences.",
+      "notes": {
+        "02D58F": "Subtract camera left.",
+        "02D596": "Compare actor X minus left plus 64 with 384.",
+        "02D599": "Out-of-range X keeps carry set and skips Y.",
+        "02D59E": "Subtract camera top.",
+        "02D5A5": "Compare actor Y minus top plus 64 with 352.",
+        "02D5A8": "Restore byte A while retaining the comparison carry."
+      },
+      "count": 16
+    },
+    {
+      "at": "02D917",
+      "m": 8,
+      "x": 8,
+      "role": "Marker rearm and release for either form.",
+      "notes": {
+        "02D91B": "Read the optional marker address.",
+        "02D91D": "A zero pointer skips rearm.",
+        "02D923": "Set DBR to $7E.",
+        "02D924": "Clear one byte at the marker.",
+        "02D927": "Restore DBR.",
+        "02D92A": "Clear status and primary state.",
+        "02D92C": "Clear secondary state and its neighbor.",
+        "02D92E": "Clear range and animation flags.",
+        "02D930": "Restore byte A and retain word indexes."
+      },
+      "count": 16
+    },
+    {
+      "at": "02D7C2",
+      "m": 8,
+      "x": 8,
+      "role": "Pilot acceleration precedes displacement.",
+      "notes": {
+        "02D7C2": "Save caller widths for the shared motion tail.",
+        "02D7CE": "Extend a signed byte.",
+        "02D7D3": "Form acceleration minus old vertical speed.",
+        "02D7D9": "Store its two's-complement negation.",
+        "02D7E4": "Repeat sign extension for horizontal acceleration.",
+        "02D7EF": "Save the updated horizontal speed.",
+        "02D7F1": "Enter the common position integrator."
+      },
+      "count": 23
+    },
+    {
+      "at": "02D78F",
+      "m": 16,
+      "x": 8,
+      "role": "Add horizontal displacement and subtract native vertical displacement.",
+      "notes": {
+        "02D795": "Add velocity to fraction and low X.",
+        "02D79D": "Choose X sign extension.",
+        "02D7A2": "Store high X with carry.",
+        "02D7AB": "Subtract upward velocity from fraction and low Y.",
+        "02D7AF": "Clear extension scratch.",
+        "02D7B4": "Choose Y sign extension.",
+        "02D7B6": "Set negative extension.",
+        "02D7BE": "Store high Y after borrow propagation.",
+        "02D7C0": "Restore caller widths."
+      },
+      "count": 25
+    },
+    {
+      "at": "02D7C1",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the pilot.",
+      "notes": {
+        "02D7C1": "Pilot state handlers use byte registers."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy slot at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy byte in a 64-byte enemy record. The ordinary pass visits $0D18 through $1098.",
+      "refs": [
+        "00DCC8",
+        "02D92A"
+      ]
+    },
+    {
+      "base": "Enemy slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even main-state byte offset. Destruction sets four and a mounted ejection resets it to zero without deallocation.",
+      "refs": [
+        "07DE81",
+        "07DF7E",
+        "07DFCC"
+      ]
+    },
+    {
+      "base": "Enemy slot at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active state offset zero to fourteen in steps of two. Exit code zero means break and two means retirement.",
+      "refs": [
+        "07DF54",
+        "07DF74",
+        "07DF7A",
+        "07DF91"
+      ]
+    },
+    {
+      "base": "Enemy slot at D",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fraction then integer X. Only the integer word passes to a shot.",
+      "refs": [
+        "00DD12",
+        "07E157"
+      ]
+    },
+    {
+      "base": "Enemy slot at D",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fraction then integer Y with positive screen direction downward.",
+      "refs": [
+        "00DD16",
+        "07E15C"
+      ]
+    },
+    {
+      "base": "Enemy slot at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Event $23 indexes the dispatch table and the five-byte properties record by different formulas.",
+      "refs": [
+        "00DD20",
+        "02E160"
+      ]
+    },
+    {
+      "base": "Enemy slot at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Form zero is mounted, two is on foot and synthetic $80 requests ejection on the next initialization.",
+      "refs": [
+        "07DEAF",
+        "07DEB9",
+        "07DF4B",
+        "07DFCA"
+      ]
+    },
+    {
+      "base": "Enemy slot at D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional rearm offset in bank $7E. Ejection retains the marker until the pilot or an ordinary camera exit releases it.",
+      "refs": [
+        "02D91B",
+        "02D924"
+      ]
+    },
+    {
+      "base": "Enemy slot at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags. Bit seven signals completion. Exactly one triggers a shot while aiming is locked.",
+      "refs": [
+        "07E071",
+        "07E09B",
+        "07E0AE"
+      ]
+    },
+    {
+      "base": "Enemy slot at D",
+      "offset": "+$10",
+      "size": 2,
+      "meaning": "Saved and current flags. Bit six marks the rightward direction.",
+      "refs": [
+        "07DEAB",
+        "07DF3F",
+        "07E010",
+        "07E012"
+      ]
+    },
+    {
+      "base": "Enemy slot at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X velocity in 1/256 pixels per update. $FD80 and $0280 give minus and plus 640.",
+      "refs": [
+        "07DEE9",
+        "07E008",
+        "07E03E"
+      ]
+    },
+    {
+      "base": "Enemy slot at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward-positive signed vertical velocity. The first integrated negative result selects descent.",
+      "refs": [
+        "07DF04",
+        "07E049",
+        "02D7D9"
+      ]
+    },
+    {
+      "base": "Enemy slot at D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical and horizontal signed acceleration bytes subtracted before motion on the pilot path.",
+      "refs": [
+        "07DEFB",
+        "07DEFD",
+        "02D7C6",
+        "02D7DC"
+      ]
+    },
+    {
+      "base": "Enemy slot at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Address in bank $06. Mounted $C1A0 and pilot $C1AA are ten bytes apart, with two five-byte boxes each.",
+      "refs": [
+        "07DEF0",
+        "07DF0B"
+      ]
+    },
+    {
+      "base": "Enemy slot at D",
+      "offset": "+$26",
+      "size": 3,
+      "meaning": "Contact damage, HP and receiver are restored to 3, 9 and 2 on both initializations.",
+      "refs": [
+        "02E182",
+        "02E187",
+        "02E18C"
+      ]
+    },
+    {
+      "base": "Enemy slot at D",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed probe offsets in pixels. X is plus sixteen or minus thirty-two. Y is ten then conditionally eighteen.",
+      "refs": [
+        "07E192",
+        "07E196",
+        "07E1A0",
+        "04BE6B",
+        "04BE7E"
+      ]
+    },
+    {
+      "base": "Enemy slot at D",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Set only on launch and cleared at landing. Persists into descent despite normal weapon processing resuming.",
+      "refs": [
+        "07DE9F",
+        "07DF19",
+        "07E064"
+      ]
+    },
+    {
+      "base": "Enemy slot at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Stop timer or tracking timer, reused as a fragment selector on break.",
+      "refs": [
+        "07DFF2",
+        "07DFFA",
+        "07E08C",
+        "07E0BC"
+      ]
+    },
+    {
+      "base": "Enemy slot at D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Sixteen-movement trail counter frozen during the stop.",
+      "refs": [
+        "07DECD",
+        "07E168",
+        "07E171"
+      ]
+    },
+    {
+      "base": "Enemy slot at D",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Signed horizontal acceleration in subpixels per update squared. Reversed before accelerating from rest.",
+      "refs": [
+        "07DEDA",
+        "07DEE4",
+        "07E006",
+        "07E03C"
+      ]
+    },
+    {
+      "base": "Enemy slot at D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Distinguishes ejection from direct foot initialization after normalizing the form.",
+      "refs": [
+        "07DEAD",
+        "07DEB5",
+        "07DF0F"
+      ]
+    },
+    {
+      "base": "Enemy slot at D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Rear capture latch sampled and toggled through a projectile address. Only mounted setup explicitly zeros it.",
+      "refs": [
+        "07DEC9",
+        "08BD3E",
+        "08BE0D"
+      ]
+    },
+    {
+      "base": "Enemy slot at D",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Mounted firing timer reset even after allocation failure. Reused for debris on break.",
+      "refs": [
+        "07DEA3",
+        "07E10A",
+        "07E120",
+        "07E0C8"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero selects rear ice. Two selects the pilot bullet. The profile addresses are eight bytes apart.",
+      "refs": [
+        "07E116",
+        "07E12D",
+        "08BC7C",
+        "08BD03"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Pilot lifetime initialized to 66, allowing 65 moves before a terminal pass and later slot release.",
+      "refs": [
+        "08BCE2",
+        "08BDDF",
+        "08BDE5"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Capture window of 30 updates. The final input is counted before testing for eight presses.",
+      "refs": [
+        "08BD64",
+        "08BE61",
+        "08BE6D"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Enemy slot base copied from D. The native latch path has no owner-generation test.",
+      "refs": [
+        "07E162",
+        "08BD3C",
+        "08BE06"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09C2",
+      "size": 3,
+      "meaning": "Foreground collision directory pointer used after resolving a live map ID.",
+      "refs": [
+        "04BEAD",
+        "04BEB0",
+        "04BEB5",
+        "04BEB7"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$D113",
+      "size": 16,
+      "meaning": "Two eight-byte muzzle records. Signed X for left, Y, X for right. Rear offsets are +32,-8,-32 and pilot offsets are -22,-4,+22.",
+      "refs": [
+        "08BE15",
+        "08BE1D",
+        "08BE2F"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$D123",
+      "size": 16,
+      "meaning": "Signed velocity words at offsets zero and two for each eight-byte record. Rear speed opposes facing by two pixels and pilot speed follows facing by three.",
+      "refs": [
+        "08BE25",
+        "08BE3F"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00DCCD",
+      "bank": "00",
+      "width": 2,
+      "target": "00DD10",
+      "use": "00DCCC",
+      "meaning": "Run the enemy dispatcher."
+    },
+    {
+      "at": "00FA75",
+      "bank": "00",
+      "width": 2,
+      "target": "00FBB6",
+      "use": "00DD24",
+      "meaning": "Enemy ID $23 selects the shared rider and pilot veneer."
+    },
+    {
+      "at": "00FBB7",
+      "bank": "07",
+      "width": 3,
+      "target": "07DE81",
+      "use": "00FBB6",
+      "meaning": "Long call shared by all forms."
+    },
+    {
+      "at": "07DE87",
+      "bank": "07",
+      "width": 2,
+      "target": "07DE93",
+      "use": "07DE83",
+      "meaning": "Initialize either form."
+    },
+    {
+      "at": "07DE89",
+      "bank": "07",
+      "width": 2,
+      "target": "07DF3D",
+      "use": "07DE83",
+      "meaning": "Active controller."
+    },
+    {
+      "at": "07DE8B",
+      "bank": "07",
+      "width": 2,
+      "target": "07DF91",
+      "use": "07DE83",
+      "meaning": "Break or retire."
+    },
+    {
+      "at": "07DE8D",
+      "bank": "07",
+      "width": 2,
+      "target": "07DF25",
+      "use": "07DE83",
+      "meaning": "Check a secondary timer."
+    },
+    {
+      "at": "07DE8F",
+      "bank": "07",
+      "width": 2,
+      "target": "07DF32",
+      "use": "07DE83",
+      "meaning": "Resume the active path."
+    },
+    {
+      "at": "07DE91",
+      "bank": "07",
+      "width": 2,
+      "target": "07DF38",
+      "use": "07DE83",
+      "meaning": "Invoke the shared status handler."
+    },
+    {
+      "at": "07DE94",
+      "bank": "02",
+      "width": 3,
+      "target": "02E15C",
+      "use": "07DE93",
+      "meaning": "Read event properties and clear movement words."
+    },
+    {
+      "at": "07DEA6",
+      "bank": "02",
+      "width": 3,
+      "target": "02E13F",
+      "use": "07DEA5",
+      "meaning": "Face the player, including right on an X tie."
+    },
+    {
+      "at": "07DEC1",
+      "bank": "04",
+      "width": 3,
+      "target": "04B967",
+      "use": "07DEC0",
+      "meaning": "Start the script returned in A."
+    },
+    {
+      "at": "07DEC5",
+      "bank": "07",
+      "width": 2,
+      "target": "07DEC9",
+      "use": "07DEBD",
+      "meaning": "Mounted setup for parameter zero."
+    },
+    {
+      "at": "07DEC7",
+      "bank": "07",
+      "width": 2,
+      "target": "07DEF9",
+      "use": "07DEBD",
+      "meaning": "Direct and ejected pilots both use offset two."
+    },
+    {
+      "at": "07DF2E",
+      "bank": "02",
+      "width": 3,
+      "target": "02DB3F",
+      "use": "07DF2D",
+      "meaning": "Invoke the common status service."
+    },
+    {
+      "at": "07DF39",
+      "bank": "02",
+      "width": 3,
+      "target": "02DDF6",
+      "use": "07DF38",
+      "meaning": "Invoke the separate shared status service."
+    },
+    {
+      "at": "07DF42",
+      "bank": "02",
+      "width": 3,
+      "target": "02D636",
+      "use": "07DF41",
+      "meaning": "Refresh the inner camera indication."
+    },
+    {
+      "at": "07DF46",
+      "bank": "02",
+      "width": 3,
+      "target": "02D58A",
+      "use": "07DF45",
+      "meaning": "Test the wider camera rectangle."
+    },
+    {
+      "at": "07DF50",
+      "bank": "07",
+      "width": 2,
+      "target": "07E0DC",
+      "use": "07DF4F",
+      "meaning": "A mounted rider receives a second player-distance test."
+    },
+    {
+      "at": "07DF60",
+      "bank": "04",
+      "width": 3,
+      "target": "04CB74",
+      "use": "07DF5F",
+      "meaning": "Process weapon interaction even on the first transition to descent."
+    },
+    {
+      "at": "07DF6C",
+      "bank": "04",
+      "width": 3,
+      "target": "04B94A",
+      "use": "07DF6B",
+      "meaning": "Advance animation after the state handler."
+    },
+    {
+      "at": "07DF70",
+      "bank": "04",
+      "width": 3,
+      "target": "04CB31",
+      "use": "07DF6F",
+      "meaning": "Then test player contact."
+    },
+    {
+      "at": "07DF81",
+      "bank": "07",
+      "width": 2,
+      "target": "07DFD4",
+      "use": "07DF56",
+      "meaning": "Cruise with terrain checks."
+    },
+    {
+      "at": "07DF83",
+      "bank": "07",
+      "width": 2,
+      "target": "07DFF5",
+      "use": "07DF56",
+      "meaning": "Stop and reverse."
+    },
+    {
+      "at": "07DF85",
+      "bank": "07",
+      "width": 2,
+      "target": "07E019",
+      "use": "07DF56",
+      "meaning": "Accelerate."
+    },
+    {
+      "at": "07DF87",
+      "bank": "07",
+      "width": 2,
+      "target": "07E043",
+      "use": "07DF56",
+      "meaning": "Rise after ejection."
+    },
+    {
+      "at": "07DF89",
+      "bank": "07",
+      "width": 2,
+      "target": "07E054",
+      "use": "07DF56",
+      "meaning": "Fall and sweep."
+    },
+    {
+      "at": "07DF8B",
+      "bank": "07",
+      "width": 2,
+      "target": "07E071",
+      "use": "07DF56",
+      "meaning": "Wait for animation end."
+    },
+    {
+      "at": "07DF8D",
+      "bank": "07",
+      "width": 2,
+      "target": "07E084",
+      "use": "07DF56",
+      "meaning": "Track the player."
+    },
+    {
+      "at": "07DF8F",
+      "bank": "07",
+      "width": 2,
+      "target": "07E09B",
+      "use": "07DF56",
+      "meaning": "Fire on the selected flag."
+    },
+    {
+      "at": "07DF96",
+      "bank": "07",
+      "width": 2,
+      "target": "07E0B6",
+      "use": "07DF95",
+      "meaning": "Select four fragment IDs by current form."
+    },
+    {
+      "at": "07DFA5",
+      "bank": "02",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "07DFA4",
+      "meaning": "Submit the first fragment."
+    },
+    {
+      "at": "07DFAB",
+      "bank": "02",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "07DFAA",
+      "meaning": "Submit the second independently."
+    },
+    {
+      "at": "07DFB1",
+      "bank": "02",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "07DFB0",
+      "meaning": "Submit the third independently."
+    },
+    {
+      "at": "07DFB7",
+      "bank": "02",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "07DFB6",
+      "meaning": "Submit the fourth independently."
+    },
+    {
+      "at": "07DFBB",
+      "bank": "04",
+      "width": 3,
+      "target": "04D6E0",
+      "use": "07DFBA",
+      "meaning": "Invoke the first shared break service."
+    },
+    {
+      "at": "07DFC1",
+      "bank": "04",
+      "width": 3,
+      "target": "04D5E5",
+      "use": "07DFC0",
+      "meaning": "Invoke the second shared break service with A zero."
+    },
+    {
+      "at": "07DFD0",
+      "bank": "02",
+      "width": 3,
+      "target": "02D917",
+      "use": "07DFCF",
+      "meaning": "Rearm the source marker where present and clear the slot."
+    },
+    {
+      "at": "07DFD5",
+      "bank": "02",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "07DFD4",
+      "meaning": "Integrate signed X before probing."
+    },
+    {
+      "at": "07DFD9",
+      "bank": "07",
+      "width": 2,
+      "target": "07E10A",
+      "use": "07DFD8",
+      "meaning": "Consume the firing timer."
+    },
+    {
+      "at": "07DFDC",
+      "bank": "07",
+      "width": 2,
+      "target": "07E168",
+      "use": "07DFDB",
+      "meaning": "Advance the trail clock."
+    },
+    {
+      "at": "07DFE1",
+      "bank": "07",
+      "width": 2,
+      "target": "07E192",
+      "use": "07DFE0",
+      "meaning": "Probe Y plus ten."
+    },
+    {
+      "at": "07DFE8",
+      "bank": "07",
+      "width": 2,
+      "target": "07E192",
+      "use": "07DFE7",
+      "meaning": "Only a clear upper sample reaches Y plus eighteen."
+    },
+    {
+      "at": "07DFF8",
+      "bank": "07",
+      "width": 2,
+      "target": "07E10A",
+      "use": "07DFF7",
+      "meaning": "Attempt timed fire without moving or advancing the trail clock."
+    },
+    {
+      "at": "07E01C",
+      "bank": "02",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "07E01B",
+      "meaning": "Integrate even the first zero-speed step."
+    },
+    {
+      "at": "07E020",
+      "bank": "07",
+      "width": 2,
+      "target": "07E10A",
+      "use": "07E01F",
+      "meaning": "Run the shot clock."
+    },
+    {
+      "at": "07E023",
+      "bank": "07",
+      "width": 2,
+      "target": "07E168",
+      "use": "07E022",
+      "meaning": "Run the trail clock."
+    },
+    {
+      "at": "07E044",
+      "bank": "02",
+      "width": 3,
+      "target": "02D7C2",
+      "use": "07E043",
+      "meaning": "Subtract acceleration and then integrate the updated velocity."
+    },
+    {
+      "at": "07E057",
+      "bank": "02",
+      "width": 3,
+      "target": "02D7C2",
+      "use": "07E056",
+      "meaning": "Integrate acceleration first."
+    },
+    {
+      "at": "07E05B",
+      "bank": "04",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "07E05A",
+      "meaning": "Sweep the pilot collision box."
+    },
+    {
+      "at": "07E069",
+      "bank": "04",
+      "width": 3,
+      "target": "04B967",
+      "use": "07E068",
+      "meaning": "Select landing script nine."
+    },
+    {
+      "at": "07E078",
+      "bank": "04",
+      "width": 3,
+      "target": "04B967",
+      "use": "07E077",
+      "meaning": "Select standing script ten."
+    },
+    {
+      "at": "07E085",
+      "bank": "02",
+      "width": 3,
+      "target": "02E13F",
+      "use": "07E084",
+      "meaning": "Recompute facing before the timer."
+    },
+    {
+      "at": "07E093",
+      "bank": "04",
+      "width": 3,
+      "target": "04B967",
+      "use": "07E092",
+      "meaning": "Start the shooting script."
+    },
+    {
+      "at": "07E0A6",
+      "bank": "04",
+      "width": 3,
+      "target": "04B967",
+      "use": "07E0A5",
+      "meaning": "Restore the standing script."
+    },
+    {
+      "at": "07E0B3",
+      "bank": "07",
+      "width": 2,
+      "target": "07E123",
+      "use": "07E0B2",
+      "meaning": "Attempt one pilot bullet before animation advances."
+    },
+    {
+      "at": "07E16D",
+      "bank": "07",
+      "width": 2,
+      "target": "07E174",
+      "use": "07E16C",
+      "meaning": "Submit the trail request."
+    },
+    {
+      "at": "07E18E",
+      "bank": "02",
+      "width": 3,
+      "target": "02DF8A",
+      "use": "07E18D",
+      "meaning": "Submit the movement trail effect."
+    },
+    {
+      "at": "07E1A3",
+      "bank": "04",
+      "width": 3,
+      "target": "04BE4F",
+      "use": "07E1A2",
+      "meaning": "Read the collision byte at the signed offsets."
+    },
+    {
+      "at": "04BE50",
+      "bank": "04",
+      "width": 2,
+      "target": "04BE53",
+      "use": "04BE4F",
+      "meaning": "Read the foreground collision property."
+    },
+    {
+      "at": "04BEA6",
+      "bank": "04",
+      "width": 2,
+      "target": "04BF2F",
+      "use": "04BEA5",
+      "meaning": "Resolve the map word offset through the scene grid."
+    },
+    {
+      "at": "07E111",
+      "bank": "02",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "07E110",
+      "meaning": "Request a free projectile slot."
+    },
+    {
+      "at": "07E11A",
+      "bank": "07",
+      "width": 2,
+      "target": "07E136",
+      "use": "07E119",
+      "meaning": "Link the rear pellet to the current actor."
+    },
+    {
+      "at": "07E126",
+      "bank": "02",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "07E125",
+      "meaning": "Request a projectile record."
+    },
+    {
+      "at": "07E131",
+      "bank": "07",
+      "width": 2,
+      "target": "07E136",
+      "use": "07E130",
+      "meaning": "Use the same ownership and position copy as the rider."
+    },
+    {
+      "at": "00F8DA",
+      "bank": "00",
+      "width": 2,
+      "target": "00F93E",
+      "use": "00DCBD",
+      "meaning": "ID one indexes the second word of $00:F8D8."
+    },
+    {
+      "at": "00F93F",
+      "bank": "08",
+      "width": 3,
+      "target": "08BC6B",
+      "use": "00F93E",
+      "meaning": "Enter the shared pellet and bullet routine."
+    },
+    {
+      "at": "08BC70",
+      "bank": "08",
+      "width": 2,
+      "target": "08BC7C",
+      "use": "08BC6D",
+      "meaning": "Initialize the selected projectile."
+    },
+    {
+      "at": "08BC72",
+      "bank": "08",
+      "width": 2,
+      "target": "08BCFD",
+      "use": "08BC6D",
+      "meaning": "Dispatch a flight update."
+    },
+    {
+      "at": "08BC74",
+      "bank": "08",
+      "width": 2,
+      "target": "08BD09",
+      "use": "08BC6D",
+      "meaning": "Retire on the dispatch following a terminal update."
+    },
+    {
+      "at": "08BC88",
+      "bank": "08",
+      "width": 2,
+      "target": "08BE13",
+      "use": "08BC87",
+      "meaning": "Left-facing muzzle and speed."
+    },
+    {
+      "at": "08BC8D",
+      "bank": "08",
+      "width": 2,
+      "target": "08BE2D",
+      "use": "08BC8C",
+      "meaning": "Right-facing muzzle and speed."
+    },
+    {
+      "at": "08BCAB",
+      "bank": "04",
+      "width": 3,
+      "target": "04B967",
+      "use": "08BCAA",
+      "meaning": "Enter the animation setup as a tail call."
+    },
+    {
+      "at": "08BCAE",
+      "bank": "08",
+      "width": 2,
+      "target": "08BCB2",
+      "use": "08BCA7",
+      "meaning": "Rear pellet."
+    },
+    {
+      "at": "08BCB0",
+      "bank": "08",
+      "width": 2,
+      "target": "08BCC9",
+      "use": "08BCA7",
+      "meaning": "Pilot bullet."
+    },
+    {
+      "at": "08BCBC",
+      "bank": "08",
+      "width": 2,
+      "target": "08BE47",
+      "use": "08BCBB",
+      "meaning": "Set the upward launch and acceleration."
+    },
+    {
+      "at": "08BD00",
+      "bank": "02",
+      "width": 3,
+      "target": "02D636",
+      "use": "08BCFF",
+      "meaning": "Sample camera range before motion."
+    },
+    {
+      "at": "08BD0F",
+      "bank": "08",
+      "width": 2,
+      "target": "08BD13",
+      "use": "08BD05",
+      "meaning": "Pellet phase dispatcher."
+    },
+    {
+      "at": "08BD11",
+      "bank": "08",
+      "width": 2,
+      "target": "08BDDF",
+      "use": "08BD05",
+      "meaning": "Timed pilot bullet."
+    },
+    {
+      "at": "08BD0C",
+      "bank": "02",
+      "width": 3,
+      "target": "02D933",
+      "use": "08BD0B",
+      "meaning": "Clear slot words at offsets zero, two, fourteen and $2C via the common release."
+    },
+    {
+      "at": "08BD19",
+      "bank": "08",
+      "width": 2,
+      "target": "08BD1F",
+      "use": "08BD15",
+      "meaning": "Flight."
+    },
+    {
+      "at": "08BD1B",
+      "bank": "08",
+      "width": 2,
+      "target": "08BD75",
+      "use": "08BD15",
+      "meaning": "Capture."
+    },
+    {
+      "at": "08BD1D",
+      "bank": "08",
+      "width": 2,
+      "target": "08BDBC",
+      "use": "08BD15",
+      "meaning": "Shatter."
+    },
+    {
+      "at": "08BD24",
+      "bank": "04",
+      "width": 3,
+      "target": "04C0F7",
+      "use": "08BD23",
+      "meaning": "Sweep the preceding displacement."
+    },
+    {
+      "at": "08BD33",
+      "bank": "04",
+      "width": 3,
+      "target": "04B94A",
+      "use": "08BD32",
+      "meaning": "Advance the free-flight script."
+    },
+    {
+      "at": "08BD37",
+      "bank": "02",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "08BD36",
+      "meaning": "Integrate before contact."
+    },
+    {
+      "at": "08BD52",
+      "bank": "04",
+      "width": 3,
+      "target": "04CB31",
+      "use": "08BD51",
+      "meaning": "Test player contact."
+    },
+    {
+      "at": "08BD5C",
+      "bank": "08",
+      "width": 2,
+      "target": "08BE04",
+      "use": "08BD5B",
+      "meaning": "Toggle the owner latch."
+    },
+    {
+      "at": "08BD5F",
+      "bank": "04",
+      "width": 3,
+      "target": "04D1CA",
+      "use": "08BD5E",
+      "meaning": "Request capture."
+    },
+    {
+      "at": "08BD71",
+      "bank": "04",
+      "width": 3,
+      "target": "04B967",
+      "use": "08BD70",
+      "meaning": "Start the capture script."
+    },
+    {
+      "at": "08BDA9",
+      "bank": "08",
+      "width": 2,
+      "target": "08BDF5",
+      "use": "08BDA8",
+      "meaning": "Advance capture presentation."
+    },
+    {
+      "at": "08BDAC",
+      "bank": "08",
+      "width": 2,
+      "target": "08BE57",
+      "use": "08BDAB",
+      "meaning": "Check the input window."
+    },
+    {
+      "at": "08BDB1",
+      "bank": "04",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "08BDB0",
+      "meaning": "Request release."
+    },
+    {
+      "at": "08BDB5",
+      "bank": "08",
+      "width": 2,
+      "target": "08BE04",
+      "use": "08BDB4",
+      "meaning": "Toggle the same owner byte."
+    },
+    {
+      "at": "08BDCB",
+      "bank": "02",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "08BDCA",
+      "meaning": "Submit selector three."
+    },
+    {
+      "at": "08BDD1",
+      "bank": "02",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "08BDD0",
+      "meaning": "Submit again."
+    },
+    {
+      "at": "08BDD7",
+      "bank": "02",
+      "width": 3,
+      "target": "02D9C0",
+      "use": "08BDD6",
+      "meaning": "Submit a third time."
+    },
+    {
+      "at": "08BDE9",
+      "bank": "02",
+      "width": 3,
+      "target": "02D7F3",
+      "use": "08BDE8",
+      "meaning": "Move horizontally."
+    },
+    {
+      "at": "08BDED",
+      "bank": "04",
+      "width": 3,
+      "target": "04CB31",
+      "use": "08BDEC",
+      "meaning": "Check player contact."
+    },
+    {
+      "at": "08BDF1",
+      "bank": "04",
+      "width": 3,
+      "target": "04B94A",
+      "use": "08BDF0",
+      "meaning": "Advance animation unconditionally."
+    }
+  ],
+  "summary": "X3 USA, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The 15 type 3 event streams contain seven ID $23 placements, all in Blizzard Buffalo. Package rows 84 and 91 are mounted, while rows 81, 82, 83, 85 and 88 use parameter two for direct pilots. The mounted terrain test differs from both the old review and SnowRider.UpdateController. After moving, a nonzero collision mask at Y+10 immediately stops the rider. Only a clear upper sample reaches Y+18, where a nonzero mask allows travel. XSharp continues if either probe is nonzero. X3SnowRiderChecksBothForwardCellsAfterMoving expects travel even for upper-only support. The native branch is observable in static collision data from both foreground rows 2 and 14. For marker 91 at (5168,910), assume a leftward start, zero starting fraction, unchanged terrain and uninterrupted riding. After 44 moves the probe column is X=5026 with upper and lower bytes $00 and $BB. After 45 moves X is 5055.5 and the upper probe at (5023,920) resolves through scene 29, block 684 and map 174 to $14:D8AE = $3B. The native stop branch skips the lower probe. The resulting position and branch are a conditional calculation, without evidence of live admission or uninterrupted motion.",
+  "gaps": [
+    "X3EnemyRoster.Register sends ID $23 through SnowRider.Data. ContentEnemyRegistration.Create passes the subtype to that actor. This registration has no subtype-two pilot choice. Direct pilot tests construct the pilot explicitly. A separate runtime override and actual package playback were not established.",
+    "The ROM changes form in place. SnowRider.OnBroke creates a pilot and transfers the camera slot if creation succeeds. A separate entity limit and the managed launcher reference can differ from raw-address reuse. The native owner write is $07:E162. The earlier $07:E15C loads Y.",
+    "The normal data bank $06 follows startup at $00:8038. Program-relative calls use their local banks. Converging returns can have different index widths after retirement. The animation and generic status services were not independently timed. This work is static and no tests or emulator sessions ran."
+  ]
+}

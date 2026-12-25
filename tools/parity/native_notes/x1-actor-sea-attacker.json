@@ -1,0 +1,1384 @@
+{
+  "id": "x1-actor-sea-attacker",
+  "game": "X1",
+  "title": "Sea Attacker movement, hit response and queue selection",
+  "summary": "Static X1 USA 1.0 review, SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. The type 2 emitter $0F creates actor $1C in the 15-slot type 3 pool. The body dispatches its state before checking attacks and contact against the previous visibility byte. Each valid rise takes eight moves. Transformation changes the hitbox before swimming, and the threshold check precedes both movement calls. A word-sized facing update also changes the submission queue. Left clears the adjacent +$12 byte while right preserves it. The target-height setup resets that byte to four, but the second facing decision can clear it again for the entire swim. A full queue skips its pointer store without clearing the visibility byte.",
+  "sources": [
+    "docs/enemies/native/review/X1-SeaAttacker.md",
+    "docs/enemies/native/sea-attacker-source.json",
+    "XSharpShared/Engine/Enemies/X1/X1SeaAttackerControl.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/SeaAttacker.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/SeaAttackerSpawner.cs",
+    "XSharp.Tests/X1SeaAttackerControlTests.cs",
+    "XSharp.Tests/X1SeaAttackerReviewTests.cs",
+    "XSharp.Tests/SeaAttackerNativeTests.cs",
+    "XSharp.Tests/SeaAttackerSourceTests.cs",
+    "XSharp/Engine/Entities/Entity.cs",
+    "XSharp.Enemies.Common/ContentEnemy.cs",
+    "XSharpShared/Math/Fixed/Geometry/Box.cs"
+  ],
+  "blocks": [
+    {
+      "at": "82FBF6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Emitter's body allocation. X starts short on the first attempt. The allocator sets both widths to 16 and returns M8/X16.",
+      "notes": {
+        "82FBF6": "Search fifteen $40-byte records from $0E68 to $11E8 for an empty activity/phase word."
+      }
+    },
+    {
+      "at": "82FBFA",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the body record and its link to the controller.",
+      "notes": {
+        "82FBFA": "Exhaustion stops this group.",
+        "82FBFC": "Subtract two from the emitter's remaining byte offset.",
+        "82FC02": "Store an even band selector at child +$33.",
+        "82FC08": "Copy the emitter's D to child +$0C.",
+        "82FC0D": "Copy integer X only.",
+        "82FC12": "Copy integer Y only. Both fractional bytes survive.",
+        "82FC19": "Publish actor ID $1C.",
+        "82FC1C": "Activate the previously empty record.",
+        "82FC21": "Pass the whole subtype byte.",
+        "82FC26": "Try the next lower band while the remaining count is nonzero."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 3 dispatch with D at the actor. The previous visibility byte is reduced before collision work.",
+      "notes": {
+        "80D54A": "Save the old integer X.",
+        "80D54E": "Save the old integer Y.",
+        "80D554": "Remove bit 7 from +$0E. A previously visible $81 becomes $01.",
+        "80D558": "Double actor ID $1C to obtain byte index $38.",
+        "80D55A": "The program-bank word at $80:F92B selects $80:FA53."
+      }
+    },
+    {
+      "at": "80FA53",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Actor wrapper.",
+      "notes": {
+        "80FA53": "Call the Sea Attacker with M8/X8.",
+        "80FA57": "Return to the actor traversal."
+      }
+    },
+    {
+      "at": "82A189",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Execute the phase first, then test incoming attacks.",
+      "notes": {
+        "82A189": "Index the four-word phase table by offsets 0, 2, 4 or 6.",
+        "82A18B": "Run the selected behavior before testing hits. M8/X8 returns are required by the byte tests and byte-indexed submission.",
+        "82A190": "Skip both attack and player contact when the raw health byte is zero.",
+        "82A192": "The shared attack scan clears the high health bit and checks +$30 and the previous visibility byte.",
+        "82A196": "A zero result restores the saved attribute bits.",
+        "82A19A": "Only low seven bits count toward survival.",
+        "82A19C": "A reported nonfatal hit takes the attribute-clear path.",
+        "82A1A0": "Schedule destruction as phase six.",
+        "82A1A2": "Clear the nested phase immediately.",
+        "82A1A4": "Skip player contact. Visibility and camera removal still run."
+      }
+    },
+    {
+      "at": "82A1A6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Reported hit with health remaining.",
+      "notes": {
+        "82A1A8": "Remember the current phase at +$03 without changing +$01.",
+        "82A1AE": "Clear bits 1 through 3 of +$11 and retain facing.",
+        "82A1B0": "Continue to player contact on this hit."
+      }
+    },
+    {
+      "at": "82A1B2",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restore saved attributes on the no-hit path and finish all body updates.",
+      "notes": {
+        "82A1B6": "OR saved bits 1 through 3 into the live attribute byte.",
+        "82A1B8": "Test contact using the updated geometry before generating new visibility.",
+        "82A1BC": "The relative branch displacement is zero. Both outcomes continue at $82:A1BE.",
+        "82A1BE": "Refresh visibility and attempt submission, including after initialization.",
+        "82A1C2": "Separately check the 64-pixel camera margins.",
+        "82A1C6": "Carry clear preserves the record.",
+        "82A1C8": "Release the current slot directly without following the parent link."
+      }
+    },
+    {
+      "at": "82A1D5",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Phase zero initializes the body but performs no position step.",
+      "notes": {
+        "82A1D5": "Shared setup enters phase two and installs resistance row three.",
+        "82A1DD": "Save attribute bits 1 through 3 for subsequent restoration.",
+        "82A1E1": "Start at two HP.",
+        "82A1E5": "Contact damage is two.",
+        "82A1E9": "Initialize queue selector four before facing can change it.",
+        "82A1ED": "Write 60 at +$37. The later transformation uses +$3A instead.",
+        "82A1EF": "Choose the horizontal direction and upward rate.",
+        "82A1F7": "Set the tall contact descriptor in bank $86.",
+        "82A1FB": "Capture original integer X for the later range test.",
+        "82A201": "Select program zero without advancing the timer."
+      }
+    },
+    {
+      "at": "82A206",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two selects target setup or rising motion.",
+      "notes": {
+        "82A206": "Load the byte subphase.",
+        "82A208": "Call by byte offset zero or two."
+      }
+    },
+    {
+      "at": "82A210",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the rise target, alternate family.",
+      "notes": {
+        "82A212": "Restore queue selector four even if the initial facing word cleared it.",
+        "82A214": "Use the emitted band as a byte offset.",
+        "82A218": "Subtype zero selects the three normal displacement words.",
+        "82A21C": "Read signed pixel displacements -32 or -88 for the two alternate bands.",
+        "82A21F": "Join the ordinary target addition."
+      }
+    },
+    {
+      "at": "82A221",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary family and common target addition.",
+      "notes": {
+        "82A223": "Band offsets 0, 2 and 4 give -16, -48 or -112 pixels.",
+        "82A227": "Add to the current integer Y modulo 65536.",
+        "82A229": "Store target Y independently of the retained subpixel.",
+        "82A22F": "Enter movement on the next dispatch."
+      }
+    },
+    {
+      "at": "82A232",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Move upward and change phase only at exact integer height.",
+      "notes": {
+        "82A232": "Subtract the signed 8.8 upward rate from the 16.8 position.",
+        "82A23C": "An unequal integer Y skips the phase change.",
+        "82A241": "A word store sets phase four and clears +$02.",
+        "82A246": "A second word store clears both +$02 and +$03.",
+        "82A24B": "Write 60 to +$3A and zero to +$3B.",
+        "82A24F": "Advance the current program even on the eighth and last rise move."
+      }
+    },
+    {
+      "at": "82A254",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four uses three handlers, visited in subphase order 0, 4, 2.",
+      "notes": {
+        "82A256": "The table is indexed by the even subphase byte, independent of visit order."
+      }
+    },
+    {
+      "at": "82A260",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Hold for 20 decrements. The transition changes contact geometry immediately.",
+      "notes": {
+        "82A260": "Only the low byte of the 60-count word is decremented.",
+        "82A266": "Return without a motion or program advance until 40 remains.",
+        "82A26A": "Start program one.",
+        "82A270": "Enter the transformation handler at subphase four.",
+        "82A276": "Set attribute bits 4 and 5.",
+        "82A27D": "Replace the tall descriptor with the centered radius-eight descriptor."
+      }
+    },
+    {
+      "at": "82A282",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Swim subphase. Check range before adding horizontal motion.",
+      "notes": {
+        "82A287": "Pass 128 pixels in absolute scratch.",
+        "82A28C": "Pass the saved integer home X.",
+        "82A291": "Test absolute horizontal distance, with an optional subtype-bit-7 vertical path.",
+        "82A295": "Zero continues the swim.",
+        "82A297": "Out of range forces a fall without changing subphase.",
+        "82A29A": "Apply horizontal velocity first.",
+        "82A29E": "Then subtract upward velocity from Y.",
+        "82A2A2": "Advance the selected program after movement."
+      }
+    },
+    {
+      "at": "82A2A7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Transformation countdown reaches zero.",
+      "notes": {
+        "82A2A7": "Decrement the same countdown byte from 40.",
+        "82A2A9": "While nonzero inspect the current flags.",
+        "82A2AB": "Re-evaluate the player's side, including the adjacent queue byte.",
+        "82A2AE": "Clear the low byte of the selected rise speed.",
+        "82A2B0": "Also clear the high byte, leaving a purely horizontal swim.",
+        "82A2B4": "Set swimming subphase two.",
+        "82A2B8": "Select program three.",
+        "82A2BC": "Return immediately. The first horizontal step comes next time."
+      }
+    },
+    {
+      "at": "82A2BE",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Transformation while time remains.",
+      "notes": {
+        "82A2C0": "Compare the complete flags byte to $80.",
+        "82A2C2": "Any other value skips reselection.",
+        "82A2C6": "Exact $80 selects program two.",
+        "82A2CA": "Advance once whether or not a program was selected."
+      }
+    },
+    {
+      "at": "82A2CF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six handles destruction after the pending fatal update.",
+      "notes": {
+        "82A2CF": "Request the shared destruction effect before releasing the body.",
+        "82A2D3": "Free the actor without rearming its emitter.",
+        "82A2D7": "Restore eight-bit indices before item selection.",
+        "82A2DB": "Invoke drop selection with argument one.",
+        "82A2DF": "The local return resumes the common tail at $82:A18E. No immediate RTL bypasses that tail."
+      }
+    },
+    {
+      "at": "82A2E0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Choose facing from an unsigned integer X comparison.",
+      "notes": {
+        "82A2E6": "Subtract the actor X from player X.",
+        "82A2E8": "Equality or player to the right means no borrow.",
+        "82A2EA": "A left-side player loads zero to force the later BEQ.",
+        "82A2ED": "Carry the zero flag to the shared direction test."
+      }
+    },
+    {
+      "at": "82A2EF",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Right-facing path retains the adjacent queue selector.",
+      "notes": {
+        "82A2EF": "Load both +$11 and +$12 as a single word.",
+        "82A2F1": "Set the facing bit. The result cannot be zero.",
+        "82A2F4": "Write the word back. The high byte is preserved and STA leaves Z unchanged.",
+        "82A2F6": "Only the left-side path arrives with Z set.",
+        "82A2FB": "Store +4 pixels per update in signed 8.8.",
+        "82A2FD": "Use the common upward speed selection."
+      }
+    },
+    {
+      "at": "82A2FF",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Left-facing path changes two bytes.",
+      "notes": {
+        "82A301": "Mask the word with $00BF. This clears facing bit 6 and the entire high byte.",
+        "82A304": "Write +$11 and also clear queue selector +$12.",
+        "82A309": "Store -4 pixels per update."
+      }
+    },
+    {
+      "at": "82A30B",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Choose upward rate from subtype and band.",
+      "notes": {
+        "82A30B": "Read the byte offset in X8.",
+        "82A311": "Zero uses the ordinary family.",
+        "82A315": "Alternate word rates $0400 and $0B00 mean 4 or 11 pixels up per move.",
+        "82A318": "Both tables join the same velocity store."
+      }
+    },
+    {
+      "at": "82A31A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary upward rates and common store.",
+      "notes": {
+        "82A31C": "Read $0200, $0600 or $0E00 for 2, 6 or 14 pixels per move.",
+        "82A31F": "Set the signed upward rate. Each of the five paired distances equals eight moves."
+      }
+    },
+    {
+      "at": "82A324",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Repeated out-of-range setup.",
+      "notes": {
+        "82A329": "Stop horizontal motion at the current X.",
+        "82A32E": "Set upward rate to $FA00, giving a six-pixel fall.",
+        "82A333": "Select program two with M16. The helper saves and restores status.",
+        "82A337": "Restore M8. With unchanged X the next range test normally selects this path again."
+      }
+    },
+    {
+      "at": "87A3EC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Distance test for current X on or to the right of home.",
+      "notes": {
+        "87A3F1": "Subtract absolute scratch home X.",
+        "87A3F4": "Borrow takes the negative-difference branch.",
+        "87A3F9": "A distance at least the supplied 128 already triggers the fall.",
+        "87A3FB": "Otherwise continue to subtype handling."
+      }
+    },
+    {
+      "at": "87A3FE",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Negative horizontal difference and optional vertical comparison.",
+      "notes": {
+        "87A403": "Complement plus one computes home minus current X.",
+        "87A407": "Equality with the limit is already outside.",
+        "87A40F": "A clear subtype bit 7 skips Y. Both documented emitter variants take this path.",
+        "87A416": "Noncanonical bit 7 uses absolute scratch $0008 as a vertical origin.",
+        "87A419": "A borrow selects the opposite vertical difference.",
+        "87A41E": "Compare against scratch $0004. The body did not initialize these Y inputs."
+      }
+    },
+    {
+      "at": "87A420",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Within the optional positive vertical limit.",
+      "notes": {
+        "87A420": "Return the in-range result."
+      }
+    },
+    {
+      "at": "87A423",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Optional negative vertical difference.",
+      "notes": {
+        "87A428": "Complete the two's complement magnitude.",
+        "87A42C": "Reject a magnitude at least the supplied vertical limit."
+      }
+    },
+    {
+      "at": "87A42E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Within range. The subtype-zero branch arrives at M8 and the vertical branch can arrive at M16.",
+      "notes": {
+        "87A430": "Return zero and set Z."
+      }
+    },
+    {
+      "at": "87A433",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Out of range.",
+      "notes": {
+        "87A435": "Return one and clear Z to request falling."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Visibility test after collision processing. Relative intervals are half-open and the biased arithmetic is modulo 65536.",
+      "notes": {
+        "8280B9": "Compute body X minus camera left.",
+        "8280BD": "Add 32 pixels of horizontal margin.",
+        "8280C3": "A biased value at least 320 is outside.",
+        "8280C8": "Compute body Y minus camera top.",
+        "8280CC": "Add a 16-pixel vertical margin.",
+        "8280D2": "A biased value below 256 enters the submission path.",
+        "8280D6": "Clear visibility but leave retirement to the subsequent check."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Enter a queue selected by the byte that the facing routine may have changed.",
+      "notes": {
+        "8280DD": "Set +$0E to $81 before the capacity check.",
+        "8280E1": "Use the raw byte as a table offset.",
+        "8280E3": "Nonnegative selectors go directly to the table.",
+        "8280E5": "Negative values use byte offset $0A.",
+        "8280E7": "Sea Attacker uses offsets $00 and $04 into program-bank words."
+      }
+    },
+    {
+      "at": "82810B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Queue using $00E8 and a maximum of 32 actor pointers.",
+      "notes": {
+        "828110": "Return on a full queue. The earlier $81 visibility write remains in place.",
+        "828117": "Store D at $0960 plus twice the count. No activity byte is rechecked.",
+        "82810B": "Read the current count from $00E8.",
+        "82811C": "Increment only after saving the pointer."
+      }
+    },
+    {
+      "at": "828135",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Queue using $00EA and a maximum of 32 actor pointers.",
+      "notes": {
+        "828135": "Read the current count from $00EA.",
+        "828141": "Store D at $09E0 plus twice the count. No activity byte is rechecked.",
+        "828146": "Increment only after saving the pointer.",
+        "82813A": "Return on a full queue. The earlier $81 visibility write remains in place."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Direct release used for destruction and retirement.",
+      "notes": {
+        "82839A": "Clear the activity and phase word.",
+        "82839C": "Clear subphase and the saved phase byte.",
+        "82839E": "Clear visibility and flags together. Health, position and owner pointer remain in the released record."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Incoming attack gate, reached after phase execution and before current visibility submission.",
+      "notes": {
+        "849B43": "Enable 16-bit slot indexing.",
+        "849B49": "Clear the previous high health bit in place.",
+        "849B4B": "Zero remaining HP bypasses weapon work.",
+        "849B4F": "A nonzero local +$30 also bypasses it.",
+        "849B53": "Use the retained visibility byte. A zero byte prevents the scan.",
+        "849B55": "Begin at the first of eight $40-byte attack records.",
+        "849B5D": "Skip inactive candidates.",
+        "849B62": "Skip a candidate with +$30 set.",
+        "849B64": "Compare the two current collision descriptors.",
+        "849B68": "Carry clear means there is no overlap.",
+        "849B6A": "On the first accepted overlap, enter the shared damage path."
+      }
+    },
+    {
+      "at": "849B6D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Continue the weapon scan or return zero.",
+      "notes": {
+        "849B70": "Add $40 to the candidate address.",
+        "849B77": "Continue until the exclusive $1428 end.",
+        "849B79": "Return both widths to eight bits.",
+        "849B7B": "No reported hit causes attribute restoration in the body."
+      }
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Player contact begins after the attack response, except on the fatal path.",
+      "notes": {
+        "849B07": "Zero health bypasses contact.",
+        "849B0B": "Require the previous visibility byte.",
+        "849B10": "Skip if the global gate is set.",
+        "849B15": "A nonzero $0C32 selects a different comparison target.",
+        "849B1A": "The same alternative applies for nonzero $0C30.",
+        "849B1C": "Use player record $0BA8 on the ordinary path.",
+        "849B1F": "Compare the active descriptor, including a newly transformed sphere.",
+        "849B23": "Carry clear returns no contact.",
+        "849B25": "The remaining player damage logic is outside the body controller."
+      }
+    },
+    {
+      "at": "849B28",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Alternative contact target.",
+      "notes": {
+        "849B2B": "Require an occupied record at $0E18.",
+        "849B30": "Skip when its +$30 byte is nonzero.",
+        "849B35": "Run the same descriptor test against that target.",
+        "849B39": "Carry clear returns no contact.",
+        "849B3B": "Continue to the alternative contact handler."
+      }
+    },
+    {
+      "at": "849B3E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Contact miss.",
+      "notes": {
+        "849B40": "Return zero with both widths eight."
+      }
+    },
+    {
+      "at": "849C0E",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Common box test as called from the Sea Attacker attack and contact gates.",
+      "notes": {
+        "849C0F": "Read the body descriptor word at +$20.",
+        "849C11": "Only a nonzero pointer continues.",
+        "849C14": "Missing body geometry returns carry clear."
+      }
+    },
+    {
+      "at": "849C16",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Validate counterpart geometry.",
+      "notes": {
+        "849C19": "Require a second nonzero descriptor.",
+        "849C1C": "A missing counterpart also returns carry clear."
+      }
+    },
+    {
+      "at": "849C1E",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "Stage the integer centers and sum the two sets of half extents.",
+      "notes": {
+        "849C24": "Save counterpart integer X.",
+        "849C2A": "Save counterpart integer Y.",
+        "849C2F": "Save body integer X.",
+        "849C34": "Save body integer Y.",
+        "849C3C": "Keep the counterpart's flags at scratch $08.",
+        "849C41": "Keep body flags at scratch $09.",
+        "849C44": "Y points to counterpart geometry.",
+        "849C47": "X points to Sea Attacker geometry in DBR $86.",
+        "849C4D": "Use the zero direct page for work coordinates.",
+        "849C55": "Sum the two horizontal radii in bytes.",
+        "849C57": "Zero-extend the sum.",
+        "849C60": "Sum the two vertical radii.",
+        "849C62": "Zero-extend the second sum."
+      }
+    },
+    {
+      "at": "849C64",
+      "count": 42,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve horizontal center differences with facing-dependent offsets and an inclusive radius test.",
+      "notes": {
+        "849C64": "Set A16 and clear carry before forming centers.",
+        "849C6F": "Sign-extend counterpart center X from a byte.",
+        "849C74": "The high byte of the BIT operand is $08. Its bit 6 supplies V.",
+        "849C76": "Negate the counterpart offset only when facing bit 6 is set.",
+        "849C7C": "Save the adjusted counterpart offset.",
+        "849C7E": "Initialize the sign marker.",
+        "849C89": "Sign-extend the body offset. The initial form has +2 and the sphere has zero.",
+        "849C8E": "Now the high byte is $09, containing body flags.",
+        "849C90": "Facing right negates the tall form's +2 to -2.",
+        "849C96": "Add integer body X to the adjusted offset.",
+        "849C9C": "Finish subtraction of the opposing center.",
+        "849C9E": "For a negative difference record the sign and take its magnitude.",
+        "849CA6": "Save the horizontal magnitude.",
+        "849CAB": "Subtract from the radius sum. Carry remains set at exact equality.",
+        "849CAE": "Save magnitude of separation correction including the extra unit.",
+        "849CB2": "Select correction direction from the sign marker. The correction operations preserve carry.",
+        "849CB8": "Store signed correction for this axis.",
+        "849CBA": "Reject X only when its distance exceeds the radius sum."
+      }
+    },
+    {
+      "at": "849CBC",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve vertical centers without horizontal mirroring and preserve the comparison carry across the return.",
+      "notes": {
+        "849CC5": "Extend the counterpart's signed Y offset.",
+        "849CCA": "Save that vertical offset.",
+        "849CCC": "Reset the sign marker.",
+        "849CD7": "The tall body descriptor contains -4 while the sphere contains zero.",
+        "849CDD": "Add body integer Y.",
+        "849CE3": "Finish subtracting the other center.",
+        "849CE5": "Keep nonnegative differences and take the magnitude otherwise.",
+        "849CED": "Save vertical magnitude.",
+        "849CF2": "The final subtraction admits vertical equality. Later instructions leave this carry intact.",
+        "849CF5": "Keep the extra unit of separation correction.",
+        "849CF9": "Use the sign marker for correction direction.",
+        "849CFF": "Save the signed Y correction.",
+        "849D03": "Restore D to the body.",
+        "849D06": "Return carry set only when both axes met their inclusive tests, for ordinary in-range coordinates."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Common initialization as used for ID $1C.",
+      "notes": {
+        "828283": "Set standard damage row three.",
+        "828288": "Double ID minus one to form offset $36.",
+        "828292": "Index the prepared bank-$7F tables by the second byte.",
+        "828297": "Save the first prepared attribute.",
+        "82827F": "Set phase two.",
+        "82828D": "Save the first setup byte.",
+        "82829D": "Initialize the flags that will later be masked and mirrored.",
+        "82829F": "Clear the local gate used by the attack scan.",
+        "8282A3": "Clear horizontal speed.",
+        "8282A5": "Clear upward speed.",
+        "8282A7": "Clear the word at +$1E."
+      }
+    },
+    {
+      "at": "849E10",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve a weapon column for the row installed at initialization. The two hitbox changes leave +$28 alone.",
+      "notes": {
+        "849E12": "Save the selected attack address.",
+        "849E1B": "Use the zero-extended attack ID as a byte column.",
+        "849E23": "Double the enemy row index. Row three yields six.",
+        "849E25": "At $86:EF3D read relative offset $00A0 from the directory based at $86:EF37.",
+        "849E29": "Add the weapon column.",
+        "849E2F": "Clear scratch result byte five.",
+        "849E35": "Save the selected weapon ID.",
+        "849E3A": "Initialize the hit result flag.",
+        "849E40": "For row three the effective byte is $86:EFD7 plus the weapon ID. The 30 reviewed entries have no high-bit handler."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Slot activity. The controller increments the allocated byte, and direct release clears the activity and phase together.",
+      "refs": [
+        "82FC1C",
+        "82839A"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase table byte offset. Zero initializes, two rises, four holds or swims, and six destroys on the next dispatch if still allocated.",
+      "refs": [
+        "82A189",
+        "82827F",
+        "82A241",
+        "82A1A0"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Subphase offset. Rise uses zero then two. Phase four visits zero, four and two in that order. Fatal admission clears it.",
+      "refs": [
+        "82A206",
+        "82A22F",
+        "82A246",
+        "82A254",
+        "82A270",
+        "82A2B4",
+        "82A1A2"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Snapshot of the current phase on nonfatal hit. The target-height transition clears it as the high byte of the +$02 store.",
+      "refs": [
+        "82A1A8",
+        "82A246"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X word. The emitter leaves the +$04 subpixel intact. The body stores its initial integer position as home.",
+      "refs": [
+        "82FC0D",
+        "82A1F9",
+        "82A2E6",
+        "87A3EE"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y word. The emitter retains +$07. Rise completion requires exact integer equality.",
+      "refs": [
+        "82FC12",
+        "82A227",
+        "82A238",
+        "82A23A"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor ID $1C, used as twice the ID in dispatch and twice ID minus two for setup.",
+      "refs": [
+        "82FC19",
+        "80D556",
+        "828285"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "The complete subtype byte. Nonzero selects alternate rise data. Bit 7 additionally admits a vertical check in the range helper.",
+      "refs": [
+        "82FC21",
+        "82A216",
+        "82A30F",
+        "87A40B",
+        "87A40D"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent emitter direct page, copied as a low WRAM address. Neither body removal site uses link-based rearming.",
+      "refs": [
+        "82FC08",
+        "82A1C8",
+        "82A2D3"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous visibility used by the attack and contact gates. $81 after a positive visibility test becomes $01 at dispatch. Both queue-overflow paths leave the new $81 intact.",
+      "refs": [
+        "80D554",
+        "849B51",
+        "849B09",
+        "8280D6",
+        "8280DD",
+        "828110",
+        "82813A"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Program flags byte. The transformation transition compares it exactly with $80.",
+      "refs": [
+        "82A2BE",
+        "82A2C0"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit 6 controls horizontal center mirroring. Bits 1 through 3 are saved and restored or cleared on hits. Transformation sets bits 4 and 5.",
+      "refs": [
+        "82A1D9",
+        "82A1AE",
+        "82A1B6",
+        "82A276",
+        "82A2F4",
+        "82A304",
+        "849C3F",
+        "849C8E"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue table byte offset. Initialized to four and reset to four by rise setup. The left-facing word mask clears the adjacent high byte to zero. The right-facing OR preserves it.",
+      "refs": [
+        "82A1E9",
+        "82A212",
+        "82A2F4",
+        "82A301",
+        "82A304",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal rate. Set to plus or minus four pixels and applied only in swim. Range failure replaces it with zero.",
+      "refs": [
+        "82A2FB",
+        "82A309",
+        "82A29A",
+        "82A329"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward speed. Subtracted from 16.8 Y. Cleared on entry to swimming and set to -6 pixels at the fall threshold.",
+      "refs": [
+        "82A31F",
+        "82A2AE",
+        "82A2B0",
+        "82A32E",
+        "82A29E"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank-relative collision pointer. The tall shape is replaced by the centered sphere at 40 remaining updates, before the same update's collision scan.",
+      "refs": [
+        "82A1F7",
+        "82A27D",
+        "849C0F",
+        "849C47"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage initialized to two.",
+      "refs": [
+        "82A1E5"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Two initial HP. Raw zero skips collision work. The scanner strips bit 7, and the local lethal test masks it off again.",
+      "refs": [
+        "82A1E1",
+        "82A18E",
+        "849B49",
+        "82A19A"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Resistance row three, separate from the active box selector.",
+      "refs": [
+        "828283",
+        "849E1E",
+        "849E25"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Zero on initialization. A nonzero value suppresses the incoming weapon scan.",
+      "refs": [
+        "82829F",
+        "849B4D"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Even byte index into the paired rise height and speed tables. The standard group emits 4, 2, 0. The alternate group emits 2, 0.",
+      "refs": [
+        "82FC02",
+        "82A214",
+        "82A30B"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Stored copy of the initial +$11 bits masked by $0E.",
+      "refs": [
+        "82A1DD",
+        "82A1B2"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "An independent byte initialized to 60. The phase-four countdown consumes +$3A.",
+      "refs": [
+        "82A1ED",
+        "82A260"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Integer target height modulo 65536.",
+      "refs": [
+        "82A229",
+        "82A23A"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Loaded as the word 60. Only its low byte is decremented. The thresholds are 40 for the sphere and zero for swimming.",
+      "refs": [
+        "82A24B",
+        "82A260",
+        "82A264",
+        "82A2A7"
+      ]
+    },
+    {
+      "base": "X1 type 3 actor at $0E68 + $40 * slot",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Integer X captured at initialization, transferred to scratch as the range reference before each swim step.",
+      "refs": [
+        "82A1FB",
+        "82A28A",
+        "82A28C"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$CB10",
+      "size": 6,
+      "meaning": "Three signed displacement words in pixels. Pair by equal byte offsets with the three normal rates.",
+      "refs": [
+        "82A223",
+        "82A227"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$CB16",
+      "size": 4,
+      "meaning": "Two signed displacement words for nonzero subtype.",
+      "refs": [
+        "82A21C",
+        "82A227"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$CB1A",
+      "size": 6,
+      "meaning": "Three 8.8 rates for subtype zero.",
+      "refs": [
+        "82A31C",
+        "82A31F"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$CB20",
+      "size": 4,
+      "meaning": "Two 8.8 rates for the alternate group.",
+      "refs": [
+        "82A315",
+        "82A31F"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$CB24",
+      "size": 4,
+      "meaning": "Tall geometry bytes used by the box test. Signed center (+2,-4) and unsigned radii (7,19). Right-facing bit 6 gives horizontal center -2. Only the first four bytes are described.",
+      "refs": [
+        "82A1F4",
+        "849C4E",
+        "849C59",
+        "849C80",
+        "849CCE"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$CB29",
+      "size": 4,
+      "meaning": "Sphere geometry bytes used by the same test. Center (0,0), radii (8,8).",
+      "refs": [
+        "82A27A",
+        "849C4E",
+        "849C59",
+        "849C80",
+        "849CCE"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$EFD7",
+      "size": 30,
+      "meaning": "Thirty reviewed unsigned damage columns of row three. The first four are 1, 2, 4 and 4. The lookup itself applies no explicit column bound here.",
+      "refs": [
+        "849E25",
+        "849E29",
+        "849E40"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$00E8",
+      "size": 1,
+      "meaning": "Entry count for the queue selected by byte offset zero.",
+      "refs": [
+        "82810B",
+        "828110",
+        "82811C"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$0960",
+      "size": 64,
+      "meaning": "Up to 32 little-endian actor addresses at two-byte stride for selector zero.",
+      "refs": [
+        "828112",
+        "828117"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$00EA",
+      "size": 1,
+      "meaning": "Entry count for the queue selected by byte offset four.",
+      "refs": [
+        "828135",
+        "82813A",
+        "828146"
+      ]
+    },
+    {
+      "base": "X1 low WRAM",
+      "offset": "$09E0",
+      "size": 64,
+      "meaning": "Up to 32 actor addresses at two-byte stride for selector four.",
+      "refs": [
+        "82813C",
+        "828141"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F92B",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA53",
+      "use": "80D55A",
+      "meaning": "ID $1C indexes the word at $80:F8F3 plus $38."
+    },
+    {
+      "at": "80FA54",
+      "width": 3,
+      "bank": "82",
+      "target": "82A189",
+      "use": "80FA53",
+      "meaning": "Actor wrapper enters the body controller."
+    },
+    {
+      "at": "82A1CD",
+      "width": 2,
+      "bank": "82",
+      "target": "82A1D5",
+      "use": "82A18B",
+      "meaning": "Initialize through the four-word phase table in the program bank."
+    },
+    {
+      "at": "82A1CF",
+      "width": 2,
+      "bank": "82",
+      "target": "82A206",
+      "use": "82A18B",
+      "meaning": "Rise through the four-word phase table in the program bank."
+    },
+    {
+      "at": "82A1D1",
+      "width": 2,
+      "bank": "82",
+      "target": "82A254",
+      "use": "82A18B",
+      "meaning": "Hold, transform and swim through the four-word phase table in the program bank."
+    },
+    {
+      "at": "82A1D3",
+      "width": 2,
+      "bank": "82",
+      "target": "82A2CF",
+      "use": "82A18B",
+      "meaning": "Destroy through the four-word phase table in the program bank."
+    },
+    {
+      "at": "82A20C",
+      "width": 2,
+      "bank": "82",
+      "target": "82A210",
+      "use": "82A208",
+      "meaning": "Rise subphase zero establishes the height."
+    },
+    {
+      "at": "82A20E",
+      "width": 2,
+      "bank": "82",
+      "target": "82A232",
+      "use": "82A208",
+      "meaning": "Rise subphase two applies motion."
+    },
+    {
+      "at": "82A25A",
+      "width": 2,
+      "bank": "82",
+      "target": "82A260",
+      "use": "82A256",
+      "meaning": "Hold while the timer falls from 60 to 40."
+    },
+    {
+      "at": "82A25C",
+      "width": 2,
+      "bank": "82",
+      "target": "82A282",
+      "use": "82A256",
+      "meaning": "Swim at offset two."
+    },
+    {
+      "at": "82A25E",
+      "width": 2,
+      "bank": "82",
+      "target": "82A2A7",
+      "use": "82A256",
+      "meaning": "Transformation at offset four."
+    },
+    {
+      "at": "82A1D6",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "82A1D5",
+      "meaning": "Initialize the common actor state."
+    },
+    {
+      "at": "82A1F0",
+      "width": 2,
+      "bank": "82",
+      "target": "82A2E0",
+      "use": "82A1EF",
+      "meaning": "Initial facing and speed."
+    },
+    {
+      "at": "82A2AC",
+      "width": 2,
+      "bank": "82",
+      "target": "82A2E0",
+      "use": "82A2AB",
+      "meaning": "Second facing decision before swimming."
+    },
+    {
+      "at": "82A292",
+      "width": 3,
+      "bank": "87",
+      "target": "87A3EC",
+      "use": "82A291",
+      "meaning": "Compare against the horizontal limit before motion."
+    },
+    {
+      "at": "82A298",
+      "width": 2,
+      "bank": "82",
+      "target": "82A324",
+      "use": "82A297",
+      "meaning": "Force the six-pixel fall for the current step."
+    },
+    {
+      "at": "82A29B",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "82A29A",
+      "meaning": "Apply horizontal motion."
+    },
+    {
+      "at": "82A29F",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "82A29E",
+      "meaning": "Apply vertical motion after X."
+    },
+    {
+      "at": "82A193",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "82A192",
+      "meaning": "Scan attack slots before resolving player contact."
+    },
+    {
+      "at": "82A1B9",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "82A1B8",
+      "meaning": "Enter contact processing if the phase and hit response permit."
+    },
+    {
+      "at": "849B65",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B64",
+      "meaning": "Weapon comparison against body geometry."
+    },
+    {
+      "at": "849B20",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B1F",
+      "meaning": "Player comparison using the same geometry."
+    },
+    {
+      "at": "849B6B",
+      "width": 2,
+      "bank": "84",
+      "target": "849E10",
+      "use": "849B6A",
+      "meaning": "Route the first accepted attack to the shared damage table."
+    },
+    {
+      "at": "82A1BF",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "82A1BE",
+      "meaning": "Refresh the visibility byte and submit if possible."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "bank": "82",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "Selector zero appends through $00E8 and $0960."
+    },
+    {
+      "at": "8280EE",
+      "width": 2,
+      "bank": "82",
+      "target": "828135",
+      "use": "8280E7",
+      "meaning": "Selector four appends through $00EA and $09E0."
+    },
+    {
+      "at": "82A1C3",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "82A1C2",
+      "meaning": "Distinct retirement range check."
+    },
+    {
+      "at": "82A2D4",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82A2D3",
+      "meaning": "Direct release after requesting destruction."
+    },
+    {
+      "at": "82A2DC",
+      "width": 3,
+      "bank": "84",
+      "target": "84A37F",
+      "use": "82A2DB",
+      "meaning": "Request drop selection after release."
+    },
+    {
+      "at": "82A1F5",
+      "width": 2,
+      "bank": "86",
+      "target": "86CB24",
+      "use": "82A1F4",
+      "meaning": "Immediate address loaded into the actor's box field, dereferenced using DBR $86 in the collision helper."
+    },
+    {
+      "at": "82A27B",
+      "width": 2,
+      "bank": "86",
+      "target": "86CB29",
+      "use": "82A27A",
+      "meaning": "Immediate address of the second box descriptor used after the hold transition."
+    }
+  ],
+  "gaps": [
+    "The managed control reproduces the five rise bands, ordinary countdown, turn, velocity changes and separate removal bounds. Neither its Face method nor SeaAttacker.Sync exposes the native queue byte, the two 32-entry caps or the prior visibility byte for hit dispatch. The visual consequences and exact callback order have not been tested.",
+    "The emitter's address survives at +$0C. The body's direct release clears activity, nested states and +$0E without following that link. Even after the phase-six release, RTS returns to the common body tail, which can submit the direct page again if in range. Consumption of a queued released record, retained slot state and parent lifetime still require a live trace.",
+    "This is a static controller review. The five known placements have subtype zero or one. Bit 7 enables an extra vertical test using scratch this caller leaves unprepared. Other offsets, different revisions, exact image timing and whole-scene parity remain open. No executable or test project was run.",
+    "Native box tests use integer centers and accept exact equality on both axes. The default Box.IsOverlaping bounds in the host are half-open. Entity.Hitbox also mirrors the normal left-facing shape. The precise caller options and coordinate rounding in a live weapon test still need comparison. No edge-hit discrepancy is claimed."
+  ]
+}

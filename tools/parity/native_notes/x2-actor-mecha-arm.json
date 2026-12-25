@@ -1,0 +1,1703 @@
+{
+  "id": "x2-actor-mecha-arm",
+  "game": "X2",
+  "title": "Mecha Arm chain construction, target priority and reverse teardown",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The ordinary enemy and effect dispatchers normalize A and indices to bytes. REP and SEP widen the slot operations locally. The claw entry is $07:8C58. The next byte belongs to its LDX operand. A walk of the 13 bank $29 streams found one type 3 anchor $05 in stage 0 at (6344,856) with parameter 0 and two in stage 9 at (1000,1328) and (1432,1296) with parameter 1. Neither claw $07 nor alternate target $13 was a direct type 3 placement. The anchor counts effect $04 globally and attempts the claw when the returned list length equals ten bytes. Each link points backward to the preceding slot and the claw points to the tail. Selection prefers the player within 48 pixels on both axes and otherwise scans matching $13 slots from highest to lowest address. Actual grip still requires contact. Teardown sends a byte backward through the same chain. An offscreen $FF bypasses the per-piece countdown. A negative result from the weapon pass sends $01 and uses the delay. The ten-count path decrements on its setup visit, so propagation happens on the tenth admitted teardown visit. A link first switches to teardown and returns before that count begins. The anchor sees the final byte, switches state and retires on its following visit. These are controller visits, not a frame trace.",
+  "sources": [
+    "docs/enemies/native/review/X2-MechaArm.md",
+    "XSharp.Enemies.X2/Enemies/Functional/MechaArm.cs",
+    "XSharp.Tests/X2MechaArmReviewTests.cs",
+    "docs/levels/native-spatial-triggers.md"
+  ],
+  "blocks": [
+    {
+      "at": "00D21B",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve the type 3 ID in byte mode.",
+      "notes": {
+        "00D21B": "Restore byte A after copying position words. The ordinary pass sets byte indices at $00:D1C7.",
+        "00D21F": "Clear the high latch bit.",
+        "00D221": "Read the enemy ID.",
+        "00D223": "Double it for a word offset.",
+        "00D225": "Jump through bank $00 words at $FB8E."
+      }
+    },
+    {
+      "at": "00D00E",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve effect IDs in the ordinary effect pass.",
+      "notes": {
+        "00D00E": "Normalize both widths before reading the slot.",
+        "00D012": "An inactive byte skips the callback.",
+        "00D016": "Clear the high latch bit.",
+        "00D01A": "Double the effect ID for the two-byte directory stride.",
+        "00D01C": "Call the selected bank $00 veneer."
+      }
+    },
+    {
+      "at": "00FC7B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Forward enemy $05 to the anchor.",
+      "notes": {
+        "00FC7B": "The long call preserves a local return to the actor scheduler."
+      }
+    },
+    {
+      "at": "00FC85",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Forward enemy $07 to the claw.",
+      "notes": {
+        "00FC85": "The target is $07:8C58, one byte before the previous review span."
+      }
+    },
+    {
+      "at": "00F6EF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Forward effect $04 to the link.",
+      "notes": {
+        "00F6EF": "Each link has its own direct page and controller invocation."
+      }
+    },
+    {
+      "at": "078AAE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch anchor state through three program-bank words.",
+      "notes": {
+        "078AAE": "Read the unscaled even state byte.",
+        "078AB0": "Call setup, active logic or final retirement.",
+        "078AB3": "Return to the enemy veneer."
+      }
+    },
+    {
+      "at": "078ABA",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the drop destination, predecessor and shared state.",
+      "notes": {
+        "078ABA": "Common initialization clears the velocity words including the byte later used as +$1D.",
+        "078AC3": "Default to an offset of plus 80 pixels.",
+        "078AC8": "Test only the placement parameter byte.",
+        "078ACB": "Zero retains the positive offset.",
+        "078AD0": "Nonzero selects minus 80.",
+        "078AD9": "Store anchor X plus the offset as an integer word.",
+        "078ADE": "Seed the local tail pointer with the current slot address.",
+        "078AE3": "Clear the bend word.",
+        "078AE7": "Clear both bytes ending at the shared phase.",
+        "078AEF": "Clear the shared hold timer.",
+        "078AF7": "Clear the local termination byte.",
+        "078AF9": "No links have been created by this anchor.",
+        "078AFD": "Enter active state two.",
+        "078B03": "Select chain construction for the shared phase."
+      }
+    },
+    {
+      "at": "078B08",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Handle a returned termination byte before the shared hold timer.",
+      "notes": {
+        "078B08": "Normalize both widths for the state tests.",
+        "078B0C": "A nonzero byte bypasses hold handling and selects retirement.",
+        "078B12": "A zero timer permits the shared phase dispatch.",
+        "078B15": "Write the decremented timer and return even when it becomes zero."
+      }
+    },
+    {
+      "at": "078B1A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch one of four shared chain phases.",
+      "notes": {
+        "078B1A": "Read the even shared offset from bank $7F.",
+        "078B1F": "Jump through four bank $07 words for build, center, track and carry."
+      }
+    },
+    {
+      "at": "078B23",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Defer anchor retirement until its next dispatch.",
+      "notes": {
+        "078B25": "Select anchor state four and return immediately."
+      }
+    },
+    {
+      "at": "078B30",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Count all matching effects before each allocation.",
+      "notes": {
+        "078B32": "Force byte indices. First entry already has byte indices and the successful allocation loop reenters with word indices.",
+        "078B36": "Temporarily use ID $04 as the effect search key.",
+        "078B38": "Build a list of matching effect addresses. Y returns a byte count.",
+        "078B3E": "Restore the anchor ID.",
+        "078B40": "Compare against ten bytes, equivalent to five addresses.",
+        "078B42": "Only exact equality advances to the claw check.",
+        "078B44": "The effect allocator returns word X and byte A."
+      }
+    },
+    {
+      "at": "078B48",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a link slot and select its predecessor.",
+      "notes": {
+        "078B48": "Allocation failure exits without rolling back earlier links or advancing the shared phase.",
+        "078B4C": "Activate the link.",
+        "078B51": "Set effect ID $04.",
+        "078B56": "Copy the anchor flag byte.",
+        "078B5B": "Copy the anchor field at +$18.",
+        "078B5E": "Clear state and the following two phase bytes.",
+        "078B67": "Read the number already created by this anchor.",
+        "078B6B": "REP changed M without changing Z. A nonzero count uses the previous tail.",
+        "078B6E": "Store the anchor direct page as the first predecessor.",
+        "078B71": "Join the new-tail update."
+      }
+    },
+    {
+      "at": "078B73",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "Append a link and preserve its local ordinal.",
+      "notes": {
+        "078B73": "Fetch the previous tail word.",
+        "078B75": "Store the prior link as the new predecessor.",
+        "078B78": "Make the new slot the tail.",
+        "078B7C": "Seed X at the anchor rather than the final extended pose.",
+        "078B81": "Seed integer Y at the anchor.",
+        "078B89": "Retain the incremented local count.",
+        "078B8C": "Store twice the ordinal for the command word offset.",
+        "078B90": "Store the one-based ordinal itself in the subtype byte.",
+        "078B93": "Recount the occupied effect records before another attempt."
+      }
+    },
+    {
+      "at": "078B95",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Return with a partial chain intact.",
+      "notes": {
+        "078B95": "Restore byte widths. No counter reset occurs here."
+      }
+    },
+    {
+      "at": "078B98",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Avoid creating a second claw if any $07 is already listed.",
+      "notes": {
+        "078B9C": "Set the search key to $07.",
+        "078B9E": "Count the entire enemy pool, excluding the caller.",
+        "078BA4": "Restore anchor ID $05.",
+        "078BA8": "Any matching claw skips creation and still advances the shared phase.",
+        "078BAA": "Request an enemy slot. Unlike the link path no branch tests the allocator result before initialization."
+      }
+    },
+    {
+      "at": "078BAE",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Give the claw a backward link to the current tail.",
+      "notes": {
+        "078BAE": "Widen A and indices immediately after the allocator.",
+        "078BB2": "Copy the tail slot address to claw +$33.",
+        "078BB7": "Copy anchor X.",
+        "078BBC": "Copy anchor Y.",
+        "078BC3": "Set the child ID to $07.",
+        "078BC6": "Force subtype zero independently of the anchor placement parameter.",
+        "078BCB": "Set the low header byte to one.",
+        "078BD0": "Copy the parent flags.",
+        "078BD5": "Copy the parent field at +$18.",
+        "078BD8": "Reset +$1D before clearing the three state bytes."
+      }
+    },
+    {
+      "at": "078BE4",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Continue with the shared centering phase.",
+      "notes": {
+        "078BE4": "Normalize X on both paths. A newly initialized claw leaves word indices and the already-present branch arrives with byte indices.",
+        "078BE8": "Publish phase two and return."
+      }
+    },
+    {
+      "at": "078BED",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Supply the anchor X for recentering.",
+      "notes": {
+        "078BEF": "Read the integer anchor X.",
+        "078BF1": "Use the common six-word command builder."
+      }
+    },
+    {
+      "at": "078BF4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Track the selected target through the shared slot address.",
+      "notes": {
+        "078BF6": "Read the candidate slot pointer.",
+        "078BFB": "Sample its integer X at the time of steering.",
+        "078BFE": "Enter the common command builder."
+      }
+    },
+    {
+      "at": "078C01",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Steer toward the stored release coordinate.",
+      "notes": {
+        "078C03": "Read the shared drop-point X.",
+        "078C07": "Enter the common command builder."
+      }
+    },
+    {
+      "at": "078C0A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the backward cascade at the anchor.",
+      "notes": {
+        "078C0C": "A negative termination byte bypasses the optional helper.",
+        "078C0E": "Nonnegative termination runs the extra response first.",
+        "078C12": "Rearm the linked placement and clear the anchor header."
+      }
+    },
+    {
+      "at": "078C17",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Compute a signed bend using 16-bit shifts.",
+      "notes": {
+        "078C17": "Save status before REP. Center and carry enter with byte indices and tracking enters with word indices.",
+        "078C1B": "Subtract anchor X from the supplied integer target.",
+        "078C20": "Shift three times with word wrap.",
+        "078C27": "Negative results use the lower clamp.",
+        "078C2C": "Keep a nonnegative result below $0300.",
+        "078C2E": "Clamp larger positive values to $0300.",
+        "078C31": "Join the common store."
+      }
+    },
+    {
+      "at": "078C33",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Generate six cumulative angle words.",
+      "notes": {
+        "078C36": "Unsigned values at least $FD00 represent the accepted negative range here.",
+        "078C38": "Limit larger negative magnitudes to minus $0300.",
+        "078C3B": "Publish the signed 8.8 step.",
+        "078C42": "Generate six words starting at byte offset zero.",
+        "078C45": "Start each sequence at angle 32 in 8.8 units.",
+        "078C49": "Subtract one more step from the running angle.",
+        "078C4D": "Write consecutive words at $7F:CD50 through $7F:CD5B.",
+        "078C54": "Stop after six iterations.",
+        "078C56": "Restore the incoming status. Tracking entered with wide X, the other paths with byte X."
+      }
+    },
+    {
+      "at": "078C57",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return to the anchor state caller.",
+      "notes": {
+        "078C57": "RTS is independent of the restored index width."
+      }
+    },
+    {
+      "at": "08DEB4",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Build the effect address list in ascending order.",
+      "notes": {
+        "08DEB4": "Switch to word indices and header reads.",
+        "08DEB9": "Start at $1818.",
+        "08DEBF": "Empty words skip the comparison.",
+        "08DEC6": "Compare the candidate ID byte against the current search key.",
+        "08DECA": "A mismatch skips the append.",
+        "08DECD": "Store the candidate word at absolute scratch plus Y.",
+        "08DED1": "Save the direct page for the self comparison.",
+        "08DED7": "Do not advance Y for the caller itself.",
+        "08DED9": "Advance Y twice per counted slot.",
+        "08DEDD": "Walk by $20 bytes.",
+        "08DEE1": "The exclusive end $1D18 gives forty slots.",
+        "08DEE4": "Continue while below the end.",
+        "08DEE6": "Return byte indices with Y equal to twice the match count."
+      }
+    },
+    {
+      "at": "08DE15",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Build the enemy address list used by claw creation and target search.",
+      "notes": {
+        "08DE15": "Use word indices for the slot addresses.",
+        "08DE1A": "Start at $0D18.",
+        "08DE20": "Skip empty headers.",
+        "08DE27": "Compare the candidate ID byte with the current actor search key.",
+        "08DE2B": "Ignore mismatches.",
+        "08DE2E": "Append a word at absolute scratch plus Y.",
+        "08DE32": "Hold the caller direct page for exclusion.",
+        "08DE38": "A self match does not increase the logical list length.",
+        "08DE3A": "Count two bytes per address.",
+        "08DE3E": "Advance by the $40-byte enemy stride.",
+        "08DE42": "The exclusive bound $10D8 gives fifteen enemy slots.",
+        "08DE45": "Scan in ascending address order.",
+        "08DE47": "Return with byte A and indices."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Acquire a free effect record.",
+      "notes": {
+        "00DA97": "Force word widths.",
+        "00DA99": "Start at the first effect.",
+        "00DA9C": "Test the two-byte header.",
+        "00DA9F": "Zero selects the common success exit.",
+        "00DAA3": "Advance by 32 bytes.",
+        "00DAAA": "Continue below $1D18.",
+        "00DAAE": "Report failure with Z clear and X at the exclusive end."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Acquire a free enemy record.",
+      "notes": {
+        "00DAE5": "Force both word widths.",
+        "00DAE7": "Start at the first enemy slot.",
+        "00DAEA": "Test the two-byte header.",
+        "00DAED": "Zero selects the success exit.",
+        "00DAF1": "Advance by 64 bytes.",
+        "00DAF8": "Continue below $10D8.",
+        "00DAFC": "Report failure with Z clear. The return index is no longer a slot in this pool."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Common allocation success exit.",
+      "notes": {
+        "00DAFF": "Set M and Z while leaving X wide at the selected address."
+      }
+    },
+    {
+      "at": "078C58",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Claw dispatch begins at the LDX opcode.",
+      "notes": {
+        "078C58": "Read the main state byte at +$01.",
+        "078C5A": "Jump through three program-bank words for setup, active and teardown."
+      }
+    },
+    {
+      "at": "078C63",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the claw at its predecessor and clear the shared target.",
+      "notes": {
+        "078C63": "Run common enemy setup.",
+        "078C69": "Cache flags for the active handler.",
+        "078C6D": "Select the initial pose.",
+        "078C7B": "Establish the nonzero variant value before testing subtype.",
+        "078C7F": "Only a nonzero subtype bypasses the spawned-claw overrides.",
+        "078C83": "The created child receives $FF at +$27.",
+        "078C87": "Set the spawned receiver selector to zero.",
+        "078C8B": "Set angle 32.",
+        "078C8F": "Clear the arming gate.",
+        "078C95": "Start the three-visit timer.",
+        "078C99": "Follow the saved predecessor slot.",
+        "078C9E": "Use its integer X.",
+        "078CA3": "Use its integer Y.",
+        "078CA8": "Install the descriptor offset $C0E9.",
+        "078CAD": "Clear both bytes of the selected slot pointer.",
+        "078CB5": "Clear the grip latch.",
+        "078CBB": "Enter the active state.",
+        "078CBD": "Start with the waiting substate."
+      }
+    },
+    {
+      "at": "078CC0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Run the active phase, then check the previous claw origin for retirement.",
+      "notes": {
+        "078CC2": "Merge cached flags into the live byte.",
+        "078CC6": "Dispatch waiting, acquisition, carry or release by even offset.",
+        "078CC9": "The phase may return byte or word indices. The camera helper uses no index register and forces word A before checking the previous origin.",
+        "078CCD": "An in-range claw continues to the pose and weapon path.",
+        "078CD1": "Select the immediate teardown substate.",
+        "078CD5": "Publish negative termination reason $FF locally.",
+        "078CD7": "Skip the new pose and weapon check."
+      }
+    },
+    {
+      "at": "078CD9",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Onscreen motion precedes a second grip test and the weapon result.",
+      "notes": {
+        "078CD9": "Recompute the pose from the predecessor. The pose helper saves status and selects its own index widths.",
+        "078CDE": "Skip the animation step on the terminal marker.",
+        "078CE6": "Test overlap after committing the position.",
+        "078CE9": "Query the weapon contact path. Its final result exits restore byte indices.",
+        "078CED": "A zero result continues without retirement.",
+        "078CEF": "Positive results use the ordinary hit side path.",
+        "078CF3": "Store reason one on a negative result.",
+        "078CF5": "Use the countdown teardown entry.",
+        "078CF7": "Commit teardown for the next visit."
+      }
+    },
+    {
+      "at": "078D15",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Defer both teardown routes to the next claw dispatch.",
+      "notes": {
+        "078D19": "Set main state four, retaining the reason and chosen phase."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Test the claw against the expanded camera rectangle.",
+      "notes": {
+        "00D813": "Force word A for wrapped differences.",
+        "00D818": "Subtract the camera left from integer X.",
+        "00D81C": "Bias by 64.",
+        "00D822": "Carry set rejects X outside the half-open interval from minus 64 to 320.",
+        "00D827": "Subtract camera top from integer Y.",
+        "00D82E": "The same bias gives the Y interval from minus 64 to 288.",
+        "00D831": "Restore byte A while keeping the comparison carry."
+      }
+    },
+    {
+      "at": "078D24",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Start tracking only after the centering and arming gates.",
+      "notes": {
+        "078D26": "A nonterminal marker skips the pose reset.",
+        "078D32": "Disarmed claws wait.",
+        "078D38": "A nonvertical angle takes the timer path.",
+        "078D3A": "Search the player first and then other eligible slots."
+      }
+    },
+    {
+      "at": "078D3D",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Request tracking after a successful search.",
+      "notes": {
+        "078D3D": "The successful branch has word indices. A miss can also return byte Y for an empty enemy list. Z clear takes the timer path.",
+        "078D47": "Set shared steering to the target phase.",
+        "078D4D": "Select claw tracking for its next update."
+      }
+    },
+    {
+      "at": "078D69",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Re-evaluate the candidate while tracking.",
+      "notes": {
+        "078D69": "Force byte widths before repeating selection.",
+        "078D6B": "Selection can replace the previous slot address."
+      }
+    },
+    {
+      "at": "078D6E",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Keep tracking or return to center after rechecking candidates.",
+      "notes": {
+        "078D6E": "Z set identifies a qualifying candidate with word X. The empty-list miss can return with byte indices. Neither branch indexes before another width selection.",
+        "078D78": "Return to waiting if no candidate remains.",
+        "078D7C": "Request recentering."
+      }
+    },
+    {
+      "at": "078E7D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Prefer the player before any other candidate.",
+      "notes": {
+        "078E7F": "Select the player slot at $09D8.",
+        "078E82": "Test the two integer deltas."
+      }
+    },
+    {
+      "at": "078E85",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Use the explicit Z result from the player test.",
+      "notes": {
+        "078E85": "The range helper returns byte A and word indices. A match bypasses all other candidates."
+      }
+    },
+    {
+      "at": "078E87",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Search other targets from highest slot address to lowest.",
+      "notes": {
+        "078E87": "Restore byte widths after the player miss.",
+        "078E8B": "Temporarily use $13 as the enemy search key.",
+        "078E8D": "Build the ascending list of matching other enemies.",
+        "078E93": "Restore the claw ID.",
+        "078E97": "An empty list signals failure.",
+        "078E9C": "Zero-extend the returned list length.",
+        "078E9F": "Subtract two bytes to address the last pointer.",
+        "078EA2": "Load the candidate slot from the word list.",
+        "078EA5": "Repeat the strict two-axis test."
+      }
+    },
+    {
+      "at": "078EA8",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Inspect the range result for each enemy.",
+      "notes": {
+        "078EA8": "A match stops the descending scan. Failure leaves Y wide for the two decrements.",
+        "078EAC": "Continue backward by two until Y becomes negative."
+      }
+    },
+    {
+      "at": "078EAE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Report no qualifying target.",
+      "notes": {
+        "078EAE": "Explicitly clear Z. An empty list enters with byte Y and a drained list with word Y. No index-dependent operation follows here."
+      }
+    },
+    {
+      "at": "078EB3",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Report a selected target.",
+      "notes": {
+        "078EB3": "Set M and Z while leaving word indices intact."
+      }
+    },
+    {
+      "at": "078EB6",
+      "count": 21,
+      "m": 16,
+      "x": 16,
+      "role": "Check strict magnitude limits and save the candidate pointer.",
+      "notes": {
+        "078EB6": "Normalize both widths for integer position subtraction.",
+        "078EBB": "Subtract candidate X from claw X.",
+        "078EBE": "Nonnegative values skip the two-step negation.",
+        "078EC7": "Reject absolute X differences of 48 or more.",
+        "078ECC": "Subtract candidate Y from claw Y.",
+        "078ECF": "Nonnegative values already have their magnitude.",
+        "078ED8": "Reject absolute Y differences of 48 or more.",
+        "078EDB": "Record the selected slot address in shared WRAM.",
+        "078EDF": "Return with byte A and Z set."
+      }
+    },
+    {
+      "at": "078EE2",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Clear stale target bytes on every failed candidate.",
+      "notes": {
+        "078EE6": "Clear the low pointer byte.",
+        "078EEA": "Clear the high pointer byte.",
+        "078EEE": "Explicitly signal failure by clearing Z."
+      }
+    },
+    {
+      "at": "078E35",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch claw teardown.",
+      "notes": {
+        "078E35": "Read the teardown phase selected by the exit cause.",
+        "078E37": "Offsets zero, two and four select setup, countdown and direct relay."
+      }
+    },
+    {
+      "at": "078E40",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Start and immediately tick the claw delay.",
+      "notes": {
+        "078E40": "Request the common effect before the delay.",
+        "078E4C": "Store ten in the reused claw timer.",
+        "078E50": "Select the countdown entry on subsequent visits.",
+        "078E52": "Fall through on setup, reducing ten to nine immediately.",
+        "078E54": "Relay on the visit that decrements to zero."
+      }
+    },
+    {
+      "at": "078E57",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Relay the reason to the last link before clearing the claw.",
+      "notes": {
+        "078E5B": "Load the predecessor address from claw +$33.",
+        "078E5D": "Read the saved termination reason.",
+        "078E5F": "Write it to predecessor +$1D.",
+        "078E64": "Retire this slot without following a placement link."
+      }
+    },
+    {
+      "at": "01E728",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch an independently allocated link.",
+      "notes": {
+        "01E728": "Read the effect main state byte.",
+        "01E72A": "Jump through three words for setup, motion or teardown."
+      }
+    },
+    {
+      "at": "01E733",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize link timing and clear its relay byte.",
+      "notes": {
+        "01E739": "Start at angle 32.",
+        "01E742": "Add one-based ordinal to the initial delay of three.",
+        "01E744": "Initial waits are four through eight in a freshly built chain.",
+        "01E746": "No pending termination on initialization.",
+        "01E750": "Switch to active state two."
+      }
+    },
+    {
+      "at": "01E753",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "The hold gate precedes the link termination check.",
+      "notes": {
+        "01E757": "A nonzero shared hold bypasses both termination and steering.",
+        "01E75B": "A termination byte redirects the link before its motion timer changes.",
+        "01E75D": "Decrement the steering timer.",
+        "01E75F": "A nonzero timer still allows position recomputation.",
+        "01E763": "Reload three on expiration.",
+        "01E765": "Load twice the one-based ordinal.",
+        "01E769": "Compare against the high byte at $7F:CD51 plus the index. Ordinal five reads $7F:CD5B.",
+        "01E76D": "Equality keeps the angle.",
+        "01E76F": "A positive difference selects a decrease.",
+        "01E771": "Otherwise increase one step.",
+        "01E772": "Commit the new angle."
+      }
+    },
+    {
+      "at": "01E787",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the visibility update during a shared hold.",
+      "notes": {
+        "01E787": "Tail-call the ordinary visibility update."
+      }
+    },
+    {
+      "at": "01E78B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the immediate route for a negative termination byte.",
+      "notes": {
+        "01E78D": "A nonnegative reason takes the delayed path.",
+        "01E791": "Select relay offset four.",
+        "01E793": "Join the state change."
+      }
+    },
+    {
+      "at": "01E795",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enter link teardown without ticking it yet.",
+      "notes": {
+        "01E795": "For a positive reason select countdown setup at offset zero.",
+        "01E799": "Set main state four and return."
+      }
+    },
+    {
+      "at": "01E79C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch link teardown.",
+      "notes": {
+        "01E79C": "Normalize byte widths.",
+        "01E7A0": "Use the phase offset for setup, countdown or relay."
+      }
+    },
+    {
+      "at": "01E7A9",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and immediately decrement the per-link delay.",
+      "notes": {
+        "01E7A9": "Request the common effect.",
+        "01E7B5": "Replace the steering timer with ten.",
+        "01E7B9": "Select countdown offset two.",
+        "01E7BB": "The setup visit also executes the first decrement.",
+        "01E7BD": "Relay at zero, otherwise return."
+      }
+    },
+    {
+      "at": "01E7C0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Propagate the reason one predecessor toward the anchor.",
+      "notes": {
+        "01E7C4": "Read the predecessor address as a word.",
+        "01E7C6": "Preserve the incoming reason byte unchanged.",
+        "01E7C8": "Write to predecessor +$1D, including the anchor for the first link.",
+        "01E7CB": "Retire this link only after the write."
+      }
+    },
+    {
+      "at": "078D50",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Use the idle timer before arming.",
+      "notes": {
+        "078D50": "A failed search can leave different index widths. This timer code uses only byte A before a return or a width-independent jump.",
+        "078D52": "Reload only at zero."
+      }
+    },
+    {
+      "at": "078D55",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Check the vertical angle.",
+      "notes": {
+        "078D57": "Restore the three-visit countdown.",
+        "078D5D": "Exact angle 32 allows arming.",
+        "078D5F": "Any other angle takes a steering step."
+      }
+    },
+    {
+      "at": "078D62",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the arming byte.",
+      "notes": {
+        "078D64": "The next waiting visit can search for a candidate."
+      }
+    },
+    {
+      "at": "078D81",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Separate range selection from contact.",
+      "notes": {
+        "078D81": "Test actual overlap with the chosen slot.",
+        "078D88": "Only a set grip latch begins the hold.",
+        "078D8A": "Otherwise take a steering step."
+      }
+    },
+    {
+      "at": "078D8D",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Enter the hold and switch steering to the destination.",
+      "notes": {
+        "078D95": "Select the held pose.",
+        "078D9B": "Set the shared hold to fifty.",
+        "078DA1": "Select the drop coordinate for steering.",
+        "078DA7": "Advance to carry."
+      }
+    },
+    {
+      "at": "078F38",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Apply the contact gate to either a player or a selected enemy.",
+      "notes": {
+        "078F38": "Preserve caller status.",
+        "078F3F": "Skip an unarmed claw.",
+        "078F45": "Skip a previously latched grip.",
+        "078F4D": "Reject a null candidate pointer.",
+        "078F50": "Compare the actual descriptors with X at the selected slot."
+      }
+    },
+    {
+      "at": "078F54",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Interpret the descriptor comparison and apply the player-only veto.",
+      "notes": {
+        "078F54": "A completed comparison returns byte A. A null descriptor can leave word A and clear carry. Both miss paths jump to PLP.",
+        "078F5C": "Distinguish player slot $09D8.",
+        "078F61": "An enemy target skips the additional player check.",
+        "078F66": "A nonzero player byte at $0A62 vetoes this contact.",
+        "078F6A": "Disarm after acceptance.",
+        "078F70": "Set the shared grip latch.",
+        "078F7D": "An enemy target skips the player-specific capture call.",
+        "078F7F": "Enter player capture only for $09D8.",
+        "078F83": "Restore the incoming status on every branch."
+      }
+    },
+    {
+      "at": "078F84",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return from contact evaluation.",
+      "notes": {
+        "078F84": "Width-independent return after status restoration."
+      }
+    },
+    {
+      "at": "078F85",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Pin either kind of selected target to the claw.",
+      "notes": {
+        "078F86": "Switch to word A and indices.",
+        "078F8C": "A null address bypasses all writes.",
+        "078F92": "Clear both bytes of horizontal velocity.",
+        "078F95": "Clear both bytes of vertical velocity.",
+        "078F9A": "Copy the claw integer X.",
+        "078FA0": "Add eight pixels to the stored claw Y.",
+        "078FA3": "Apply that integer Y to the selected target.",
+        "078FA6": "Restore incoming status."
+      }
+    },
+    {
+      "at": "078FA7",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after positioning the target.",
+      "notes": {
+        "078FA7": "Both carry and release can use the same positioning helper."
+      }
+    },
+    {
+      "at": "078DAA",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "While the hold is active, pin the target and return.",
+      "notes": {
+        "078DAE": "Read the shared hold count.",
+        "078DB2": "Zero allows the release-distance test.",
+        "078DB4": "Pin either selected slot through the shared pointer."
+      }
+    },
+    {
+      "at": "078DB8",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "After the hold, test the stored claw X before steering.",
+      "notes": {
+        "078DBD": "Subtract the shared destination X from the claw X.",
+        "078DC1": "Skip the magnitude conversion for a nonnegative result.",
+        "078DCA": "Only a distance strictly below 24 queues release.",
+        "078DCC": "Continue pinning the target otherwise.",
+        "078DD1": "Turn after the target write."
+      }
+    },
+    {
+      "at": "078DD4",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Queue release without another target placement on this branch.",
+      "notes": {
+        "078DD8": "Clear the latched contact bit.",
+        "078DDE": "Select release for the next admitted claw update."
+      }
+    },
+    {
+      "at": "078DE1",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the final target position before the player-specific release.",
+      "notes": {
+        "078DE5": "Position the current target once more.",
+        "078DE8": "Advance the claw angle.",
+        "078DF4": "A nonplayer target skips both player release branches.",
+        "078DFA": "A nonzero claw subtype uses a different player response.",
+        "078DFE": "Zero player horizontal velocity.",
+        "078E01": "Zero player vertical velocity.",
+        "078E06": "Run player release for the spawned subtype.",
+        "078E0A": "Join common cleanup."
+      }
+    },
+    {
+      "at": "078E0C",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Handle the nonzero subtype player response.",
+      "notes": {
+        "078E0E": "Store four in player +$26.",
+        "078E11": "Run the alternate player response."
+      }
+    },
+    {
+      "at": "078E15",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Finish release for player and nonplayer targets.",
+      "notes": {
+        "078E1A": "Clear the two-byte shared slot pointer.",
+        "078E22": "Select the release pose.",
+        "078E28": "Reset the three-visit claw timer.",
+        "078E2C": "Resume centering commands.",
+        "078E32": "Return to waiting."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Anchor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even main state offset. A received reason requests state four for the next visit.",
+      "refs": [
+        "078AAE",
+        "078AFD",
+        "078B25"
+      ]
+    },
+    {
+      "base": "Anchor direct page",
+      "offset": "+$1D",
+      "size": 1,
+      "meaning": "Incoming relay byte. Zero continues normally, $FF skips the optional final response and $01 requests it.",
+      "refs": [
+        "078AF7",
+        "078B0A",
+        "078C0A"
+      ]
+    },
+    {
+      "base": "Anchor direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Count of links created by this anchor. Distinct from the pool-wide list length.",
+      "refs": [
+        "078AF9",
+        "078B67",
+        "078B89"
+      ]
+    },
+    {
+      "base": "Anchor direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Backward chain tail. Starts with the anchor slot and is replaced by each successfully allocated link.",
+      "refs": [
+        "078ADE",
+        "078B73",
+        "078B78",
+        "078BB0"
+      ]
+    },
+    {
+      "base": "Link direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Predecessor address. Link one points to the anchor. Subsequent links point to the previous effect.",
+      "refs": [
+        "078B6E",
+        "078B75",
+        "01E7C4"
+      ]
+    },
+    {
+      "base": "Link direct page",
+      "offset": "+$1C",
+      "size": 1,
+      "meaning": "Twice the ordinal indexes the high byte of a shared steering command.",
+      "refs": [
+        "078B8C",
+        "01E765"
+      ]
+    },
+    {
+      "base": "Link direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "One-based ordinal added to the initial three-visit delay.",
+      "refs": [
+        "078B90",
+        "01E742"
+      ]
+    },
+    {
+      "base": "Link direct page",
+      "offset": "+$1D",
+      "size": 1,
+      "meaning": "A nonzero reason from the next joint is propagated unchanged after the selected delay.",
+      "refs": [
+        "01E746",
+        "01E759",
+        "01E78B",
+        "01E7C6",
+        "01E7C8"
+      ]
+    },
+    {
+      "base": "Link direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Initial steering countdown, then the reused ten-visit teardown timer.",
+      "refs": [
+        "01E744",
+        "01E75D",
+        "01E763",
+        "01E7B5",
+        "01E7BB"
+      ]
+    },
+    {
+      "base": "Claw direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Address of the last allocated predecessor. Used to initialize position and return the teardown reason.",
+      "refs": [
+        "078BB2",
+        "078C99",
+        "078E5B"
+      ]
+    },
+    {
+      "base": "Claw direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Exit reason sent to the final link. $FF follows a camera rejection and $01 follows a negative weapon result.",
+      "refs": [
+        "078CD5",
+        "078CF3",
+        "078E5D",
+        "078E5F"
+      ]
+    },
+    {
+      "base": "Claw direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Three-visit arming countdown reused for the delayed exit.",
+      "refs": [
+        "078C95",
+        "078D50",
+        "078E4C",
+        "078E52"
+      ]
+    },
+    {
+      "base": "Claw direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active phase or teardown offset according to main state. Delayed exit uses zero then two, direct relay uses four.",
+      "refs": [
+        "078CC4",
+        "078CD1",
+        "078CF5",
+        "078E35",
+        "078E50"
+      ]
+    },
+    {
+      "base": "Claw direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "The anchor forces zero on creation. Only the player release branch consults the subtype after comparing target identity.",
+      "refs": [
+        "078BC6",
+        "078C7D",
+        "078DF8"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD50",
+      "size": 12,
+      "meaning": "Six cumulative 8.8 angle words. Link ordinal one uses the second word and ordinal five uses the sixth.",
+      "refs": [
+        "078C4D",
+        "01E769"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD60",
+      "size": 2,
+      "meaning": "Signed bend limited to plus or minus three angular steps in 8.8.",
+      "refs": [
+        "078C3B",
+        "078C49"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD63",
+      "size": 1,
+      "meaning": "Shared build, center, track or carry offset.",
+      "refs": [
+        "078B03",
+        "078B1A",
+        "078BE8",
+        "078D47",
+        "078DA1",
+        "078E2C"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD64",
+      "size": 1,
+      "meaning": "Arming gate shared by acquisition and contact.",
+      "refs": [
+        "078C8F",
+        "078D64",
+        "078F3B",
+        "078F6A"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD65",
+      "size": 2,
+      "meaning": "Integer drop-point X, anchor X plus or minus 80.",
+      "refs": [
+        "078AD9",
+        "078C03",
+        "078DBD"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD69",
+      "size": 1,
+      "meaning": "Hold countdown decremented by the anchor and tested before each active link checks its termination byte.",
+      "refs": [
+        "078B0E",
+        "078B15",
+        "078D9B",
+        "01E753"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD6A",
+      "size": 2,
+      "meaning": "Selected target slot address, including $09D8 for the player. Zero means no candidate.",
+      "refs": [
+        "078EDB",
+        "078EE6",
+        "078EEA",
+        "078BF6",
+        "078F88",
+        "078E1A"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD6C",
+      "size": 1,
+      "meaning": "Grip latch independent of the range test.",
+      "refs": [
+        "078CB5",
+        "078D84",
+        "078F70",
+        "078DD8"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FB98",
+      "width": 2,
+      "bank": "00",
+      "target": "00FC7B",
+      "use": "00D225",
+      "meaning": "Enemy ID $05 at $FB8E plus ten."
+    },
+    {
+      "at": "00FB9C",
+      "width": 2,
+      "bank": "00",
+      "target": "00FC85",
+      "use": "00D225",
+      "meaning": "Enemy ID $07 at $FB8E plus fourteen."
+    },
+    {
+      "at": "00F65B",
+      "width": 2,
+      "bank": "00",
+      "target": "00F6EF",
+      "use": "00D01C",
+      "meaning": "Effect $04 at $F653 plus eight."
+    },
+    {
+      "at": "078AB4",
+      "width": 2,
+      "bank": "07",
+      "target": "078ABA",
+      "use": "078AB0",
+      "meaning": "Bank 07 byte offset 0 selects anchor setup."
+    },
+    {
+      "at": "078AB6",
+      "width": 2,
+      "bank": "07",
+      "target": "078B08",
+      "use": "078AB0",
+      "meaning": "Bank 07 byte offset 2 selects anchor active."
+    },
+    {
+      "at": "078AB8",
+      "width": 2,
+      "bank": "07",
+      "target": "078C0A",
+      "use": "078AB0",
+      "meaning": "Bank 07 byte offset 4 selects anchor retirement."
+    },
+    {
+      "at": "078B28",
+      "width": 2,
+      "bank": "07",
+      "target": "078B30",
+      "use": "078B1F",
+      "meaning": "Bank 07 byte offset 0 selects construction."
+    },
+    {
+      "at": "078B2A",
+      "width": 2,
+      "bank": "07",
+      "target": "078BED",
+      "use": "078B1F",
+      "meaning": "Bank 07 byte offset 2 selects recenter."
+    },
+    {
+      "at": "078B2C",
+      "width": 2,
+      "bank": "07",
+      "target": "078BF4",
+      "use": "078B1F",
+      "meaning": "Bank 07 byte offset 4 selects track selected target."
+    },
+    {
+      "at": "078B2E",
+      "width": 2,
+      "bank": "07",
+      "target": "078C01",
+      "use": "078B1F",
+      "meaning": "Bank 07 byte offset 6 selects steer toward destination."
+    },
+    {
+      "at": "078C5D",
+      "width": 2,
+      "bank": "07",
+      "target": "078C63",
+      "use": "078C5A",
+      "meaning": "Bank 07 byte offset 0 selects claw setup."
+    },
+    {
+      "at": "078C5F",
+      "width": 2,
+      "bank": "07",
+      "target": "078CC0",
+      "use": "078C5A",
+      "meaning": "Bank 07 byte offset 2 selects claw active."
+    },
+    {
+      "at": "078C61",
+      "width": 2,
+      "bank": "07",
+      "target": "078E35",
+      "use": "078C5A",
+      "meaning": "Bank 07 byte offset 4 selects claw retirement."
+    },
+    {
+      "at": "078D1C",
+      "width": 2,
+      "bank": "07",
+      "target": "078D24",
+      "use": "078CC6",
+      "meaning": "Bank 07 byte offset 0 selects wait."
+    },
+    {
+      "at": "078D1E",
+      "width": 2,
+      "bank": "07",
+      "target": "078D69",
+      "use": "078CC6",
+      "meaning": "Bank 07 byte offset 2 selects select and grip."
+    },
+    {
+      "at": "078D20",
+      "width": 2,
+      "bank": "07",
+      "target": "078DAA",
+      "use": "078CC6",
+      "meaning": "Bank 07 byte offset 4 selects carry."
+    },
+    {
+      "at": "078D22",
+      "width": 2,
+      "bank": "07",
+      "target": "078DE1",
+      "use": "078CC6",
+      "meaning": "Bank 07 byte offset 6 selects release."
+    },
+    {
+      "at": "078E3A",
+      "width": 2,
+      "bank": "07",
+      "target": "078E40",
+      "use": "078E37",
+      "meaning": "Bank 07 byte offset 0 selects claw delay setup."
+    },
+    {
+      "at": "078E3C",
+      "width": 2,
+      "bank": "07",
+      "target": "078E52",
+      "use": "078E37",
+      "meaning": "Bank 07 byte offset 2 selects claw countdown."
+    },
+    {
+      "at": "078E3E",
+      "width": 2,
+      "bank": "07",
+      "target": "078E57",
+      "use": "078E37",
+      "meaning": "Bank 07 byte offset 4 selects claw relay."
+    },
+    {
+      "at": "01E72D",
+      "width": 2,
+      "bank": "01",
+      "target": "01E733",
+      "use": "01E72A",
+      "meaning": "Bank 01 byte offset 0 selects link initialization."
+    },
+    {
+      "at": "01E72F",
+      "width": 2,
+      "bank": "01",
+      "target": "01E753",
+      "use": "01E72A",
+      "meaning": "Bank 01 byte offset 2 selects link active."
+    },
+    {
+      "at": "01E731",
+      "width": 2,
+      "bank": "01",
+      "target": "01E79C",
+      "use": "01E72A",
+      "meaning": "Bank 01 byte offset 4 selects link retirement."
+    },
+    {
+      "at": "01E7A3",
+      "width": 2,
+      "bank": "01",
+      "target": "01E7A9",
+      "use": "01E7A0",
+      "meaning": "Bank 01 byte offset 0 selects link delay setup."
+    },
+    {
+      "at": "01E7A5",
+      "width": 2,
+      "bank": "01",
+      "target": "01E7BB",
+      "use": "01E7A0",
+      "meaning": "Bank 01 byte offset 2 selects link countdown."
+    },
+    {
+      "at": "01E7A7",
+      "width": 2,
+      "bank": "01",
+      "target": "01E7C0",
+      "use": "01E7A0",
+      "meaning": "Bank 01 byte offset 4 selects link relay."
+    },
+    {
+      "at": "00FC7C",
+      "width": 3,
+      "bank": "07",
+      "target": "078AAE",
+      "use": "00FC7B",
+      "meaning": "The long call preserves a local return to the actor scheduler."
+    },
+    {
+      "at": "00FC86",
+      "width": 3,
+      "bank": "07",
+      "target": "078C58",
+      "use": "00FC85",
+      "meaning": "The target is $07:8C58, one byte before the previous review span."
+    },
+    {
+      "at": "00F6F0",
+      "width": 3,
+      "bank": "01",
+      "target": "01E728",
+      "use": "00F6EF",
+      "meaning": "Each link has its own direct page and controller invocation."
+    },
+    {
+      "at": "078B39",
+      "width": 3,
+      "bank": "08",
+      "target": "08DEB4",
+      "use": "078B38",
+      "meaning": "Build a list of matching effect addresses. Y returns a byte count."
+    },
+    {
+      "at": "078B45",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "078B44",
+      "meaning": "The effect allocator returns word X and byte A."
+    },
+    {
+      "at": "078B9F",
+      "width": 3,
+      "bank": "08",
+      "target": "08DE15",
+      "use": "078B9E",
+      "meaning": "Count the entire enemy pool, excluding the caller."
+    },
+    {
+      "at": "078BAB",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "078BAA",
+      "meaning": "Request an enemy slot. Unlike the link path no branch tests the allocator result before initialization."
+    },
+    {
+      "at": "078BF2",
+      "width": 2,
+      "bank": "07",
+      "target": "078C17",
+      "use": "078BF1",
+      "meaning": "Use the common six-word command builder."
+    },
+    {
+      "at": "078BFF",
+      "width": 2,
+      "bank": "07",
+      "target": "078C17",
+      "use": "078BFE",
+      "meaning": "Enter the common command builder."
+    },
+    {
+      "at": "078C08",
+      "width": 2,
+      "bank": "07",
+      "target": "078C17",
+      "use": "078C07",
+      "meaning": "Enter the common command builder."
+    },
+    {
+      "at": "078C13",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "078C12",
+      "meaning": "Rearm the linked placement and clear the anchor header."
+    },
+    {
+      "at": "078CCA",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "078CC9",
+      "meaning": "Test camera bounds before the new position is calculated. This helper forces word A and restores byte A."
+    },
+    {
+      "at": "078CE7",
+      "width": 2,
+      "bank": "07",
+      "target": "078F38",
+      "use": "078CE6",
+      "meaning": "Test overlap after committing the position."
+    },
+    {
+      "at": "078D3B",
+      "width": 2,
+      "bank": "07",
+      "target": "078E7D",
+      "use": "078D3A",
+      "meaning": "Search the player first and then other eligible slots."
+    },
+    {
+      "at": "078D6C",
+      "width": 2,
+      "bank": "07",
+      "target": "078E7D",
+      "use": "078D6B",
+      "meaning": "Selection can replace the previous slot address."
+    },
+    {
+      "at": "078E83",
+      "width": 2,
+      "bank": "07",
+      "target": "078EB6",
+      "use": "078E82",
+      "meaning": "Test the two integer deltas."
+    },
+    {
+      "at": "078E8E",
+      "width": 3,
+      "bank": "08",
+      "target": "08DE15",
+      "use": "078E8D",
+      "meaning": "Build the ascending list of matching other enemies."
+    },
+    {
+      "at": "078EA6",
+      "width": 2,
+      "bank": "07",
+      "target": "078EB6",
+      "use": "078EA5",
+      "meaning": "Repeat the strict two-axis test."
+    },
+    {
+      "at": "078E65",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "078E64",
+      "meaning": "Retire this slot without following a placement link."
+    },
+    {
+      "at": "01E7CC",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01E7CB",
+      "meaning": "Retire this link only after the write."
+    },
+    {
+      "at": "078D82",
+      "width": 2,
+      "bank": "07",
+      "target": "078F38",
+      "use": "078D81",
+      "meaning": "Test actual overlap with the chosen slot."
+    },
+    {
+      "at": "078F51",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "078F50",
+      "meaning": "Compare the actual descriptors with X at the selected slot."
+    },
+    {
+      "at": "078DB5",
+      "width": 2,
+      "bank": "07",
+      "target": "078F85",
+      "use": "078DB4",
+      "meaning": "Pin either selected slot through the shared pointer."
+    },
+    {
+      "at": "078DCD",
+      "width": 2,
+      "bank": "07",
+      "target": "078F85",
+      "use": "078DCC",
+      "meaning": "Continue pinning the target otherwise."
+    },
+    {
+      "at": "078DE6",
+      "width": 2,
+      "bank": "07",
+      "target": "078F85",
+      "use": "078DE5",
+      "meaning": "Position the current target once more."
+    }
+  ],
+  "gaps": [
+    "MechaArm.OnSpawn starts with a complete single-entity chain and UpdateController chooses only the player. Native code allocates independent records and shares command and hold bytes across the actor group. OnDeath releases the player directly. The tests cover managed capture and removal without proving native allocation order, alternative targets or the staged teardown.",
+    "No live capture here establishes simultaneous anchors, the presence of a dynamically created $13, or a full enemy pool at claw creation. The claw allocation call has no success branch before the indexed stores. The link allocation path checks failure explicitly. The review does not assume that either pool actually fills during play.",
+    "The camera test uses the previous stored claw position before its pose update. Carry state, property changes during player restoration and whether normal weapon contacts reach the delayed teardown for a zero-variant claw require separate runtime evidence."
+  ]
+}

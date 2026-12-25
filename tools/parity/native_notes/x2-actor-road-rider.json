@@ -1,0 +1,1530 @@
+{
+  "id": "x2-actor-road-rider",
+  "game": "X2",
+  "title": "Road Rider attachment and bouncing projectile",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The stage 07 package has type 3 ID $47 at rows 63, 64 and 67 with subtype zero and row 75 at (4463,4950) with subtype $80. The rider requires a type 1 ID $30 companion. If no slot is free, initialization immediately releases the rider. The companion follows at Y minus 12 and tests the shared counter $09CC every visit. On multiples of 64 it can request hostile projectile $1E, either six pixels per update along the inherited facing or one pixel per update opposite it. Both start with upward speed six and gravity one quarter pixel per update squared. Two floor responses halve the negated vertical speed. A third selects a stationary wait. This indirect firing path extends the earlier body-only review. The absolute ROM reads assume gameplay DBR $06, consistent with $00:8038..803B. Indirect code tables use the current program bank. All addresses here execute in ROM.",
+  "sources": [
+    "docs/enemies/native/review/X2-RoadRider.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RoadRider.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/RoadRiderMotion.cs",
+    "XSharp.Enemies.X2/Roster.cs",
+    "XSharp.Tests/X2RoadRiderReviewTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/07.xlevel",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-wire-sponge.md",
+    "docs/parity/native-code/x2/x2-proximity.md"
+  ],
+  "blocks": [
+    {
+      "at": "008038",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Data-bank setup used as evidence for the absolute table reads.",
+      "notes": {
+        "00803B": "Pop $06 into DBR. The actor calls below do not select the absolute ROM table bank themselves."
+      }
+    },
+    {
+      "at": "00D1C7",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Regular enemy slot dispatch.",
+      "notes": {
+        "00D1C7": "Force byte widths before selecting a live record.",
+        "00D1CB": "Skip inactive slots.",
+        "00D1CD": "D holds the current 64-byte enemy record."
+      }
+    },
+    {
+      "at": "00D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save prior integer coordinates and select the enemy.",
+      "notes": {
+        "00D215": "Save X for terrain resolution.",
+        "00D219": "Save Y.",
+        "00D21F": "Clear bit 7 of the visibility byte.",
+        "00D225": "ID $47 doubles to $8E and addresses $00:FC1C."
+      }
+    },
+    {
+      "at": "00FDBD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Road Rider veneer.",
+      "notes": {
+        "00FDBD": "Enter bank $02. RTS returns to the slot pass, including after long-tail cleanup."
+      }
+    },
+    {
+      "at": "02A873",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the body.",
+      "notes": {
+        "02A875": "Main state is the raw byte offset 0 or 2."
+      }
+    },
+    {
+      "at": "02A87C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Reject another occupied rider.",
+      "notes": {
+        "02A87C": "Scan same-ID records with the current slot excluded.",
+        "02A881": "Only Y zero continues to setup.",
+        "02A883": "Duplicates take the linked row release path."
+      }
+    },
+    {
+      "at": "02A886",
+      "count": 63,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the rider, handle rear entry and require an attachment.",
+      "notes": {
+        "02A886": "Common setup sets state 2, loads resource metadata and zeroes velocity words.",
+        "02A88C": "Set eight HP.",
+        "02A892": "Allow ordinary floor lookahead.",
+        "02A896": "Set body contact input to two.",
+        "02A898": "Select resistance row two.",
+        "02A89A": "Widen A and indexes, clearing carry.",
+        "02A89C": "Word BIT sees the sign of the subtype at +$0B.",
+        "02A89E": "Only a negative subtype shifts the starting X.",
+        "02A8AB": "Player left of marker keeps -256 and +$0300. Equality selects +256 and -$0300.",
+        "02A8B6": "Replace only the integer X word.",
+        "02A8B8": "Install the rear-entry velocity.",
+        "02A8BD": "Select the bank-$06 body descriptor.",
+        "02A8C2": "Clear vertical acceleration and set horizontal magnitude $20.",
+        "02A8CD": "Player X at or right of the adjusted position initially selects zero.",
+        "02A8D4": "Bit 6 of $0CD8 suppresses inversion of that provisional direction.",
+        "02A8D8": "Store direction in bit 6.",
+        "02A8DE": "Ordinary entries skip the velocity-based override.",
+        "02A8E4": "Negative horizontal speed selects zero. Nonnegative selects $40.",
+        "02A8E8": "Rear entries use the velocity sign for direction.",
+        "02A8ED": "Only mode bit 6 permits the extra speed test.",
+        "02A8F1": "Indexes remain byte-sized. Read only the low byte at $0D05.",
+        "02A8F4": "Skip the doubling on zero.",
+        "02A8F6": "Double the entire signed velocity word, taking magnitude from three to six.",
+        "02A8FA": "Resolve initial terrain after any repositioning.",
+        "02A8FE": "Classify the sampled floor.",
+        "02A902": "Seed the current grade.",
+        "02A904": "Seed its previous value identically.",
+        "02A906": "Reset the movement table offset.",
+        "02A908": "Reset local motion flags.",
+        "02A90C": "Select the initial body sequence.",
+        "02A90F": "Request a linked type 1 actor immediately.",
+        "02A912": "Success enters the live body update on this same visit.",
+        "02A914": "Failure releases the rider instead of waiting for a free companion slot."
+      }
+    },
+    {
+      "at": "02A917",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Active rider and common break path.",
+      "notes": {
+        "02A917": "Check the outer camera bounds.",
+        "02A91B": "Out of range skips the break effects and directly releases.",
+        "02A921": "Refresh the base attributes.",
+        "02A925": "Cache prior terrain results before dispatch.",
+        "02A929": "Select body movement using the even offset at +$02.",
+        "02A92C": "Check weapon interaction.",
+        "02A930": "Zero proceeds to contact and terrain.",
+        "02A932": "A positive result takes the attribute-clear path.",
+        "02A934": "Negative outcome or cached wall contact requests the first debris batch.",
+        "02A937": "Request a second batch.",
+        "02A93C": "Invoke the drop routine with selector three.",
+        "02A940": "Request the break effect.",
+        "02A944": "Release the body and its event link. The companion checks its owner independently."
+      }
+    },
+    {
+      "at": "02A948",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Contact, grade history and published facing.",
+      "notes": {
+        "02A94A": "Clear attribute bits 1..3 for a positive interaction result.",
+        "02A94C": "Check player or vehicle contact.",
+        "02A950": "Refresh terrain flags.",
+        "02A958": "Use the saved lateral bits, not the newly sampled bits, to break.",
+        "02A95C": "Keep the prior grade.",
+        "02A95E": "Classify this sample.",
+        "02A962": "Publish the new grade.",
+        "02A96A": "Replace the high attribute bits with the direction. The companion later reads bit 6 here.",
+        "02A96C": "Tail-call visibility processing."
+      }
+    },
+    {
+      "at": "02AA2B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a companion record.",
+      "notes": {
+        "02AA2B": "The type 1 allocator returns byte A and word indexes."
+      }
+    },
+    {
+      "at": "02AA2F",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Use Z to distinguish a mandatory companion from allocation failure.",
+      "notes": {
+        "02AA2F": "Z clear skips all writes and reaches SEP with Z still clear.",
+        "02AA31": "Mark the chosen child active.",
+        "02AA36": "Select type 1 ID $30.",
+        "02AA3C": "Copy the parent direct-page address into child +$0C as a word.",
+        "02AA3F": "Explicitly set Z using a 16-bit zero in Y.",
+        "02AA42": "Restore byte widths without changing Z. The parent branches on it at $02:A912."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First free type 1 slot.",
+      "notes": {
+        "00DA97": "Force word A and indexes.",
+        "00DA99": "Scan 40 records at $1818..$1CF8.",
+        "00DA9F": "The entire leading word must be zero.",
+        "00DAA3": "Advance by 32 bytes.",
+        "00DAAA": "Stop at $1D18 exclusive.",
+        "00DAAE": "A full pool returns Z clear."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared free-slot return.",
+      "notes": {
+        "00DAFF": "SEP sets Z and M while leaving X/Y wide. The allocator only locates a slot."
+      }
+    },
+    {
+      "at": "00D00E",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Regular type 1 dispatch.",
+      "notes": {
+        "00D00E": "Narrow registers after installing the child record in D.",
+        "00D012": "Ignore inactive slots.",
+        "00D016": "Clear the previous visibility high bit.",
+        "00D01C": "ID $30 selects offset $60 in the near word table."
+      }
+    },
+    {
+      "at": "00F7C7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Companion veneer.",
+      "notes": {
+        "00F7C7": "Transfer control to the companion in bank $03."
+      }
+    },
+    {
+      "at": "03F433",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the linked companion.",
+      "notes": {
+        "03F435": "Offsets 0, 2 and 4 select initialization, following and retirement."
+      }
+    },
+    {
+      "at": "03F43E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize then fall through to following.",
+      "notes": {
+        "03F440": "Set state 2 for subsequent visits.",
+        "03F444": "Force an initial pose mismatch with sentinel $FF.",
+        "03F448": "Select animation group $78.",
+        "03F44E": "Store its resource page.",
+        "03F454": "Start with its base attributes."
+      }
+    },
+    {
+      "at": "03F456",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Mirror the owner position and facing before checking identity.",
+      "notes": {
+        "03F456": "Select word registers and clear carry.",
+        "03F458": "Load the 16-bit owner slot address.",
+        "03F460": "Copy integer X without an offset.",
+        "03F469": "Copy integer Y minus twelve pixels.",
+        "03F46D": "Read the owner attributes as a byte.",
+        "03F472": "Keep owner facing bit 6 in absolute scratch.",
+        "03F47C": "Merge that bit into the low six child attribute bits.",
+        "03F47E": "Check that the owner is active and still ID $47.",
+        "03F481": "Only Z set keeps the child.",
+        "03F483": "A failed owner check frees the slot without interpreting +$0C as a camera link."
+      }
+    },
+    {
+      "at": "03F487",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Follow owner health and process this visit even after selecting retirement.",
+      "notes": {
+        "03F48C": "Only the low seven HP bits prevent retirement.",
+        "03F490": "Queue state 4 for next dispatch. There is no early return here.",
+        "03F492": "Synchronize the base sequence to changes in the owner pose.",
+        "03F495": "Narrow the indexes before the firing scheduler.",
+        "03F497": "Possibly replace the firing state on the shared counter boundary.",
+        "03F49C": "Use the child state at +$02 as an even byte offset.",
+        "03F49F": "Finish through the ordinary visibility service."
+      }
+    },
+    {
+      "at": "03F4E4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Delayed retirement.",
+      "notes": {
+        "03F4E4": "Free locally without a camera-row write."
+      }
+    },
+    {
+      "at": "03F4E8",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Check the recorded owner slot.",
+      "notes": {
+        "03F4EB": "A zero active byte fails.",
+        "03F4F2": "Any ID other than $47 fails. Equality returns with Z set."
+      }
+    },
+    {
+      "at": "03F4F5",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Rejected owner.",
+      "notes": {
+        "03F4F5": "Return a nonzero result."
+      }
+    },
+    {
+      "at": "03F4F8",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Select the base sequence from the owner pose.",
+      "notes": {
+        "03F4FA": "Arrange for zero in the hidden high accumulator byte before TAY.",
+        "03F4FE": "Discard the pending-upload bit.",
+        "03F502": "An unchanged pose does not restart the sequence.",
+        "03F504": "Remember the new pose.",
+        "03F507": "DBR $06 addresses a byte lookup by pose. Pose 0 selects 0 and pose 2 selects 1.",
+        "03F50A": "Save the selection for the two firing sequences.",
+        "03F50C": "Set the base sequence. This helper restores caller widths."
+      }
+    },
+    {
+      "at": "03F511",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Select the next shot by shared phase and relative side.",
+      "notes": {
+        "03F516": "Only a zero low-six-bit value of $09CC starts or restarts a shot.",
+        "03F51C": "Default to state 2.",
+        "03F524": "Player X below child X keeps zero. Equality or greater selects $40.",
+        "03F52C": "Keep state 2 if player side matches inherited facing.",
+        "03F52E": "Otherwise choose state 4.",
+        "03F533": "Overwrite the firing state on this boundary.",
+        "03F535": "Reset the one-shot gate even if a prior sequence was active."
+      }
+    },
+    {
+      "at": "03F4A9",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "State 2 fires subtype zero. Its tail is shared with state 4.",
+      "notes": {
+        "03F4AB": "Skip repeated allocation once the substep has started.",
+        "03F4AD": "Latch before requesting any projectile.",
+        "03F4B3": "Choose selector 6 for base zero and $0A otherwise.",
+        "03F4B7": "Initialize the firing sequence.",
+        "03F4BD": "Request a projectile with parameter zero.",
+        "03F4C2": "Keep the state until animation flag bit 7 is set.",
+        "03F4C4": "Return to state zero.",
+        "03F4C6": "Rearm the local substep.",
+        "03F4C8": "Advance the animation after the flag test.",
+        "03F4CC": "State zero also targets this bare return."
+      }
+    },
+    {
+      "at": "03F4CD",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "State 4 fires subtype one.",
+      "notes": {
+        "03F4CF": "Later visits use the state 2 animation tail.",
+        "03F4D1": "Latch before the single request.",
+        "03F4D7": "Choose selector 8 or $0C according to the base sequence.",
+        "03F4DB": "Initialize the firing sequence.",
+        "03F4E1": "Tail-jump with parameter one. This path skips the first-visit advance used by state 2."
+      }
+    },
+    {
+      "at": "03F538",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt an enemy projectile allocation.",
+      "notes": {
+        "03F538": "Store the selected subtype in absolute scratch.",
+        "03F53B": "Obtain an index into the separate eight-slot pool. Both outcomes return word indexes."
+      }
+    },
+    {
+      "at": "03F53F",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Publish a projectile without linking it to the owner.",
+      "notes": {
+        "03F53F": "Skip creation when full. The substep latch remains set.",
+        "03F541": "Activate the selected slot.",
+        "03F546": "Use hostile projectile ID $1E.",
+        "03F54B": "Pass the companion attributes, including the inherited facing.",
+        "03F551": "Pass subtype zero or one.",
+        "03F556": "Copy both integer coordinates via a word-mode helper.",
+        "03F55A": "Restore byte widths on either outcome."
+      }
+    },
+    {
+      "at": "08E2D4",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Copy child coordinates to the projectile.",
+      "notes": {
+        "08E2D6": "Store the X word, leaving the fractional byte alone.",
+        "08E2DB": "Store the Y word the same way."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First-free projectile search.",
+      "notes": {
+        "00DB1C": "Widen A and indexes.",
+        "00DB1E": "Start at $1318.",
+        "00DB24": "A zero leading word selects the common success return.",
+        "00DB28": "Advance by 64 bytes.",
+        "00DB2F": "Exclusive end $1518 gives eight candidates.",
+        "00DB33": "Failure returns A=1 and Z clear."
+      }
+    },
+    {
+      "at": "00D15A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Regular hostile projectile pass.",
+      "notes": {
+        "00D15F": "Use a projectile slot as direct page.",
+        "00D160": "Enter the handler in byte mode.",
+        "00D164": "Skip inactive entries.",
+        "00D166": "Call the dispatcher for this occupied slot."
+      }
+    },
+    {
+      "at": "00D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile directory.",
+      "notes": {
+        "00D1AE": "Save prior X.",
+        "00D1B2": "Save prior Y.",
+        "00D1B8": "Clear the high visibility bit.",
+        "00D1BE": "Twice ID $1E selects byte offset $3C in this distinct table."
+      }
+    },
+    {
+      "at": "00FB2E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile veneer.",
+      "notes": {
+        "00FB2E": "Dispatch ID $1E to bank $04."
+      }
+    },
+    {
+      "at": "04D63E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the projectile main state.",
+      "notes": {
+        "04D640": "Use the raw even state offset into three program-bank words."
+      }
+    },
+    {
+      "at": "04D649",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Launch from the companion and enter the live path immediately.",
+      "notes": {
+        "04D64B": "Set state 2.",
+        "04D64F": "Set resistance selector 3.",
+        "04D651": "Set raw contact input 3.",
+        "04D653": "Clear the interaction inhibit.",
+        "04D657": "Set four HP.",
+        "04D65B": "Set animation group $78.",
+        "04D661": "Set the resource page.",
+        "04D668": "Upward initial speed $0600 = six pixels per update.",
+        "04D66D": "Gravity $40 subpixels per update squared. The word write also clears horizontal acceleration.",
+        "04D66F": "Narrow X/Y only. The accumulator remains 16-bit.",
+        "04D676": "Subtype zero keeps $0600. Nonzero loads $FF00, minus one pixel per update.",
+        "04D67B": "Word BIT at +$10 reads V from bit 6 of inherited +$11.",
+        "04D67D": "Right-facing keeps the signed base. Left-facing negates it.",
+        "04D683": "Commit horizontal velocity before the active path replaces the attributes.",
+        "04D688": "Install the collision descriptor in bank $06.",
+        "04D68E": "Seed the floor contact countdown with three.",
+        "04D690": "Seed a nonzero visibility byte to allow the first active pass.",
+        "04D694": "Initialize sequence $0D and fall through."
+      }
+    },
+    {
+      "at": "04D698",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Advance motion, refresh terrain and check interactions.",
+      "notes": {
+        "04D69A": "A zero visibility latch releases without a break request.",
+        "04D6A0": "Replace the launch-time attributes with the resource defaults.",
+        "04D6A4": "Call the motion substate before refreshing terrain.",
+        "04D6A7": "Resolve the current contact flags for the next visit.",
+        "04D6AB": "Query weapon interactions.",
+        "04D6AF": "Zero goes directly to the contact test.",
+        "04D6B1": "A positive result clears palette bits. A negative one takes the break path.",
+        "04D6B3": "Request break effects.",
+        "04D6B7": "Release the projectile record."
+      }
+    },
+    {
+      "at": "04D6BB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the contact response.",
+      "notes": {
+        "04D6BD": "Clear attribute bits 1..3 for a positive weapon response.",
+        "04D6BF": "Check player or vehicle contact.",
+        "04D6C3": "A nonzero result routes to the break path.",
+        "04D6C5": "Advance the sequence on continuation.",
+        "04D6C9": "Refresh visibility."
+      }
+    },
+    {
+      "at": "04D6D1",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Count prior floor responses.",
+      "notes": {
+        "04D6D5": "Without bit 2, move normally.",
+        "04D6D7": "Decrement on every dispatched floor-positive visit, without an edge detector.",
+        "04D6D9": "Counts two and one rebound.",
+        "04D6DD": "Count zero selects the stationary substate.",
+        "04D6E1": "Load 60 visits. The transition skips movement."
+      }
+    },
+    {
+      "at": "04D6E4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Rebound and integrate.",
+      "notes": {
+        "04D6EC": "Negate the 16-bit upward velocity modulo 65536, then shift right logically.",
+        "04D6ED": "For downward travel this yields half its magnitude rounded down.",
+        "04D6F1": "Subtract gravity before integrating. Noncontact visits enter directly here."
+      }
+    },
+    {
+      "at": "04D6F6",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Wait while floor support persists.",
+      "notes": {
+        "04D6F8": "Timeout selects terminal state 4.",
+        "04D6FE": "A positive floor latch continues waiting. Loss of support also ends the wait.",
+        "04D702": "Set main state 4. The current visit still returns to terrain and interaction tests."
+      }
+    },
+    {
+      "at": "04D705",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Deferred break.",
+      "notes": {
+        "04D705": "Request break effects on the next state 4 dispatch.",
+        "04D709": "Free the projectile."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile-specific release.",
+      "notes": {
+        "00DB69": "Zero active and main state.",
+        "00DB6B": "Zero both substates.",
+        "00DB6D": "Clear the visibility and animation flag word.",
+        "00DB6F": "Clear the word at +$2C. This sequence does not clear +$2B."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Release a body with a possible camera row link.",
+      "notes": {
+        "00DB4F": "Load the optional camera link.",
+        "00DB51": "Skip the bank change for a null link.",
+        "00DB57": "Select bank $7E.",
+        "00DB58": "Clear the row status for potential readmission.",
+        "00DB5B": "Restore DBR."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Local release shared with the companion.",
+      "notes": {
+        "00DB5E": "Clear active and state. The companion can also enter with byte indexes.",
+        "00DB60": "Clear the substate word.",
+        "00DB62": "Clear visibility and animation flags without following a companion owner link."
+      }
+    },
+    {
+      "at": "02A978",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Ground drive checks the previous floor bit.",
+      "notes": {
+        "02A978": "Try the optional effect path.",
+        "02A97F": "Only a set floor bit continues to grounded movement.",
+        "02A983": "Select falling state 4 and return without airborne motion on this visit."
+      }
+    },
+    {
+      "at": "02A986",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded movement and mode selection.",
+      "notes": {
+        "02A986": "Apply the passed-player speed correction.",
+        "02A989": "Process a grade change.",
+        "02A98C": "Check the crest launch condition.",
+        "02A98F": "Default to the normal speed column.",
+        "02A994": "Only mode bit 6 reads the alternate byte.",
+        "02A999": "Copy the raw offset from $0D05.",
+        "02A99B": "Request the alternate ground effect.",
+        "02A99E": "Tail-dispatch by slope class even after a crest state change."
+      }
+    },
+    {
+      "at": "02A9A1",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Ascent shared by offsets 2 and 6.",
+      "notes": {
+        "02A9A3": "Skip setup on later visits.",
+        "02A9A5": "Latch the step.",
+        "02A9AC": "Select gravity $40 with zero horizontal acceleration.",
+        "02A9B2": "Select sequence 2.",
+        "02A9B7": "Disable floor lookahead.",
+        "02A9BD": "Prior ceiling contact bypasses integration.",
+        "02A9BF": "Apply motion.",
+        "02A9C5": "Continue ascent while the signed upward velocity is nonnegative.",
+        "02A9C9": "Otherwise select falling.",
+        "02A9CC": "Advance the sequence."
+      }
+    },
+    {
+      "at": "02A9D1",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Falling and deferred landing.",
+      "notes": {
+        "02A9D3": "Skip setup when already falling.",
+        "02A9D5": "Latch the step.",
+        "02A9DC": "Install gravity $40.",
+        "02A9E2": "Select sequence zero.",
+        "02A9E7": "Disable lookahead.",
+        "02A9ED": "No prior floor continues straight to movement.",
+        "02A9F1": "Landing selects drive state zero.",
+        "02A9F4": "Reenable lookahead.",
+        "02A9FB": "Restore the drive acceleration word.",
+        "02A9FD": "Zero vertical speed.",
+        "02AA01": "Move even on the landing visit.",
+        "02AA0C": "Skip the store if the signed difference $FA80 minus velocity has N set.",
+        "02AA0E": "Clamp stored descent only after movement.",
+        "02AA12": "Advance the sequence."
+      }
+    },
+    {
+      "at": "02A42C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the next movement state.",
+      "notes": {
+        "02A42C": "Use A as the byte offset in the movement directory.",
+        "02A42E": "Clear the entry latch."
+      }
+    },
+    {
+      "at": "02A3C4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Crest launch continuation.",
+      "notes": {
+        "02A3C4": "After the launch speed calculation use offset 6, which aliases offset 2.",
+        "02A3C6": "Commit the state and reset the substep."
+      }
+    },
+    {
+      "at": "08D963",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Player-contact branch of the common collision path.",
+      "notes": {
+        "08D965": "Ignore a zero contact input.",
+        "08D967": "Negative values take the same alternate branch.",
+        "08D969": "Increment player-side state on positive contact.",
+        "08D96C": "Increment the adjacent interaction gate at $0A62.",
+        "08D971": "Write $8E.",
+        "08D976": "Clear bit 7 of $0A7D."
+      }
+    },
+    {
+      "at": "08D752",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Contact route used by the rider and projectile.",
+      "notes": {
+        "08D752": "Use word indexes while reading byte fields.",
+        "08D756": "Skip when HP is zero.",
+        "08D75A": "Visibility gates contact.",
+        "08D75F": "A nonzero global gate also prevents this path.",
+        "08D764": "Alternate target path when $0A62 is nonzero.",
+        "08D769": "The second gate likewise selects the alternate target.",
+        "08D76B": "Point X at the player.",
+        "08D76E": "Run the overlap test.",
+        "08D772": "A clear carry means no overlap.",
+        "08D774": "Continue through the positive contact input check."
+      }
+    },
+    {
+      "at": "00D919",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile acceleration step.",
+      "notes": {
+        "00D919": "Save caller widths.",
+        "00D928": "Compute upward velocity minus the unsigned low acceleration byte modulo 65536.",
+        "00D936": "Subtract the unsigned high acceleration byte from horizontal speed. The projectile sets that byte to zero.",
+        "00D938": "Integrate both axes with the updated speeds."
+      }
+    },
+    {
+      "at": "00D9B0",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Position integration for the bouncing projectile.",
+      "notes": {
+        "00D9B6": "Add horizontal speed to the fraction and low integer byte.",
+        "00D9BE": "Select the high sign extension.",
+        "00D9C3": "Complete horizontal position with carry.",
+        "00D9CC": "Subtract upward speed from the vertical fraction and low integer byte.",
+        "00D9D0": "Prepare a zero sign extension.",
+        "00D9D5": "Extend negative vertical speed with $FF.",
+        "00D9DF": "Complete integer Y with borrow.",
+        "00D9E1": "Restore caller status."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after the byte-mode movement call.",
+      "notes": {
+        "00D9E2": "Return to the projectile substate."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Road Rider direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main state byte. Zero initializes and two dispatches normal behavior.",
+      "refs": [
+        "02A873",
+        "02A875"
+      ]
+    },
+    {
+      "base": "Road Rider direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Movement byte offset. Drive is 0, ascent has aliases 2 and 6, fall is 4.",
+      "refs": [
+        "02A927",
+        "02A929",
+        "02A42C",
+        "02A3C4"
+      ]
+    },
+    {
+      "base": "Road Rider direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Entry latch reset when movement state changes.",
+      "refs": [
+        "02A42E",
+        "02A9A5",
+        "02A9D5"
+      ]
+    },
+    {
+      "base": "Road Rider direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Bit 7 selects rear entry. The initial word BIT at +$0A sees this bit as N.",
+      "refs": [
+        "02A89C",
+        "02A8DC"
+      ]
+    },
+    {
+      "base": "Road Rider direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Published attributes. Facing in bit 6 passes to the linked companion.",
+      "refs": [
+        "02A921",
+        "02A96A",
+        "03F46D"
+      ]
+    },
+    {
+      "base": "Road Rider direct page",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "Previous terrain flags saved before movement. Bits 0..1 break the rider, bit 2 is floor and bit 3 ceiling.",
+      "refs": [
+        "02A925",
+        "02A954",
+        "02A97D",
+        "02A9BB",
+        "02A9EB"
+      ]
+    },
+    {
+      "base": "Road Rider direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel per update units. Rear-entry magnitude may double.",
+      "refs": [
+        "02A8B8",
+        "02A8F6"
+      ]
+    },
+    {
+      "base": "Road Rider direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP initialized to eight. The companion inspects only the low seven bits.",
+      "refs": [
+        "02A88C",
+        "03F487"
+      ]
+    },
+    {
+      "base": "Road Rider direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Direction bit $40 means right. The two rear-entry branches overwrite the ordinary facing choice.",
+      "refs": [
+        "02A8D8",
+        "02A8E8",
+        "02A968"
+      ]
+    },
+    {
+      "base": "Road Rider direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Ground speed table byte offset. Zero unless the mode gate passes. No mask is applied to the copied byte.",
+      "refs": [
+        "02A98F",
+        "02A996",
+        "02A999"
+      ]
+    },
+    {
+      "base": "Companion direct page, 32-byte slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main state offset 0, 2 or 4. A zero owner HP test selects delayed retirement.",
+      "refs": [
+        "03F433",
+        "03F440",
+        "03F490"
+      ]
+    },
+    {
+      "base": "Companion direct page, 32-byte slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Firing table byte offset. Zero returns immediately, two chooses subtype 0 and four chooses subtype 1.",
+      "refs": [
+        "03F49A",
+        "03F533",
+        "03F4C4"
+      ]
+    },
+    {
+      "base": "Companion direct page, 32-byte slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "One-attempt latch. An allocation failure does not clear it.",
+      "refs": [
+        "03F535",
+        "03F4AD",
+        "03F4D1",
+        "03F53F"
+      ]
+    },
+    {
+      "base": "Companion direct page, 32-byte slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Owner integer X, in pixels.",
+      "refs": [
+        "03F460",
+        "03F522"
+      ]
+    },
+    {
+      "base": "Companion direct page, 32-byte slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Owner integer Y minus twelve, in pixels.",
+      "refs": [
+        "03F469",
+        "08E2D9"
+      ]
+    },
+    {
+      "base": "Companion direct page, 32-byte slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Owner slot address copied from D. Verified only by nonzero active byte and ID $47.",
+      "refs": [
+        "02AA3C",
+        "03F458",
+        "03F4E8",
+        "03F4ED"
+      ]
+    },
+    {
+      "base": "Companion direct page, 32-byte slot",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Pose-derived base selector. Zero selects firing sequences 6 and 8, nonzero selects $0A and $0C.",
+      "refs": [
+        "03F50A",
+        "03F4B1",
+        "03F4D5"
+      ]
+    },
+    {
+      "base": "Companion direct page, 32-byte slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Inherits the owner facing bit. Forwarded to the projectile before its first update.",
+      "refs": [
+        "03F47C",
+        "03F528",
+        "03F54B"
+      ]
+    },
+    {
+      "base": "Companion direct page, 32-byte slot",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Last owner pose after removing bit 7. Initially $FF.",
+      "refs": [
+        "03F444",
+        "03F500",
+        "03F504"
+      ]
+    },
+    {
+      "base": "Projectile direct page, 64-byte slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main state. Terminal 4 requests a break and frees the slot on the next dispatch.",
+      "refs": [
+        "04D63E",
+        "04D64B",
+        "04D702"
+      ]
+    },
+    {
+      "base": "Projectile direct page, 64-byte slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Motion state. Zero moves and rebounds. Two waits on the ground.",
+      "refs": [
+        "04D6A2",
+        "04D6DD"
+      ]
+    },
+    {
+      "base": "Projectile direct page, 64-byte slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Shot parameter. Zero selects +6 and nonzero selects -1 before mirroring.",
+      "refs": [
+        "03F551",
+        "04D674",
+        "04D676"
+      ]
+    },
+    {
+      "base": "Projectile direct page, 64-byte slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "A word BIT at +$10 selects reflected launch velocity using bit 6 of this byte. Replaced during the first active visit.",
+      "refs": [
+        "03F54B",
+        "04D67B",
+        "04D6A0"
+      ]
+    },
+    {
+      "base": "Projectile direct page, 64-byte slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity with 8 fractional bits.",
+      "refs": [
+        "04D683",
+        "00D936"
+      ]
+    },
+    {
+      "base": "Projectile direct page, 64-byte slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity with 8 fractional bits. Starts at $0600.",
+      "refs": [
+        "04D668",
+        "04D6ED",
+        "00D928"
+      ]
+    },
+    {
+      "base": "Projectile direct page, 64-byte slot",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Low byte is $40 vertical acceleration, high byte is zero horizontal acceleration.",
+      "refs": [
+        "04D66D",
+        "00D91D",
+        "00D92B"
+      ]
+    },
+    {
+      "base": "Projectile direct page, 64-byte slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor at $06:E127. Centered contact half extents 4 by 4 and terrain half extents 4 by 4 with lateral inset 3.",
+      "refs": [
+        "04D688",
+        "04D6A7"
+      ]
+    },
+    {
+      "base": "Projectile direct page, 64-byte slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Positive contact input for the common player interaction path.",
+      "refs": [
+        "04D651",
+        "08D963"
+      ]
+    },
+    {
+      "base": "Projectile direct page, 64-byte slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Projectile HP, initialized to four.",
+      "refs": [
+        "04D657",
+        "08D754"
+      ]
+    },
+    {
+      "base": "Projectile direct page, 64-byte slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Prior terrain flags consumed before the new terrain sample. Bit 2 marks floor contact. No explicit clear in this projectile initializer.",
+      "refs": [
+        "04D6D1",
+        "04D6FA",
+        "04D6A7"
+      ]
+    },
+    {
+      "base": "Projectile direct page, 64-byte slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Remaining floor-positive visits, initialized to three.",
+      "refs": [
+        "04D68E",
+        "04D6D7"
+      ]
+    },
+    {
+      "base": "Projectile direct page, 64-byte slot",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Remaining stationary visits, initialized to 60.",
+      "refs": [
+        "04D6E1",
+        "04D6F6"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "+$09CC",
+      "size": 1,
+      "meaning": "Global phase byte. The child tests its low six bits, independent of the age of the rider.",
+      "refs": [
+        "03F511",
+        "03F514"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "+$0CD8",
+      "size": 1,
+      "meaning": "Mode bit 6 affects ordinary facing, rear-entry speed and ground routing.",
+      "refs": [
+        "02A8D1",
+        "02A8EA",
+        "02A991"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "+$0D05",
+      "size": 1,
+      "meaning": "Nonzero enables rear-entry doubling when the mode bit is set. Also copied directly into the ground speed offset.",
+      "refs": [
+        "02A8F1",
+        "02A996"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FC1C",
+      "width": 2,
+      "bank": "00",
+      "target": "00FDBD",
+      "use": "00D225",
+      "meaning": "Enemy ID $47 at $FB8E + 2 * $47."
+    },
+    {
+      "at": "02A878",
+      "width": 2,
+      "bank": "02",
+      "target": "02A87C",
+      "use": "02A875",
+      "meaning": "Rider setup at offset zero."
+    },
+    {
+      "at": "02A87A",
+      "width": 2,
+      "bank": "02",
+      "target": "02A917",
+      "use": "02A875",
+      "meaning": "Active body at offset two."
+    },
+    {
+      "at": "02A970",
+      "width": 2,
+      "bank": "02",
+      "target": "02A978",
+      "use": "02A929",
+      "meaning": "Drive branch."
+    },
+    {
+      "at": "02A972",
+      "width": 2,
+      "bank": "02",
+      "target": "02A9A1",
+      "use": "02A929",
+      "meaning": "First ascent entry."
+    },
+    {
+      "at": "02A974",
+      "width": 2,
+      "bank": "02",
+      "target": "02A9D1",
+      "use": "02A929",
+      "meaning": "Fall branch."
+    },
+    {
+      "at": "02A976",
+      "width": 2,
+      "bank": "02",
+      "target": "02A9A1",
+      "use": "02A929",
+      "meaning": "Crest offset six aliases ascent."
+    },
+    {
+      "at": "02A8BB",
+      "width": 2,
+      "bank": "06",
+      "target": "06B2EE",
+      "use": "02A8BA",
+      "meaning": "Body collision descriptor."
+    },
+    {
+      "at": "00F6B3",
+      "width": 2,
+      "bank": "00",
+      "target": "00F7C7",
+      "use": "00D01C",
+      "meaning": "Type 1 ID $30 at $F653 + $60."
+    },
+    {
+      "at": "03F438",
+      "width": 2,
+      "bank": "03",
+      "target": "03F43E",
+      "use": "03F435",
+      "meaning": "Companion initialization."
+    },
+    {
+      "at": "03F43A",
+      "width": 2,
+      "bank": "03",
+      "target": "03F456",
+      "use": "03F435",
+      "meaning": "Follow owner."
+    },
+    {
+      "at": "03F43C",
+      "width": 2,
+      "bank": "03",
+      "target": "03F4E4",
+      "use": "03F435",
+      "meaning": "Delayed companion retirement."
+    },
+    {
+      "at": "03F4A3",
+      "width": 2,
+      "bank": "03",
+      "target": "03F4CC",
+      "use": "03F49C",
+      "meaning": "No firing sequence active."
+    },
+    {
+      "at": "03F4A5",
+      "width": 2,
+      "bank": "03",
+      "target": "03F4A9",
+      "use": "03F49C",
+      "meaning": "Forward shot."
+    },
+    {
+      "at": "03F4A7",
+      "width": 2,
+      "bank": "03",
+      "target": "03F4CD",
+      "use": "03F49C",
+      "meaning": "Reverse shot."
+    },
+    {
+      "at": "03F508",
+      "width": 2,
+      "bank": "06",
+      "target": "06EE58",
+      "use": "03F507",
+      "meaning": "Data-bank-relative base of the byte table indexed by masked pose."
+    },
+    {
+      "at": "00FA73",
+      "width": 2,
+      "bank": "00",
+      "target": "00FB2E",
+      "use": "00D1BE",
+      "meaning": "Hostile projectile ID $1E at $FA37 + $3C."
+    },
+    {
+      "at": "04D643",
+      "width": 2,
+      "bank": "04",
+      "target": "04D649",
+      "use": "04D640",
+      "meaning": "Projectile initialization."
+    },
+    {
+      "at": "04D645",
+      "width": 2,
+      "bank": "04",
+      "target": "04D698",
+      "use": "04D640",
+      "meaning": "Active projectile."
+    },
+    {
+      "at": "04D647",
+      "width": 2,
+      "bank": "04",
+      "target": "04D705",
+      "use": "04D640",
+      "meaning": "Delayed break."
+    },
+    {
+      "at": "04D6CD",
+      "width": 2,
+      "bank": "04",
+      "target": "04D6D1",
+      "use": "04D6A4",
+      "meaning": "Movement and rebound."
+    },
+    {
+      "at": "04D6CF",
+      "width": 2,
+      "bank": "04",
+      "target": "04D6F6",
+      "use": "04D6A4",
+      "meaning": "Ground wait."
+    },
+    {
+      "at": "04D686",
+      "width": 2,
+      "bank": "06",
+      "target": "06E127",
+      "use": "04D685",
+      "meaning": "Projectile descriptor."
+    },
+    {
+      "at": "00FDBE",
+      "width": 3,
+      "bank": "02",
+      "target": "02A873",
+      "use": "00FDBD",
+      "meaning": "Road Rider long call."
+    },
+    {
+      "at": "02A910",
+      "width": 2,
+      "bank": "02",
+      "target": "02AA2B",
+      "use": "02A90F",
+      "meaning": "Allocate the mandatory companion."
+    },
+    {
+      "at": "02AA2C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "02AA2B",
+      "meaning": "First free type 1 record."
+    },
+    {
+      "at": "02A945",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "02A944",
+      "meaning": "Release a failed or retired rider."
+    },
+    {
+      "at": "00F7C8",
+      "width": 3,
+      "bank": "03",
+      "target": "03F433",
+      "use": "00F7C7",
+      "meaning": "Companion long call."
+    },
+    {
+      "at": "03F47F",
+      "width": 2,
+      "bank": "03",
+      "target": "03F4E8",
+      "use": "03F47E",
+      "meaning": "Owner check."
+    },
+    {
+      "at": "03F484",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "03F483",
+      "meaning": "Detach an invalid owner."
+    },
+    {
+      "at": "03F493",
+      "width": 2,
+      "bank": "03",
+      "target": "03F4F8",
+      "use": "03F492",
+      "meaning": "Synchronize pose."
+    },
+    {
+      "at": "03F498",
+      "width": 2,
+      "bank": "03",
+      "target": "03F511",
+      "use": "03F497",
+      "meaning": "Choose shot."
+    },
+    {
+      "at": "03F4BE",
+      "width": 2,
+      "bank": "03",
+      "target": "03F538",
+      "use": "03F4BD",
+      "meaning": "Attempt subtype zero."
+    },
+    {
+      "at": "03F4E2",
+      "width": 2,
+      "bank": "03",
+      "target": "03F538",
+      "use": "03F4E1",
+      "meaning": "Attempt subtype one."
+    },
+    {
+      "at": "03F53C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "03F53B",
+      "meaning": "Allocate from the projectile pool."
+    },
+    {
+      "at": "03F557",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2D4",
+      "use": "03F556",
+      "meaning": "Copy spawn point."
+    },
+    {
+      "at": "00D167",
+      "width": 2,
+      "bank": "00",
+      "target": "00D1AA",
+      "use": "00D166",
+      "meaning": "Enter projectile dispatch."
+    },
+    {
+      "at": "00FB2F",
+      "width": 3,
+      "bank": "04",
+      "target": "04D63E",
+      "use": "00FB2E",
+      "meaning": "Projectile long call."
+    },
+    {
+      "at": "04D6C0",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "04D6BF",
+      "meaning": "Test contact."
+    },
+    {
+      "at": "04D6B8",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "04D6B7",
+      "meaning": "Release the projectile."
+    },
+    {
+      "at": "04D6F2",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "04D6F1",
+      "meaning": "Integrate motion."
+    },
+    {
+      "at": "08D775",
+      "width": 2,
+      "bank": "08",
+      "target": "08D963",
+      "use": "08D774",
+      "meaning": "Player branch after an overlap."
+    }
+  ],
+  "gaps": [
+    "RoadRider.cs declares EnemyAttack.None and updates RoadRiderMotion without requesting the linked actor or projectile. The reviewed tests cover the body. They do not establish the mandatory companion, its allocation failure or projectile parity. A direct body gun would omit the separate pool, owner validity check and global firing phase.",
+    "Static path only. No emulator or runtime timing comparison. The marker records do not ensure admission. Slot pressure, player position, owner survival and the relative scheduler order determine the observed sequence. A matching slot address and ID can pass the owner check even after slot reuse.",
+    "The owner uses additional movement and break helpers. This note follows the attachment and its projectile. Complete mounted mode semantics, the producer of $0D05, terrain corner cases, damage modifiers, death effects and loot remain separate. The raw value 3 at projectile +$26 is a contact input, not a guarantee of three health points lost.",
+    "The code indexes $06:EE58 by the masked owner pose. Entries for poses 0 and 2 were checked. Other entries, animation durations and the full set of reachable poses are not inferred here."
+  ]
+}

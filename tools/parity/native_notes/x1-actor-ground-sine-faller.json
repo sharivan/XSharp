@@ -1,0 +1,1152 @@
+{
+  "id": "x1-actor-ground-sine-faller",
+  "game": "X1",
+  "title": "Ground Sine Faller pursuit, contact priority and settling",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Enemy $10 uses the same six primary states for zero and nonzero subtypes. A nonzero subtype replaces the default assembly and enables terrain checks after pursuit and escape. The placement-distance test can request escape inside a pursuit substate, but terrain then wins on that same update. The earlier player-contact branch exits before both checks. A direct floor collision enters landing phase zero and a side collision starts a fall that reaches landing phase two with its script already set. Both settle for 48 vertical-only updates, descending 12 pixels in total. The actor code and its three word tables cover the 626-byte span ending at $81:D540. The placement inventory does not establish a ground-variant appearance.",
+  "sources": [
+    "docs/enemies/native/review/X1-GroundSineFaller.md",
+    "docs/enemies/native/ground-sine-faller-source.json",
+    "docs/levels/type2-runtime-coverage.md",
+    "XSharp.Enemies.X1/Module.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/GroundSineFaller.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/GroundSineFallerMotion.cs",
+    "XSharp.Enemies.X1/Enemies/SineFallerSpawner.cs",
+    "XSharpShared/Engine/Enemies/X1/X1EnemyTerrain.cs",
+    "ROMExporter/MegaEDX/MMXCoreLoader.cs",
+    "XSharp.Tests/GroundSineFallerTests.cs",
+    "XSharp.Tests/X1GroundSineFallerReviewTests.cs",
+    "XSharp.Tests/SineFallerIntegrationTests.cs",
+    "tests/XSharp.LevelSmoke/GroundSineFallerSmoke.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D556",
+      "m": 8,
+      "x": 8,
+      "role": "Read the regular actor ID after the byte-width slot setup.",
+      "notes": {
+        "80D556": "Load +$0A, independent of subtype.",
+        "80D558": "Double the ID to address two-byte words.",
+        "80D55A": "ID $10 selects offset $20 in the program-bank directory at $80:F8F3."
+      },
+      "count": 4
+    },
+    {
+      "at": "80FA17",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the enemy directory to the actor bank.",
+      "notes": {
+        "80FA17": "Pass the current enemy direct page to bank $81.",
+        "80FA1B": "Return to the slot loop after the long call."
+      },
+      "count": 2
+    },
+    {
+      "at": "81D2CF",
+      "m": 8,
+      "x": 8,
+      "role": "Run a state first, then check body contact before weapon damage.",
+      "notes": {
+        "81D2CF": "Recover the saved attribute mask.",
+        "81D2D1": "Reapply only the saved bits.",
+        "81D2D3": "Read the primary state as a byte offset.",
+        "81D2D5": "Call one of six program-bank words without scaling the index again.",
+        "81D2D8": "Check contact after the current state has completed.",
+        "81D2DC": "A zero result bypasses the contact counter.",
+        "81D2DE": "Increment the byte latch. Any pursuit response occurs on a later dispatch.",
+        "81D2E0": "Run the shared player-weapon pass.",
+        "81D2E4": "A zero ordinary result skips the horizontal stop and death test.",
+        "81D2E8": "Clear bits $0E until the next update restores the saved mask.",
+        "81D2EA": "Clear horizontal velocity low byte.",
+        "81D2EC": "Clear its high byte without changing vertical velocity.",
+        "81D2F0": "Discard the HP marker bit.",
+        "81D2F2": "Continue if any health remains.",
+        "81D2F6": "Submit drop selector zero.",
+        "81D2FA": "Call the centered defeat effect.",
+        "81D2FE": "Tail-transfer to local slot clearing, also used after the camera test fails."
+      },
+      "count": 20
+    },
+    {
+      "at": "81D302",
+      "m": 8,
+      "x": 8,
+      "role": "Skip inactive slots and retire an actor beyond the visibility bounds.",
+      "notes": {
+        "81D304": "An actor rejected during initialization can already be inactive.",
+        "81D306": "Evaluate the moved position and publish +$0E.",
+        "81D30C": "Zero selects retirement. A nonzero marker reaches the long return."
+      },
+      "count": 6
+    },
+    {
+      "at": "81D31B",
+      "m": 8,
+      "x": 8,
+      "role": "Limit both forms together using other occupied slots with ID $10.",
+      "notes": {
+        "81D31B": "Count matching IDs independently of subtype. The helper increments Y twice per other match.",
+        "81D31F": "Compare the byte count with three, so zero or one other match is permitted.",
+        "81D321": "Continue initialization for Y equal to zero or two.",
+        "81D323": "Reject this slot when two or more other matching actors exist.",
+        "81D327": "The outer controller still runs its common tail."
+      },
+      "count": 5
+    },
+    {
+      "at": "81D328",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize shared movement before the subtype override.",
+      "notes": {
+        "81D328": "Common setup selects mode $02, response row 3, and the default assembly from the ID directory.",
+        "81D330": "Save attribute bits $0E.",
+        "81D332": "Reset the body-contact latch.",
+        "81D336": "Start with one HP.",
+        "81D33A": "Set contact damage to two.",
+        "81D33E": "Select display queue offset $04.",
+        "81D342": "Clear horizontal speed as a word.",
+        "81D347": "Store -$0200 upward velocity, giving two pixels down per move.",
+        "81D34C": "Use the descriptor at $86:C8D5. The terrain portion starts five bytes later.",
+        "81D352": "Initialize selector zero on the default assembly first.",
+        "81D358": "Zero subtype keeps the shared airborne form. Every nonzero byte takes the override.",
+        "81D35A": "Read the resident field for resource slot $11.",
+        "81D35E": "Install the override byte.",
+        "81D360": "Read the corresponding attribute byte.",
+        "81D364": "Replace the current attributes.",
+        "81D368": "Refresh the mask with the new low attribute bits.",
+        "81D36C": "Select assembly $13.",
+        "81D370": "Restart selector zero on the replacement assembly."
+      },
+      "count": 33
+    },
+    {
+      "at": "81D375",
+      "m": 8,
+      "x": 8,
+      "role": "Subtype zero bypasses the ground override.",
+      "notes": {
+        "81D377": "Set attribute bits $30 for the airborne path only."
+      },
+      "count": 3
+    },
+    {
+      "at": "81D37A",
+      "m": 8,
+      "x": 8,
+      "role": "Mode $02 descends before testing the camera threshold.",
+      "notes": {
+        "81D37A": "Advance animation.",
+        "81D37E": "Move using the stored velocities without a terrain probe.",
+        "81D388": "Form the 16-bit camera top plus 32.",
+        "81D38C": "Subtract the post-move integer Y.",
+        "81D38E": "No borrow keeps descent, including equality.",
+        "81D393": "Even with a borrow, a wrapped difference below $0040 keeps descent.",
+        "81D399": "Select pursuit for the next update.",
+        "81D39D": "Always test the anchor next. It may replace pursuit with escape immediately."
+      },
+      "count": 16
+    },
+    {
+      "at": "81D3A0",
+      "m": 8,
+      "x": 8,
+      "role": "Mode $04 gives the earlier body-contact result first priority.",
+      "notes": {
+        "81D3A2": "Zero permits normal pursuit processing.",
+        "81D3A6": "A nonzero latch requests escape.",
+        "81D3A8": "Reset the phase so escape will initialize on the next update.",
+        "81D3AA": "Return without motion, animation advancement or terrain here."
+      },
+      "count": 6
+    },
+    {
+      "at": "81D3AB",
+      "m": 8,
+      "x": 8,
+      "role": "Normal pursuit resolves terrain only after the selected phase.",
+      "notes": {
+        "81D3AB": "Advance the script before phase work.",
+        "81D3B1": "Use the raw phase offset to call acquisition, acceleration or braking.",
+        "81D3B6": "Zero subtype skips the terrain helper.",
+        "81D3B8": "The nonzero path can replace an escape already selected by the anchor test."
+      },
+      "count": 6
+    },
+    {
+      "at": "81D3BB",
+      "m": 8,
+      "x": 8,
+      "role": "End airborne pursuit.",
+      "notes": {
+        "81D3BB": "Return without querying terrain."
+      },
+      "count": 1
+    },
+    {
+      "at": "81D3C2",
+      "m": 8,
+      "x": 8,
+      "role": "Pursuit phase zero chooses a direction but does not move.",
+      "notes": {
+        "81D3C4": "Reset horizontal velocity.",
+        "81D3C9": "Set vertical drift to -$0040, one quarter pixel downward per subsequent move.",
+        "81D3CE": "Compute actor X minus player X using unsigned coordinate words.",
+        "81D3D3": "Clear the direction byte while retaining carry.",
+        "81D3D5": "Rotate carry into bit 7. Equal X selects the leftward path.",
+        "81D3D9": "Store acceleration magnitude $40 in 8.8 units.",
+        "81D3DD": "Select phase $02. The caller can still test terrain this update."
+      },
+      "count": 15
+    },
+    {
+      "at": "81D3E0",
+      "m": 8,
+      "x": 8,
+      "role": "Pursuit phase $02, positive horizontal acceleration.",
+      "notes": {
+        "81D3E2": "A set direction bit takes the negative path.",
+        "81D3E4": "Add +$1F to velocity and integrate both axes before limiting the speed.",
+        "81D3E8": "Join the crossing comparison."
+      },
+      "count": 4
+    },
+    {
+      "at": "81D3EA",
+      "m": 8,
+      "x": 8,
+      "role": "Pursuit phase $02, negative horizontal acceleration.",
+      "notes": {
+        "81D3EA": "Subtract +$1F from velocity and integrate both axes."
+      },
+      "count": 1
+    },
+    {
+      "at": "81D3EE",
+      "m": 8,
+      "x": 8,
+      "role": "Detect a crossing from the moved integer X, then cap positive velocity for the next update.",
+      "notes": {
+        "81D3F4": "Compute player X minus moved actor X as a 16-bit difference.",
+        "81D3F8": "Bring the high byte of the difference into the low accumulator.",
+        "81D3FB": "Compare the sign with the stored direction bit.",
+        "81D3FD": "Equal signs preserve acceleration. A zero difference has a clear sign.",
+        "81D401": "On a side change halve the magnitude to $20 for braking.",
+        "81D405": "Set phase $04 for the next update.",
+        "81D40B": "Use the negative clamp for a signed-negative velocity.",
+        "81D410": "A value below $0400 needs no positive clamp.",
+        "81D415": "Store the four-pixel limit only after motion. A previous $0400 can already have moved $0440 subpixels.",
+        "81D417": "Join the common anchor test."
+      },
+      "count": 21
+    },
+    {
+      "at": "81D419",
+      "m": 16,
+      "x": 8,
+      "role": "Apply the negative limit and test the anchor after either sign path.",
+      "notes": {
+        "81D419": "Compare negative horizontal velocity with -$0400.",
+        "81D41C": "Keep values at or above the lower bound.",
+        "81D421": "Clamp an overshoot to -$0400.",
+        "81D423": "Return to byte-width A on both branches.",
+        "81D425": "Tail-call the anchor check."
+      },
+      "count": 6
+    },
+    {
+      "at": "81D428",
+      "m": 8,
+      "x": 8,
+      "role": "Pursuit phase $04 checks for rest before braking.",
+      "notes": {
+        "81D42A": "Test both velocity bytes. SEP leaves the zero flag intact.",
+        "81D42E": "A nonzero speed still needs a braking move.",
+        "81D430": "At rest queue acquisition for the next update without moving.",
+        "81D432": "Even the stationary update checks the anchor."
+      },
+      "count": 6
+    },
+    {
+      "at": "81D435",
+      "m": 8,
+      "x": 8,
+      "role": "Brake an initially rightward pursuit.",
+      "notes": {
+        "81D437": "A set direction bit requires the opposite correction.",
+        "81D439": "Subtract $20 and integrate. A move reaching zero horizontal velocity still applies vertical drift.",
+        "81D43D": "Then test the anchor."
+      },
+      "count": 4
+    },
+    {
+      "at": "81D440",
+      "m": 8,
+      "x": 8,
+      "role": "Brake an initially leftward pursuit.",
+      "notes": {
+        "81D440": "Add $20 and integrate.",
+        "81D444": "Then test the anchor."
+      },
+      "count": 2
+    },
+    {
+      "at": "81D447",
+      "m": 8,
+      "x": 8,
+      "role": "Mode $06 sets upward escape velocity once and moves immediately.",
+      "notes": {
+        "81D449": "Reuse existing velocity after setup.",
+        "81D44B": "Phase one marks escape as initialized.",
+        "81D452": "Set +$0400, four pixels upward.",
+        "81D454": "Cancel horizontal velocity.",
+        "81D45A": "Restore the saved attribute mask.",
+        "81D45E": "The ground form retains its current script on escape.",
+        "81D462": "Only the zero-subtype form requests selector one here.",
+        "81D466": "Move on the setup update as well.",
+        "81D46A": "Advance animation after movement.",
+        "81D470": "Zero subtype finishes without terrain.",
+        "81D472": "The ground variant checks terrain even while escaping."
+      },
+      "count": 19
+    },
+    {
+      "at": "81D475",
+      "m": 8,
+      "x": 8,
+      "role": "End airborne escape.",
+      "notes": {
+        "81D475": "Return to the post-state checks."
+      },
+      "count": 1
+    },
+    {
+      "at": "81D476",
+      "m": 8,
+      "x": 8,
+      "role": "Mode $08 falls after non-floor contact and retains the first landing script.",
+      "notes": {
+        "81D478": "After setup go straight to gravity.",
+        "81D47A": "Mark fall setup complete.",
+        "81D47E": "Reset horizontal velocity.",
+        "81D480": "Reset vertical velocity.",
+        "81D486": "Set gravity to $40 per update.",
+        "81D48A": "Load selector one without advancing it during the fall.",
+        "81D48E": "Subtract gravity before displacement. The first move is one quarter pixel down.",
+        "81D492": "Resolve terrain at the moved position.",
+        "81D49A": "Only bit $04 ends this fall.",
+        "81D49E": "Set landing mode $0A.",
+        "81D4A2": "Enter phase $02 directly because selector one was already installed."
+      },
+      "count": 21
+    },
+    {
+      "at": "81D4A5",
+      "m": 8,
+      "x": 8,
+      "role": "Mode $0A dispatches four landing phases.",
+      "notes": {
+        "81D4A7": "Use the raw phase byte to tail-jump through four program-bank words."
+      },
+      "count": 2
+    },
+    {
+      "at": "81D4B2",
+      "m": 8,
+      "x": 8,
+      "role": "Direct floor entry installs selector one and falls through to the same marker wait as the gravity path.",
+      "notes": {
+        "81D4B4": "Queue phase $02 before initializing the script.",
+        "81D4B8": "Select landing script one.",
+        "81D4BC": "Both paths advance selector one here. Direct entry also reaches this on the setup update.",
+        "81D4C2": "Hold until the current script control byte has bit 7 set.",
+        "81D4C6": "Select phase $04.",
+        "81D4CA": "Install settling script two.",
+        "81D4D0": "Load 48 updates.",
+        "81D4D7": "Set downward drift to one quarter pixel. No displacement is made until the following phase call."
+      },
+      "count": 18
+    },
+    {
+      "at": "81D4DC",
+      "m": 8,
+      "x": 8,
+      "role": "Phase $04 moves only the vertical axis for exactly 48 calls.",
+      "notes": {
+        "81D4DC": "Advance the settling animation.",
+        "81D4E0": "Subtract signed +$1C from Y only. Neither gravity nor terrain is queried.",
+        "81D4E4": "Count down after movement.",
+        "81D4E6": "Keep drifting while positive.",
+        "81D4EA": "Select phase $06 after a total of twelve downward pixels.",
+        "81D4EE": "Install selector three on the final movement update."
+      },
+      "count": 9
+    },
+    {
+      "at": "81D4F3",
+      "m": 8,
+      "x": 8,
+      "role": "Phase $06 stays in place.",
+      "notes": {
+        "81D4F3": "Advance the script only. The outer controller still checks body contact, weapons and visibility."
+      },
+      "count": 2
+    },
+    {
+      "at": "81D4F8",
+      "m": 8,
+      "x": 8,
+      "role": "Measure unsigned coordinate distances to the saved anchor, independent of the actor's current position.",
+      "notes": {
+        "81D4FA": "Skip inactive slots.",
+        "81D501": "Subtract player X from the stored anchor X.",
+        "81D504": "Keep the unsigned magnitude on no borrow.",
+        "81D509": "Otherwise complete two's-complement negation.",
+        "81D50D": "Escape at horizontal distance 256 pixels or more.",
+        "81D512": "Subtract player Y from anchor Y.",
+        "81D515": "Use the same borrow-based magnitude rule.",
+        "81D51E": "Escape at vertical distance 192 pixels or more.",
+        "81D522": "Inside both limits, preserve the state chosen by the caller."
+      },
+      "count": 21
+    },
+    {
+      "at": "81D523",
+      "m": 16,
+      "x": 8,
+      "role": "Select escape on an anchor violation.",
+      "notes": {
+        "81D527": "Write mode $06.",
+        "81D529": "Reset the phase. The caller's terrain decision can still override this."
+      },
+      "count": 5
+    },
+    {
+      "at": "81D52C",
+      "m": 8,
+      "x": 8,
+      "role": "Shared ground-only contact result after pursuit or escape.",
+      "notes": {
+        "81D52C": "Run the terrain resolver using the actor's current bounds.",
+        "81D532": "Zero contact preserves the selected mode and phase.",
+        "81D534": "Any contact resets phase to zero.",
+        "81D536": "Default to mode $08 for non-floor contact.",
+        "81D53A": "Without bit $04 keep that default.",
+        "81D53C": "The floor bit takes priority even if another contact bit is also set.",
+        "81D53E": "Publish the winning mode after the anchor decision."
+      },
+      "count": 10
+    },
+    {
+      "at": "81FC6B",
+      "m": 8,
+      "x": 16,
+      "role": "Emitter success path. An allocated actor address is already in X16.",
+      "notes": {
+        "81FC6D": "Transfer the emitter's direct-page address.",
+        "81FC6E": "Keep the parent address at child +$0C.",
+        "81FC75": "Add 144 pixels to the camera left.",
+        "81FC78": "Store the child's integer X.",
+        "81FC7E": "Start Y at the camera top.",
+        "81FC83": "Store the emitter X as a separate anchor.",
+        "81FC88": "Likewise preserve the emitter Y.",
+        "81FC8F": "Assign enemy ID $10.",
+        "81FC92": "Activate the child slot.",
+        "81FC97": "Copy the marker's subtype verbatim. The twelve packaged markers all supply zero."
+      },
+      "count": 19
+    },
+    {
+      "at": "84A1D0",
+      "m": 8,
+      "x": 8,
+      "role": "Count occupied same-ID slots before common initialization.",
+      "notes": {
+        "84A1D2": "Y holds a byte offset into a temporary array of slot words.",
+        "84A1D5": "Start at the first of fifteen regular slots.",
+        "84A1DB": "Skip a zero initial word.",
+        "84A1E2": "Match the ID byte without checking subtype.",
+        "84A1E6": "Skip other IDs.",
+        "84A1E9": "Publish a candidate slot address at the current byte offset.",
+        "84A1F0": "Compare the candidate against this actor's direct page.",
+        "84A1F3": "The current slot does not advance the count.",
+        "84A1F6": "Two increments represent one other actor.",
+        "84A1F9": "Advance by $40 bytes per slot.",
+        "84A200": "Stop before $1228.",
+        "84A202": "Return the small byte count in Y8."
+      },
+      "count": 26
+    },
+    {
+      "at": "82827D",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the ordinary enemy defaults before the nonzero subtype replaces them.",
+      "notes": {
+        "828283": "Use damage response row three.",
+        "828287": "Convert the ID to a zero-based index.",
+        "828288": "Two bytes per object resource entry.",
+        "828297": "Store the default resource field.",
+        "82827F": "Set first movement mode $02.",
+        "82828A": "ID $10 selects $86:A602, giving assembly $04.",
+        "82828F": "The second byte at $86:A603 selects resource slot $08.",
+        "82829D": "Store its corresponding attributes.",
+        "82829F": "Clear the contact-disable field.",
+        "8282A3": "Reset the horizontal velocity word.",
+        "8282A5": "Reset vertical velocity.",
+        "8282A7": "Clear vertical and horizontal acceleration as a single word."
+      },
+      "count": 23
+    },
+    {
+      "at": "8281B2",
+      "m": 8,
+      "x": 8,
+      "role": "Leftward acceleration entry, also used to brake a rightward pursuit.",
+      "notes": {
+        "8281B2": "Save the caller's register widths.",
+        "8281BB": "Add the zero-extended vertical acceleration to upward velocity. Normal pursuit starts with that byte cleared.",
+        "8281C5": "Subtract horizontal velocity from the unsigned acceleration magnitude.",
+        "8281CA": "Negation yields velocity minus acceleration.",
+        "8281CB": "Store before displacement.",
+        "8281CD": "Enter the shared integrator with status already saved."
+      },
+      "count": 15
+    },
+    {
+      "at": "8281CF",
+      "m": 8,
+      "x": 8,
+      "role": "Rightward acceleration entry, also used for leftward braking.",
+      "notes": {
+        "8281D8": "Apply the vertical acceleration byte to the upward velocity.",
+        "8281E2": "Add the horizontal acceleration magnitude.",
+        "8281E4": "Store the new velocity.",
+        "8281E6": "Enter shared movement without taking a second status snapshot."
+      },
+      "count": 13
+    },
+    {
+      "at": "8281E8",
+      "m": 8,
+      "x": 8,
+      "role": "Falling acceleration entry.",
+      "notes": {
+        "8281EC": "Read gravity from the low byte at +$1E.",
+        "8281F1": "Subtract the old upward velocity.",
+        "8281F6": "Negate the result to implement upward velocity minus gravity.",
+        "8281F7": "Store the new velocity before movement.",
+        "8281F9": "Jump directly to the shared displacement body."
+      },
+      "count": 10
+    },
+    {
+      "at": "82820A",
+      "m": 8,
+      "x": 8,
+      "role": "Plain movement entry for descent and escape.",
+      "notes": {
+        "82820A": "Save status before the shared displacement body. Accelerated entries bypass this instruction."
+      },
+      "count": 1
+    },
+    {
+      "at": "82820B",
+      "m": 8,
+      "x": 8,
+      "role": "Apply signed 8.8 velocities to three-byte 16.8 coordinates.",
+      "notes": {
+        "828219": "Use a zero extension for nonnegative velocity, $FF for negative.",
+        "828225": "Subtract upward velocity from the corresponding Y pair.",
+        "828230": "Use $FF as the extension for negative upward velocity.",
+        "828237": "Propagate the borrow into high Y.",
+        "82820B": "Clear carry and widen A. Accelerated entries arrive with M16 and plain movement calls with M8.",
+        "82820F": "Add velocity to the fraction and low integer byte of X.",
+        "82821C": "Propagate carry into the high X byte.",
+        "82822B": "Start the high-byte extension at zero.",
+        "82823C": "Restore the caller's status."
+      },
+      "count": 25
+    },
+    {
+      "at": "82823D",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the actor with both widths restored.",
+      "notes": {
+        "82823D": "The actor calls these movement helpers with M8/X8."
+      },
+      "count": 1
+    },
+    {
+      "at": "82825D",
+      "m": 8,
+      "x": 8,
+      "role": "Vertical-only displacement for settling.",
+      "notes": {
+        "828263": "Subtract the signed upward word without changing either velocity.",
+        "828273": "Restore the caller's status.",
+        "82826B": "Negative velocity uses the sign-extended subtraction path.",
+        "82826F": "Positive velocity passes the borrow to the high Y byte."
+      },
+      "count": 13
+    },
+    {
+      "at": "828274",
+      "m": 8,
+      "x": 8,
+      "role": "Return on the nonnegative vertical path.",
+      "notes": {
+        "828274": "Return with the original widths."
+      },
+      "count": 1
+    },
+    {
+      "at": "828275",
+      "m": 8,
+      "x": 8,
+      "role": "Settling follows the negative velocity path.",
+      "notes": {
+        "828277": "Use $FF as the sign extension and propagate the borrow.",
+        "828279": "Update only the high Y byte.",
+        "82827B": "Restore byte widths."
+      },
+      "count": 4
+    },
+    {
+      "at": "82827C",
+      "m": 8,
+      "x": 8,
+      "role": "Finish settling movement.",
+      "notes": {
+        "82827C": "Return to the timer decrement."
+      },
+      "count": 1
+    },
+    {
+      "at": "8280B4",
+      "m": 8,
+      "x": 8,
+      "role": "Check the integer actor center against the camera after combat.",
+      "notes": {
+        "8280B9": "Subtract camera left from X.",
+        "8280C3": "Reject an unsigned X plus 32 outside [0, 320). The retained X interval relative to camera left is [-32, 288).",
+        "8280CB": "Bias camera-relative Y by 16.",
+        "8280D2": "Retain Y in [-16, 240) relative to camera top.",
+        "8280D6": "Clear +$0E outside the accepted rectangle."
+      },
+      "count": 18
+    },
+    {
+      "at": "8280D9",
+      "m": 16,
+      "x": 8,
+      "role": "Mark the slot visible before selecting the queue.",
+      "notes": {
+        "8280DD": "Set +$0E to $81 before the capacity check.",
+        "8280E1": "Read the byte queue offset.",
+        "8280E3": "The actor initialized this field to positive $04.",
+        "8280E7": "Use the third queue-handler word at $82:80EE."
+      },
+      "count": 8
+    },
+    {
+      "at": "828135",
+      "m": 8,
+      "x": 8,
+      "role": "Queue capacity does not decide actor survival.",
+      "notes": {
+        "828138": "Check the count against 32.",
+        "828141": "Store the actor's direct-page address.",
+        "828146": "Increment the queue count.",
+        "82813A": "When full, return without clearing +$0E. The actor need not retire merely because it was not enqueued.",
+        "82813C": "Scale the index for word entries."
+      },
+      "count": 11
+    },
+    {
+      "at": "828398",
+      "m": 8,
+      "x": 8,
+      "role": "Release a local actor slot without dereferencing a placement pointer.",
+      "notes": {
+        "82839A": "Clear active and primary state bytes.",
+        "82839C": "Reset phase and adjacent byte.",
+        "82839E": "Clear visibility and the current control byte.",
+        "8283A0": "Return to byte mode."
+      },
+      "count": 6
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even primary byte offset, $00 through $0A. Only the nonzero subtype can reach the two terrain modes through the reviewed transitions.",
+      "refs": [
+        "81D2D3",
+        "82827F",
+        "81D399",
+        "81D3A6",
+        "81D49E",
+        "81D527",
+        "81D53E"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Pursuit uses $00, $02 and $04. Escape and gravity use a one-time setup latch. Landing uses $00, $02, $04 and $06.",
+      "refs": [
+        "81D3AF",
+        "81D3DD",
+        "81D405",
+        "81D44B",
+        "81D47A",
+        "81D4A2",
+        "81D4A5",
+        "81D534"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X as a fraction byte followed by a 16-bit integer. The pursuit comparison uses integer X after motion.",
+      "refs": [
+        "82820D",
+        "82821E",
+        "81D3CB",
+        "81D3F4"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y as a fraction byte then a 16-bit integer, increasing down the screen.",
+      "refs": [
+        "828223",
+        "82823A",
+        "81D38C",
+        "828260"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero retains airborne behavior. Any nonzero byte takes the alternate initialization and terrain branches.",
+      "refs": [
+        "81FC97",
+        "81D356",
+        "81D3B4",
+        "81D45C",
+        "81D46E"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "The type 2 emitter saves its direct-page address in the child. No dereference is visible in this actor body.",
+      "refs": [
+        "81FC6E"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility result. A full queue can leave this nonzero. It is distinct from contact and HP.",
+      "refs": [
+        "81D30A",
+        "8280D6",
+        "8280DD",
+        "82813A"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly number. Common setup chooses $04 before the ground path switches to $13.",
+      "refs": [
+        "82828D",
+        "81D36C"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity. Motion precedes the pursuit clamp to plus or minus $0400.",
+      "refs": [
+        "81D2EA",
+        "81D2EC",
+        "81D342",
+        "81D415",
+        "81D421",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward speed. Values -$0200, -$0040 and +$0400 correspond to descent, drift and escape.",
+      "refs": [
+        "81D347",
+        "81D3C9",
+        "81D452",
+        "81D4D7"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned vertical acceleration. Cleared on initialization, set to $40 during gravity fall.",
+      "refs": [
+        "8282A7",
+        "81D486",
+        "8281EC"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Unsigned horizontal acceleration magnitude. Set to $40, reduced to $20 after a crossing.",
+      "refs": [
+        "81D3D9",
+        "81D401",
+        "8281C0",
+        "8281DD"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Pointer $C8D5 in DB $86. The shared ten-byte descriptor contains combat and terrain portions. The latter starts at $C8DA with center (0, 3) and half-extents (11, 7).",
+      "refs": [
+        "81D34C",
+        "81D52C"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Resolved contact. Nonzero selects a terrain response, with bit 2 taking precedence over other bits.",
+      "refs": [
+        "81D496",
+        "81D530",
+        "81D538"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Direction bit 7. Set for leftward pursuit when initial actor X is at least player X. Compared with the sign of player X minus moved actor X.",
+      "refs": [
+        "81D3D5",
+        "81D3E0",
+        "81D3FB",
+        "81D435"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Settling countdown, initialized to 48 and decremented after each vertical displacement.",
+      "refs": [
+        "81D4D0",
+        "81D4E4"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Saved attribute bits $0E, refreshed when the subtype override replaces the attributes.",
+      "refs": [
+        "81D2CF",
+        "81D330",
+        "81D368",
+        "81D458"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Emitter integer X used as the escape anchor, independent of camera-relative spawn X.",
+      "refs": [
+        "81FC83",
+        "81D4FE",
+        "81D50A"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Emitter integer Y for the 192-pixel vertical escape threshold.",
+      "refs": [
+        "81FC88",
+        "81D50F",
+        "81D51B"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Counter cleared at initialization and incremented for nonzero shared contact results. Pursuit tests it before motion.",
+      "refs": [
+        "81D332",
+        "81D2DE",
+        "81D3A0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F913",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA17",
+      "use": "80D55A",
+      "meaning": "ID $10 at offset $20 in the two-byte enemy directory in program bank $80."
+    },
+    {
+      "at": "80FA18",
+      "width": 3,
+      "bank": "81",
+      "target": "81D2CF",
+      "use": "80FA17",
+      "meaning": "Long wrapper operand shared by both subtypes."
+    },
+    {
+      "at": "81D30F",
+      "width": 2,
+      "bank": "81",
+      "target": "81D31B",
+      "use": "81D2D5",
+      "meaning": "Byte offset $00 selects initialization in a 6-word program-bank table."
+    },
+    {
+      "at": "81D311",
+      "width": 2,
+      "bank": "81",
+      "target": "81D37A",
+      "use": "81D2D5",
+      "meaning": "Byte offset $02 selects descent in a 6-word program-bank table."
+    },
+    {
+      "at": "81D313",
+      "width": 2,
+      "bank": "81",
+      "target": "81D3A0",
+      "use": "81D2D5",
+      "meaning": "Byte offset $04 selects pursuit in a 6-word program-bank table."
+    },
+    {
+      "at": "81D315",
+      "width": 2,
+      "bank": "81",
+      "target": "81D447",
+      "use": "81D2D5",
+      "meaning": "Byte offset $06 selects escape in a 6-word program-bank table."
+    },
+    {
+      "at": "81D317",
+      "width": 2,
+      "bank": "81",
+      "target": "81D476",
+      "use": "81D2D5",
+      "meaning": "Byte offset $08 selects gravity fall in a 6-word program-bank table."
+    },
+    {
+      "at": "81D319",
+      "width": 2,
+      "bank": "81",
+      "target": "81D4A5",
+      "use": "81D2D5",
+      "meaning": "Byte offset $0A selects landing in a 6-word program-bank table."
+    },
+    {
+      "at": "81D3BC",
+      "width": 2,
+      "bank": "81",
+      "target": "81D3C2",
+      "use": "81D3B1",
+      "meaning": "Byte offset $00 selects direction acquisition in a 3-word program-bank table."
+    },
+    {
+      "at": "81D3BE",
+      "width": 2,
+      "bank": "81",
+      "target": "81D3E0",
+      "use": "81D3B1",
+      "meaning": "Byte offset $02 selects acceleration in a 3-word program-bank table."
+    },
+    {
+      "at": "81D3C0",
+      "width": 2,
+      "bank": "81",
+      "target": "81D428",
+      "use": "81D3B1",
+      "meaning": "Byte offset $04 selects braking in a 3-word program-bank table."
+    },
+    {
+      "at": "81D4AA",
+      "width": 2,
+      "bank": "81",
+      "target": "81D4B2",
+      "use": "81D4A7",
+      "meaning": "Byte offset $00 selects direct landing entry in a 4-word program-bank table."
+    },
+    {
+      "at": "81D4AC",
+      "width": 2,
+      "bank": "81",
+      "target": "81D4BC",
+      "use": "81D4A7",
+      "meaning": "Byte offset $02 selects landing marker in a 4-word program-bank table."
+    },
+    {
+      "at": "81D4AE",
+      "width": 2,
+      "bank": "81",
+      "target": "81D4DC",
+      "use": "81D4A7",
+      "meaning": "Byte offset $04 selects settling drift in a 4-word program-bank table."
+    },
+    {
+      "at": "81D4B0",
+      "width": 2,
+      "bank": "81",
+      "target": "81D4F3",
+      "use": "81D4A7",
+      "meaning": "Byte offset $06 selects settled animation in a 4-word program-bank table."
+    },
+    {
+      "at": "81D31C",
+      "width": 3,
+      "bank": "84",
+      "target": "84A1D0",
+      "use": "81D31B",
+      "meaning": "Count other actors by ID."
+    },
+    {
+      "at": "81D329",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "81D328",
+      "meaning": "Default enemy setup."
+    },
+    {
+      "at": "81D3E5",
+      "width": 3,
+      "bank": "82",
+      "target": "8281CF",
+      "use": "81D3E4",
+      "meaning": "Accelerate to the right."
+    },
+    {
+      "at": "81D3EB",
+      "width": 3,
+      "bank": "82",
+      "target": "8281B2",
+      "use": "81D3EA",
+      "meaning": "Accelerate to the left."
+    },
+    {
+      "at": "81D48F",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "81D48E",
+      "meaning": "Apply gravity before motion."
+    },
+    {
+      "at": "81D4E1",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "81D4E0",
+      "meaning": "Vertical-only settling update."
+    },
+    {
+      "at": "81D52D",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "81D52C",
+      "meaning": "Terrain query following pursuit or escape."
+    },
+    {
+      "at": "81D307",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81D306",
+      "meaning": "Camera check after contact."
+    },
+    {
+      "at": "81D2FF",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "81D2FE",
+      "meaning": "Release the actor slot."
+    },
+    {
+      "at": "81D3B9",
+      "width": 2,
+      "bank": "81",
+      "target": "81D52C",
+      "use": "81D3B8",
+      "meaning": "Post-pursuit terrain check."
+    },
+    {
+      "at": "81D473",
+      "width": 2,
+      "bank": "81",
+      "target": "81D52C",
+      "use": "81D472",
+      "meaning": "Post-escape terrain check."
+    },
+    {
+      "at": "81D426",
+      "width": 2,
+      "bank": "81",
+      "target": "81D4F8",
+      "use": "81D425",
+      "meaning": "Check the anchor after the speed clamp."
+    },
+    {
+      "at": "8280EE",
+      "width": 2,
+      "bank": "82",
+      "target": "828135",
+      "use": "8280E7",
+      "meaning": "Queue offset $04 reads the third two-byte entry from $82:80EA."
+    }
+  ],
+  "gaps": [
+    "All 13 X1 packaged event streams have zero direct type 3 ID $10 rows. All twelve type 2 ID $05 markers in decimal stages 07, 09, 10 and 11 have subtype zero. Their child path therefore selects the airborne variant. No separate native route creating a nonzero subtype was verified. The direct registry tests and explicit smoke-test spawn do not prove a placed encounter.",
+    "The original emitter passes the marker coordinates in +$37 and +$39 independently of the camera-relative spawn point. GroundSineFallerMotion sets anchor equal to its constructor origin. XSharp's exporter only maps the zero-subtype marker to SineFallerSpawner, which creates the airborne class. A hypothetical nonzero emitter needs separate anchor handling. No mismatch for a placed marker follows from this distinction.",
+    "The ROM increments +$3B for a nonzero body-contact result, including the alternate $0E18 receiver path. GroundSineFaller.OnHurt sets its motion latch only for a Player victim. Confirm the host receiver mapping and whether this alternate path can occur for the ground variant before drawing a gameplay conclusion.",
+    "No emulator or managed tests ran. Native collision corrections, placement visibility and the relative scheduling of host callbacks remain unmeasured. The motion tests cover individual cutoffs and movement. A useful additional case combines an out-of-range anchor and floor plus side contact on the same pursuit update to check which state survives."
+  ]
+}

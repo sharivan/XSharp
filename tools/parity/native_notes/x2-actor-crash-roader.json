@@ -1,0 +1,1505 @@
+{
+  "id": "x2-actor-crash-roader",
+  "game": "X2",
+  "title": "Crash Roader wall kicks, dust and fragment attempts",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Type 3 ID $65 selects the Crash Roader controller. Eighteen source placements were checked, eleven in stage 7 and seven in stage 9, all with parameter zero. The fourth main entry only reapplies saved flags and submits the body. Normal drive requests dust every fourth global tick, even without floor contact, while wall contact requests a different offset immediately. The four fragment attempts proceed in descending order even after an allocation failure. The failure branch skips the current record's writes but still decrements the counter and retries while nonnegative. This corrects the earlier review's stopping rule. Program-bank jump tables and DB-relative data accesses are distinguished below. DB $06 is the normal data-bank assumption from startup and the checked profiles.",
+  "sources": [
+    "docs/enemies/native/review/X2-CrashRoader.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/parity/native-code/x2/x2-wheel-gator.md",
+    "XSharp.Enemies.X2/Roster.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CrashRoader.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CrashRoaderMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/CrashRoaderFragment.cs",
+    "XSharp.Tests/X2CrashRoaderReviewTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/07.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/09.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "m": 16,
+      "x": 16,
+      "role": "Establish the ordinary data-bank convention at reset.",
+      "notes": {
+        "008036": "Byte widths before the push.",
+        "00803B": "DB becomes $06. JSL changes the program bank independently."
+      },
+      "count": 4
+    },
+    {
+      "at": "00D1C1",
+      "m": 8,
+      "x": 8,
+      "role": "Locate occupied enemy records in the regular pass.",
+      "notes": {
+        "00D1C3": "First record $0D18.",
+        "00D1C6": "Set direct page to this record.",
+        "00D1C7": "Dispatch with byte A and indexes.",
+        "00D1CB": "Skip status zero.",
+        "00D1CD": "Update the active slot.",
+        "00D1D3": "Alternate scheduling branches away from this ordinary loop.",
+        "00D1D8": "Advance by $40.",
+        "00D1DE": "Stop before $10D8, giving 15 records.",
+        "00D1D0": "The listed path returns with byte indexes. Cleanup can return with word indexes, unused until the iterator restores both widths."
+      },
+      "count": 16
+    },
+    {
+      "at": "00D211",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the actor ID after saving the previous position.",
+      "notes": {
+        "00D215": "Save integer X.",
+        "00D219": "Save integer Y.",
+        "00D21F": "Clear the submission bit.",
+        "00D223": "Double ID $65 to byte index $CA.",
+        "00D225": "Read the program-bank word at $00:FC58."
+      },
+      "count": 12
+    },
+    {
+      "at": "00FE4A",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge the enemy iterator to the actor.",
+      "notes": {
+        "00FE4A": "Call the bank $2A controller.",
+        "00FE4E": "Return to the ordinary slot iterator."
+      },
+      "count": 2
+    },
+    {
+      "at": "2ADD32",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch on the main routine.",
+      "notes": {
+        "2ADD32": "The routine byte already holds a word offset.",
+        "2ADD34": "Offsets 0, 2, 4 and 6 have distinct targets."
+      },
+      "count": 2
+    },
+    {
+      "at": "2ADD3F",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the chassis without taking a drive step.",
+      "notes": {
+        "2ADD3F": "The common initializer selects routine two and reads the slot profile.",
+        "2ADD45": "Set queue selector four.",
+        "2ADD49": "Response row one.",
+        "2ADD4D": "Write contact flags $07.",
+        "2ADD51": "Contact damage two.",
+        "2ADD55": "Save the full profile flag byte, including facing bit 6.",
+        "2ADD59": "Set selector one.",
+        "2ADD62": "Set the bank $06 box reference.",
+        "2ADD64": "Start with zero horizontal speed.",
+        "2ADD66": "Start with zero upward speed.",
+        "2ADD6C": "Acceleration is 16 subpixels per update squared.",
+        "2ADD70": "Gravity is 64 in the same units.",
+        "2ADD72": "Start in drive.",
+        "2ADD76": "No animation tick or movement on this entry."
+      },
+      "count": 26
+    },
+    {
+      "at": "00DA22",
+      "m": 8,
+      "x": 8,
+      "role": "Read the actor profile and dynamic flags.",
+      "notes": {
+        "00DA24": "Select active routine $02.",
+        "00DA2D": "Compute 2 * (ID - 1), yielding $C8 for $65.",
+        "00DA2F": "Under DB $06 the indexed word starts at $06:A415, bytes $9B and $9F.",
+        "00DA34": "Read the second byte as a runtime profile index.",
+        "00DA38": "Fetch the dynamic slot byte at $7F:829F.",
+        "00DA3E": "Load flags from $7F:839F for this actor.",
+        "00DA42": "The caller copies this byte to +$33.",
+        "00DA4C": "Clear both acceleration bytes before the caller sets them."
+      },
+      "count": 23
+    },
+    {
+      "at": "2ADD77",
+      "m": 8,
+      "x": 8,
+      "role": "Separate culling, center material, weapon handling and contact.",
+      "notes": {
+        "2ADD77": "The camera helper returns carry set outside its outer rectangle.",
+        "2ADD7B": "Outside selects the final cleanup offset without explosion or fragments.",
+        "2ADD7D": "Zero X probe offset.",
+        "2ADD7F": "Zero Y probe offset.",
+        "2ADD81": "Sample the center before movement.",
+        "2ADD87": "Unsigned material at least $33 selects destruction. There is no low-six-bit mask here.",
+        "2ADD8B": "OR saved flags into live flags. TSB cannot clear an existing facing bit.",
+        "2ADD8F": "Call the current motion state.",
+        "2ADD92": "Test weapon interaction after motion.",
+        "2ADD96": "Zero result goes directly to contact.",
+        "2ADD98": "Negative result selects destructive exit.",
+        "2ADD9C": "A positive result clears bits 1 through 3.",
+        "2ADD9E": "Run the contact helper.",
+        "2ADDA2": "Tick animation even after a state selected a new sequence.",
+        "2ADDA6": "Tail-call the draw-window helper."
+      },
+      "count": 19
+    },
+    {
+      "at": "2ADDAA",
+      "m": 8,
+      "x": 8,
+      "role": "Schedule destruction.",
+      "notes": {
+        "2ADDAC": "Main routine four.",
+        "2ADDAE": "Substate zero requests setup on a later dispatch."
+      },
+      "count": 4
+    },
+    {
+      "at": "2ADDB1",
+      "m": 8,
+      "x": 8,
+      "role": "Schedule quiet retirement.",
+      "notes": {
+        "2ADDB3": "Main routine four.",
+        "2ADDB5": "Substate four skips setup and fragment allocation."
+      },
+      "count": 4
+    },
+    {
+      "at": "2ADDC0",
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate toward positive X, then cap the stored velocity.",
+      "notes": {
+        "2ADDC0": "In byte mode BIT transfers bit 6 of the live flags into V.",
+        "2ADDC2": "V clear selects negative drive.",
+        "2ADDC4": "Subtract gravity, add acceleration and integrate before capping.",
+        "2ADDCF": "Unsigned $0280 greater than or equal to the positive velocity keeps it.",
+        "2ADDD1": "Store 640 only after the movement.",
+        "2ADDD3": "Join terrain resolution."
+      },
+      "count": 9
+    },
+    {
+      "at": "2ADDD5",
+      "m": 8,
+      "x": 8,
+      "role": "Apply negative drive, then resolve walls before vertical contacts.",
+      "notes": {
+        "2ADDD5": "Integrate the accelerated negative velocity first.",
+        "2ADDE0": "Unsigned $FD80 below the stored word means the ordinary negative magnitude is under 640.",
+        "2ADDE2": "Cap the negative velocity at -640 on the expected sign path.",
+        "2ADDE6": "Request terrain correction and contact bits.",
+        "2ADDEE": "Either side bit wins over simultaneous vertical contact.",
+        "2ADDF2": "No vertical contact still reaches the dust gate.",
+        "2ADDF4": "Clear both vertical velocity bytes on floor or ceiling.",
+        "2ADDFB": "Test the two low bits of the shared tick byte.",
+        "2ADDFD": "Only zero selects ordinary dust. There is no positive floor requirement."
+      },
+      "count": 19
+    },
+    {
+      "at": "2ADE00",
+      "m": 8,
+      "x": 8,
+      "role": "Pick ordinary dust offset zero or one.",
+      "notes": {
+        "2ADE02": "Use current facing, not player position.",
+        "2ADE04": "V clear keeps zero. V set increments the selector.",
+        "2ADE07": "Tail-jump so the dust helper returns to the motion caller."
+      },
+      "count": 5
+    },
+    {
+      "at": "2ADE0A",
+      "m": 8,
+      "x": 8,
+      "role": "Start a wall kick regardless of the global tick.",
+      "notes": {
+        "2ADE0C": "Select jump animation two.",
+        "2ADE14": "Use dust offset two or three from facing.",
+        "2ADE17": "Request wall dust. Failure still reaches the velocity writes.",
+        "2ADE1F": "Set upward velocity to 1024.",
+        "2ADE21": "Clear horizontal velocity.",
+        "2ADE27": "Enter jump on the next active update."
+      },
+      "count": 15
+    },
+    {
+      "at": "2ADE2A",
+      "m": 8,
+      "x": 8,
+      "role": "Reverse on a velocity sign change before resolving vertical contacts.",
+      "notes": {
+        "2ADE2C": "Save the old high byte of the upward speed.",
+        "2ADE2E": "Apply gravity and integrate.",
+        "2ADE34": "XOR the high bytes, so bit 7 reports any sign change.",
+        "2ADE36": "A nonnegative XOR leaves facing unchanged. Reaching zero from positive is insufficient.",
+        "2ADE3C": "Store the toggled direction bit.",
+        "2ADE3E": "Resolve terrain after direction selection.",
+        "2ADE46": "No ceiling or floor leaves the jump running.",
+        "2ADE48": "Clear vertical velocity on either contact.",
+        "2ADE4E": "Only the floor bit starts landing. A ceiling can leave a zero speed for the next gravity step."
+      },
+      "count": 18
+    },
+    {
+      "at": "2ADE51",
+      "m": 8,
+      "x": 8,
+      "role": "Enter landing.",
+      "notes": {
+        "2ADE53": "Set selector three.",
+        "2ADE59": "Set active offset four."
+      },
+      "count": 5
+    },
+    {
+      "at": "2ADE5C",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the first recovery marker.",
+      "notes": {
+        "2ADE5E": "A negative animation flag advances to restart."
+      },
+      "count": 3
+    },
+    {
+      "at": "2ADE61",
+      "m": 8,
+      "x": 8,
+      "role": "Start restart animation.",
+      "notes": {
+        "2ADE63": "Set selector four.",
+        "2ADE69": "Set active offset six."
+      },
+      "count": 5
+    },
+    {
+      "at": "2ADE6C",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the second recovery marker.",
+      "notes": {
+        "2ADE6E": "Bit 7 set returns the body to drive."
+      },
+      "count": 3
+    },
+    {
+      "at": "2ADE71",
+      "m": 8,
+      "x": 8,
+      "role": "Reenter drive.",
+      "notes": {
+        "2ADE73": "Select sequence one.",
+        "2ADE77": "Clear the motion offset. The common tick runs before any new drive movement."
+      },
+      "count": 4
+    },
+    {
+      "at": "2ADE7A",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the death or culling sequence.",
+      "notes": {
+        "2ADE7C": "The same substate byte now selects setup, fragment burst or cleanup."
+      },
+      "count": 2
+    },
+    {
+      "at": "2ADE85",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a deferred four-attempt burst.",
+      "notes": {
+        "2ADE87": "Seed the descending counter with three.",
+        "2ADE89": "Request the common explosion path.",
+        "2ADE8F": "Invoke the drop selector with zero.",
+        "2ADE95": "Select offset two and return before requesting any fragments."
+      },
+      "count": 8
+    },
+    {
+      "at": "2ADE98",
+      "m": 8,
+      "x": 8,
+      "role": "Attempt all four small records even after a failed search.",
+      "notes": {
+        "2ADE98": "Widen indexes for small-slot addresses.",
+        "2ADE9A": "The first-free helper returns byte A and word X.",
+        "2ADE9E": "Failure branches to DEC, skipping only this attempt's writes.",
+        "2ADEA0": "Claim the free slot.",
+        "2ADEA5": "Use small object ID $37.",
+        "2ADEAB": "Add $A8 to the counter for subtype $AB, $AA, $A9 or $A8.",
+        "2ADEAD": "Write the launch subtype.",
+        "2ADEB2": "Keep parent bits 7..4 and bit 0.",
+        "2ADEB4": "Copy the filtered flags, not an owner address.",
+        "2ADEB7": "Clear the child routine.",
+        "2ADEBC": "Clear both child state bytes.",
+        "2ADEBF": "Disable the optional vertical threshold by clearing the word at +$0C.",
+        "2ADEC4": "Copy integer X only.",
+        "2ADEC9": "Copy integer Y only. Both fractional bytes survive.",
+        "2ADECE": "Decrement on success and failure alike.",
+        "2ADED0": "Counters two, one and zero all request another slot. Only $FF terminates this loop.",
+        "2ADED6": "Select cleanup for the next dispatch."
+      },
+      "count": 28
+    },
+    {
+      "at": "2ADED9",
+      "m": 8,
+      "x": 8,
+      "role": "Release the event and body.",
+      "notes": {
+        "2ADED9": "The cull and completed burst converge on linked-row retirement."
+      },
+      "count": 1
+    },
+    {
+      "at": "2ADEDD",
+      "m": 8,
+      "x": 8,
+      "role": "Handle main offset six separately.",
+      "notes": {
+        "2ADEDF": "Reapply saved flags without entering the motion table.",
+        "2ADEE1": "Only run the common submission path. No body animation step here."
+      },
+      "count": 3
+    },
+    {
+      "at": "2ADEE5",
+      "m": 8,
+      "x": 8,
+      "role": "Build a dust record from one of four signed displacement pairs.",
+      "notes": {
+        "2ADEE9": "Reuse +$37 as the dust index before allocating.",
+        "2ADEEB": "Dust competes for the same small slots as fragments.",
+        "2ADEEF": "Failure returns without attempting further allocations.",
+        "2ADEF1": "Activate the record.",
+        "2ADEF6": "Set ID $10.",
+        "2ADEFB": "Set subtype $2B.",
+        "2ADF00": "Use fixed flags $34 for all four positions.",
+        "2ADF03": "Clear routine.",
+        "2ADF08": "Clear the two local state bytes.",
+        "2ADF0D": "Discard the adjacent byte before computing the table offset.",
+        "2ADF11": "Two left shifts multiply a 0..3 selector by four.",
+        "2ADF13": "Read signed X from DB:$DC1D plus Y.",
+        "2ADF19": "Write parent integer X plus displacement.",
+        "2ADF1C": "Read signed Y two bytes later.",
+        "2ADF22": "Write parent integer Y plus displacement. No parent pointer is installed."
+      },
+      "count": 28
+    },
+    {
+      "at": "2ADF25",
+      "m": 16,
+      "x": 16,
+      "role": "Return from dust allocation.",
+      "notes": {
+        "2ADF25": "Success enters with word A and failure with byte A. SEP restores both widths on either path."
+      },
+      "count": 2
+    },
+    {
+      "at": "00DA97",
+      "m": 8,
+      "x": 8,
+      "role": "Search 40 small slots from the beginning on every attempt.",
+      "notes": {
+        "00DA97": "Use word-width A and indexes.",
+        "00DA99": "First small slot.",
+        "00DA9C": "Read its full status and routine word.",
+        "00DA9F": "Zero takes the common success exit.",
+        "00DAA3": "Next 32-byte slot.",
+        "00DAAA": "Stop at the exclusive $1D18 bound. Last base $1CF8.",
+        "00DAAE": "Exhaustion returns one with Z clear and X at $1D18."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Return a free small-slot address.",
+      "notes": {
+        "00DAFF": "Set byte A and Z. Index width remains 16 bits."
+      },
+      "count": 2
+    },
+    {
+      "at": "00DB4B",
+      "m": 8,
+      "x": 8,
+      "role": "Rearm any linked event before clearing local body words.",
+      "notes": {
+        "00DB4F": "Read the bank $7E event-row link.",
+        "00DB51": "A zero link skips the external write.",
+        "00DB58": "Clear the status of the linked row.",
+        "00DB5E": "Clear body status and routine.",
+        "00DB60": "Clear local state bytes.",
+        "00DB62": "Clear the trailing status word at +$0E."
+      },
+      "count": 16
+    },
+    {
+      "at": "00D008",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch active small objects in ascending slot order.",
+      "notes": {
+        "00D00D": "Set the small record as direct page.",
+        "00D00E": "Select byte widths for each dispatch.",
+        "00D012": "Skip an empty status byte.",
+        "00D01A": "Double the object ID before table lookup.",
+        "00D01C": "IDs $10 and $37 select different child handlers.",
+        "00D022": "Advance by 32 bytes.",
+        "00D028": "Check against the same exclusive bound as allocation."
+      },
+      "count": 19
+    },
+    {
+      "at": "00F72B",
+      "m": 8,
+      "x": 8,
+      "role": "Route wheel dust.",
+      "notes": {
+        "00F72B": "Small ID $10 reaches a generic effect controller."
+      },
+      "count": 2
+    },
+    {
+      "at": "03EAC3",
+      "m": 8,
+      "x": 8,
+      "role": "Read the dust descriptor and initialize its one-shot state.",
+      "notes": {
+        "03EAC5": "A nonzero routine uses the local state table.",
+        "03EAC7": "Advance the routine before initializing.",
+        "03EACB": "Clear the stored subtype after loading it.",
+        "03EACE": "Subtype $2B times four gives byte offset $AC.",
+        "03EAD0": "Under DB $06 the record starts at $06:E89B.",
+        "03EAE4": "Inherited flags $34 have bit 2 set and bypass the conditional merge.",
+        "03EAF5": "Store the fourth descriptor byte.",
+        "03EAFA": "Store its second byte.",
+        "03EAFF": "Initialize the selector from the third byte."
+      },
+      "count": 28
+    },
+    {
+      "at": "03EB03",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the zero dust substate.",
+      "notes": {
+        "03EB05": "The constructor zeroed the child word at +$02, selecting the first entry."
+      },
+      "count": 2
+    },
+    {
+      "at": "03EB28",
+      "m": 8,
+      "x": 8,
+      "role": "Test dust expiry before advancing.",
+      "notes": {
+        "03EB2A": "While the end flag is clear, take the update path.",
+        "03EB2C": "A set flag retires this small record locally."
+      },
+      "count": 3
+    },
+    {
+      "at": "03EB30",
+      "m": 8,
+      "x": 8,
+      "role": "Advance stationary dust.",
+      "notes": {
+        "03EB30": "Advance animation once.",
+        "03EB34": "Submit without integrating velocity."
+      },
+      "count": 2
+    },
+    {
+      "at": "00F7EA",
+      "m": 8,
+      "x": 8,
+      "role": "Route debris.",
+      "notes": {
+        "00F7EA": "Small ID $37 reaches the parameterized fragment routine."
+      },
+      "count": 2
+    },
+    {
+      "at": "01F068",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch fragment initialization or update.",
+      "notes": {
+        "01F06A": "A zero routine initializes this fragment.",
+        "01F06C": "An initialized child takes the independent flight path."
+      },
+      "count": 3
+    },
+    {
+      "at": "01F06F",
+      "m": 8,
+      "x": 8,
+      "role": "Decode the fragment subtype, launch and slot parity.",
+      "notes": {
+        "01F06F": "Advance routine once.",
+        "01F07A": "ID $37 overrides the default descriptor base.",
+        "01F07F": "For these fragments store $ED34 as the indirect base under DB $06.",
+        "01F085": "Mask to seven bits. The original high bit remains available at +$0B.",
+        "01F089": "Use four bytes per descriptor. $2B down to $28 maps to $06:EDE0 down to $06:EDD4.",
+        "01F090": "Fetch the first descriptor byte as the runtime index.",
+        "01F09D": "The parent's $F1 mask has already cleared bits 1..3, so take the merge path.",
+        "01F0A9": "Merge the low nibble into the preserved flag bits.",
+        "01F0B0": "Store the fourth descriptor byte.",
+        "01F0B6": "Store the second byte.",
+        "01F0B8": "Clear the flight counter.",
+        "01F0BC": "Word BIT reads N from subtype bit 7, not the high bit of the object ID.",
+        "01F0BE": "All four subtypes here have the launch flag.",
+        "01F0C3": "Store gravity 48 and zero horizontal acceleration in one word.",
+        "01F0C5": "First independent draw.",
+        "01F0C9": "Even displacement 0 through 14 into eight words.",
+        "01F0D0": "Store signed horizontal velocity.",
+        "01F0D2": "Second independent draw.",
+        "01F0DD": "Store positive-up velocity.",
+        "01F0E1": "Subtract the small-pool base from the direct page.",
+        "01F0E8": "Replace the subtype with slot parity in bit 5.",
+        "01F0EB": "Load selector 8, 7, 6 or 5 from the descriptor's third byte.",
+        "01F0ED": "Tail-call initialization without taking a flight step."
+      },
+      "count": 63
+    },
+    {
+      "at": "01F0F1",
+      "m": 8,
+      "x": 8,
+      "role": "Cull or update an existing fragment.",
+      "notes": {
+        "01F0F5": "Crash Roader cleared this threshold. Skip the optional one-time velocity modification.",
+        "01F0F9": "Other records keep their velocity until integer Y exceeds the threshold.",
+        "01F0FD": "Clear the threshold after use.",
+        "01F10A": "Increment the visibility counter even before checking outer bounds.",
+        "01F110": "In-range children proceed to movement.",
+        "01F116": "ID $37 bypasses the special ID $08 decrement.",
+        "01F11B": "Use local cleanup without a camera-row release."
+      },
+      "count": 21
+    },
+    {
+      "at": "01F11F",
+      "m": 8,
+      "x": 8,
+      "role": "Move and test odd-slot visibility.",
+      "notes": {
+        "01F11F": "Horizontal acceleration is zero, so only gravity changes velocity.",
+        "01F123": "Advance the fragment before the parity gate.",
+        "01F129": "Transfer the low counter bit to carry.",
+        "01F12C": "A zero slot-parity byte takes the even-slot path.",
+        "01F12E": "Odd slots skip submission on odd counter values.",
+        "01F130": "Odd slots submit on even values."
+      },
+      "count": 8
+    },
+    {
+      "at": "01F132",
+      "m": 8,
+      "x": 8,
+      "role": "Test even-slot visibility.",
+      "notes": {
+        "01F132": "Even slots skip submission on even values.",
+        "01F134": "Only opposite parities reach camera submission."
+      },
+      "count": 2
+    },
+    {
+      "at": "01F138",
+      "m": 8,
+      "x": 8,
+      "role": "Skip this submission.",
+      "notes": {
+        "01F138": "The fragment remains active for the next update."
+      },
+      "count": 1
+    },
+    {
+      "at": "00CE8A",
+      "m": 16,
+      "x": 8,
+      "role": "Identify the shared tick used by ordinary dust.",
+      "notes": {
+        "00CE8A": "Narrow A for the shared byte increment.",
+        "00CE8C": "The actor tests the low two bits of this global counter, independent of its local age."
+      },
+      "count": 2
+    },
+    {
+      "at": "00D1E3",
+      "m": 8,
+      "x": 8,
+      "role": "Restrict alternate dispatch by the leading status sign.",
+      "notes": {
+        "00D1E8": "Install the same record bases.",
+        "00D1ED": "Skip empty records.",
+        "00D1EF": "Nonnegative status takes the submission-only test.",
+        "00D1F1": "Negative status dispatches without the coordinate backup.",
+        "00D1F4": "Rejoin iteration."
+      },
+      "count": 9
+    },
+    {
+      "at": "00D1F6",
+      "m": 8,
+      "x": 8,
+      "role": "Apply the alternate submission test and advance.",
+      "notes": {
+        "00D1F8": "Skip direct submission when status bit 7 at +$0E is clear.",
+        "00D1FA": "Use the shared submission helper without running body code.",
+        "00D201": "If the pass flag cleared, rejoin ordinary processing.",
+        "00D20C": "Repeat over the same 15 enemy records."
+      },
+      "count": 12
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even routine byte. 0 initialization, 2 active, 4 death or cull, 6 submission only.",
+      "refs": [
+        "2ADD32",
+        "00DA24",
+        "2ADDAC",
+        "2ADDB3"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active offsets 0, 2, 4, 6 select drive, flight, landing, restart. Routine 4 reuses offsets 0, 2, 4.",
+      "refs": [
+        "2ADD8D",
+        "2ADE27",
+        "2ADE59",
+        "2ADE69",
+        "2ADE7A"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Native actor ID $65 selects directory offset $CA and profile index $C8.",
+      "refs": [
+        "00D221",
+        "00DA2A"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional pointer to a bank $7E row whose status is cleared during retirement.",
+      "refs": [
+        "00DB4F",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation bit 7 advances each recovery state on its next test.",
+      "refs": [
+        "2ADE5C",
+        "2ADE6C"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 selects horizontal acceleration and dust offsets. Bits 1..3 are cleared after a positive weapon result.",
+      "refs": [
+        "2ADD8B",
+        "2ADD9C",
+        "2ADDC0",
+        "2ADE3C"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X velocity. Drive moves before clamping stored speed to 640 subpixels in its expected direction.",
+      "refs": [
+        "2ADDCD",
+        "2ADDD1",
+        "2ADDE2",
+        "2ADE21"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward velocity. The sign is read from its high byte at +$1D.",
+      "refs": [
+        "2ADE1F",
+        "2ADE2A",
+        "2ADE32",
+        "2ADE48"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity of 64 subpixels per update squared.",
+      "refs": [
+        "2ADD70"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration magnitude 16 subpixels per update squared.",
+      "refs": [
+        "2ADD6C"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Box reference $DC13 in the assumed data bank $06.",
+      "refs": [
+        "2ADD62"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage byte initialized to two.",
+      "refs": [
+        "2ADD51"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Interaction bits initially $07.",
+      "refs": [
+        "2ADD4D"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row one overrides the common initializer.",
+      "refs": [
+        "00DA28",
+        "2ADD49"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bits 0..1 wall, bit 2 floor, bit 3 ceiling. Wall bits take priority during drive.",
+      "refs": [
+        "2ADDEA",
+        "2ADDEC",
+        "2ADDF0",
+        "2ADE4C"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Saved dynamic flags ORed into live flags by active and submission-only paths.",
+      "refs": [
+        "2ADD55",
+        "2ADD89",
+        "2ADEDD"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Signed descending attempt counter. Starts at three and reaches $FF after four visits.",
+      "refs": [
+        "2ADE87",
+        "2ADEA8",
+        "2ADECE",
+        "2ADED0"
+      ]
+    },
+    {
+      "base": "Enemy slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Reused as jump sign history or dust index 0 through 3.",
+      "refs": [
+        "2ADE2C",
+        "2ADE34",
+        "2ADEE9",
+        "2ADF0B"
+      ]
+    },
+    {
+      "base": "Global WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Ordinary dust is eligible when both low tick bits are zero.",
+      "refs": [
+        "2ADDF8",
+        "2ADDFB"
+      ]
+    },
+    {
+      "base": "ROM under DB $06",
+      "offset": "$DC1D",
+      "size": 16,
+      "meaning": "Four signed pixel pairs (dx,dy) at stride four. Ordinary left (+18,-12), ordinary right (-18,-12), wall left (-14,+6), wall right (+14,+6).",
+      "refs": [
+        "2ADF13",
+        "2ADF1C"
+      ]
+    },
+    {
+      "base": "Small pool",
+      "offset": "$1818",
+      "size": 1280,
+      "meaning": "40 records at stride $20, each tested for a zero leading word. Both child kinds use this pool.",
+      "refs": [
+        "00DA99",
+        "00DA9C",
+        "00DAA3",
+        "00DAA7"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Dust ID $10 and debris ID $37 use the same dispatch table.",
+      "refs": [
+        "2ADEF6",
+        "2ADEA5",
+        "00D018"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Dust subtype $2B or fragment subtype $AB..$A8. Fragments replace this with ($slot - $1818) & $20 after launch.",
+      "refs": [
+        "2ADEFB",
+        "2ADEAD",
+        "01F085",
+        "01F0BC",
+        "01F0E8"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional bounce threshold cleared only in the fragment constructor reviewed here.",
+      "refs": [
+        "2ADEBF",
+        "01F0F3"
+      ]
+    },
+    {
+      "base": "Small slot",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Fragment age low bit is compared against slot parity after movement.",
+      "refs": [
+        "01F0B8",
+        "01F10A",
+        "01F127"
+      ]
+    },
+    {
+      "base": "ROM under DB $06",
+      "offset": "$EDD4",
+      "size": 16,
+      "meaning": "Four selected fragment descriptors, four bytes each. Selectors 5..8 are used in descending order.",
+      "refs": [
+        "01F07C",
+        "01F089",
+        "01F0EB"
+      ]
+    },
+    {
+      "base": "ROM under DB $06",
+      "offset": "$EE38",
+      "size": 16,
+      "meaning": "Eight signed 8.8 horizontal launch words, chosen by draw one masked with $0E.",
+      "refs": [
+        "01F0C9",
+        "01F0CD"
+      ]
+    },
+    {
+      "base": "ROM under DB $06",
+      "offset": "$EE48",
+      "size": 16,
+      "meaning": "Eight signed 8.8 upward launch words, chosen by a separate draw masked with $0E.",
+      "refs": [
+        "01F0D6",
+        "01F0DA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00D1CE",
+      "width": 2,
+      "bank": "00",
+      "target": "00D211",
+      "use": "00D1CD",
+      "meaning": "Update the active slot."
+    },
+    {
+      "at": "00FE4B",
+      "width": 3,
+      "bank": "2A",
+      "target": "2ADD32",
+      "use": "00FE4A",
+      "meaning": "Call the bank $2A controller."
+    },
+    {
+      "at": "2ADD40",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "2ADD3F",
+      "meaning": "The common initializer selects routine two and reads the slot profile."
+    },
+    {
+      "at": "2ADD5A",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "2ADD59",
+      "meaning": "Set selector one."
+    },
+    {
+      "at": "2ADD78",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "2ADD77",
+      "meaning": "The camera helper returns carry set outside its outer rectangle."
+    },
+    {
+      "at": "2ADD82",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB5C",
+      "use": "2ADD81",
+      "meaning": "Sample the center before movement."
+    },
+    {
+      "at": "2ADD93",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "2ADD92",
+      "meaning": "Test weapon interaction after motion."
+    },
+    {
+      "at": "2ADD9F",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "2ADD9E",
+      "meaning": "Run the contact helper."
+    },
+    {
+      "at": "2ADDA3",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "2ADDA2",
+      "meaning": "Tick animation even after a state selected a new sequence."
+    },
+    {
+      "at": "2ADDA7",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "2ADDA6",
+      "meaning": "Tail-call the draw-window helper."
+    },
+    {
+      "at": "2ADDC5",
+      "width": 3,
+      "bank": "00",
+      "target": "00D93A",
+      "use": "2ADDC4",
+      "meaning": "Subtract gravity, add acceleration and integrate before capping."
+    },
+    {
+      "at": "2ADDD6",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "2ADDD5",
+      "meaning": "Integrate the accelerated negative velocity first."
+    },
+    {
+      "at": "2ADDE7",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "2ADDE6",
+      "meaning": "Request terrain correction and contact bits."
+    },
+    {
+      "at": "2ADE08",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADEE5",
+      "use": "2ADE07",
+      "meaning": "Tail-jump so the dust helper returns to the motion caller."
+    },
+    {
+      "at": "2ADE0D",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "2ADE0C",
+      "meaning": "Select jump animation two."
+    },
+    {
+      "at": "2ADE18",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADEE5",
+      "use": "2ADE17",
+      "meaning": "Request wall dust. Failure still reaches the velocity writes."
+    },
+    {
+      "at": "2ADE2F",
+      "width": 3,
+      "bank": "00",
+      "target": "00D98D",
+      "use": "2ADE2E",
+      "meaning": "Apply gravity and integrate."
+    },
+    {
+      "at": "2ADE3F",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "2ADE3E",
+      "meaning": "Resolve terrain after direction selection."
+    },
+    {
+      "at": "2ADE54",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "2ADE53",
+      "meaning": "Set selector three."
+    },
+    {
+      "at": "2ADE64",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "2ADE63",
+      "meaning": "Set selector four."
+    },
+    {
+      "at": "2ADE74",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "2ADE73",
+      "meaning": "Select sequence one."
+    },
+    {
+      "at": "2ADE8A",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "2ADE89",
+      "meaning": "Request the common explosion path."
+    },
+    {
+      "at": "2ADE90",
+      "width": 3,
+      "bank": "08",
+      "target": "08DFF5",
+      "use": "2ADE8F",
+      "meaning": "Invoke the drop selector with zero."
+    },
+    {
+      "at": "2ADE9B",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "2ADE9A",
+      "meaning": "The first-free helper returns byte A and word X."
+    },
+    {
+      "at": "2ADEDA",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "2ADED9",
+      "meaning": "The cull and completed burst converge on linked-row retirement."
+    },
+    {
+      "at": "2ADEE2",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "2ADEE1",
+      "meaning": "Only run the common submission path. No body animation step here."
+    },
+    {
+      "at": "2ADEEC",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "2ADEEB",
+      "meaning": "Dust competes for the same small slots as fragments."
+    },
+    {
+      "at": "00F72C",
+      "width": 3,
+      "bank": "03",
+      "target": "03EAC3",
+      "use": "00F72B",
+      "meaning": "Small ID $10 reaches a generic effect controller."
+    },
+    {
+      "at": "03EB00",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "03EAFF",
+      "meaning": "Initialize the selector from the third byte."
+    },
+    {
+      "at": "03EB2D",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "03EB2C",
+      "meaning": "A set flag retires this small record locally."
+    },
+    {
+      "at": "03EB31",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "03EB30",
+      "meaning": "Advance animation once."
+    },
+    {
+      "at": "03EB35",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "03EB34",
+      "meaning": "Submit without integrating velocity."
+    },
+    {
+      "at": "00F7EB",
+      "width": 3,
+      "bank": "01",
+      "target": "01F068",
+      "use": "00F7EA",
+      "meaning": "Small ID $37 reaches the parameterized fragment routine."
+    },
+    {
+      "at": "01F06D",
+      "width": 2,
+      "bank": "01",
+      "target": "01F0F1",
+      "use": "01F06C",
+      "meaning": "An initialized child takes the independent flight path."
+    },
+    {
+      "at": "01F0C6",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "01F0C5",
+      "meaning": "First independent draw."
+    },
+    {
+      "at": "01F0D3",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "01F0D2",
+      "meaning": "Second independent draw."
+    },
+    {
+      "at": "01F0EE",
+      "width": 3,
+      "bank": "08",
+      "target": "08C690",
+      "use": "01F0ED",
+      "meaning": "Tail-call initialization without taking a flight step."
+    },
+    {
+      "at": "01F11C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01F11B",
+      "meaning": "Use local cleanup without a camera-row release."
+    },
+    {
+      "at": "01F120",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "01F11F",
+      "meaning": "Horizontal acceleration is zero, so only gravity changes velocity."
+    },
+    {
+      "at": "01F124",
+      "width": 3,
+      "bank": "08",
+      "target": "08C673",
+      "use": "01F123",
+      "meaning": "Advance the fragment before the parity gate."
+    },
+    {
+      "at": "01F135",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "01F134",
+      "meaning": "Only opposite parities reach camera submission."
+    },
+    {
+      "at": "00D1F2",
+      "width": 2,
+      "bank": "00",
+      "target": "00D21B",
+      "use": "00D1F1",
+      "meaning": "Negative status dispatches without the coordinate backup."
+    },
+    {
+      "at": "00D1FB",
+      "width": 3,
+      "bank": "00",
+      "target": "00D834",
+      "use": "00D1FA",
+      "meaning": "Use the shared submission helper without running body code."
+    },
+    {
+      "at": "00FC58",
+      "width": 2,
+      "bank": "00",
+      "target": "00FE4A",
+      "use": "00D225",
+      "meaning": "Enemy $65."
+    },
+    {
+      "at": "2ADD37",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADD3F",
+      "use": "2ADD34",
+      "meaning": "Main initialization."
+    },
+    {
+      "at": "2ADD39",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADD77",
+      "use": "2ADD34",
+      "meaning": "Main active update."
+    },
+    {
+      "at": "2ADD3B",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADE7A",
+      "use": "2ADD34",
+      "meaning": "Death or cull."
+    },
+    {
+      "at": "2ADD3D",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADEDD",
+      "use": "2ADD34",
+      "meaning": "Submission only."
+    },
+    {
+      "at": "2ADDB8",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADDC0",
+      "use": "2ADD8F",
+      "meaning": "Drive."
+    },
+    {
+      "at": "2ADDBA",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADE2A",
+      "use": "2ADD8F",
+      "meaning": "Flight."
+    },
+    {
+      "at": "2ADDBC",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADE5C",
+      "use": "2ADD8F",
+      "meaning": "Landing marker."
+    },
+    {
+      "at": "2ADDBE",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADE6C",
+      "use": "2ADD8F",
+      "meaning": "Restart marker."
+    },
+    {
+      "at": "2ADE7F",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADE85",
+      "use": "2ADE7C",
+      "meaning": "Explosion and drop setup."
+    },
+    {
+      "at": "2ADE81",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADE98",
+      "use": "2ADE7C",
+      "meaning": "Four fragment attempts."
+    },
+    {
+      "at": "2ADE83",
+      "width": 2,
+      "bank": "2A",
+      "target": "2ADED9",
+      "use": "2ADE7C",
+      "meaning": "Linked release."
+    },
+    {
+      "at": "00F673",
+      "width": 2,
+      "bank": "00",
+      "target": "00F72B",
+      "use": "00D01C",
+      "meaning": "Dust $10."
+    },
+    {
+      "at": "00F6C1",
+      "width": 2,
+      "bank": "00",
+      "target": "00F7EA",
+      "use": "00D01C",
+      "meaning": "Fragment $37."
+    },
+    {
+      "at": "03EB08",
+      "width": 2,
+      "bank": "03",
+      "target": "03EB28",
+      "use": "03EB05",
+      "meaning": "Dust state zero."
+    },
+    {
+      "at": "2ADD60",
+      "width": 2,
+      "bank": "06",
+      "target": "06DC13",
+      "use": "2ADD5F",
+      "meaning": "Body box base."
+    },
+    {
+      "at": "2ADF14",
+      "width": 2,
+      "bank": "06",
+      "target": "06DC1D",
+      "use": "2ADF13",
+      "meaning": "Dust X base."
+    },
+    {
+      "at": "2ADF1D",
+      "width": 2,
+      "bank": "06",
+      "target": "06DC1F",
+      "use": "2ADF1C",
+      "meaning": "Dust Y base."
+    },
+    {
+      "at": "01F07D",
+      "width": 2,
+      "bank": "06",
+      "target": "06ED34",
+      "use": "01F07C",
+      "meaning": "Fragment descriptor base."
+    },
+    {
+      "at": "01F0CE",
+      "width": 2,
+      "bank": "06",
+      "target": "06EE38",
+      "use": "01F0CD",
+      "meaning": "Horizontal launch base."
+    },
+    {
+      "at": "01F0DB",
+      "width": 2,
+      "bank": "06",
+      "target": "06EE48",
+      "use": "01F0DA",
+      "meaning": "Upward launch base."
+    },
+    {
+      "at": "03EAD1",
+      "width": 2,
+      "bank": "06",
+      "target": "06E7EF",
+      "use": "03EAD0",
+      "meaning": "Dust descriptor base."
+    },
+    {
+      "at": "00DA30",
+      "width": 2,
+      "bank": "06",
+      "target": "06A34D",
+      "use": "00DA2F",
+      "meaning": "Actor profile base."
+    }
+  ],
+  "gaps": [
+    "CrashRoaderFragment.Emit stops at the first false callback. DeathRequestsFourPartsInReverseOrderAndStopsOnAllocationFailure expects only 8 and 7 when call two fails. The ROM still attempts descriptors 6 and 5. With an unchanged full pool all remaining attempts also fail, so the successful children can still agree despite the different call counts.",
+    "CrashRoader.OnExplode requests fragments immediately. The native destructive path selects routine $04 first, then runs the explosion and drop setup on a later dispatch and the fragment loop on the next one. Direct culling bypasses both. Native dust requests and their competition for the same 40 small slots are absent in CrashRoaderMotion.",
+    "Initial +$11 comes from dynamic WRAM. TSB at $2A:DD8B ORs the saved +$33 every ordinary active update. If its bit 6 remains set, the next update can reassert that bit after a reversal. The managed motion simply toggles Facing. No live stage capture here establishes that initial flag or an observed divergence.",
+    "No runtime comparison was performed. Placement does not establish activation timing. The caller that selects main offset $06, full weapon and terrain handling, stage-specific flag preparation and display timing remain outside this review."
+  ]
+}

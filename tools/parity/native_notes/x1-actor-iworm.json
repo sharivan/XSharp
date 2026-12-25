@@ -1,0 +1,1316 @@
+{
+  "id": "x1-actor-iworm",
+  "game": "X1",
+  "title": "Iworm emergence, terrain probes and life requests",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Planty writes an enemy-projectile ID and stores its address at +$3A. The controller tests camera range before movement, checks weapons after movement, then refreshes terrain after player contact. Supported crawl can reverse on a side flag and step on the same tick. The floor probe extends by zero, four or six pixels depending on +$2F and $1F1C. The rare variant requests a life directly. An exhaustive arithmetic check of all 256 ordinary drop bytes also found two life outcomes, $FE and $FF. The native pickup attempt can still fail for lack of capacity. All findings are static.",
+  "sources": [
+    "docs/enemies/native/review/X1-Iworm.md",
+    "docs/enemies/native/review/X1-Planty.md",
+    "XSharp.Enemies.X1/Enemies/Functional/Iworm.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/Planty.cs",
+    "XSharp.Enemies.Common/Native/OriginalAnimatedEnemy.cs",
+    "XSharp.Enemies.Common/ContentEnemy.cs",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "XSharp.Tests/X1IwormReviewTests.cs",
+    "XSharp.Tests/X1PlantyReviewTests.cs",
+    "docs/parity/native-code/x1/x1-drop-motion.md"
+  ],
+  "blocks": [
+    {
+      "at": "81C395",
+      "count": 1,
+      "role": "Locate the Planty reservation call.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81C395": "The parent requests a projectile. The allocator returns byte A and a word slot index with Z set for success."
+      }
+    },
+    {
+      "at": "81C399",
+      "count": 18,
+      "role": "Establish the child ID, integer spawn position and parent link.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "81C399": "A nonzero allocator result skips initialization.",
+        "81C39B": "Increment the free record active byte.",
+        "81C3A0": "Set enemy-projectile ID 5.",
+        "81C3A5": "Copy the parent parameter at +$18.",
+        "81C3AC": "Write integer X only. The slot fraction is not replaced.",
+        "81C3B5": "Write integer Y six pixels above Planty.",
+        "81C3B8": "Transfer the parent direct-page base as a word.",
+        "81C3B9": "Save the address at child +$3A, distinct from the common +$0C link.",
+        "81C3BE": "A returns to byte width on either path. The parent still has word indices."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "role": "Visit the enemy-projectile records.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D4A5": "The first slot starts at $1428.",
+        "80D4A8": "Select the current record as D.",
+        "80D4A9": "Each dispatch begins with byte A and indices.",
+        "80D4AD": "Skip zero occupancy.",
+        "80D4AF": "Call the position snapshot and ID dispatcher.",
+        "80D4B2": "Clear carry and normalize the accumulator width.",
+        "80D4B5": "Each slot uses $40 bytes.",
+        "80D4BB": "Stop before $1628, so the last record starts at $15E8."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "role": "Save the previous integer position, then route by ID.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80D4ED": "Snapshot integer X in +$22.",
+        "80D4F1": "Snapshot integer Y in +$24.",
+        "80D4F3": "Restore byte A.",
+        "80D4F7": "Clear bit 7 of the display state.",
+        "80D4F9": "Read the child ID set by Planty.",
+        "80D4FD": "Index little-endian words with twice the byte ID. The directory and destination are in program bank $80."
+      }
+    },
+    {
+      "at": "80F80D",
+      "count": 2,
+      "role": "Call Iworm across banks.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "80F80D": "The child direct page and byte widths survive this bridge.",
+        "80F811": "Return to the projectile loop."
+      }
+    },
+    {
+      "at": "81ABFC",
+      "count": 3,
+      "role": "Dispatch the lifetime phase.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81ABFC": "Read even byte offsets 0, 2 or 4.",
+        "81ABFE": "Call one of three word targets in program bank $81.",
+        "81AC01": "Return to the bank $80 veneer."
+      }
+    },
+    {
+      "at": "81AC08",
+      "count": 37,
+      "role": "Choose the variant and install the body before any movement dispatch.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81AC0A": "Select active phase 2 for the next dispatch.",
+        "81AC0E": "Set health to two.",
+        "81AC12": "Initialize contact damage to one.",
+        "81AC14": "Initial weapon receiver row is one.",
+        "81AC19": "Keep row one if bit 7 of $0C2B is clear.",
+        "81AC1D": "A set sign bit substitutes row five.",
+        "81AC23": "Load actor flags from the bank $7F parameter.",
+        "81AC27": "Set +$12 to six. Flight changes this byte on its eighth movement update.",
+        "81AC29": "Set the floor probe control byte to six.",
+        "81AC2B": "Clear weapon suppression before emergence entry.",
+        "81AC2F": "Install downward acceleration $40.",
+        "81AC31": "Widen X for the descriptor offset only.",
+        "81AC36": "Write $C0B2 at +$20. With DBR $86 this addresses both combat and terrain data.",
+        "81AC38": "Return to byte indices.",
+        "81AC3A": "Normal variant contributes zero to all selectors.",
+        "81AC3C": "Advance the shared generator once.",
+        "81AC42": "Only a low byte exactly equal to decimal ten takes the alternate branch.",
+        "81AC46": "Variant three changes the selectors and the lethal drop path.",
+        "81AC48": "Request the common display update.",
+        "81AC4E": "Set the local script group to $0B.",
+        "81AC55": "Select script 2 or 5. This dispatch returns before the movement entry latch is set."
+      }
+    },
+    {
+      "at": "81AC5A",
+      "count": 6,
+      "role": "Retire outside the camera margin without a kill reward.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81AC5A": "Check current coordinates before movement.",
+        "81AC5E": "Carry clear enters movement. Carry set bypasses movement, contact, explosion and drop.",
+        "81AC62": "Select retirement phase four.",
+        "81AC64": "Clear movement offset. Occupancy is cleared only on the next dispatch."
+      }
+    },
+    {
+      "at": "81AC67",
+      "count": 21,
+      "role": "Dispatch movement before the weapon scan, then resolve a lethal alternate variant.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81AC67": "Read movement offset 0, 2, 4 or 6.",
+        "81AC69": "The movement return always resumes at the display update, including entry ticks with no integration.",
+        "81AC6C": "Refresh the display state before checking weapons.",
+        "81AC72": "Keep bits 6 and 7, then OR in the loaded parameter.",
+        "81AC78": "Write the merged flags.",
+        "81AC7A": "Scan eligible player attacks. Emergence can suppress this scan using +$30.",
+        "81AC7E": "A zero result proceeds directly to player contact and terrain.",
+        "81AC82": "Clear bits 1 through 3 after a reported hit.",
+        "81AC88": "Any remaining low-seven-bit health still runs contact and terrain.",
+        "81AC8C": "Select delayed retirement before the death requests.",
+        "81AC8E": "Request the common centered explosion first.",
+        "81AC94": "Variant zero takes the normal weighted drop.",
+        "81AC96": "Variant three requests the life slot directly, bypassing row selection."
+      }
+    },
+    {
+      "at": "81AC9B",
+      "count": 3,
+      "role": "Roll a fresh byte for a normal Iworm death.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81AC9B": "Pass drop row one.",
+        "81AC9D": "Row one can also request a life, for low bytes $FE and $FF only."
+      }
+    },
+    {
+      "at": "81ACA2",
+      "count": 3,
+      "role": "Run the surviving contact and terrain passes in order.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81ACA2": "The player contact service follows the weapon test, even when the suppression byte excluded weapon hits.",
+        "81ACA6": "Refresh the terrain flags after movement. The next movement update tests the previous result."
+      }
+    },
+    {
+      "at": "81ACB3",
+      "count": 17,
+      "role": "Initialize emergence without checking parent health yet.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81ACB5": "A nonzero latch resumes the parent-dependent phase.",
+        "81ACB7": "Mark the state entered.",
+        "81ACBB": "Load a 33-update countdown.",
+        "81ACBD": "Copy 33 to the suppression byte. This routine decrements +$39 only.",
+        "81ACC1": "Load eight for the spin cadence.",
+        "81ACC8": "Set signed upward velocity +32 subpixels. No horizontal speed write occurs here.",
+        "81ACD1": "Restart script 2 or 5 and return without movement."
+      }
+    },
+    {
+      "at": "81ACD6",
+      "count": 13,
+      "role": "Check only the low seven health bits through the Planty address.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81ACD8": "Read the saved address in word X.",
+        "81ACDA": "Read parent +$27 without checking parent occupancy, type or identity.",
+        "81ACDF": "Shrink X. The previous AND still supplies the zero flag.",
+        "81ACE1": "Any remaining health allows the normal emergence step.",
+        "81ACE5": "Zero health chooses fall, bypassing the aimed launch.",
+        "81ACE7": "Reset the entry latch.",
+        "81ACE9": "Clear the low horizontal speed byte.",
+        "81ACEB": "Clear the high byte as well.",
+        "81ACED": "Allow weapon scans immediately. This exit performs no spin, motion or countdown decrement."
+      }
+    },
+    {
+      "at": "81ACF0",
+      "count": 20,
+      "role": "The final emergence step applies both a pixel offset and a fractional move.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81ACF0": "Only the live-parent path decrements the 33 counter.",
+        "81ACF2": "Every nonfinal tick still spins and moves.",
+        "81ACF4": "Clear carry and widen A.",
+        "81ACFB": "Add -8 to the integer Y word only, preserving the fraction.",
+        "81AD01": "Select the launch on a future update.",
+        "81AD03": "Clear the entry latch.",
+        "81AD05": "Remove weapon suppression before this tick reaches the outer scan.",
+        "81AD09": "Only every eighth spin tick changes facing.",
+        "81AD0D": "Reload eight after expiry.",
+        "81AD13": "Toggle flag bit 6 without changing velocity.",
+        "81AD15": "Subtract upward speed from Y, including the transition tick. With no corrections the total rise is 33*32/256 + 8 = 12.125 pixels."
+      }
+    },
+    {
+      "at": "81AD1A",
+      "count": 28,
+      "role": "Aim using integer X and reset the flight clocks.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81AD1C": "Subsequent updates enter the movement path.",
+        "81AD1E": "Latch this entry.",
+        "81AD22": "X stays eight bits even after A widens.",
+        "81AD29": "Only player X smaller than worm X keeps the left choice. Equal X chooses right.",
+        "81AD2D": "Store the temporary facing mask at +$37.",
+        "81AD32": "Word BIT at +$36 tests bit 14, which is bit 6 of the temporary high byte +$37.",
+        "81AD34": "A set V flag keeps +512. Otherwise load -512.",
+        "81AD39": "Commit horizontal speed, without forcing the current spin-facing bit.",
+        "81AD3E": "Set upward speed +768.",
+        "81AD44": "Reuse +$37 as the eight-tick spin counter.",
+        "81AD48": "Set an independent eight-tick countdown.",
+        "81AD4A": "Zero the unsigned horizontal deceleration used by the two-axis helper.",
+        "81AD51": "Restart the airborne script. Motion waits until the next dispatch."
+      }
+    },
+    {
+      "at": "81AD56",
+      "count": 18,
+      "role": "Update the launch timer, then integrate before testing descent.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81AD56": "This byte continues decrementing after zero and wraps to $FF on the ninth flight movement.",
+        "81AD58": "Only the zero result changes +$12.",
+        "81AD5C": "At movement eight set +$12 to two.",
+        "81AD5E": "Apply both velocity changes, then integrate. With no corrections, upward speed is zero at movement 12 and -64 at 13.",
+        "81AD64": "Zero remains in launch. Only the sign bit selects fall.",
+        "81AD68": "Request the fall phase after movement.",
+        "81AD6A": "Clear its entry latch.",
+        "81AD6E": "Continue the spin cadence even on the transition.",
+        "81AD72": "Reload eight.",
+        "81AD78": "Flip bit 6."
+      }
+    },
+    {
+      "at": "81AD7B",
+      "count": 10,
+      "role": "Enter fall without an integration step.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81AD7D": "Later updates test terrain.",
+        "81AD7F": "Set the entry latch.",
+        "81AD81": "Clear the low upward speed byte.",
+        "81AD83": "Clear the high byte, retaining horizontal speed and the prior spin counter.",
+        "81AD8A": "Restart script 2 or 5."
+      }
+    },
+    {
+      "at": "81AD8F",
+      "count": 8,
+      "role": "Consume the previous ground flag.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81AD93": "If bit 2 is clear, stay in flight.",
+        "81AD97": "Ground support selects crawl without another move.",
+        "81AD99": "Reset the entry latch.",
+        "81AD9B": "Zero the floor probe control before the outer terrain refresh."
+      }
+    },
+    {
+      "at": "81AD9E",
+      "count": 9,
+      "role": "Advance unsupported fall.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81AD9E": "Apply the same helper used by launch. This path also reads +$1F when fall was entered before launch.",
+        "81ADA4": "A nonzero countdown preserves facing.",
+        "81ADA8": "Reload eight.",
+        "81ADAE": "Toggle bit 6."
+      }
+    },
+    {
+      "at": "81ADB1",
+      "count": 25,
+      "role": "Aim crawl speed and facing independently of the launch direction.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81ADB3": "A nonzero latch skips the aim step.",
+        "81ADB5": "Set the entry latch.",
+        "81ADC0": "Strictly smaller player X chooses left.",
+        "81ADC4": "Store $00 or $40 at +$37, now a facing mask instead of a countdown.",
+        "81ADC9": "Word BIT uses bit 6 of +$37 for V.",
+        "81ADCB": "Set V selects +128 subpixels, otherwise -128.",
+        "81ADD0": "Only the horizontal velocity word is explicitly assigned here.",
+        "81ADD6": "Discard both high flag bits before adding the new facing mask.",
+        "81ADDA": "Set facing to match crawl velocity.",
+        "81ADE1": "Select crawl script 3 or 6 without moving."
+      }
+    },
+    {
+      "at": "81ADE6",
+      "count": 10,
+      "role": "Give a lost floor priority over a side collision.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81ADEA": "Only a supported worm checks wall bits.",
+        "81ADEE": "Select fall with no horizontal step this tick.",
+        "81ADF0": "Reset the entry latch.",
+        "81ADF2": "A still holds four. Restore nonzero floor probe control.",
+        "81ADF6": "Reinitialize spin to eight on this route to fall."
+      }
+    },
+    {
+      "at": "81ADF9",
+      "count": 14,
+      "role": "Reverse once on either wall and take the crawl step immediately.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81ADFB": "A clear low two-bit mask keeps the current direction.",
+        "81ADFD": "Use word A for the signed negation.",
+        "81AE05": "Complement and increment horizontal velocity, including when both side bits are set.",
+        "81AE09": "XOR word $0040 only changes bit 6 of +$11.",
+        "81AE0C": "The accompanying high byte +$12 remains unchanged.",
+        "81AE10": "Integrate X only. Crawl does not consume the stored upward word.",
+        "81AE14": "Advance the crawl script after the step."
+      }
+    },
+    {
+      "at": "81AE19",
+      "count": 2,
+      "role": "Free the projectile on the dispatch after retirement was selected.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "81AE19": "Clear occupancy and controller words without clearing the entire 64-byte record."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "role": "Check the camera-relative lifetime window.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "828073": "Use current integer X minus camera X.",
+        "82807A": "After adding 64, compare as an unsigned word against 384.",
+        "82807D": "Outside X returns carry set before checking Y.",
+        "828082": "Compute the equivalent Y difference.",
+        "828089": "Compare Y plus 64 against 352. In local signed coordinates X -64..319 and Y -64..287 pass.",
+        "82808C": "Preserve comparison carry when restoring byte A."
+      }
+    },
+    {
+      "at": "828174",
+      "count": 17,
+      "role": "Update signed speeds with unsigned byte accelerations.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "828174": "Save the byte-mode status of either movement caller.",
+        "82817A": "Use only the low byte of the word at +$1E.",
+        "828183": "The complement and increment implement upward velocity minus downward acceleration modulo 65536.",
+        "828188": "Use only +$1F, not the low byte of the descriptor.",
+        "828191": "The same construction subtracts this unsigned quantity from signed horizontal speed.",
+        "828193": "Enter shared position integration with word A."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "role": "Accumulate both coordinates at 1/256 pixel precision.",
+      "m": 16,
+      "x": 8,
+      "notes": {
+        "82820B": "Clear carry before the fractional and low integer addition.",
+        "828211": "Store the low 16 bits of X.",
+        "828219": "A nonnegative speed needs a zero extension. Negative uses $FF.",
+        "82821E": "Commit high X with propagated carry.",
+        "828225": "Subtract upward velocity from Y.",
+        "828227": "Store the low 16 bits of Y.",
+        "828230": "Use zero or $FF for the high-byte extension.",
+        "82823A": "Commit high Y with borrow.",
+        "82823C": "Restore the original caller status."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "role": "Return after both axes.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "82823D": "Launch and fall resume in byte mode."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "role": "Identify which projectile fields survive release.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "8283A5": "Zero the occupancy and phase word.",
+        "8283A7": "Zero movement and entry latch.",
+        "8283A9": "Zero the display and script marker word.",
+        "8283AB": "Clear +$2C and +$2D. This helper leaves the velocity words and +$1F untouched.",
+        "8283AD": "Restore byte A."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 9,
+      "role": "Check the weapon suppression latch before scanning.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "849B49": "Strip the high health bit.",
+        "849B4B": "Zero remaining health returns a zero result.",
+        "849B4F": "Any nonzero +$30 skips the weapon scan. This gate does not decrement the byte.",
+        "849B53": "The display-state byte must also be nonzero."
+      }
+    },
+    {
+      "at": "849B79",
+      "count": 3,
+      "role": "Shared empty result for skipped weapon scans.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "849B79": "Force byte widths before loading zero.",
+        "849B7B": "The caller branches on the returned Z flag."
+      }
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "role": "Contrast the player contact gate used by the same worm.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "849B07": "Zero health exits.",
+        "849B0B": "An inactive display byte skips contact.",
+        "849B10": "The global contact lock can also skip this pass.",
+        "849B15": "An alternate player state redirects to a separate path.",
+        "849B1A": "A second status check uses the same alternate path.",
+        "849B1F": "The ordinary path tests the player at $0BA8 without applying the weapon suppression byte.",
+        "849B23": "Carry clear means no overlap.",
+        "849B25": "Carry set enters player contact processing."
+      }
+    },
+    {
+      "at": "8491BE",
+      "count": 17,
+      "role": "Reset the terrain result and evaluate horizontal probes first.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "8491C0": "Widen A and X before indirect record access.",
+        "8491C4": "A null descriptor exits without running terrain probes.",
+        "8491C7": "X now holds the worm direct-page base.",
+        "8491CB": "Switch D to scratch page zero.",
+        "8491CC": "Clear a scratch word used by the stationary vertical branch.",
+        "8491D3": "Clear the low terrain byte while preserving +$2C.",
+        "8491D5": "Horizontal probes run first.",
+        "8491D8": "Vertical selection follows with word A and indices.",
+        "8491DB": "Restore the worm direct page.",
+        "8491DC": "Restore the original status."
+      }
+    },
+    {
+      "at": "8491DD",
+      "count": 1,
+      "role": "Return after terrain refresh.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "8491DD": "Iworm returns to the outer dispatcher in byte mode."
+      }
+    },
+    {
+      "at": "8492AC",
+      "count": 18,
+      "role": "Select the wall side from actual integer movement.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "8492B1": "Subtract the saved pre-movement integer X from current X.",
+        "8492B7": "No integer change skips side checks. A half-pixel crawl can therefore skip them on one of two uncorrected steps.",
+        "8492B9": "Load the word terrain descriptor pointer from +$20.",
+        "8492BB": "Descriptor byte five is -2 for Iworm.",
+        "8492C0": "Bit 6 of +$11 controls whether the signed center is negated.",
+        "8492C7": "Use the sign bit of the low displacement byte to select the side.",
+        "8492CA": "Leftward probe subtracts radius seven from the mirrored center.",
+        "8492CD": "Join the rightward calculation at the common store."
+      }
+    },
+    {
+      "at": "8492CF",
+      "count": 26,
+      "role": "Check the side center and two inset samples.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "8492D0": "Rightward probe adds radius seven.",
+        "8492D3": "Store the horizontal test offset.",
+        "8492D8": "Use Y center -1 for the first test.",
+        "8492DA": "Call the wall probe.",
+        "8492DD": "A hit skips the other samples.",
+        "8492E9": "Subtract seven then add inset four to get Y offset -4.",
+        "8492EE": "Test the upper inset point.",
+        "8492F1": "A hit ends the pass.",
+        "8492FD": "The lower point has offset -1 + 7 - 4 = +2.",
+        "849302": "Test the final inset point.",
+        "849305": "Return to word A and indices."
+      }
+    },
+    {
+      "at": "8491ED",
+      "count": 4,
+      "role": "Select a vertical branch using the saved integer position.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "8491EF": "Compare current integer Y with +$24.",
+        "8491F1": "A tie delegates to a stored-velocity test.",
+        "8491F3": "A nonnegative, nonzero difference takes the floor branch. The opposite sign enters the ceiling path outside this slice."
+      }
+    },
+    {
+      "at": "8491E5",
+      "count": 4,
+      "role": "Select floor or ceiling when integer Y has not changed.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "8491E7": "Zero upward speed delegates to the scratch test at $91DE.",
+        "8491E9": "Positive upward speed selects ceiling checks.",
+        "8491EB": "A negative stored speed selects the floor."
+      }
+    },
+    {
+      "at": "849242",
+      "count": 50,
+      "role": "Trace the three floor probes and the effect of +$2F.",
+      "m": 16,
+      "x": 16,
+      "notes": {
+        "849244": "Start with four extra vertical pixels.",
+        "84924A": "A zero global $1F1C retains four. Nonzero selects six.",
+        "849251": "When +$2F is zero, keep that extension.",
+        "849253": "A nonzero value forces zero extension. Iworm sets it to six initially and four on leaving ground.",
+        "849259": "Mark the first probe in scratch bit 7 while retaining the extension.",
+        "849261": "Descriptor Y center -1 plus radius seven gives a base offset of +6.",
+        "849264": "Write the base before temporarily extending it.",
+        "84926B": "Mirror the X center on flag bit 6.",
+        "849270": "Store the first X offset, -2 or +2.",
+        "849272": "Test the bottom center first.",
+        "849275": "A positive finding ends the floor pass.",
+        "84927B": "Clear the first-probe flag for the two side samples.",
+        "849284": "Apply the same horizontal mirroring.",
+        "84928D": "Use mirrored center minus seven.",
+        "84928F": "Probe the left bottom point.",
+        "849292": "Success avoids the last sample.",
+        "84929B": "Repeat mirroring for the other side.",
+        "8492A4": "Use mirrored center plus seven.",
+        "8492A6": "Test the right bottom point.",
+        "8492A9": "Restore word A and indices for the calling sweep."
+      }
+    },
+    {
+      "at": "8495C4",
+      "count": 21,
+      "role": "Apply the extension only while reading terrain.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "8495C6": "Preserve the base Y test offset.",
+        "8495C9": "Strip the first-probe bit.",
+        "8495CC": "Add 0, 4 or 6 to the base +6 for sample offsets +6, +10 or +12.",
+        "8495CE": "Install that temporary offset.",
+        "8495D0": "Read the map result using the displaced probe.",
+        "8495D3": "Record the raw collision byte.",
+        "8495D7": "The low six bits select a terrain handler after doubling.",
+        "8495DF": "Cache the word table index.",
+        "8495E1": "Save the actor base before restoring the original test offset.",
+        "8495E4": "Return +$2A to its base value."
+      }
+    },
+    {
+      "at": "84A37F",
+      "count": 15,
+      "role": "Resolve the normal variant drop row at death.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84A37F": "The incoming row is one. Three byte shifts multiply it by eight.",
+        "84A382": "Predecrement the starting index to seven.",
+        "84A384": "Advance the shared RNG before comparing weights.",
+        "84A388": "Start at eight. The first effective read is $86:BBA7.",
+        "84A38A": "Subtract weights 158, 32, 32, 16, 16 and 2 in order. These already sum to 256.",
+        "84A38D": "A nonnegative unsigned remainder advances. Borrow accepts the current result.",
+        "84A390": "Limit the bucket to three bits.",
+        "84A394": "The six reachable outcomes dispatch through even word offsets $00..$0A in bank $84."
+      }
+    },
+    {
+      "at": "84A3B9",
+      "count": 1,
+      "role": "Unify both life paths.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84A3B9": "Normal rolls $FE and $FF reach the same allocator as the rare variant."
+      }
+    },
+    {
+      "at": "84A3F7",
+      "count": 1,
+      "role": "Reserve a life pickup independently of the projectile pool.",
+      "m": 8,
+      "x": 8,
+      "notes": {
+        "84A3F7": "Request a 48-byte record. Success is conditional on capacity and returns word X."
+      }
+    },
+    {
+      "at": "84A3FB",
+      "count": 10,
+      "role": "Populate the life record only on success.",
+      "m": 8,
+      "x": 16,
+      "notes": {
+        "84A3FB": "Failure bypasses all item writes.",
+        "84A3FD": "Increment occupancy at the new record.",
+        "84A402": "Pickup kind four represents an extra life.",
+        "84A409": "Copy integer X from the dying worm.",
+        "84A40E": "Copy integer Y without overwriting the fraction.",
+        "84A411": "Restore byte A. The later housekeeping is outside this review."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Projectile active byte. The directory pass visits eight records from $1428 to $15E8 inclusive in $40-byte strides.",
+      "refs": [
+        "81C39B",
+        "80D4AB",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer byte offset 0 initializes, 2 updates, 4 clears. Entering retirement and freeing the slot occur on distinct dispatches.",
+      "refs": [
+        "81ABFC",
+        "81AC0A",
+        "81AC62",
+        "81AC8C",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Movement offsets 0 emergence, 2 launch, 4 fall, 6 crawl.",
+      "refs": [
+        "81AC67",
+        "81ACE5",
+        "81AD01",
+        "81AD68",
+        "81AD97",
+        "81ADEE"
+      ]
+    },
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "One-time entry latch. Each transition clears this byte before the next dispatch.",
+      "refs": [
+        "81ACB3",
+        "81ACB7",
+        "81ACE7",
+        "81AD03",
+        "81AD1E",
+        "81AD6A",
+        "81AD7F",
+        "81AD99",
+        "81ADB5",
+        "81ADF0"
+      ]
+    },
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fractional X at +$04 and integer pixels at +$05. The parent replaces only the integer portion.",
+      "refs": [
+        "81C3AC",
+        "80D4EB",
+        "81AD27",
+        "81ADBE",
+        "828211",
+        "82821E"
+      ]
+    },
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fractional Y at +$07 and integer pixels at +$08. The emergence jump subtracts eight integer pixels before the last fractional step.",
+      "refs": [
+        "81C3B5",
+        "81ACF6",
+        "81ACFB",
+        "828227",
+        "82823A"
+      ]
+    },
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID five, distinct from the Planty enemy ID.",
+      "refs": [
+        "81C3A0",
+        "80D4F9"
+      ]
+    },
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 mirrors the X center. Spin toggles it independently of velocity. Crawl resets it from player position then toggles it on side contact.",
+      "refs": [
+        "81AC23",
+        "81AC78",
+        "81AD13",
+        "81AD78",
+        "81ADAE",
+        "81ADDA",
+        "81AE0C",
+        "8492BE"
+      ]
+    },
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Initialized to six. On the eighth launch motion it becomes two. The crawl word XOR preserves this byte. Its downstream display meaning is unresolved.",
+      "refs": [
+        "81AC27",
+        "81AD5C",
+        "81AE0C"
+      ]
+    },
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal subpixels per update. Launch writes +/-512, crawl writes +/-128 and a side hit negates the word.",
+      "refs": [
+        "81ACE9",
+        "81AD39",
+        "81ADD0",
+        "81AE05",
+        "828191"
+      ]
+    },
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in 1/256 pixels per update. Emergence +32, launch +768, fall entry zero. Crawl integrates X alone.",
+      "refs": [
+        "81ACC8",
+        "81AD3E",
+        "81AD81",
+        "81AD83",
+        "828183",
+        "8491E5"
+      ]
+    },
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned downward acceleration 64 subpixels per movement update squared.",
+      "refs": [
+        "81AC2F",
+        "828178"
+      ]
+    },
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Unsigned horizontal subtraction applied by the airborne helper. Launch explicitly zeros it. Early parent loss bypasses that store.",
+      "refs": [
+        "81AD4A",
+        "828186"
+      ]
+    },
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Data-bank descriptor offset $C0B2. Combat center (-2,-1) with radii (7,7). Terrain uses separate bytes beginning at descriptor +5.",
+      "refs": [
+        "81AC36",
+        "8491C2",
+        "8492B9",
+        "84925B"
+      ]
+    },
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Pre-dispatch integer X and Y words. Actual integer displacement participates in wall and vertical probe selection.",
+      "refs": [
+        "80D4ED",
+        "80D4F1",
+        "8492B1",
+        "8491EF"
+      ]
+    },
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Two initial health points in the low seven bits. Weapon resolution strips the high bit before checking health.",
+      "refs": [
+        "81AC0E",
+        "81AC84",
+        "849B49"
+      ]
+    },
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon receiver row one or five selected once from the sign bit of $0C2B.",
+      "refs": [
+        "81AC14",
+        "81AC1D"
+      ]
+    },
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Prior terrain flags. Bit 2 means support. Bits 0 and 1 form a combined reversal test after support has been confirmed.",
+      "refs": [
+        "81AD8F",
+        "81ADE6",
+        "81ADF9",
+        "8491D3"
+      ]
+    },
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Nonzero disables the floor extension. Zero on landing allows four or six additional pixels. Leaving the floor stores four.",
+      "refs": [
+        "81AC29",
+        "81AD9B",
+        "81ADF2",
+        "84924F"
+      ]
+    },
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Weapon suppression, set to 33 on emergence entry, explicitly cleared on either exit. The independent countdown is at +$39.",
+      "refs": [
+        "81AC2B",
+        "81ACBD",
+        "81ACED",
+        "81AD05",
+        "849B4D"
+      ]
+    },
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Eight-tick spin countdown in air. Temporarily a facing mask during launch setup and retained as that mask in crawl. Word BIT at +$36 tests its bit 6.",
+      "refs": [
+        "81ACC1",
+        "81AD07",
+        "81AD2D",
+        "81AD32",
+        "81AD44",
+        "81AD6C",
+        "81ADA2",
+        "81ADC4",
+        "81ADC9",
+        "81ADF6"
+      ]
+    },
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Variant offset zero or three. A low RNG byte of ten selects three and makes death request a life without the normal row draw.",
+      "refs": [
+        "81AC3A",
+        "81AC46",
+        "81AC92",
+        "81ACCF",
+        "81AD4F",
+        "81AD88",
+        "81ADDF"
+      ]
+    },
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Emergence countdown of 33, later a separate launch countdown of eight. Native decrement continues through zero while ascending.",
+      "refs": [
+        "81ACBB",
+        "81ACF0",
+        "81AD48",
+        "81AD56"
+      ]
+    },
+    {
+      "base": "Iworm projectile direct page",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Parent address in the low WRAM mirror. Planty stores its own D. The child reads only low-seven-bit health at that address plus $27 during emergence.",
+      "refs": [
+        "81C3B9",
+        "81ACD8",
+        "81ACDA"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$C0B2",
+      "size": 10,
+      "meaning": "Two groups of five bytes. The terrain group contains signed center (-2,-1), radii (7,7) and side inset 4. The terrain half is a distinct read from the combat coordinates.",
+      "refs": [
+        "81AC33",
+        "8492BB",
+        "8492CA",
+        "8492D5",
+        "8492E9",
+        "849261"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$BBA7",
+      "size": 8,
+      "meaning": "Row one weights 158, 32, 32, 16, 16, 2, 0, 0. The last two buckets are unreachable for this row.",
+      "refs": [
+        "84A38A",
+        "84A38D",
+        "84A394"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "81C396",
+      "target": "828358",
+      "use": "81C395",
+      "meaning": "Projectile pool, eight 64-byte records.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "80D4B0",
+      "target": "80D4E9",
+      "use": "80D4AF",
+      "meaning": "Normal projectile dispatch wrapper.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F79D",
+      "target": "80F80D",
+      "use": "80D4FD",
+      "meaning": "ID 5 indexes $F793 + 10.",
+      "width": 2,
+      "bank": "80"
+    },
+    {
+      "at": "80F80E",
+      "target": "81ABFC",
+      "use": "80F80D",
+      "meaning": "Long call to the Iworm controller.",
+      "width": 3,
+      "bank": "81"
+    },
+    {
+      "at": "81AC02",
+      "target": "81AC08",
+      "use": "81ABFE",
+      "meaning": "Phase 0. Initialize.",
+      "width": 2,
+      "bank": "81"
+    },
+    {
+      "at": "81AC04",
+      "target": "81AC5A",
+      "use": "81ABFE",
+      "meaning": "Phase 2. Run and test contacts.",
+      "width": 2,
+      "bank": "81"
+    },
+    {
+      "at": "81AC06",
+      "target": "81AE19",
+      "use": "81ABFE",
+      "meaning": "Phase 4. Clear the projectile slot.",
+      "width": 2,
+      "bank": "81"
+    },
+    {
+      "at": "81AC3D",
+      "target": "849086",
+      "use": "81AC3C",
+      "meaning": "Single variant draw, independent of a later normal death roll.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "81AC5B",
+      "target": "82806E",
+      "use": "81AC5A",
+      "meaning": "Camera margin test.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "81AC7B",
+      "target": "849B43",
+      "use": "81AC7A",
+      "meaning": "Weapon scan before player contact and terrain refresh.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "81AC8F",
+      "target": "84A4AB",
+      "use": "81AC8E",
+      "meaning": "Explosion request precedes both drop choices.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "81AC97",
+      "target": "84A3F7",
+      "use": "81AC96",
+      "meaning": "Direct life attempt on the rare branch.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "81AC9E",
+      "target": "84A37F",
+      "use": "81AC9D",
+      "meaning": "Weighted drop row one for the ordinary variant.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "81ACA3",
+      "target": "849B03",
+      "use": "81ACA2",
+      "meaning": "Player contact is separate from weapon eligibility.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "81ACA7",
+      "target": "8491BE",
+      "use": "81ACA6",
+      "meaning": "Refresh the terrain mask using the actor descriptor.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "81ACAB",
+      "target": "81ACB3",
+      "use": "81AC69",
+      "meaning": "Movement offset 0. Emergence, selected by an even byte offset in bank $81.",
+      "width": 2,
+      "bank": "81"
+    },
+    {
+      "at": "81ACAD",
+      "target": "81AD1A",
+      "use": "81AC69",
+      "meaning": "Movement offset 2. Aimed launch, selected by an even byte offset in bank $81.",
+      "width": 2,
+      "bank": "81"
+    },
+    {
+      "at": "81ACAF",
+      "target": "81AD7B",
+      "use": "81AC69",
+      "meaning": "Movement offset 4. Fall, selected by an even byte offset in bank $81.",
+      "width": 2,
+      "bank": "81"
+    },
+    {
+      "at": "81ACB1",
+      "target": "81ADB1",
+      "use": "81AC69",
+      "meaning": "Movement offset 6. Crawl, selected by an even byte offset in bank $81.",
+      "width": 2,
+      "bank": "81"
+    },
+    {
+      "at": "81AD16",
+      "target": "82825D",
+      "use": "81AD15",
+      "meaning": "Y-only integrator on every successful emergence tick.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "81AD5F",
+      "target": "828174",
+      "use": "81AD5E",
+      "meaning": "Two-axis acceleration and movement during launch.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "81AD9F",
+      "target": "828174",
+      "use": "81AD9E",
+      "meaning": "Unsupported fall update.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "81AE11",
+      "target": "82823E",
+      "use": "81AE10",
+      "meaning": "Horizontal-only crawl integration.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "81AE1A",
+      "target": "8283A3",
+      "use": "81AE19",
+      "meaning": "Shared projectile release.",
+      "width": 3,
+      "bank": "82"
+    },
+    {
+      "at": "8491D6",
+      "target": "8492AC",
+      "use": "8491D5",
+      "meaning": "Horizontal displacement and descriptor probes.",
+      "width": 2,
+      "bank": "84"
+    },
+    {
+      "at": "8491D9",
+      "target": "8491ED",
+      "use": "8491D8",
+      "meaning": "Vertical comparison with the pre-movement snapshot.",
+      "width": 2,
+      "bank": "84"
+    },
+    {
+      "at": "849273",
+      "target": "8495C4",
+      "use": "849272",
+      "meaning": "The first floor probe consumes the low seven scratch bits.",
+      "width": 2,
+      "bank": "84"
+    },
+    {
+      "at": "84A385",
+      "target": "849086",
+      "use": "84A384",
+      "meaning": "Normal deaths advance the RNG here. The rare path skips this draw.",
+      "width": 3,
+      "bank": "84"
+    },
+    {
+      "at": "84A397",
+      "target": "84A3BF",
+      "use": "84A394",
+      "meaning": "Row one unsigned samples 0..157, no item.",
+      "width": 2,
+      "bank": "84"
+    },
+    {
+      "at": "84A399",
+      "target": "84A3B4",
+      "use": "84A394",
+      "meaning": "Row one unsigned samples 158..189, kind 2 subtype 2.",
+      "width": 2,
+      "bank": "84"
+    },
+    {
+      "at": "84A39B",
+      "target": "84A3B0",
+      "use": "84A394",
+      "meaning": "Row one unsigned samples 190..221, kind 2 subtype 0.",
+      "width": 2,
+      "bank": "84"
+    },
+    {
+      "at": "84A39D",
+      "target": "84A3AB",
+      "use": "84A394",
+      "meaning": "Row one unsigned samples 222..237, kind 1 subtype 1.",
+      "width": 2,
+      "bank": "84"
+    },
+    {
+      "at": "84A39F",
+      "target": "84A3A7",
+      "use": "84A394",
+      "meaning": "Row one unsigned samples 238..253, kind 1 subtype 0.",
+      "width": 2,
+      "bank": "84"
+    },
+    {
+      "at": "84A3A1",
+      "target": "84A3B9",
+      "use": "84A394",
+      "meaning": "Row one unsigned samples 254..255, life request.",
+      "width": 2,
+      "bank": "84"
+    },
+    {
+      "at": "84A3BA",
+      "target": "84A3F7",
+      "use": "84A3B9",
+      "meaning": "Near jump to the life allocation attempt.",
+      "width": 2,
+      "bank": "84"
+    },
+    {
+      "at": "84A3F8",
+      "target": "8282B9",
+      "use": "84A3F7",
+      "meaning": "Pickup allocation scans 16 records at $1628 with stride $30.",
+      "width": 3,
+      "bank": "82"
+    }
+  ],
+  "gaps": [
+    "The C# Iworm inherits ContentEnemy weights of 5 small health, 5 small ammo and 90 nothing on an ordinary fresh spawn. It sets LifeUpDropOdd to zero. Enemy.DropItems reads the existing 16-bit RNG value as a fraction, whereas the native normal branch advances the generator and uses all six reachable row-one buckets. This difference is visible in source without a live drop test.",
+    "The C# parent check also requires a live, unmarked Planty reference. The native branch tests only the current health byte at the stored address. A stale or reused slot was not reproduced. Planty.cs gates creation by the engine entity count, independently of the eight native projectile slots.",
+    "The C# launch countdown stops at zero, while the native byte wraps on the ninth motion and has already changed +$12. The purpose of that field and any visible consequence remain unresolved. C# explicitly zeros vertical speed on crawl entry. The native entry writes only horizontal speed. Earlier terrain corrections may already have changed the upward word.",
+    "The early parent-loss path bypasses the explicit +$1F clear. Neither the reviewed spawn nor projectile cleanup clears +$1F. Its actual prior value is unknown. No residual speed effect is claimed.",
+    "DBR $86 is assumed from startup at $80:801B. The exact terrain responses after the sample points, overlap ordering in XSharp, slot reuse, item collection and live frame parity have not been tested."
+  ]
+}

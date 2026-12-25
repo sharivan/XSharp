@@ -1,0 +1,1555 @@
+{
+  "id": "x3-actor-drill-waying",
+  "game": "X3",
+  "title": "Drill Waying bit retention and hub return",
+  "summary": "X3 USA B226F7EC59283B05C1E276E2F433893F45027CAC. Type 3 ID $2B selects the base and projectile ID $14 selects its three parts. Package inspection found 13 subtype-zero placements in stages 07, 08, 09 and 10 (5, 3, 3 and 2). Two static results change the interpretation of the previous review. Every active bit phase tests the hub at $08:C72E before its phase-specific work. If the hub is already in mode $04, the bit skips that work and the common tail overwrites +$02 with zero. The resulting $04/$00 path waits for the base's signal two. Ordinary vibration completion while the hub is healthy instead leaves $04/$04 for immediate release on the next dispatch. On a normal return, the hub clamps integer Y at $08:C41E, preserving fractional Y, but the word store at $08:C42A writes $08 to +$03 and zero to the X fraction at +$04.",
+  "sources": [
+    "docs/enemies/native/review/X3-DrillWaying.md",
+    "docs/enemies/native/projectile-source.json",
+    "XSharp.Enemies.X3/Enemies/Functional/DrillWaying.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3ProjectileSlots.cs",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs",
+    "XSharp.Tests/X3DrillWayingReviewTests.cs",
+    "docs/parity/native-code/x3/x3-boss-door.md",
+    "docs/parity/native-code/x3/x3-blast-hornet.md"
+  ],
+  "blocks": [
+    {
+      "at": "00DC7B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate scan for the eight projectile slots.",
+      "notes": {
+        "00DC7D": "Start at $1318 when $1F26 selected the alternate projectile pass at $00:D9B1.",
+        "00DC81": "Normalize A and indices to bytes before testing each active header.",
+        "00DC85": "Zero skips this slot.",
+        "00DC87": "Positive occupied records use only the previous submission flag. A fresh Drill Waying part starts at $01 and sets $40 on initialization, leaving bit 7 clear.",
+        "00DC89": "Negative headers skip the coordinate backup and enter the ID dispatch directly.",
+        "00DC8C": "Recheck the pass selector after the call."
+      }
+    },
+    {
+      "at": "00DC8E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Recheck submission without running the part controller.",
+      "notes": {
+        "00DC90": "Skip even the range check if +$0E bit 7 is clear.",
+        "00DC92": "For a previously submitted positive slot, $02:D636 retests X in [-32,288) and Y in [-32,256) relative to integer scroll. No hub, bit or shaft phase runs here.",
+        "00DC99": "A cleared $1F26 returns to the ordinary scan's advance point.",
+        "00DC9B": "Use a word direct-page value and clear carry for the next slot.",
+        "00DCA1": "Stop before $1518 with a $40-byte stride."
+      }
+    },
+    {
+      "at": "00DCA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile history and ID dispatch.",
+      "notes": {
+        "00DCAD": "Save integer X to +$22 before the ordinary projectile call.",
+        "00DCB1": "Save integer Y to +$24.",
+        "00DCB3": "Alternate negative headers enter here with byte A, skipping both backups.",
+        "00DCB7": "Clear the previous submission bit before dispatch.",
+        "00DCBB": "Double the byte ID. $14 selects offset $28.",
+        "00DCBD": "Read the program-bank word at $00:F900."
+      }
+    },
+    {
+      "at": "00DCE2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate scan for the base actor pool.",
+      "notes": {
+        "00DCE4": "The independent $1F27 branch at $00:D9CB starts the enemy scan at $0D18.",
+        "00DCE8": "Byte A and byte indices for each slot.",
+        "00DCEC": "An empty slot goes straight to the selector recheck.",
+        "00DCEE": "A positive base header takes the redraw-only branch.",
+        "00DCF0": "A negative header can still execute actor logic without the ordinary coordinate backup.",
+        "00DCF3": "Continue to the per-slot test."
+      }
+    },
+    {
+      "at": "00DCF5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the enemy redraw window from the projectile window.",
+      "notes": {
+        "00DCF7": "Require the retained +$0E high bit for this path.",
+        "00DCF9": "$02:D611 tests X in [-96,352) and Y in [-80,304). This branch does not decrement the base's blink timer.",
+        "00DD00": "If $1F27 cleared, continue through the ordinary increment path.",
+        "00DD05": "Advance the direct page by $40 bytes.",
+        "00DD08": "The exclusive bound $10D8 gives fifteen enemy slots."
+      }
+    },
+    {
+      "at": "00DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary enemy history and ID dispatch.",
+      "notes": {
+        "00DD14": "Save the previous integer X.",
+        "00DD18": "Save the previous integer Y.",
+        "00DD1A": "Negative headers in the alternate scan can also enter here.",
+        "00DD1E": "Reset the submission bit before executing this actor.",
+        "00DD22": "ID $2B doubles to byte offset $56.",
+        "00DD24": "The program-bank word at $00:FA85 selects the base veneer."
+      }
+    },
+    {
+      "at": "00F99D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile ID $14 veneer.",
+      "notes": {
+        "00F99D": "Long-call the common hub, bit and shaft dispatcher."
+      }
+    },
+    {
+      "at": "00FBDE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy ID $2B veneer.",
+      "notes": {
+        "00FBDE": "Long-call the fixed base. Its ordinary pass follows the projectile scan.",
+        "00FBE2": "The rearm path can return with wide indices. RTS is width-independent."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find the first available projectile record.",
+      "notes": {
+        "02D8DE": "Use word A and indices for the search.",
+        "02D8E0": "Each call starts again at $1318.",
+        "02D8E3": "Test the two-byte header, including the mode byte.",
+        "02D8E6": "A zero word takes the success path.",
+        "02D8EA": "Advance one $40-byte record.",
+        "02D8EE": "The last valid base is $14D8.",
+        "02D8F5": "Failure returns byte one and Z clear, with X still wide."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Write the provisional receiver even on a vacancy probe.",
+      "notes": {
+        "02D8F8": "Only A returns to byte size.",
+        "02D8FC": "Store $03 at +$28 of the selected record before the caller decides whether to claim it.",
+        "02D8FF": "Force Z set for success. A still contains $03."
+      }
+    },
+    {
+      "at": "07F05A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the fixed base by mode.",
+      "notes": {
+        "07F05A": "The mode byte directly indexes six little-endian program-bank words.",
+        "07F05C": "Normal offsets $00, $02 and $04 select setup, tracking and blink cleanup.",
+        "07F05F": "The cleanup path can leave X wide. RTL is unaffected."
+      }
+    },
+    {
+      "at": "07F06C",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the base and test for four vacancies.",
+      "notes": {
+        "07F06C": "$02:E15C uses five bytes per one-based ID. With DB=$06 the row at $E28E + 5*($2B-1) = $E360 supplies damage 3, HP 15 and receiver 2.",
+        "07F076": "Keep base immunity nonzero.",
+        "07F07C": "Select normal mode, initially substate zero.",
+        "07F084": "Initialize the base's selector. The service preserves P.",
+        "07F08C": "Clear the failure or blink countdown.",
+        "07F08E": "Reset the recursive success count.",
+        "07F092": "Clear the signal shared with the parts.",
+        "07F094": "Check four records without reserving them permanently.",
+        "07F097": "A zero result admits the hub.",
+        "07F09B": "Failure sets mode and substate to four. The probe has already set a one-tick cleanup countdown."
+      }
+    },
+    {
+      "at": "07F0A0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve only the hub, then adjust the base.",
+      "notes": {
+        "07F0A0": "Search again after undoing temporary marks.",
+        "07F0A8": "Move the base eight pixels down from the integer coordinate copied to the hub.",
+        "07F0AD": "Clear the two speed words.",
+        "07F0B4": "Set the base collision descriptor pointer to $C3AF."
+      }
+    },
+    {
+      "at": "07F0D1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Update the active base.",
+      "notes": {
+        "07F0D1": "Submit through the ordinary range helper.",
+        "07F0D5": "Run the weapon service. The initialized immunity byte inhibits its ordinary scan.",
+        "07F0D9": "Load the byte substate after the service restores short indices.",
+        "07F0DB": "Offsets zero and two publish readiness or inspect the hub."
+      }
+    },
+    {
+      "at": "07F0E3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the terminal signal after the blink decrement.",
+      "notes": {
+        "07F0E3": "Run the pre-decrement visibility decision.",
+        "07F0E8": "A remaining nonzero count keeps the base active.",
+        "07F0EC": "Publish two before freeing the placement.",
+        "07F0EE": "$02:D917 rearms the marker and clears header words. It leaves +$3B in the released record."
+      }
+    },
+    {
+      "at": "07F0F2",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return from the cleanup pass.",
+      "notes": {
+        "07F0F2": "Both the early byte-index path and the wide-index cleanup return here. RTS is width-independent."
+      }
+    },
+    {
+      "at": "07F0F3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Release the hub's attachment wait.",
+      "notes": {
+        "07F0F5": "The next hub pass can read the nonzero base substate."
+      }
+    },
+    {
+      "at": "07F0F8",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Observe the hub after projectile processing.",
+      "notes": {
+        "07F0FA": "Read the two-byte hub pointer with wide X.",
+        "07F0FF": "Copy its orientation before testing the mode.",
+        "07F106": "Only mode $04 starts the base blink.",
+        "07F10A": "Set the actual blink counter to 96 on the base.",
+        "07F10E": "Switch both the base mode and substate to $04."
+      }
+    },
+    {
+      "at": "07F115",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Install the hub with two initial links back to the base.",
+      "notes": {
+        "07F117": "Reserve the first vacancy after the recursive search.",
+        "07F11B": "On failure, leave without installing a link.",
+        "07F11D": "Claim the record by incrementing the low header byte.",
+        "07F122": "Store projectile ID $14.",
+        "07F136": "Pass HP from the base.",
+        "07F13B": "Pass contact damage.",
+        "07F13E": "Subtype zero selects the hub initializer.",
+        "07F145": "Copy integer X only. The destination keeps its own +$04 fraction.",
+        "07F14A": "Copy integer Y only.",
+        "07F14E": "Hub +$3E initially points to the base.",
+        "07F151": "Hub +$3C keeps the owner link even after bit attachment.",
+        "07F154": "The base now points to the hub at +$3E.",
+        "07F156": "Failure arrives with byte A, while success leaves A wide. Normalize A and indices on both paths."
+      }
+    },
+    {
+      "at": "07F159",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Classify the blink countdown before changing it.",
+      "notes": {
+        "07F15B": "Default the signal to hidden.",
+        "07F161": "For the reachable range 1..96, a nonnegative byte subtraction selects counts at least 32.",
+        "07F165": "Counts 16..31 use the intermediate mask.",
+        "07F167": "The following AND overwrites the comparison's zero and sign flags.",
+        "07F16B": "For 1..15 only multiples of eight reach publication.",
+        "07F16D": "Jump to the visible path."
+      }
+    },
+    {
+      "at": "07F16F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Blink on even counts in the high range.",
+      "notes": {
+        "07F171": "Odd counts skip publication.",
+        "07F173": "Even counts publish one."
+      }
+    },
+    {
+      "at": "07F175",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the visibility bit before decrementing.",
+      "notes": {
+        "07F175": "For 16..31 choose multiples of four.",
+        "07F177": "Other counts go to the same decrement.",
+        "07F17B": "Signal one permits linked submissions during their next pass.",
+        "07F17D": "Request a base submission for this count.",
+        "07F181": "A failed admission starts at one and falls directly to zero."
+      }
+    },
+    {
+      "at": "07F184",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Recursively test up to four free records.",
+      "notes": {
+        "07F186": "The allocator sets Z explicitly on success.",
+        "07F18A": "A failed level sets +$36 to one.",
+        "07F18C": "Count each search success, including the last.",
+        "07F192": "The fourth result needs no occupancy mark. It has already received +$28 = $03.",
+        "07F194": "Temporarily claim only earlier vacancies.",
+        "07F197": "Save the wide slot address across recursion.",
+        "07F198": "Nested returns normalize indices to bytes."
+      }
+    },
+    {
+      "at": "07F19B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Undo only the temporary header marks.",
+      "notes": {
+        "07F19B": "Widen indices again before recovering the saved word.",
+        "07F19E": "Zero the temporary low header byte. No store restores the old receiver at +$28.",
+        "07F1A1": "The fourth success joins the unwind here without a mark to undo.",
+        "07F1A3": "Each layer returns the shared failure byte."
+      }
+    },
+    {
+      "at": "07F1A6",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Report fewer than four vacancies.",
+      "notes": {
+        "07F1A8": "Use one for both the failure result and the short cleanup countdown.",
+        "07F1AA": "Publish it to the caller and all recursive levels."
+      }
+    },
+    {
+      "at": "08C26F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch projectile ID $14 by mode.",
+      "notes": {
+        "08C26F": "Use the mode byte directly, with six words at $C275..$C280.",
+        "08C271": "Offsets zero, two and four select initialization, role logic and retirement."
+      }
+    },
+    {
+      "at": "08C281",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Set shared part state before subtype initialization.",
+      "notes": {
+        "08C285": "Select active mode two.",
+        "08C287": "Begin at phase zero.",
+        "08C28D": "Set bit 6 of the occupied header. This operation does not set bit 7 for the alternate scan.",
+        "08C291": "Save the initial orientation.",
+        "08C293": "Clear the acceleration bytes, then both speed words.",
+        "08C29F": "Subtype is already a byte displacement.",
+        "08C2A1": "The three program-bank words at $C2A5 select hub, bit or shaft."
+      }
+    },
+    {
+      "at": "08C2AB",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the mobile hub.",
+      "notes": {
+        "08C2AF": "Unlike the base, clear immunity.",
+        "08C2B3": "Use receiver two, overwriting the allocator's provisional value.",
+        "08C2B5": "Clear the shaft stop request.",
+        "08C2BC": "Subtract five from integer Y.",
+        "08C2C1": "Save this adjusted integer as the return target.",
+        "08C2C6": "Install collision pointer $D301.",
+        "08C2CC": "Load selector one.",
+        "08C2D0": "Role zero selects the movable hub."
+      }
+    },
+    {
+      "at": "08C2D3",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the bit.",
+      "notes": {
+        "08C2D9": "Set immunity.",
+        "08C2DD": "Install receiver $0D.",
+        "08C2E4": "Install collision pointer $D30B.",
+        "08C2E9": "The initial travel step is a word of four.",
+        "08C2EF": "Initialize the spin selector.",
+        "08C2F5": "Role two selects the bit.",
+        "08C2F9": "Count eight animation-gated spin steps."
+      }
+    },
+    {
+      "at": "08C2FC",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the shaft.",
+      "notes": {
+        "08C302": "Set immunity.",
+        "08C306": "Install receiver $0D.",
+        "08C308": "Reset the descriptor index.",
+        "08C30E": "Save the starting integer Y.",
+        "08C310": "Read the first descriptor pointer using DB=$06.",
+        "08C319": "Initialize the extension selector.",
+        "08C31F": "Role four selects the shaft."
+      }
+    },
+    {
+      "at": "08C33D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the active part by role.",
+      "notes": {
+        "08C33D": "The active role byte can be overwritten when entering retirement.",
+        "08C33F": "Index the three words at $C343 by $00, $02 or $04."
+      }
+    },
+    {
+      "at": "08C349",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Retire immediately or wait for the base's release signal.",
+      "notes": {
+        "08C349": "Read +$02 afresh in mode $04. Do not infer it from the original subtype.",
+        "08C34B": "A nonzero value bypasses the owner entirely and releases the part.",
+        "08C34D": "Role zero checks whether the base requested a submission. Both a broken hub and an interrupted bit can arrive here.",
+        "08C352": "Address the fixed base through +$3C, not the hub through +$3E.",
+        "08C357": "Copy the owner's current orientation.",
+        "08C35E": "Only signal two releases this waiting record.",
+        "08C360": "Zero and one both retain ownership.",
+        "08C362": "$02:D933 clears words at offsets $00, $02, $0E and $2C."
+      }
+    },
+    {
+      "at": "08C367",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Submit the hub before motion and check weapons after contact.",
+      "notes": {
+        "08C36C": "The range routine uses the low byte $40 as margin.",
+        "08C372": "Index five hub phases by the existing even offset in +$03.",
+        "08C375": "The player contact pass follows phase movement.",
+        "08C37D": "Update orientation toward the player.",
+        "08C383": "Preserve the result for subsequent calls.",
+        "08C385": "Check the weapon response after facing.",
+        "08C389": "Zero returns without the following changes.",
+        "08C38B": "A negative result selects the broken-hub path.",
+        "08C38F": "Other nonzero results clear the indicated flags."
+      }
+    },
+    {
+      "at": "08C392",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Set the broken hub's mode and waiting role.",
+      "notes": {
+        "08C394": "Write $60 to the hub's +$35. The base's own +$36 controls the blink duration.",
+        "08C398": "Set mode four immediately so a later bit slot can see it.",
+        "08C39A": "A zero role selects the owner-dependent retirement path."
+      }
+    },
+    {
+      "at": "08C3A7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the base before attaching parts.",
+      "notes": {
+        "08C3A9": "Before a successful bit allocation +$3E still identifies the base.",
+        "08C3AE": "Zero defers both attempts.",
+        "08C3B0": "The bit request returns with short indices, even on failure."
+      }
+    },
+    {
+      "at": "08C3B3",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Try the shaft independently, then advance.",
+      "notes": {
+        "08C3B3": "Try the shaft whether the bit was allocated or not.",
+        "08C3B8": "Advance to the alignment wait without inspecting the allocation result.",
+        "08C3BA": "Also reached from the no-handshake branch with wide X. SEP normalizes both paths."
+      }
+    },
+    {
+      "at": "08C3BD",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the bit-to-hub alignment.",
+      "notes": {
+        "08C3BF": "Use the current +$3E pointer. Failure to install a bit leaves the base address here.",
+        "08C3C5": "Add sixteen pixels to the linked integer Y.",
+        "08C3CC": "Do not proceed until this equals the hub's integer Y.",
+        "08C3D0": "Move to the lock and release monitor."
+      }
+    },
+    {
+      "at": "08C3D5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Monitor the bit phase and mode separately.",
+      "notes": {
+        "08C3D7": "Read the attached bit record.",
+        "08C3DE": "Only bit phase $08 requests the extension lock.",
+        "08C3E2": "Publish the shaft stop flag.",
+        "08C3E9": "Bit mode four arms the return sequence. This branch still has 16-bit indices.",
+        "08C3EB": "Otherwise normalize both widths and wait."
+      }
+    },
+    {
+      "at": "08C3EE",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Arm the return with positive-down motion of 96/256 pixel.",
+      "notes": {
+        "08C3F3": "Native positive-up velocity $FFA0 is -96 in signed Q8.",
+        "08C3F5": "Normalize widths before the timer and script writes.",
+        "08C3F9": "Set the hold count to 48.",
+        "08C3FD": "Select the return animation.",
+        "08C403": "Phase $06 handles both the initial delay and the return."
+      }
+    },
+    {
+      "at": "08C406",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Return home and clear the horizontal fraction on the rest transition.",
+      "notes": {
+        "08C406": "Decrement before deciding whether to integrate.",
+        "08C408": "Nonzero goes straight to the width reset at $C42C.",
+        "08C40A": "Restore one so later visits also integrate.",
+        "08C40C": "With zero acceleration, $02:D7C2 integrates X from +$04 and Y from +$07 in positive-up convention.",
+        "08C410": "Advance the pose before testing home Y.",
+        "08C414": "Set A to 16 bits. Index registers remain bytes.",
+        "08C41A": "Continue while bit 15 of wrapped integer Y minus home Y is set.",
+        "08C41E": "Store only the Y integer at +$08..+$09, retaining fractional Y at +$07.",
+        "08C423": "The selector routine saves status at $04:B967 and restores it at $04:B9B0. A is still 16-bit on return.",
+        "08C427": "The immediate is a full word, $0008.",
+        "08C42A": "Word STA writes phase $08 to +$03 and zero to the horizontal fraction +$04. This also changes the record a later projectile may inherit.",
+        "08C42C": "Restore byte A. The countdown branch also enters here, already in byte mode."
+      }
+    },
+    {
+      "at": "08C42F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Stationary hub phase.",
+      "notes": {
+        "08C42F": "No motion in this phase. The outer player and weapon checks still run."
+      }
+    },
+    {
+      "at": "08C430",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Run the active bit phase, then inspect the hub a second time.",
+      "notes": {
+        "08C435": "Submit before checking the hub. Rendered visibility is a separate question from motion and retention.",
+        "08C43D": "Phase six skips animation advancement only.",
+        "08C43F": "Other phases can advance the animation even when the hub has already broken.",
+        "08C445": "All five phase handlers below first call $C72E before any phase-specific motion or effect.",
+        "08C448": "The outer routine always resumes here after the phase RTS, even on a failed precheck.",
+        "08C44A": "Load the hub address again.",
+        "08C451": "A broken hub enters $C45B, overriding the temporary +$02 written by $C72E.",
+        "08C456": "While the hub is intact copy its orientation."
+      }
+    },
+    {
+      "at": "08C45B",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Convert an interrupted bit into a waiting record.",
+      "notes": {
+        "08C45F": "Keep mode four.",
+        "08C461": "Replace the temporary role four with zero. The next $C349 dispatch will consult base +$3B."
+      }
+    },
+    {
+      "at": "08C46E",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Check for a broken hub before a spin step.",
+      "notes": {
+        "08C46E": "Call the shared precheck even when an animation flag would otherwise move the bit.",
+        "08C471": "A set result jumps directly to RTS at $C48B.",
+        "08C475": "No animation marker also skips movement.",
+        "08C47F": "Only the surviving path rises two pixels.",
+        "08C485": "Wait for all eight accepted steps.",
+        "08C489": "Select the release phase."
+      }
+    },
+    {
+      "at": "08C48C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Check the hub before the release effect.",
+      "notes": {
+        "08C48F": "A broken hub skips effect allocation and timer changes.",
+        "08C491": "Try the release effect only after the check.",
+        "08C496": "Arm a single pause tick.",
+        "08C49A": "Select pause phase six.",
+        "08C49E": "Save travel phase four as the destination.",
+        "08C4A2": "The signed vertical map offset is -7 pixels."
+      }
+    },
+    {
+      "at": "08C4A7",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Check the hub before travel and the ceiling sample.",
+      "notes": {
+        "08C4AA": "A broken hub bypasses travel, motion transfer and ceiling contact.",
+        "08C4B3": "Subtract the two-byte travel step from the integer Y coordinate.",
+        "08C4B7": "Place the hub before the final alignment.",
+        "08C4BC": "An exhausted countdown selects vibration setup.",
+        "08C4C0": "After a hit, keep counting without probing again.",
+        "08C4C2": "Otherwise undo this decrement before sampling the map.",
+        "08C4C8": "Ignore bit 7 only.",
+        "08C4CC": "Attempt the first-contact effect.",
+        "08C4D3": "Reduce the low step byte from four to two.",
+        "08C4D5": "Mark that the first contact occurred."
+      }
+    },
+    {
+      "at": "08C4D8",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Align the bit for vibration without realigning the hub.",
+      "notes": {
+        "08C4DC": "Reuse the step word to store pre-alignment integer Y.",
+        "08C4DE": "Clear bit 1 of Y, preserving bit 0.",
+        "08C4E7": "Start a 48-count timer.",
+        "08C4EB": "Select phase eight."
+      }
+    },
+    {
+      "at": "08C4EE",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Check the hub before leaving the one-tick pause.",
+      "notes": {
+        "08C4F1": "A broken hub skips the pause countdown too.",
+        "08C4F5": "Return while ticks remain.",
+        "08C4F9": "Restore the stored destination phase.",
+        "08C4FD": "Only phase four loads the seven-step count.",
+        "08C501": "Initialize the contact countdown.",
+        "08C503": "Clear the first-contact flag."
+      }
+    },
+    {
+      "at": "08C506",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Check the hub even on the last vibration tick.",
+      "notes": {
+        "08C509": "If broken, jump directly to $C525. The outer tail still changes the role to zero.",
+        "08C50D": "An intact hub and expired timer instead reach $C51F.",
+        "08C513": "Toggle bit 1 of the bit's integer Y.",
+        "08C51B": "Propagate the displacement to the hub."
+      }
+    },
+    {
+      "at": "08C51F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Normal bit completion keeps the nonzero retirement role.",
+      "notes": {
+        "08C521": "Store mode four on natural expiry.",
+        "08C523": "Store role four. An intact hub leaves this intact, causing release on the following dispatch.",
+        "08C525": "An interrupted phase can also return here without executing either of those stores."
+      }
+    },
+    {
+      "at": "08C526",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the shaft's collapse decision separate from the bit.",
+      "notes": {
+        "08C52A": "In shaft phase six skip the three contact services.",
+        "08C52E": "Mark the shaft before checking the player, wall side and vehicle.",
+        "08C538": "The vehicle check still precedes the shaft phase and broken-hub checks.",
+        "08C53E": "Four word entries select the shaft-specific subphase.",
+        "08C545": "If the phase itself selected retirement, return without overwriting it.",
+        "08C54B": "Read current hub mode via the direct +$3E link.",
+        "08C550": "A healthy hub only supplies orientation.",
+        "08C554": "A broken hub selects shaft phase six, not the bit's mode-four wait.",
+        "08C558": "Store $30 before copying the hub's orientation.",
+        "08C55F": "Restore byte indices."
+      }
+    },
+    {
+      "at": "08C5D9",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Run the shaft's collapse effect before polling the base.",
+      "notes": {
+        "08C5E5": "Load the vertical origin adjustment.",
+        "08C5EE": "Use a horizontal mask of sixteen.",
+        "08C5F1": "Read the vertical source width.",
+        "08C5F6": "Add its logical half back to the original width.",
+        "08C603": "Call the effect handler even on the last phase-six visit.",
+        "08C607": "Check whether base signal one also requests submission.",
+        "08C60C": "Reload the permanent base pointer.",
+        "08C615": "Until signal two, retain the shaft.",
+        "08C619": "Set mode four and leave a nonzero role, unlike an interrupted bit.",
+        "08C61B": "Write role four so that the next mode-four dispatch releases the shaft directly at $C362.",
+        "08C5DB": "Double the shaft index for the word tables. No local index clamp appears here."
+      }
+    },
+    {
+      "at": "08C61E",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "Build the bit's two distinct links.",
+      "notes": {
+        "08C620": "Search the eight-slot projectile pool afresh.",
+        "08C624": "If unavailable, do not relink the hub.",
+        "08C62B": "Reuse projectile ID $14.",
+        "08C63F": "Set subtype two for bit initialization.",
+        "08C646": "Copy integer X only.",
+        "08C64B": "Copy integer Y only.",
+        "08C650": "Bit +$3C stores the base address copied from the hub.",
+        "08C654": "Bit +$3E stores the current direct page, the hub.",
+        "08C657": "Only now repoint hub +$3E at the bit.",
+        "08C659": "Failure arrives with byte A and wide X. Both paths restore byte A and indices."
+      }
+    },
+    {
+      "at": "08C65C",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Give the shaft direct links to the same two owners.",
+      "notes": {
+        "08C65E": "Perform a new search even after the independent bit attempt.",
+        "08C662": "Skip slot writes on exhaustion.",
+        "08C669": "Store projectile ID $14.",
+        "08C67D": "Subtype four selects the shaft setup.",
+        "08C684": "Copy integer X only.",
+        "08C68A": "Place integer Y 59 pixels above the hub.",
+        "08C692": "Copy the base address into shaft +$3C.",
+        "08C696": "Set shaft +$3E to the hub without replacing the hub's own +$3E.",
+        "08C699": "Both paths return in byte mode. On failure only X was wide."
+      }
+    },
+    {
+      "at": "08C71E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Copy only the integer vertical coordinate to the hub.",
+      "notes": {
+        "08C720": "Load the wide hub pointer from bit +$3E.",
+        "08C725": "Use bit integer Y plus sixteen pixels.",
+        "08C728": "Write hub +$08..+$09, preserving both coordinate fractions here."
+      }
+    },
+    {
+      "at": "08C72E",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Return a flag to every bit phase before its own work.",
+      "notes": {
+        "08C730": "Start Y at zero. The phase dispatcher supplies byte A and indices.",
+        "08C733": "Use wide X to address the hub.",
+        "08C738": "Check the hub mode, not its health word or the base countdown.",
+        "08C73A": "With an intact hub leave Y zero.",
+        "08C73C": "Write mode four to this bit.",
+        "08C73E": "The same value temporarily sets role four.",
+        "08C742": "Write $30 to the bit timer.",
+        "08C744": "Return one via Y when the hub was already broken.",
+        "08C747": "TYA supplies the zero flag used by every phase's BNE. The subsequent outer check replaces the temporary role."
+      }
+    },
+    {
+      "at": "08C749",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Only submit waiting parts on the base's visible ticks.",
+      "notes": {
+        "08C74B": "Read the base via the permanent +$3C link.",
+        "08C74D": "Use the base's previous signal when projectile slots run first.",
+        "08C754": "Only one runs the range check. Zero and terminal two return here."
+      }
+    },
+    {
+      "at": "08C757",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Submit a waiting part with the ordinary hub margin.",
+      "notes": {
+        "08C75A": "The low byte passed to the range service is $40.",
+        "08C75C": "Call the range and submission helper. The caller still checks for terminal signal two separately."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy or projectile slot at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "The alternative scan runs normal ID logic only for negative headers. Positive occupied records can only be resubmitted. A freshly allocated $01 projectile becomes $41 during the normal initializer.",
+      "refs": [
+        "00DC83",
+        "00DCEA",
+        "08C28D"
+      ]
+    },
+    {
+      "base": "Enemy or projectile slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode byte indexing a six-word table in each controller. $00 setup, $02 active, $04 cleanup. Entries $06, $08 and $0A are separate status paths outside this review.",
+      "refs": [
+        "07F05A",
+        "08C26F",
+        "08C398",
+        "08C45F",
+        "08C73C"
+      ]
+    },
+    {
+      "base": "Enemy or projectile slot at D",
+      "offset": "+$04",
+      "size": 1,
+      "meaning": "Low fractional byte of horizontal Q8 position. Launch stores begin at +$05, but $08:C42A writes a word across +$03 and +$04, zeroing this fraction at rest.",
+      "refs": [
+        "08C40C",
+        "08C42A"
+      ]
+    },
+    {
+      "base": "Enemy or projectile slot at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Little-endian integer X, in pixels. The spawn and link code leaves the lower-address fractional byte alone.",
+      "refs": [
+        "00DCAB",
+        "00DD12",
+        "07F143",
+        "08C644",
+        "08C682"
+      ]
+    },
+    {
+      "base": "Enemy or projectile slot at D",
+      "offset": "+$07",
+      "size": 1,
+      "meaning": "Fraction of vertical Q8 position. It participates in integration, but the final integer home clamp does not replace it.",
+      "refs": [
+        "08C40C",
+        "08C41E"
+      ]
+    },
+    {
+      "base": "Enemy or projectile slot at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. Positive screen direction is down. Bit travel writes only this word, and the hub follows at plus sixteen.",
+      "refs": [
+        "07F0A5",
+        "07F0AB",
+        "08C2BF",
+        "08C41E",
+        "08C4B3",
+        "08C728"
+      ]
+    },
+    {
+      "base": "Enemy or projectile slot at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Native ID doubled by the outer dispatcher. Enemy $2B and projectile $14 are in distinct tables.",
+      "refs": [
+        "00DCB9",
+        "00DD20",
+        "07F122",
+        "08C62B",
+        "08C669"
+      ]
+    },
+    {
+      "base": "Enemy or projectile slot at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Bit 7 indicates previous submission. Full dispatch clears it before entering the handler. A positive occupied record in the alternate scan retains the prior flag as a condition for a redraw.",
+      "refs": [
+        "00DC8E",
+        "00DCB7",
+        "00DCF5",
+        "00DD1E"
+      ]
+    },
+    {
+      "base": "Enemy or projectile slot at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Current orientation and flags. The base copies the hub byte before checking its mode. The waiting hub or interrupted bit then reads from its owner.",
+      "refs": [
+        "07F0FF",
+        "08C381",
+        "08C357",
+        "08C456"
+      ]
+    },
+    {
+      "base": "Enemy or projectile slot at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health copied by the base to the hub. The ordinary initializer selects 15 from the ID $2B row.",
+      "refs": [
+        "07F06C",
+        "07F134",
+        "07F136"
+      ]
+    },
+    {
+      "base": "Enemy or projectile slot at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver selector. Even a successful vacancy probe writes $03 here. The hub overwrites it with $02 and the other roles use $0D.",
+      "refs": [
+        "02D8FC",
+        "08C2B3",
+        "08C2DD",
+        "08C306"
+      ]
+    },
+    {
+      "base": "Enemy or projectile slot at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Immunity gate. Initialized to one on the base, bit and shaft, and to zero on the hub.",
+      "refs": [
+        "07F076",
+        "08C2AF",
+        "08C2D9",
+        "08C302"
+      ]
+    },
+    {
+      "base": "Drill Waying base at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Normal action substate. Zero publishes the attachment handshake and two monitors the hub. Mode four uses a different handler.",
+      "refs": [
+        "07F07E",
+        "07F0D9",
+        "07F0F5",
+        "07F110",
+        "08C3AB"
+      ]
+    },
+    {
+      "base": "Drill Waying base at D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Failure indicator and later the base's pre-decrement blink counter. Failed admission seeds one. A broken hub seeds $60.",
+      "refs": [
+        "07F08C",
+        "07F10A",
+        "07F15D",
+        "07F181",
+        "07F1AA"
+      ]
+    },
+    {
+      "base": "Drill Waying base at D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Successful vacancy searches counted from zero to four. The fourth success is sufficient without an additional mark.",
+      "refs": [
+        "07F08E",
+        "07F18C",
+        "07F190"
+      ]
+    },
+    {
+      "base": "Drill Waying base at D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Shared signal. Zero suppresses linked draws, one requests submission and two releases the waiting parts. The base retirement service leaves this byte intact.",
+      "refs": [
+        "07F092",
+        "07F15B",
+        "07F17B",
+        "07F0EC",
+        "08C359",
+        "08C60E",
+        "08C74D"
+      ]
+    },
+    {
+      "base": "Drill Waying base at D",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Bank-local WRAM address of the hub. The base checks hub mode at +$01 and orientation at +$11.",
+      "refs": [
+        "07F154",
+        "07F0FA",
+        "07F101"
+      ]
+    },
+    {
+      "base": "Projectile $14 at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Live role $00 hub, $02 bit, $04 shaft. During retirement, zero waits for base release and a nonzero value releases immediately. The interrupted bit sets its own role to four, then zero.",
+      "refs": [
+        "08C33D",
+        "08C349",
+        "08C39A",
+        "08C73E",
+        "08C461",
+        "08C523",
+        "08C61B"
+      ]
+    },
+    {
+      "base": "Projectile $14 at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even byte displacement into the hub, bit or shaft phase table. The hub and bit have five entries apiece and the shaft has four.",
+      "refs": [
+        "08C370",
+        "08C443",
+        "08C53C",
+        "08C403",
+        "08C42A"
+      ]
+    },
+    {
+      "base": "Projectile $14 at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Spawn subtype passed directly to the three-word initialization table. The caller supplies $00, $02 or $04.",
+      "refs": [
+        "07F13E",
+        "08C29F",
+        "08C63F",
+        "08C67D"
+      ]
+    },
+    {
+      "base": "Projectile $14 at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity in positive-up Q8 units. Return writes $FFA0, equivalent to 96/256 pixel down per integrated update, and preserves it at rest.",
+      "refs": [
+        "08C299",
+        "08C3F3",
+        "08C40C"
+      ]
+    },
+    {
+      "base": "Projectile $14 at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Local counter. Bit spin starts at eight, travel uses seven following contact and vibration uses 48. Hub return delays motion until the 48th phase-six visit.",
+      "refs": [
+        "08C2F9",
+        "08C501",
+        "08C4E7",
+        "08C3F9",
+        "08C406",
+        "08C40A"
+      ]
+    },
+    {
+      "base": "Projectile $14 at D",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Hub stores its integer home Y. The bit stores an unsigned step magnitude here until overwriting it with its pre-alignment Y.",
+      "refs": [
+        "08C2C1",
+        "08C2E9",
+        "08C418",
+        "08C4B1",
+        "08C4DC"
+      ]
+    },
+    {
+      "base": "Projectile $14 at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Hub lock request or shaft extent index, depending on role. The collapse routine doubles the shaft byte to address words.",
+      "refs": [
+        "08C2B5",
+        "08C308",
+        "08C3E2",
+        "08C5D9"
+      ]
+    },
+    {
+      "base": "Projectile $14 at D",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Permanent base pointer. The hub receives the base D on allocation. Each child copies that word, so the bit can read signal two even after its hub leaves.",
+      "refs": [
+        "07F151",
+        "08C650",
+        "08C692",
+        "08C352",
+        "08C60C",
+        "08C74B"
+      ]
+    },
+    {
+      "base": "Projectile $14 at D",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Hub initially references the base and switches to the bit only on successful allocation. Each child points back to its hub. The two-byte addresses are within low WRAM.",
+      "refs": [
+        "07F14E",
+        "08C3A9",
+        "08C654",
+        "08C657",
+        "08C696",
+        "08C733",
+        "08C44A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Nonzero selects the alternative projectile scan. The loop rechecks it after each slot.",
+      "refs": [
+        "00DC96"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F27",
+      "size": 1,
+      "meaning": "Nonzero selects the alternative enemy scan independently of the projectile flag.",
+      "refs": [
+        "00DCFD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00F900",
+      "width": 2,
+      "bank": "00",
+      "target": "00F99D",
+      "use": "00DCBD",
+      "meaning": "Projectile ID $14, displacement $28 from $F8D8."
+    },
+    {
+      "at": "00FA85",
+      "width": 2,
+      "bank": "00",
+      "target": "00FBDE",
+      "use": "00DD24",
+      "meaning": "Enemy ID $2B, displacement $56 from $FA2F."
+    },
+    {
+      "at": "07F060",
+      "width": 2,
+      "bank": "07",
+      "target": "07F06C",
+      "use": "07F05C",
+      "meaning": "Initialize base."
+    },
+    {
+      "at": "07F062",
+      "width": 2,
+      "bank": "07",
+      "target": "07F0D1",
+      "use": "07F05C",
+      "meaning": "Normal base update."
+    },
+    {
+      "at": "07F064",
+      "width": 2,
+      "bank": "07",
+      "target": "07F0E3",
+      "use": "07F05C",
+      "meaning": "Blink or abort after failed admission."
+    },
+    {
+      "at": "07F0DF",
+      "width": 2,
+      "bank": "07",
+      "target": "07F0F3",
+      "use": "07F0DB",
+      "meaning": "Publish readiness."
+    },
+    {
+      "at": "07F0E1",
+      "width": 2,
+      "bank": "07",
+      "target": "07F0F8",
+      "use": "07F0DB",
+      "meaning": "Observe the hub."
+    },
+    {
+      "at": "08C275",
+      "width": 2,
+      "bank": "08",
+      "target": "08C281",
+      "use": "08C271",
+      "meaning": "Initialize the selected part."
+    },
+    {
+      "at": "08C277",
+      "width": 2,
+      "bank": "08",
+      "target": "08C33D",
+      "use": "08C271",
+      "meaning": "Dispatch the active role."
+    },
+    {
+      "at": "08C279",
+      "width": 2,
+      "bank": "08",
+      "target": "08C349",
+      "use": "08C271",
+      "meaning": "Check role again on retirement."
+    },
+    {
+      "at": "08C2A5",
+      "width": 2,
+      "bank": "08",
+      "target": "08C2AB",
+      "use": "08C2A1",
+      "meaning": "Hub setup."
+    },
+    {
+      "at": "08C2A7",
+      "width": 2,
+      "bank": "08",
+      "target": "08C2D3",
+      "use": "08C2A1",
+      "meaning": "Bit setup."
+    },
+    {
+      "at": "08C2A9",
+      "width": 2,
+      "bank": "08",
+      "target": "08C2FC",
+      "use": "08C2A1",
+      "meaning": "Shaft setup."
+    },
+    {
+      "at": "08C343",
+      "width": 2,
+      "bank": "08",
+      "target": "08C367",
+      "use": "08C33F",
+      "meaning": "Active hub."
+    },
+    {
+      "at": "08C345",
+      "width": 2,
+      "bank": "08",
+      "target": "08C430",
+      "use": "08C33F",
+      "meaning": "Active bit."
+    },
+    {
+      "at": "08C347",
+      "width": 2,
+      "bank": "08",
+      "target": "08C526",
+      "use": "08C33F",
+      "meaning": "Active shaft."
+    },
+    {
+      "at": "08C39D",
+      "width": 2,
+      "bank": "08",
+      "target": "08C3A7",
+      "use": "08C372",
+      "meaning": "Wait for the base."
+    },
+    {
+      "at": "08C39F",
+      "width": 2,
+      "bank": "08",
+      "target": "08C3BD",
+      "use": "08C372",
+      "meaning": "Check vertical alignment."
+    },
+    {
+      "at": "08C3A1",
+      "width": 2,
+      "bank": "08",
+      "target": "08C3D5",
+      "use": "08C372",
+      "meaning": "Check bit lock and release."
+    },
+    {
+      "at": "08C3A3",
+      "width": 2,
+      "bank": "08",
+      "target": "08C406",
+      "use": "08C372",
+      "meaning": "Hold and return home."
+    },
+    {
+      "at": "08C3A5",
+      "width": 2,
+      "bank": "08",
+      "target": "08C42F",
+      "use": "08C372",
+      "meaning": "Rest with contact checks."
+    },
+    {
+      "at": "08C464",
+      "width": 2,
+      "bank": "08",
+      "target": "08C46E",
+      "use": "08C445",
+      "meaning": "Spin."
+    },
+    {
+      "at": "08C466",
+      "width": 2,
+      "bank": "08",
+      "target": "08C48C",
+      "use": "08C445",
+      "meaning": "Release effect."
+    },
+    {
+      "at": "08C468",
+      "width": 2,
+      "bank": "08",
+      "target": "08C4A7",
+      "use": "08C445",
+      "meaning": "Travel and ceiling contact."
+    },
+    {
+      "at": "08C46A",
+      "width": 2,
+      "bank": "08",
+      "target": "08C4EE",
+      "use": "08C445",
+      "meaning": "Pause."
+    },
+    {
+      "at": "08C46C",
+      "width": 2,
+      "bank": "08",
+      "target": "08C506",
+      "use": "08C445",
+      "meaning": "Vibrate."
+    },
+    {
+      "at": "08C568",
+      "width": 2,
+      "bank": "08",
+      "target": "08C5D9",
+      "use": "08C53E",
+      "meaning": "Phase $06, shaft collapse after the other three entries at $C562."
+    },
+    {
+      "at": "00F99E",
+      "width": 3,
+      "bank": "08",
+      "target": "08C26F",
+      "use": "00F99D",
+      "meaning": "Projectile veneer."
+    },
+    {
+      "at": "00FBDF",
+      "width": 3,
+      "bank": "07",
+      "target": "07F05A",
+      "use": "00FBDE",
+      "meaning": "Base veneer."
+    },
+    {
+      "at": "07F095",
+      "width": 2,
+      "bank": "07",
+      "target": "07F184",
+      "use": "07F094",
+      "meaning": "Probe admission."
+    },
+    {
+      "at": "07F187",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "07F186",
+      "meaning": "Shared search writes a provisional receiver."
+    },
+    {
+      "at": "07F199",
+      "width": 2,
+      "bank": "07",
+      "target": "07F184",
+      "use": "07F198",
+      "meaning": "Recursion with a temporarily occupied record."
+    },
+    {
+      "at": "07F0A1",
+      "width": 2,
+      "bank": "07",
+      "target": "07F115",
+      "use": "07F0A0",
+      "meaning": "Allocate only the hub."
+    },
+    {
+      "at": "08C3B1",
+      "width": 2,
+      "bank": "08",
+      "target": "08C61E",
+      "use": "08C3B0",
+      "meaning": "Request bit first."
+    },
+    {
+      "at": "08C3B4",
+      "width": 2,
+      "bank": "08",
+      "target": "08C65C",
+      "use": "08C3B3",
+      "meaning": "Request shaft independently."
+    },
+    {
+      "at": "08C424",
+      "width": 3,
+      "bank": "04",
+      "target": "04B967",
+      "use": "08C423",
+      "meaning": "Preserves the 16-bit A flag used by the following phase word store."
+    },
+    {
+      "at": "08C34E",
+      "width": 2,
+      "bank": "08",
+      "target": "08C749",
+      "use": "08C34D",
+      "meaning": "Signal-sensitive redraw for a role-zero waiting record."
+    },
+    {
+      "at": "08C363",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "08C362",
+      "meaning": "Release this projectile slot."
+    },
+    {
+      "at": "07F0EF",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "07F0EE",
+      "meaning": "Release and rearm the base placement."
+    },
+    {
+      "at": "08C46F",
+      "width": 2,
+      "bank": "08",
+      "target": "08C72E",
+      "use": "08C46E",
+      "meaning": "Check for an already broken hub before spin displacement."
+    },
+    {
+      "at": "08C48D",
+      "width": 2,
+      "bank": "08",
+      "target": "08C72E",
+      "use": "08C48C",
+      "meaning": "Check for an already broken hub before release allocation."
+    },
+    {
+      "at": "08C4A8",
+      "width": 2,
+      "bank": "08",
+      "target": "08C72E",
+      "use": "08C4A7",
+      "meaning": "Check for an already broken hub before bore movement."
+    },
+    {
+      "at": "08C4EF",
+      "width": 2,
+      "bank": "08",
+      "target": "08C72E",
+      "use": "08C4EE",
+      "meaning": "Check for an already broken hub before pause decrement."
+    },
+    {
+      "at": "08C507",
+      "width": 2,
+      "bank": "08",
+      "target": "08C72E",
+      "use": "08C506",
+      "meaning": "Check for an already broken hub before vibration decrement."
+    }
+  ],
+  "gaps": [
+    "DrillWaying.AdvanceBit checks Disabled after advancing. DrillWayingPart.Retire then frees the bit on its next controller pass. In X3DrillWayingReviewTests, DrillWayingContactPrecedesTheFirstWeaponAndStopsAtALethalHit expects a last spin step, and DrillWayingBlinksAfterTheProjectilePassAndReleasesSlotsInOrder expects the bit gone during blinking. With the broken hub already visible to the bit, the ROM branches around spin movement and keeps that record until the base signal. A lower-address bit can still execute before a higher-address hub takes the lethal hit. Compare both orders separately.",
+    "DrillWayingReturnClampsOnlyTheIntegerCoordinateAndLeavesTheStoredSpeed expects a final (100.25, 95.125). The ROM's return-state store clears the horizontal fraction at that point, yielding (100, 95.125) for the same inputs if no other writer intervenes. The native Y remainder and stored velocity are consistent with the test.",
+    "The free count in DrillWaying.HasRoom models admission. It does not perform the probe's writes to +$28 of unclaimed records. The visibility of this residue to any subsequent occupant is unconfirmed.",
+    "The alternative scans below describe the flags at dispatch time. They make no assumption about which slots remain loaded across a particular door sequence or whether another system has changed their high bits. No new emulator, video or managed test run. Final draw order, repeated status effects, the precise outcome of a missing child under external slot changes and whole-scene parity remain unverified."
+  ]
+}

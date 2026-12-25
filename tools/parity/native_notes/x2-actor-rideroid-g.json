@@ -1,0 +1,1135 @@
+{
+  "id": "x2-actor-rideroid-g",
+  "game": "X2",
+  "title": "Rideroid G armor arbitration and mounted recoil",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C routes type 3 ID $2F through $00:FBEC to $03:9790. The 13 stage streams indexed by $29:D3D1 contain six such records. Stage 06 has subtype 1 at $29:E975. Stage 08 has subtype 0 at $29:F115, subtype 1 at $29:F169 and subtype $80 at $29:F170, $29:F19F and $29:F1F8. Admission depends on other slots and the separate vehicle at $0CC8. A free vehicle is placed 32 pixels right or 31 left of the pilot because the left path retains comparison carry. An occupied slot sends subtype zero directly to the mounted setup. The mounted damage path changes the resistance row for five subsequent receiver checks and integrates an independent recoil velocity after the action update. Static analysis assumes the normal data bank $06 selected at $00:8038..803B and binary arithmetic.",
+  "sources": [
+    "docs/enemies/native/review/X2-RideroidG.md",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidG.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/RideroidGMotion.cs",
+    "XSharp.Enemies.X2/Roster.cs",
+    "XSharp.Tests/X2RideroidGReviewTests.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00D211",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a regular enemy slot after the M8 and X8 setup at $00:D1C7.",
+      "notes": {
+        "00D215": "Save the prior integer X and Y at +$22 and +$24.",
+        "00D21F": "Clear bit 7 of the presentation byte.",
+        "00D221": "Fetch the type 3 ID, then double it in M8.",
+        "00D225": "Index the program-bank word table at $FB8E. ID $2F gives offset $5E."
+      },
+      "count": 12
+    },
+    {
+      "at": "00FD45",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the actor with D pointing to its 64-byte record.",
+      "notes": {
+        "00FD45": "This is the ROM equivalent of the $80:FD45 high mirror."
+      },
+      "count": 1
+    },
+    {
+      "at": "00FD49",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the enemy loop.",
+      "notes": {
+        "00FD49": "The listing uses the normal M8 X8 path. Release may return with X16 and RTS does not depend on the widths."
+      },
+      "count": 1
+    },
+    {
+      "at": "039790",
+      "m": 8,
+      "x": 8,
+      "role": "Select initialization, active processing or death by even state.",
+      "notes": {
+        "039792": "Use the byte at +$01 as a direct offset into the three bank-$03 words."
+      },
+      "count": 2
+    },
+    {
+      "at": "03979B",
+      "m": 8,
+      "x": 8,
+      "role": "Suppress duplicates except for subtype one.",
+      "notes": {
+        "03979F": "Only exact selector 1 bypasses the other-slot scan.",
+        "0397A1": "Count other occupied records with this ID in units of two.",
+        "0397A6": "Zero allows initialization.",
+        "0397A8": "A matching record retires this one via the camera-link release path."
+      },
+      "count": 7
+    },
+    {
+      "at": "08DE15",
+      "m": 8,
+      "x": 8,
+      "role": "Collect matching enemy slots and exclude the caller from the count.",
+      "notes": {
+        "08DE1A": "Start at the first of fifteen slots.",
+        "08DE20": "Skip only an empty first word. A pending record can count.",
+        "08DE27": "Compare the ID byte alone. Subtype does not participate.",
+        "08DE2E": "Write a slot address to global scratch at Y before checking for self.",
+        "08DE38": "Do not advance the cursor for the current direct page.",
+        "08DE3A": "Two increments count a matching other slot in bytes.",
+        "08DE3E": "Advance by $40 bytes.",
+        "08DE45": "Stop before $10D8. The last base is $1098.",
+        "08DE47": "Return byte registers. At most fourteen other matches give Y = 28."
+      },
+      "count": 26
+    },
+    {
+      "at": "0397AC",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the unmounted baseline before deciding who gets the armor.",
+      "notes": {
+        "0397AC": "Common initializer sets state 2 and receiver row 3. The ID-minus-one entry at $06:A3A9 gives $86 for +$16 and index $25 for the WRAM descriptor lookup.",
+        "0397B4": "Clear local facing, followed by the separate byte at +$2F.",
+        "0397BA": "Initial contact damage is two.",
+        "0397BE": "Seed HP and the saved HP byte with three.",
+        "0397C2": "Reset the resistance timer, actor flags and recoil selector.",
+        "0397CD": "Install the pilot collision record at $06:CD94.",
+        "0397CF": "Clear both recoil scratch words.",
+        "0397D6": "Set the acceleration bytes to $40 and zero."
+      },
+      "count": 21
+    },
+    {
+      "at": "0397DA",
+      "m": 8,
+      "x": 8,
+      "role": "Check the shared vehicle slot and compute a side-dependent offset.",
+      "notes": {
+        "0397DC": "Bit 7 skips the empty vehicle creation path.",
+        "0397E1": "An occupied $0CC8 also bypasses creation, even when the subtype is zero.",
+        "0397E3": "Change the free vehicle byte to one.",
+        "0397E6": "Clear the vehicle ID and then its facing byte.",
+        "0397EC": "Select word registers and clear carry. CPX below replaces this carry.",
+        "0397F4": "Compare player X against the placement X as unsigned words.",
+        "0397F6": "Player left takes the branch with carry clear and A = $0020.",
+        "0397FB": "Set vehicle facing bit 6 using a word TSB. This preserves the set comparison carry.",
+        "0397FE": "The negative literal is -32. LDA also preserves carry."
+      },
+      "count": 15
+    },
+    {
+      "at": "039801",
+      "m": 16,
+      "x": 16,
+      "role": "Publish vehicle coordinates and decide whether a pilot remains.",
+      "notes": {
+        "039801": "ADC adds the retained carry. Effective X offsets are +32 for player left and -31 for player at or right.",
+        "039803": "Store the vehicle integer X at base $0CC8 plus five.",
+        "039808": "Explicitly clear carry for Y, giving Y minus 16 on both paths.",
+        "03980C": "Publish the vehicle Y word.",
+        "03980F": "Clear vehicle bytes +1 through +4 with two word stores.",
+        "039819": "Zero leaves the pilot waiting.",
+        "03981B": "A nonzero positive subtype retires the enemy after creating the vehicle or when the slot was already busy."
+      },
+      "count": 12
+    },
+    {
+      "at": "03981F",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve occupied and pre-mounted cases.",
+      "notes": {
+        "039821": "Every negative subtype takes the mounted path.",
+        "039823": "Positive subtypes exit. Zero with a busy vehicle falls through to the mounted path.",
+        "039827": "Select action 6. The mounted flag itself is set by the first pause update.",
+        "03982B": "Set HP to 48.",
+        "03982D": "Use M16 and clear carry before adding -16.",
+        "039834": "Lift the enemy integer Y. The shared vehicle bytes are untouched on this path."
+      },
+      "count": 13
+    },
+    {
+      "at": "039839",
+      "m": 8,
+      "x": 8,
+      "role": "Cull before running the selected action.",
+      "notes": {
+        "039839": "The common check at $00:D813 accepts marker-relative coordinates X in [-64, 320) and Y in [-64, 288) from foreground scroll for ordinary stage positions.",
+        "03983D": "Carry clear retains the actor.",
+        "03983F": "Otherwise release through the common camera marker path."
+      },
+      "count": 3
+    },
+    {
+      "at": "039843",
+      "m": 8,
+      "x": 8,
+      "role": "Run the action before the receiver and latch pre-hit health.",
+      "notes": {
+        "039849": "Combine the descriptor attribute byte and facing.",
+        "03984D": "Index fourteen action words at $03:98BF. The action offset is already doubled.",
+        "039850": "Update the presentation eligibility used by the receiver.",
+        "039858": "Save the low seven HP bits immediately before the weapon check.",
+        "03985A": "The common receiver tests active player weapon records.",
+        "03985E": "Zero skips new-hit setup but still updates an existing recoil.",
+        "039860": "Positive takes the nonlethal path. Negative enters death.",
+        "039864": "Set main state 4 and clear the action byte.",
+        "03986C": "Mounted bit 6 changes the argument from 6 to 4.",
+        "039870": "Hand the selected argument to the shared death service."
+      },
+      "count": 20
+    },
+    {
+      "at": "039874",
+      "m": 8,
+      "x": 8,
+      "role": "Process a nonlethal hit.",
+      "notes": {
+        "039876": "Clear attribute bits $0E.",
+        "03987A": "An unmounted pilot skips the mounted reaction.",
+        "03987F": "Save the weapon-derived direction for recoil and copy it to facing.",
+        "039885": "Attempt a type 1 effect $2C with parameter $13 and a link back to this record.",
+        "03988D": "Weapon IDs $19 and $1A take the alternate request branch.",
+        "039891": "Other weapon IDs select the default branch.",
+        "039895": "Rejoin the common request call."
+      },
+      "count": 16
+    },
+    {
+      "at": "039897",
+      "m": 8,
+      "x": 8,
+      "role": "Start a resistance interval and a recoil reaction, then continue ordinary body processing.",
+      "notes": {
+        "039899": "Submit the selected request.",
+        "03989F": "Write six before the same-update decrement.",
+        "0398A3": "Use receiver row 5 instead of 3.",
+        "0398A7": "Select the impulse calculation at byte offset 2.",
+        "0398A9": "Run the timer immediately, reducing six to five on the hit update.",
+        "0398AC": "Execute one recoil state.",
+        "0398B5": "Refresh the visible facing bits.",
+        "0398B7": "Check body contact after the reaction.",
+        "0398BB": "Continue through the common actor tail."
+      },
+      "count": 16
+    },
+    {
+      "at": "039935",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the takeoff direction from the actual vehicle position.",
+      "notes": {
+        "039937": "Skip the initial impulse on later calls.",
+        "03993D": "Default facing to bit 6 set.",
+        "039947": "Compare the current shared vehicle X to the pilot X.",
+        "039949": "Vehicle at or right keeps velocity +$0100.",
+        "03994E": "Vehicle left clears the facing bit and chooses -$0100.",
+        "039953": "Set horizontal speed to one pixel per update.",
+        "039958": "Set upward velocity to five pixels per update.",
+        "03995E": "Clear floor bit 2 before the same-call floor test.",
+        "039962": "Request the takeoff animation."
+      },
+      "count": 21
+    },
+    {
+      "at": "039966",
+      "m": 8,
+      "x": 8,
+      "role": "On landing, check whether the shared vehicle is still claimable.",
+      "notes": {
+        "03996A": "No floor contact goes straight to the arc integrator.",
+        "03996C": "Test bit 6 in vehicle +$10, separate from its active byte.",
+        "03996F": "A claimed vehicle selects action $14 and still executes the arc helper on this update.",
+        "039973": "The unclaimed branch sets mounted bit 6.",
+        "039977": "Give the enemy 48 HP.",
+        "039979": "Clear four bytes at $0CC8..0CCB to remove the separate vehicle.",
+        "03998C": "Lift the pilot by eight pixels.",
+        "039991": "Use the mounted body record.",
+        "039997": "Select action 4 and reset its phase."
+      },
+      "count": 22
+    },
+    {
+      "at": "03999A",
+      "m": 8,
+      "x": 8,
+      "role": "Finish a board attempt in flight or after a claim.",
+      "notes": {
+        "03999A": "Apply the normal arc step. RideroidGMotion.Board changes to Shoot without MoveArc on an occupied floor contact."
+      },
+      "count": 2
+    },
+    {
+      "at": "0399C5",
+      "m": 8,
+      "x": 8,
+      "role": "First mounted pause installs the mounted receiver.",
+      "notes": {
+        "0399C7": "A nonzero phase skips setup.",
+        "0399CD": "Set mounted bit 6 even on the pre-mounted initialization branch.",
+        "0399D4": "Install the mounted collision record.",
+        "0399D8": "Request a random byte and keep the low six bits.",
+        "0399DE": "Start the pause timer.",
+        "0399E2": "Initialize the pause animation.",
+        "0399E6": "Immediately decrement the byte. Initial zero wraps to 255.",
+        "0399E8": "A remaining count continues to the floor check.",
+        "0399EC": "Expiry selects the walk action."
+      },
+      "count": 18
+    },
+    {
+      "at": "0399EF",
+      "m": 8,
+      "x": 8,
+      "role": "Check support during a non-expired pause.",
+      "notes": {
+        "0399F3": "Grounded returns with the timer running.",
+        "0399F5": "Clear both bytes of upward speed for an unsupported fall.",
+        "0399FB": "Select action $16."
+      },
+      "count": 7
+    },
+    {
+      "at": "0399FE",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the active wrapper.",
+      "notes": {
+        "0399FE": "Keep the current pause."
+      },
+      "count": 1
+    },
+    {
+      "at": "039CE8",
+      "m": 8,
+      "x": 8,
+      "role": "Check the vehicle claim bit.",
+      "notes": {
+        "039CE8": "In M8, BIT moves bit 6 of $0CD8 to V.",
+        "039CEB": "Clear means still available.",
+        "039CEF": "Set action $14 with Z clear from the immediate load. The state setter uses only stores, preserving this result."
+      },
+      "count": 4
+    },
+    {
+      "at": "039CF2",
+      "m": 8,
+      "x": 8,
+      "role": "Return the unclaimed result.",
+      "notes": {
+        "039CF2": "Return A = 0 and Z set."
+      },
+      "count": 2
+    },
+    {
+      "at": "039E2E",
+      "m": 8,
+      "x": 8,
+      "role": "Set an action without disturbing condition flags.",
+      "notes": {
+        "039E2E": "Store the even action offset.",
+        "039E30": "Reset the phase to zero and preserve Z for the claim test."
+      },
+      "count": 3
+    },
+    {
+      "at": "039D8D",
+      "m": 8,
+      "x": 8,
+      "role": "Count the temporary receiver row after the weapon check.",
+      "notes": {
+        "039D8F": "Zero leaves the row untouched.",
+        "039D91": "The first decrement is on the same update that wrote six.",
+        "039D93": "Keep row 5 until the last decrement.",
+        "039D97": "Restore row 3 after the fifth later check in the absence of another qualifying hit."
+      },
+      "count": 7
+    },
+    {
+      "at": "039D9A",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the independent recoil phase.",
+      "notes": {
+        "039D9C": "Use byte offsets 0, 2 and 4. Zero jumps to the RTS shared with the setup path."
+      },
+      "count": 2
+    },
+    {
+      "at": "039DA5",
+      "m": 8,
+      "x": 8,
+      "role": "Convert HP lost into a capped signed recoil velocity.",
+      "notes": {
+        "039DA7": "Schedule integration for the next update.",
+        "039DA9": "Reset the count of grounded secondary effects.",
+        "039DAF": "Save current HP without bit 7.",
+        "039DB5": "Subtract it from the pre-hit byte in M8.",
+        "039DBD": "Move the unsigned difference into the high byte of the fixed-point word.",
+        "039DC1": "Magnitudes below eight pixels per update pass through.",
+        "039DC3": "Cap at seven pixels per update.",
+        "039DC6": "M16 BIT at +$39 tests bit 6 of +$3A through V.",
+        "039DC8": "Direction zero retains a positive impulse. Direction $40 negates it.",
+        "039DCE": "Store the pending impulse. The setup update performs no recoil integration.",
+        "039DD2": "Also the phase-zero return. It enters with M8 from either route."
+      },
+      "count": 22
+    },
+    {
+      "at": "039DD3",
+      "m": 8,
+      "x": 8,
+      "role": "Temporarily replace the action velocities and accelerations for recoil.",
+      "notes": {
+        "039DD5": "Save ordinary horizontal speed in X.",
+        "039DD9": "Swap recoil speed into the active velocity.",
+        "039DDB": "Keep the ordinary X speed in +$36 for restoration.",
+        "039DDF": "Save and then clear ordinary vertical velocity.",
+        "039DE6": "Set both acceleration bytes to $40.",
+        "039DEC": "Test floor contact bit 2."
+      },
+      "count": 13
+    },
+    {
+      "at": "039DEE",
+      "m": 8,
+      "x": 8,
+      "role": "Handle grounded effects and the negative recoil direction.",
+      "notes": {
+        "039DEE": "Off the ground, skip the secondary request.",
+        "039DF0": "Attempt effect $09 on eligible global frames.",
+        "039DF5": "Override facing with the saved direction.",
+        "039DF9": "Bit 6 clear chooses horizontal subtraction.",
+        "039DFB": "For negative recoil add $40 to the signed speed, then integrate.",
+        "039DFF": "Rejoin the shared magnitude check."
+      },
+      "count": 8
+    },
+    {
+      "at": "039E01",
+      "m": 8,
+      "x": 8,
+      "role": "Decay positive horizontal recoil.",
+      "notes": {
+        "039E01": "Subtract $40 from the horizontal word and integrate. Both helpers also subtract $40 from the temporary upward speed."
+      },
+      "count": 1
+    },
+    {
+      "at": "039E05",
+      "m": 8,
+      "x": 8,
+      "role": "Test the decayed magnitude and restore ordinary action velocities.",
+      "notes": {
+        "039E09": "Use absolute magnitude for the stop check.",
+        "039E12": "At exactly $0040 the reaction remains scheduled. A smaller result ends it.",
+        "039E16": "Clear the phase with a byte index before widening X.",
+        "039E1A": "Recover the original horizontal speed.",
+        "039E1E": "Save the decayed recoil speed for the next update.",
+        "039E20": "Restore horizontal action speed.",
+        "039E24": "Restore upward speed. The position displacement remains.",
+        "039E29": "Reset both acceleration bytes to the fixed word $0040."
+      },
+      "count": 20
+    },
+    {
+      "at": "038C66",
+      "m": 8,
+      "x": 8,
+      "role": "Admit up to four grounded effects per reaction.",
+      "notes": {
+        "038C6A": "Stop after four successful allocations.",
+        "038C71": "Require the low two bits of $09CC to be zero.",
+        "038C73": "The common effect allocator returns X16 on both success and failure."
+      },
+      "count": 7
+    },
+    {
+      "at": "038C77",
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a successful grounded effect.",
+      "notes": {
+        "038C77": "A full pool does not consume the count.",
+        "038C79": "Increment the count only after finding a free slot.",
+        "038C7B": "Activate the slot.",
+        "038C80": "Install type 1 ID $09.",
+        "038C83": "Set its parameter to zero.",
+        "038C8D": "Place its Y 28 pixels below the actor before recoil integration.",
+        "038C92": "Copy the integer X word."
+      },
+      "count": 12
+    },
+    {
+      "at": "038C95",
+      "m": 16,
+      "x": 16,
+      "role": "Return from the optional effect request.",
+      "notes": {
+        "038C95": "Force both widths to eight. Early exits may arrive with M8 or X8 already set."
+      },
+      "count": 2
+    },
+    {
+      "at": "038BD1",
+      "m": 8,
+      "x": 8,
+      "role": "Start the optional mounted-hit effect.",
+      "notes": {
+        "038BD1": "Save the caller argument in scratch.",
+        "038BD4": "Allocate from the type 1 pool, returning X16."
+      },
+      "count": 2
+    },
+    {
+      "at": "038BD8",
+      "m": 8,
+      "x": 16,
+      "role": "Link a successful hit effect to this enemy.",
+      "notes": {
+        "038BD8": "Failure bypasses all effect writes.",
+        "038BDA": "Activate the selected slot.",
+        "038BDF": "Assign effect ID $2C.",
+        "038BE5": "Copy the saved parameter, $13 on this path.",
+        "038BEA": "Select local draw offset 4.",
+        "038BF1": "Combine attributes with facing.",
+        "038BF7": "Write the caller direct-page address into effect +$0C as a word.",
+        "038BFC": "Restore byte indices."
+      },
+      "count": 17
+    },
+    {
+      "at": "08DA9B",
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the current damage row on the shared weapon-hit path from $08:D7C1.",
+      "notes": {
+        "08DA9D": "Remember the weapon record. X is a word index.",
+        "08DAA6": "Cache its one-byte weapon ID in word scratch.",
+        "08DAAC": "Only ID 7 also captures the target direct page at weapon +$38.",
+        "08DAB4": "Keep the low byte of the enemy resistance index.",
+        "08DAB9": "Read a displacement at $06:F3A4 plus twice the row. Rows 3 and 5 give $0124 and $008C.",
+        "08DABD": "Add the weapon ID as a byte displacement, not a word index.",
+        "08DAC9": "Save the weapon ID for the actor response.",
+        "08DACE": "Default to a positive return code.",
+        "08DAD4": "Read the row entry relative to $06:F3A4 again.",
+        "08DAD7": "Nonnegative values take the direct damage path. High-bit values use a separate policy."
+      },
+      "count": 27
+    },
+    {
+      "at": "08DAE7",
+      "m": 8,
+      "x": 16,
+      "role": "Interpret ordinary nonnegative resistance entries.",
+      "notes": {
+        "08DAE7": "A positive entry keeps the return code.",
+        "08DAE9": "Zero substitutes a no-reaction result.",
+        "08DAF1": "Weapon $19 uses the same request path as $1A.",
+        "08DAF5": "Other weapon IDs skip that request.",
+        "08DB02": "Subtract the damage byte from masked HP.",
+        "08DB05": "Negative or zero HP takes the lethal return path.",
+        "08DB09": "Retain positive HP for the subsequent recoil calculation."
+      },
+      "count": 16
+    },
+    {
+      "at": "08DB28",
+      "m": 8,
+      "x": 16,
+      "role": "Encode lethal damage and mark the receiver.",
+      "notes": {
+        "08DB28": "Clear HP before setting the hit bit.",
+        "08DB2C": "Return $FF through the saved result byte.",
+        "08DB31": "Set weapon state 6.",
+        "08DB36": "Set target HP bit 7. The recoil arithmetic masks this bit."
+      },
+      "count": 7
+    },
+    {
+      "at": "08DB38",
+      "m": 8,
+      "x": 16,
+      "role": "Derive recoil direction from weapon horizontal velocity.",
+      "notes": {
+        "08DB3A": "Default to zero for positive horizontal velocity.",
+        "08DB40": "A zero velocity needs a position comparison.",
+        "08DB42": "A positive word keeps direction zero.",
+        "08DB46": "A negative word sets direction $40.",
+        "08DB49": "Continue into the common receiver tail."
+      },
+      "count": 8
+    },
+    {
+      "at": "08DB4B",
+      "m": 8,
+      "x": 16,
+      "role": "Handle a stationary weapon.",
+      "notes": {
+        "08DB50": "Weapon left of the target preserves direction zero.",
+        "08DB52": "Equal or greater X selects direction $40."
+      },
+      "count": 4
+    },
+    {
+      "at": "039C9B",
+      "m": 8,
+      "x": 8,
+      "role": "Start a death interval based on mounted bit 6.",
+      "notes": {
+        "039C9D": "An existing death counter proceeds to the decrement.",
+        "039CA3": "Use one update for the pilot.",
+        "039CA7": "Skip the three additional effect requests for an unmounted death.",
+        "039CAB": "Use thirty updates when mounted.",
+        "039CAD": "Invoke the first mounted effect group.",
+        "039CB0": "Invoke the second request.",
+        "039CB3": "Invoke the final group. Initialization does not decrement the counter."
+      },
+      "count": 13
+    },
+    {
+      "at": "039CB7",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the death sequence when the countdown reaches zero.",
+      "notes": {
+        "039CB9": "Nonzero continues the delayed effects.",
+        "039CBB": "Call the final effect service.",
+        "039CBF": "Tail-call the camera-link release path."
+      },
+      "count": 4
+    },
+    {
+      "at": "039CC3",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare death-effect arguments on each remaining update.",
+      "notes": {
+        "039CC8": "Set the first scratch word to -16.",
+        "039CCE": "Set the second to -32.",
+        "039CD4": "Set the third to 31.",
+        "039CDA": "Set the fourth to 63.",
+        "039CE1": "Set the trailing byte to seven.",
+        "039CE4": "Tail-call the shared effect service with these arguments."
+      },
+      "count": 13
+    }
+  ],
+  "fields": [
+    {
+      "base": "Rideroid direct page, 64 bytes",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main byte offset 0 initializes, 2 runs actions, 4 processes death.",
+      "refs": [
+        "039790",
+        "039864"
+      ]
+    },
+    {
+      "base": "Rideroid direct page, 64 bytes",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active action table offset. The death state reuses the byte as an entry latch.",
+      "refs": [
+        "039827",
+        "03984B",
+        "039866",
+        "039C9B",
+        "039E2E"
+      ]
+    },
+    {
+      "base": "Rideroid direct page, 64 bytes",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action phase. Zero allows the first-call takeoff or pause setup. The common action setter resets it.",
+      "refs": [
+        "039935",
+        "039939",
+        "0399C5",
+        "0399C9",
+        "039E30"
+      ]
+    },
+    {
+      "base": "Rideroid direct page, 64 bytes",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement subtype. Exact 1 bypasses duplicate counting, bit 7 requests pre-mounted setup and zero can be either pilot or mounted according to vehicle occupancy.",
+      "refs": [
+        "03979B",
+        "03979F",
+        "0397DA",
+        "039817",
+        "03981F"
+      ]
+    },
+    {
+      "base": "Rideroid direct page, 64 bytes",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Bit 6 marks the mounted state for reaction and death. Initialization clears it. Boarding or first pause sets it.",
+      "refs": [
+        "0397C4",
+        "03986A",
+        "039878",
+        "039973",
+        "0399CD",
+        "039CA5"
+      ]
+    },
+    {
+      "base": "Rideroid direct page, 64 bytes",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity. Temporarily replaced with the recoil word during a reaction.",
+      "refs": [
+        "039953",
+        "039DD5",
+        "039DD9",
+        "039E20"
+      ]
+    },
+    {
+      "base": "Rideroid direct page, 64 bytes",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in 1/256 pixel units. Temporarily zeroed before applying recoil acceleration.",
+      "refs": [
+        "039958",
+        "039DDD",
+        "039DE1",
+        "039E24"
+      ]
+    },
+    {
+      "base": "Rideroid direct page, 64 bytes",
+      "offset": "+$1E..1F",
+      "size": 2,
+      "meaning": "Vertical and horizontal acceleration bytes. The reaction installs $4040, then writes $0040 when finished.",
+      "refs": [
+        "0397D6",
+        "039DE6",
+        "039E29"
+      ]
+    },
+    {
+      "base": "Rideroid direct page, 64 bytes",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision record address in bank $06. Pilot $CD94 becomes $CD9E upon boarding or during the first mounted pause.",
+      "refs": [
+        "0397CD",
+        "039991",
+        "0399D4"
+      ]
+    },
+    {
+      "base": "Rideroid direct page, 64 bytes",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP in the low seven bits, with bit 7 used by the hit path. Initial HP is 3 or 48.",
+      "refs": [
+        "0397BE",
+        "03982B",
+        "039977",
+        "039DAB",
+        "08DB36"
+      ]
+    },
+    {
+      "base": "Rideroid direct page, 64 bytes",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver row. Row 3 is the normal choice and row 5 handles the short post-hit interval.",
+      "refs": [
+        "0398A3",
+        "039D97",
+        "08DAB2"
+      ]
+    },
+    {
+      "base": "Rideroid direct page, 64 bytes",
+      "offset": "+$31",
+      "size": 1,
+      "meaning": "Count of successfully allocated grounded effects during the current reaction. Phase 2 resets it.",
+      "refs": [
+        "039DA9",
+        "038C66",
+        "038C79"
+      ]
+    },
+    {
+      "base": "Rideroid direct page, 64 bytes",
+      "offset": "+$32",
+      "size": 1,
+      "meaning": "Recoil dispatch offset 0 returns, 2 computes the impulse and 4 integrates until the residual speed is below $0040.",
+      "refs": [
+        "0397C6",
+        "0398A7",
+        "039D9A",
+        "039DA7",
+        "039E16"
+      ]
+    },
+    {
+      "base": "Rideroid direct page, 64 bytes",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Facing bit 6. The boarding phase derives it from the vehicle comparison. The reaction overwrites it with the stored hit direction.",
+      "refs": [
+        "03993D",
+        "03994E",
+        "039881",
+        "039DF5"
+      ]
+    },
+    {
+      "base": "Rideroid direct page, 64 bytes",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Action timer shared by the random pause and the death countdown. The former decrements on initialization, the latter on the next call.",
+      "refs": [
+        "0399DE",
+        "0399E6",
+        "039CA3",
+        "039CAB",
+        "039CB7"
+      ]
+    },
+    {
+      "base": "Rideroid direct page, 64 bytes",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Resistance timer. Without a replacement hit, a value of six at the write becomes five before returning from this update.",
+      "refs": [
+        "03989F",
+        "039D8D",
+        "039D91",
+        "039D97"
+      ]
+    },
+    {
+      "base": "Rideroid direct page, 64 bytes",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Signed 8.8 recoil speed. During the extra movement pass this word holds the saved normal X velocity instead. For a three-HP loss, an uninterrupted reaction subtracts a quarter pixel from the speed magnitude before each integration. The twelve steps from 2.75 through zero total 16.5 pixels horizontally before any other motion or collision correction.",
+      "refs": [
+        "039DCE",
+        "039DD7",
+        "039DDB",
+        "039E1E"
+      ]
+    },
+    {
+      "base": "Rideroid direct page, 64 bytes",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Ordinary vertical speed saved during the extra movement pass.",
+      "refs": [
+        "039DDF",
+        "039E22"
+      ]
+    },
+    {
+      "base": "Rideroid direct page, 64 bytes",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Recoil direction 0 or $40. Word BIT at +$39 observes this byte as the high half.",
+      "refs": [
+        "03987F",
+        "039DC6",
+        "039DF3",
+        "039DF7"
+      ]
+    },
+    {
+      "base": "Rideroid direct page, 64 bytes",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Masked HP saved just before the weapon receiver. The impulse uses its difference from post-hit HP.",
+      "refs": [
+        "039858",
+        "039DB2",
+        "039DB5"
+      ]
+    },
+    {
+      "base": "Vehicle record at $0CC8",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Standalone vehicle active flag. Independent of the bit tested during boarding.",
+      "refs": [
+        "0397DE",
+        "0397E3",
+        "039979"
+      ]
+    },
+    {
+      "base": "Vehicle record at $0CC8",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Vehicle integer X. At the stage 08 pilot X of 592, a free vehicle would be at 624 when the player is left, or 561 otherwise. Boarding re-reads the current value.",
+      "refs": [
+        "0397F4",
+        "039801",
+        "039803",
+        "039944"
+      ]
+    },
+    {
+      "base": "Vehicle record at $0CC8",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Vehicle integer Y is the placement Y minus sixteen.",
+      "refs": [
+        "039809",
+        "03980C"
+      ]
+    },
+    {
+      "base": "Vehicle record at $0CC8",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Bit 6 indicates the claimed path. The landing code does not use vehicle +$00 for this decision.",
+      "refs": [
+        "03996C",
+        "039CE8",
+        "039CEB"
+      ]
+    },
+    {
+      "base": "Vehicle record at $0CC8",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Facing byte at $0CFB. Initialized to zero. The left-side placement sets bit 6 through a 16-bit read-modify-write that leaves +$34 unchanged.",
+      "refs": [
+        "0397E9",
+        "0397FB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2D",
+      "size": 1,
+      "meaning": "Hit direction from the weapon speed or the relative X of a stationary weapon.",
+      "refs": [
+        "03987C",
+        "08DB3A",
+        "08DB46",
+        "08DB50"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$F3A4 + 2 * row",
+      "size": 2,
+      "meaning": "Little-endian byte displacement from $F3A4 to a per-weapon byte table. Rows 3 and 5 resolve to $06:F4C8 and $06:F430 respectively.",
+      "refs": [
+        "08DAB9",
+        "08DABD",
+        "08DAD4"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "($F4C8 or $F430) + weapon ID",
+      "size": 1,
+      "meaning": "Weapon ID zero reads 3 normally and 0 during recoil protection. ID 4 reads 48 and 8 respectively. High-bit entries take a different handler, so row 5 is not universal immunity.",
+      "refs": [
+        "08DAD4",
+        "08DAD7",
+        "08DAE9",
+        "08DB02"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FBEC",
+      "width": 2,
+      "bank": "00",
+      "target": "00FD45",
+      "use": "00D225",
+      "meaning": "Type 3 table at $FB8E plus twice $2F."
+    },
+    {
+      "at": "00FD46",
+      "width": 3,
+      "bank": "03",
+      "target": "039790",
+      "use": "00FD45",
+      "meaning": "Long call from the Rideroid veneer."
+    },
+    {
+      "at": "039795",
+      "width": 2,
+      "bank": "03",
+      "target": "03979B",
+      "use": "039792",
+      "meaning": "Main state 0 checks other records."
+    },
+    {
+      "at": "039797",
+      "width": 2,
+      "bank": "03",
+      "target": "039839",
+      "use": "039792",
+      "meaning": "Main state 2 checks the camera before action dispatch."
+    },
+    {
+      "at": "039799",
+      "width": 2,
+      "bank": "03",
+      "target": "039C9B",
+      "use": "039792",
+      "meaning": "Main state 4 starts the death sequence."
+    },
+    {
+      "at": "0397A2",
+      "width": 3,
+      "bank": "08",
+      "target": "08DE15",
+      "use": "0397A1",
+      "meaning": "Scan the fifteen enemy records."
+    },
+    {
+      "at": "0397AD",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "0397AC",
+      "meaning": "Initialize shared actor fields."
+    },
+    {
+      "at": "03983A",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "039839",
+      "meaning": "Evaluate the standard retention rectangle."
+    },
+    {
+      "at": "0398C1",
+      "width": 2,
+      "bank": "03",
+      "target": "039935",
+      "use": "03984D",
+      "meaning": "Action 2 starts boarding."
+    },
+    {
+      "at": "0398C5",
+      "width": 2,
+      "bank": "03",
+      "target": "0399C5",
+      "use": "03984D",
+      "meaning": "Action 6 enters the mounted pause."
+    },
+    {
+      "at": "0398D3",
+      "width": 2,
+      "bank": "03",
+      "target": "039BD6",
+      "use": "03984D",
+      "meaning": "Action $14 selects the stranded pilot path."
+    },
+    {
+      "at": "03985B",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "03985A",
+      "meaning": "Check player weapons after taking the HP snapshot."
+    },
+    {
+      "at": "039886",
+      "width": 2,
+      "bank": "03",
+      "target": "038BD1",
+      "use": "039885",
+      "meaning": "Near call to the linked effect request."
+    },
+    {
+      "at": "03996D",
+      "width": 2,
+      "bank": "03",
+      "target": "039CE8",
+      "use": "03996C",
+      "meaning": "Check the vehicle claim on landing."
+    },
+    {
+      "at": "0398AA",
+      "width": 2,
+      "bank": "03",
+      "target": "039D8D",
+      "use": "0398A9",
+      "meaning": "Update the temporary resistance row."
+    },
+    {
+      "at": "0398AD",
+      "width": 2,
+      "bank": "03",
+      "target": "039D9A",
+      "use": "0398AC",
+      "meaning": "Dispatch the recoil phase."
+    },
+    {
+      "at": "039D9F",
+      "width": 2,
+      "bank": "03",
+      "target": "039DD2",
+      "use": "039D9C",
+      "meaning": "Offset 0 shares the setup return."
+    },
+    {
+      "at": "039DA1",
+      "width": 2,
+      "bank": "03",
+      "target": "039DA5",
+      "use": "039D9C",
+      "meaning": "Offset 2 computes impulse from HP loss."
+    },
+    {
+      "at": "039DA3",
+      "width": 2,
+      "bank": "03",
+      "target": "039DD3",
+      "use": "039D9C",
+      "meaning": "Offset 4 applies the secondary motion pass."
+    },
+    {
+      "at": "039DF1",
+      "width": 2,
+      "bank": "03",
+      "target": "038C66",
+      "use": "039DF0",
+      "meaning": "Request the grounded effect."
+    },
+    {
+      "at": "039DFC",
+      "width": 3,
+      "bank": "00",
+      "target": "00D93A",
+      "use": "039DFB",
+      "meaning": "Increase a negative velocity toward zero before moving."
+    },
+    {
+      "at": "039E02",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "039E01",
+      "meaning": "Decrease a positive velocity toward zero before moving."
+    }
+  ],
+  "gaps": [
+    "Roster.cs returns null for subtype 1. The native initializer can create a standalone vehicle for that subtype before retiring the enemy record. Other vehicle systems and actual slot occupancy on a route are unverified.",
+    "RideroidG.Data derives StartsMounted only from bit 7. The native subtype-zero occupied-slot branch and the exact vehicle origin are absent from that mapping. RideroidGMotion chooses boarding direction from the initial player side, while the native takeoff compares the current vehicle and pilot X.",
+    "RideroidGMotion has no corresponding temporary resistance row, recoil velocity swap or grounded effect counter. Shared host damage, terrain responses, all attack-specific handlers and visible timing were not compared in play. The reviewed activation paths do not establish which placements coexist."
+  ]
+}

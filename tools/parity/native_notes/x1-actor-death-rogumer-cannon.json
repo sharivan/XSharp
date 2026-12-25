@@ -1,0 +1,1539 @@
+{
+  "id": "x1-actor-death-rogumer-cannon",
+  "game": "X1",
+  "title": "Death Rogumer Cannon firing order, contact and debris",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Stage 05 has type 3 ID $50 at (6086,178) and (6190,178), both subtype zero. The ordinary hostile-shot pass precedes the cannon, and the small-effect pass follows it. The cannon attempts shot $13 and smoke $09 independently, even if the eight-shot pool is full. An initial draw miss leaves the shot alive but zeroes +$0E. With no intervening writer, the next player-contact helper returns zero before geometry. Thus the C# test FirstActiveContactAfterInvisibleSpawnExplodesBeforeMovementOrCull injects a result the normal native path suppresses. Native death requests small $38 then up to six $2B records. Each successful fragment consumes one random draw at allocation and two more on initialization. The current C# cannon classes omit these small effects.",
+  "sources": [
+    "docs/enemies/native/review/X1-DeathRogumerCannon.md",
+    "docs/enemies/native/death-rogumer-cannon-source.json",
+    "XSharp.Enemies.X1/Enemies/Functional/DeathRogumerCannon.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/DeathRogumerCannonMotion.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/DeathRogumerCannonShot.cs",
+    "XSharp.Tests/X1DeathRogumerCannonReviewTests.cs",
+    "XSharp.Tests/DeathRogumerCannonSourceTests.cs",
+    "XSharp.Tests/DeathRogumerCannonTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/05.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D24D",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Select the hostile-shot pass.",
+      "notes": {
+        "80D250": "A clear scheduler byte runs the normal projectile pass.",
+        "80D252": "The alternate path does not imply an ordinary projectile tick."
+      }
+    },
+    {
+      "at": "80D257",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Process existing hostile shots.",
+      "notes": {
+        "80D257": "This call precedes the body dispatch at $80:D271. A new shot therefore misses this pass."
+      }
+    },
+    {
+      "at": "80D267",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Select the body pass.",
+      "notes": {
+        "80D26A": "With the normal gate open use the active enemy scan.",
+        "80D26C": "Nonzero selects a different pass."
+      }
+    },
+    {
+      "at": "80D271",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Update active enemies.",
+      "notes": {
+        "80D271": "The cannon may create a projectile and a small effect here."
+      }
+    },
+    {
+      "at": "80D293",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Select the later small-effect pass.",
+      "notes": {
+        "80D296": "Zero selects the ordinary small-effect dispatch.",
+        "80D298": "Nonzero takes the alternate pass."
+      }
+    },
+    {
+      "at": "80D29D",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Visit small records after the body.",
+      "notes": {
+        "80D29D": "Fresh smoke and debris can initialize here in the same scheduler update."
+      }
+    },
+    {
+      "at": "80D500",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Scan 15 main enemy records.",
+      "notes": {
+        "80D502": "Start at $0E68.",
+        "80D505": "Direct page follows each record.",
+        "80D506": "Establish byte A and indexes.",
+        "80D50A": "Skip inactive slots.",
+        "80D50C": "Enter the body dispatcher.",
+        "80D512": "Step $40 bytes.",
+        "80D518": "Stop before $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Resolve the main identity.",
+      "notes": {
+        "80D54A": "Snapshot integer X.",
+        "80D54E": "Snapshot integer Y.",
+        "80D554": "Clear visibility bit 7 only.",
+        "80D558": "Double the identity.",
+        "80D55A": "ID $50 indexes $80:F993 in the word directory."
+      }
+    },
+    {
+      "at": "80FB57",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bridge the body dispatch.",
+      "notes": {
+        "80FB57": "Enter the cannon with the main record as direct page."
+      }
+    },
+    {
+      "at": "87D3AF",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Execute the current action before checking hits.",
+      "notes": {
+        "87D3B1": "Index three local words by even +$01.",
+        "87D3BA": "Skip tracking while both animation bits $06 are set.",
+        "87D3C0": "Already turning also skips tracking.",
+        "87D3C2": "Otherwise check facing and the contact sector.",
+        "87D3C7": "A preexisting zero health byte goes to presentation.",
+        "87D3C9": "Test incoming player weapons after action processing.",
+        "87D3CD": "A zero result restores saved attribute bits.",
+        "87D3D3": "A surviving hit clears attribute bits instead.",
+        "87D3D5": "A lethal result first requests small $38.",
+        "87D3D8": "Next request up to six fragments.",
+        "87D3DB": "Only then call the shared centered explosion helper.",
+        "87D3DF": "Continue to body removal."
+      }
+    },
+    {
+      "at": "87D3E1",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Clear attribute bits on a surviving hit.",
+      "notes": {
+        "87D3E5": "Mask out bits 1 through 3.",
+        "87D3E7": "Join player contact."
+      }
+    },
+    {
+      "at": "87D3E9",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Restore attributes, test contact and submit the body.",
+      "notes": {
+        "87D3ED": "Restore saved low attribute bits.",
+        "87D3EF": "Run the shared player-contact helper.",
+        "87D3F3": "Update visibility after contact.",
+        "87D3F7": "Bypass retirement."
+      }
+    },
+    {
+      "at": "87D3FA",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Finish a lethal body hit.",
+      "notes": {
+        "87D3FA": "Clear this record through the short shared release path.",
+        "87D3FE": "Return to the main ID veneer."
+      }
+    },
+    {
+      "at": "87D405",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Initialize the cannon.",
+      "notes": {
+        "87D405": "Common setup chooses phase 2 and assembly $28.",
+        "87D40D": "Set bit 4 in the body attributes.",
+        "87D411": "Save mask $0E for later restoration.",
+        "87D413": "Initially face right when player X is at least body X.",
+        "87D419": "Install 13 health.",
+        "87D41D": "Select damage row 1.",
+        "87D421": "Set contact damage 3.",
+        "87D425": "Set presentation order 4.",
+        "87D427": "Clear the preparation latch.",
+        "87D42E": "Use collider offset $D3E8 in the data bank.",
+        "87D434": "One active update until preparation starts.",
+        "87D438": "Start closed script 1."
+      }
+    },
+    {
+      "at": "82827D",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Resolve assembly and attribute indices for an enemy.",
+      "notes": {
+        "828287": "Convert one-based ID to a zero-based index.",
+        "828288": "Two bytes per definition. ID $50 gives offset $9E.",
+        "828297": "Store the first indexed value.",
+        "82827F": "Select state 2.",
+        "82828A": "$86:A682 contains assembly $28.",
+        "82828F": "$86:A683 supplies index $34 for the two live tables.",
+        "82829D": "Store the initial attribute byte.",
+        "8282A3": "Zero three movement words."
+      }
+    },
+    {
+      "at": "87D43D",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Count down and attempt both children.",
+      "notes": {
+        "87D43F": "Only expiry advances the firing script.",
+        "87D443": "A set latch keeps the current script.",
+        "87D447": "Select script zero on first expiry.",
+        "87D44D": "Remember preparation across visits.",
+        "87D451": "A clear terminal bit advances the timer instead.",
+        "87D453": "Attempt shot allocation.",
+        "87D456": "Attempt smoke regardless of the prior result.",
+        "87D459": "Both failures and successes lead to reload."
+      }
+    },
+    {
+      "at": "87D45C",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Keep the firing action alive.",
+      "notes": {
+        "87D45C": "Restore the just-expired wait to one.",
+        "87D45E": "Advance a script tick. The terminal check is on the next entry."
+      }
+    },
+    {
+      "at": "87D465",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Reload on a terminal record.",
+      "notes": {
+        "87D467": "Set the wait to 90.",
+        "87D46B": "Restart script 1.",
+        "87D46F": "Clear preparation."
+      }
+    },
+    {
+      "at": "87D472",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Finish a turn when the current flags are negative.",
+      "notes": {
+        "87D474": "Otherwise take one animation step.",
+        "87D478": "Toggle facing bit 6.",
+        "87D47E": "Restart the closed script.",
+        "87D484": "Resume state 2.",
+        "87D488": "Reload 90 even though no shot was emitted."
+      }
+    },
+    {
+      "at": "87D48D",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Advance an unfinished turn.",
+      "notes": {
+        "87D48D": "Four eight-tick records precede the terminal marker. The next check flips facing."
+      }
+    },
+    {
+      "at": "87D53A",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Compare player X against body X.",
+      "notes": {
+        "87D542": "Unsigned borrow selects the player-left branch. Equality follows the right branch.",
+        "87D549": "Right-facing passes to the contact gate.",
+        "87D54B": "A mismatch starts turning."
+      }
+    },
+    {
+      "at": "87D54E",
+      "m": 16,
+      "x": 8,
+      "count": 9,
+      "role": "Handle the left comparison or start a turn.",
+      "notes": {
+        "87D553": "Left-facing also passes when the player is left.",
+        "87D559": "Request state 4.",
+        "87D55D": "Start script 1 without flipping immediately."
+      }
+    },
+    {
+      "at": "87D564",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Apply the contact-sector result.",
+      "notes": {
+        "87D569": "Zero player contact flags skip the sector test.",
+        "87D56B": "Classify the player direction.",
+        "87D570": "A nonzero result leaves facing unchanged.",
+        "87D572": "Other sectors start a turn."
+      }
+    },
+    {
+      "at": "87D575",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return after tracking.",
+      "notes": {
+        "87D575": "State processing is complete."
+      }
+    },
+    {
+      "at": "87D576",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Compare the bounded direction code.",
+      "notes": {
+        "87D576": "Use the shared 32-direction calculation.",
+        "87D57C": "In the 0..31 domain, reject codes below 4.",
+        "87D580": "Reject codes 28 through 31.",
+        "87D584": "Codes 4..27 restart script 1.",
+        "87D58A": "Return the accepted-sector flag via +$36."
+      }
+    },
+    {
+      "at": "87D58F",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Reject the remaining sectors.",
+      "notes": {
+        "87D58F": "Clear +$36."
+      }
+    },
+    {
+      "at": "87D492",
+      "m": 8,
+      "x": 8,
+      "count": 25,
+      "role": "Request a hostile projectile and set up a right-facing shot.",
+      "notes": {
+        "87D494": "Search the hostile pool with wide X.",
+        "87D498": "Failure skips all projectile writes.",
+        "87D49A": "Activate the low header byte.",
+        "87D49F": "Assign ID $13.",
+        "87D4A4": "Copy the body table value.",
+        "87D4AB": "Combine saved and current attributes.",
+        "87D4B0": "Inherit assembly $28.",
+        "87D4B5": "Select script 2.",
+        "87D4B8": "Clear +$28 temporarily. Initialization overwrites it.",
+        "87D4C2": "A clear facing bit selects negative displacement.",
+        "87D4C7": "Set the horizontal offset to +32 pixels.",
+        "87D4CD": "Set signed 8.8 speed +2."
+      }
+    },
+    {
+      "at": "87D4D3",
+      "m": 16,
+      "x": 16,
+      "count": 14,
+      "role": "Place a left or right shot at the muzzle.",
+      "notes": {
+        "87D4D6": "Set offset -32 on left-facing entry.",
+        "87D4DC": "Set signed 8.8 speed -2.",
+        "87D4DF": "Both directions join here.",
+        "87D4E5": "Store integer X. The preceding fraction is untouched.",
+        "87D4EB": "Use integer Y minus two.",
+        "87D4F4": "Store collider offset $D3ED."
+      }
+    },
+    {
+      "at": "87D4F7",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Normalize shot allocation status.",
+      "notes": {
+        "87D4F7": "Restore both byte widths on success or exhaustion. A is already narrow on failure."
+      }
+    },
+    {
+      "at": "828358",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Scan the hostile projectile pool.",
+      "notes": {
+        "828360": "Return the full address in X and Z set.",
+        "828364": "Advance one record.",
+        "82835A": "First of eight $40-byte records.",
+        "82835D": "A free record must have both header bytes zero.",
+        "82836B": "Stop before $1628.",
+        "82836F": "A=1 returns Z clear on exhaustion."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "Dispatch the same eight records.",
+      "notes": {
+        "80D4A5": "Start at $1428.",
+        "80D4A8": "Install the record as direct page.",
+        "80D4AD": "Skip an inactive low byte.",
+        "80D4AF": "Run the projectile dispatcher.",
+        "80D4B5": "Advance by $40.",
+        "80D4BB": "Exclude the bound $1628."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Preserve the previous visibility result for collision.",
+      "notes": {
+        "80D4ED": "Snapshot X.",
+        "80D4F1": "Snapshot Y.",
+        "80D4F7": "Remove bit 7 of +$0E. A prior $81 becomes $01, a miss remains zero.",
+        "80D4FD": "Index the local word directory by twice projectile ID."
+      }
+    },
+    {
+      "at": "80F853",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bridge hostile ID $13.",
+      "notes": {
+        "80F853": "Call the independent projectile handler."
+      }
+    },
+    {
+      "at": "83A652",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Select projectile state.",
+      "notes": {
+        "83A654": "Dispatch by offset 0 or 2 at $83:A658."
+      }
+    },
+    {
+      "at": "83A65C",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Initialize before testing visibility.",
+      "notes": {
+        "83A65E": "Select active phase 2.",
+        "83A660": "Set health 2.",
+        "83A664": "Set +$28 to one, bypassing the optional weapon test.",
+        "83A668": "Set contact damage 2.",
+        "83A66C": "Set presentation order 2.",
+        "83A66E": "Draw once without retiring on failure.",
+        "83A674": "Initialize a 96-visit countdown.",
+        "83A678": "Load the inherited script selector."
+      }
+    },
+    {
+      "at": "83A67D",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Check the timeout before contact.",
+      "notes": {
+        "83A67D": "Decrement the active countdown.",
+        "83A67F": "A nonzero remainder admits collision.",
+        "83A681": "Expiry skips motion and goes to the impact path."
+      }
+    },
+    {
+      "at": "83A684",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Check contact, then move and cull.",
+      "notes": {
+        "83A686": "Nonzero +$28 skips the player weapon receiver.",
+        "83A68C": "The shared player-contact helper checks the previous visibility byte first.",
+        "83A690": "A nonzero result triggers impact before movement.",
+        "83A692": "Integrate signed horizontal speed.",
+        "83A696": "Advance the animation.",
+        "83A69A": "Refresh visibility at the new position.",
+        "83A6A0": "Visible shots survive.",
+        "83A6A2": "A failed active draw bypasses the explosion."
+      }
+    },
+    {
+      "at": "83A6A5",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Select impact behavior and clear the projectile.",
+      "notes": {
+        "83A6A9": "Only assembly $28 requests the centered explosion.",
+        "83A6AB": "Request the shared impact.",
+        "83A6AF": "Release the hostile record."
+      }
+    },
+    {
+      "at": "8280B4",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Evaluate the unsigned draw window.",
+      "notes": {
+        "8280C3": "Fail if unsigned X minus scroll plus 32 is at least 320.",
+        "8280D2": "Y minus scroll plus 16 must be below 256.",
+        "8280D6": "Clear the entire visibility byte on a failed window check."
+      }
+    },
+    {
+      "at": "8280D9",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Record a successful draw-window test.",
+      "notes": {
+        "8280DD": "Write $81 before choosing the presentation queue."
+      }
+    },
+    {
+      "at": "849B03",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Gate a shot's player-contact check.",
+      "notes": {
+        "849B07": "Zero health returns through the companion zero-result exit.",
+        "849B0B": "Zero prior visibility jumps directly to a no-hit result.",
+        "849B10": "A global gate can also reject contact before overlap tests."
+      }
+    },
+    {
+      "at": "849B3E",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Return no player hit.",
+      "notes": {
+        "849B3E": "Restore byte indexes.",
+        "849B40": "Return zero and Z set to the caller at $83:A690."
+      }
+    },
+    {
+      "at": "849B79",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Return no hit with zero health.",
+      "notes": {
+        "849B79": "Restore byte registers before the zero result."
+      }
+    },
+    {
+      "at": "87D4FA",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Attempt independent smoke allocation.",
+      "notes": {
+        "87D4FA": "Widen A before the long call.",
+        "87D4FC": "The allocator returns byte A and 16-bit X."
+      }
+    },
+    {
+      "at": "87D500",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "role": "Spawn small effect $09.",
+      "notes": {
+        "87D500": "On exhaustion skip smoke without affecting reload.",
+        "87D502": "Activate the selected slot.",
+        "87D507": "Set small identity $09.",
+        "87D50A": "Variant zero selects stationary smoke.",
+        "87D514": "Clear bit 6 takes the left displacement.",
+        "87D519": "Set +32 for right."
+      }
+    },
+    {
+      "at": "87D51F",
+      "m": 16,
+      "x": 16,
+      "count": 10,
+      "role": "Set smoke integer coordinates.",
+      "notes": {
+        "87D522": "Use -32 on the left.",
+        "87D52B": "Both paths place smoke at the shot's integer muzzle X.",
+        "87D534": "Use the same Y minus two."
+      }
+    },
+    {
+      "at": "87D537",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Normalize smoke return widths.",
+      "notes": {
+        "87D537": "Failure enters with byte A. Both exits restore byte indexes."
+      }
+    },
+    {
+      "at": "8282D3",
+      "m": 16,
+      "x": 8,
+      "count": 13,
+      "role": "Allocate from the shared small-effect pool.",
+      "notes": {
+        "8282D3": "Normalize both registers to 16 bits. Smoke enters M16/X8. Death allocations enter M8/X16.",
+        "8282D5": "First record at $1928.",
+        "8282DB": "Both header bytes must be zero.",
+        "8282DF": "Advance $20 bytes.",
+        "8282E6": "Search 31 records through $1CE8 inclusive.",
+        "8282EA": "Report exhaustion."
+      }
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "count": 2,
+      "role": "Return either allocation success.",
+      "notes": {
+        "82833B": "Set M and Z, leaving indexes wide."
+      }
+    },
+    {
+      "at": "80D35B",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Dispatch the small pool after enemies.",
+      "notes": {
+        "80D360": "Use each record as direct page.",
+        "80D361": "Restore byte mode on every dispatch.",
+        "80D365": "Ignore inactive slots.",
+        "80D369": "Clear display bit 7.",
+        "80D36F": "Read a local pointer at twice the small identity.",
+        "80D372": "Called handlers may leave wide indexes. Traversal does not index until the next mode reset.",
+        "80D375": "Increase direct page by 32 bytes.",
+        "80D37B": "Stop before $1D08."
+      }
+    },
+    {
+      "at": "80F484",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bridge small $09.",
+      "notes": {
+        "80F484": "Enter the smoke controller."
+      }
+    },
+    {
+      "at": "81EFF1",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Initialize the stationary smoke path.",
+      "notes": {
+        "81EFF3": "Subsequent visits advance the script directly.",
+        "81EFF5": "Set state 1.",
+        "81F000": "Combine player attributes masked by $30 with bit 2.",
+        "81F004": "Select assembly $17.",
+        "81F00C": "Write $78, which the cannon variant does not use as its lifetime.",
+        "81F012": "Load script zero.",
+        "81F018": "The nonnegative variant advances immediately on its first visit."
+      }
+    },
+    {
+      "at": "81F03B",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Retire smoke from the animation timer.",
+      "notes": {
+        "81F03B": "Advance before testing the marker.",
+        "81F041": "Negative variants have another motion path.",
+        "81F045": "Present while bit 7 is clear.",
+        "81F04B": "On the final record retire when one tick remains.",
+        "81F04D": "Otherwise present. No fallthrough into $81:F04F here."
+      }
+    },
+    {
+      "at": "81F053",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Release stationary smoke.",
+      "notes": {
+        "81F053": "Clear the small record on visit 25 of an uninterrupted run."
+      }
+    },
+    {
+      "at": "81F057",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Submit stationary smoke.",
+      "notes": {
+        "81F057": "Present without integrating velocity."
+      }
+    },
+    {
+      "at": "87D592",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Reserve the primary death effect before debris.",
+      "notes": {
+        "87D594": "Request one small record.",
+        "87D598": "Failure returns to the caller, which still invokes the fragment loop.",
+        "87D59F": "Assign $38.",
+        "87D5A6": "Copy integer body X.",
+        "87D5AB": "Copy integer body Y.",
+        "87D5B4": "Restore original attribute bits for this effect.",
+        "87D5B9": "Choose substate zero.",
+        "87D5BE": "Variant 2 indexes the four-byte descriptor at $86:E402.",
+        "87D5C3": "Enable periodic child requests.",
+        "87D5C6": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "87D5C9",
+      "m": 8,
+      "x": 8,
+      "count": 27,
+      "role": "Request at most six small $2B fragments.",
+      "notes": {
+        "87D5CB": "Use a 16-bit loop count of six.",
+        "87D5CE": "The small pool scan preserves Y.",
+        "87D5D2": "The first failure stops all remaining requests before drawing another random value.",
+        "87D5D9": "Assign fragment identity $2B.",
+        "87D5E0": "Copy body X.",
+        "87D5E5": "Copy body Y.",
+        "87D5EA": "Save the remaining count before using Y as a table index.",
+        "87D5EB": "Consume one random value for each allocated slot.",
+        "87D5F1": "Keep two low bits.",
+        "87D5F7": "Read one of $D8,$D9,$DA,$D8 in bank $86.",
+        "87D5FA": "Store the full variant including bit 7.",
+        "87D5FD": "Restore the loop count.",
+        "87D5FE": "Clear the low byte of the fragment's vertical threshold only.",
+        "87D602": "Repeat until six records succeed.",
+        "87D604": "Return with byte indexes."
+      }
+    },
+    {
+      "at": "849086",
+      "m": 8,
+      "x": 16,
+      "count": 13,
+      "role": "Advance the shared random state once.",
+      "notes": {
+        "849086": "Preserve entry flags. The producer uses M8/X16, fragment initialization uses M16/X16.",
+        "849091": "Exchange accumulator bytes to expose the product's high byte.",
+        "849094": "Replace the state high byte.",
+        "849098": "Add the original low byte with carry clear.",
+        "84908C": "Double the 16-bit state.",
+        "84908E": "Add the original word modulo 65536.",
+        "84909B": "Store the low result that feeds the caller's mask.",
+        "84909E": "Restore the saved status."
+      }
+    },
+    {
+      "at": "84909F",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Return the random result.",
+      "notes": {
+        "84909F": "The low byte is consumed on both reviewed paths. RTL itself ignores M and X."
+      }
+    },
+    {
+      "at": "80F522",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Bridge small $2B.",
+      "notes": {
+        "80F522": "Enter the fragment handler."
+      }
+    },
+    {
+      "at": "80F526",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Return from fragment initialization.",
+      "notes": {
+        "80F526": "Initial script selection can leave X wide. The next small record dispatch resets it."
+      }
+    },
+    {
+      "at": "83F945",
+      "m": 8,
+      "x": 8,
+      "count": 50,
+      "role": "Convert a fragment variant into two independently sampled velocities.",
+      "notes": {
+        "83F947": "Only state zero takes this path.",
+        "83F949": "Latch initialized state.",
+        "83F94F": "Remove the high flag from the low byte of the wide read.",
+        "83F954": "Multiply the seven-bit selector by four to index $86:E025.",
+        "83F959": "Clear the hidden accumulator byte before TAX.",
+        "83F95A": "Selectors $58..$5A address records $E185, $E189 and $E18D.",
+        "83F962": "Read the live style entry.",
+        "83F970": "Merge the low attribute nibble.",
+        "83F975": "Install presentation order.",
+        "83F97A": "Select assembly $28 for these variants.",
+        "83F97C": "Clear the alternation counter.",
+        "83F980": "A 16-bit BIT on +$0A tests bit 7 of +$0B through N.",
+        "83F982": "All four producer choices carry that flag, so this skip is not taken.",
+        "83F987": "Set the vertical acceleration byte to $30 and the horizontal term to zero.",
+        "83F989": "First additional random draw, for horizontal speed.",
+        "83F98D": "Choose an even offset from 0 through 14.",
+        "83F994": "Store signed horizontal speed.",
+        "83F996": "Second additional draw, for vertical speed.",
+        "83F9A1": "Store upward speed.",
+        "83F9A5": "Subtract the pool base from the record address.",
+        "83F9AC": "Replace the consumed variant with $00 or $20 according to slot parity.",
+        "83F9AE": "Use the retained Y offset for script 4, 5 or 6.",
+        "83F9B1": "Initialize that script without moving on this visit."
+      }
+    },
+    {
+      "at": "83F9B5",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Check fragment threshold and retirement before movement.",
+      "notes": {
+        "83F9B7": "This is a word read, even though the creator clears only +$0C.",
+        "83F9B9": "Skip the vertical threshold if the entire word is zero.",
+        "83F9BD": "Also skip it unless integer Y has exceeded the unsigned threshold.",
+        "83F9BF": "Clamp Y to the threshold.",
+        "83F9C1": "Clear both threshold bytes.",
+        "83F9CA": "Store the logical right shift of the negated vertical velocity.",
+        "83F9CE": "Increment the alternation counter.",
+        "83F9D0": "Check the wider pre-move window.",
+        "83F9D4": "Carry clear permits movement.",
+        "83F9D6": "Otherwise retire immediately."
+      }
+    },
+    {
+      "at": "83F9DA",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Update fragments and alternate submission.",
+      "notes": {
+        "83F9DA": "Accelerate and integrate.",
+        "83F9DE": "Advance the script even on a skipped display visit.",
+        "83F9E4": "Carry holds counter bit zero.",
+        "83F9E7": "Even-numbered pool slots use the opposite parity.",
+        "83F9E9": "Odd slots skip odd counter values.",
+        "83F9EB": "Otherwise present."
+      }
+    },
+    {
+      "at": "83F9ED",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Submit even slots on odd counters.",
+      "notes": {
+        "83F9ED": "Even slots skip even counters.",
+        "83F9EF": "Tail-call the presentation service."
+      }
+    },
+    {
+      "at": "83F9F3",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Return without presentation.",
+      "notes": {
+        "83F9F3": "Motion was already integrated."
+      }
+    },
+    {
+      "at": "80F563",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Bridge small $38.",
+      "notes": {
+        "80F563": "Call the primary death effect."
+      }
+    },
+    {
+      "at": "87F477",
+      "m": 8,
+      "x": 8,
+      "count": 32,
+      "role": "Start the secondary emitter.",
+      "notes": {
+        "87F479": "Subsequent visits dispatch by +$02.",
+        "87F47B": "Advance to state one.",
+        "87F481": "Only substate 2 skips the lifetime word assignment. This cannon supplied zero.",
+        "87F488": "Initialize the 16-bit counter to 256.",
+        "87F48E": "First child attempt follows 16 countdown visits.",
+        "87F494": "Multiply variant 2 by four.",
+        "87F495": "Use the descriptor at $86:E402.",
+        "87F4AB": "Merge the low attribute nibble.",
+        "87F4B0": "Set the ordering byte.",
+        "87F4B5": "Set assembly $28.",
+        "87F4BA": "Initialize script 3."
+      }
+    },
+    {
+      "at": "87F4BE",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dispatch the active death effect.",
+      "notes": {
+        "87F4C0": "Substate zero selects the first local word."
+      }
+    },
+    {
+      "at": "87F4C7",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Schedule repeated small $39 attempts.",
+      "notes": {
+        "87F4C9": "The cannon set +$0C to one so this branch does not skip emission.",
+        "87F4CD": "Decrement a word, not a byte.",
+        "87F4CF": "On expiry bypass the secondary timer.",
+        "87F4D3": "Count down the interval.",
+        "87F4D5": "No request until it reaches zero.",
+        "87F4D9": "Reload eight before checking allocation.",
+        "87F4DB": "Attempt a child on active visits 16, 24, ... 248 if uninterrupted.",
+        "87F4DE": "Test the retirement gate after the attempt."
+      }
+    },
+    {
+      "at": "87F4E1",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Stop emission without retiring solely on timeout.",
+      "notes": {
+        "87F4E3": "Restore expired zero to one. Future decrements keep taking this branch.",
+        "87F4E7": "Read the separate global retirement gate.",
+        "87F4EA": "A nonzero value retires this emitter.",
+        "87F4EC": "Otherwise keep the animation alive.",
+        "87F4F0": "Present the emitter."
+      }
+    },
+    {
+      "at": "87F4F4",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Release the primary death effect.",
+      "notes": {
+        "87F4F4": "Clear the small slot."
+      }
+    },
+    {
+      "at": "87F519",
+      "m": 8,
+      "x": 8,
+      "count": 34,
+      "role": "Allocate a secondary child and sample its location.",
+      "notes": {
+        "87F51B": "Attempt a small slot.",
+        "87F51F": "On failure skip both random draws.",
+        "87F526": "Select ID $39.",
+        "87F52B": "Set the secondary selector to one.",
+        "87F530": "Choose the moving $80 variant.",
+        "87F535": "Sample a horizontal offset.",
+        "87F539": "Use magnitude 0..7.",
+        "87F53F": "Sample an independent vertical offset.",
+        "87F543": "Use 0..15 pixels.",
+        "87F54E": "Keep a nonnegative horizontal offset for a clear facing bit.",
+        "87F557": "Otherwise negate the offset.",
+        "87F560": "Write the child's integer X.",
+        "87F569": "Write its integer Y.",
+        "87F56C": "Restore both byte widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Main enemy $0E68 + $40 * i",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even state offset. 0 initializes, 2 counts down or fires, 4 turns.",
+      "refs": [
+        "87D3AF",
+        "87D559",
+        "87D484"
+      ]
+    },
+    {
+      "base": "Main enemy $0E68 + $40 * i",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Wait in body visits. Starts at 1. Reloads to 90 after firing or completing a turn.",
+      "refs": [
+        "87D434",
+        "87D43D",
+        "87D467",
+        "87D488"
+      ]
+    },
+    {
+      "base": "Main enemy $0E68 + $40 * i",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Saved attribute bits 1..3, restored on normal frames and copied into child attributes.",
+      "refs": [
+        "87D411",
+        "87D3E9",
+        "87D4A7",
+        "87D5B0"
+      ]
+    },
+    {
+      "base": "Main enemy $0E68 + $40 * i",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Preparation latch. Script zero takes 18 advances to reach its terminal flag and fires on the next check.",
+      "refs": [
+        "87D427",
+        "87D441",
+        "87D44D",
+        "87D46F"
+      ]
+    },
+    {
+      "base": "Main enemy $0E68 + $40 * i",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Contact sector result. One for codes 4..27, zero otherwise.",
+      "refs": [
+        "87D56E",
+        "87D58A",
+        "87D58F"
+      ]
+    },
+    {
+      "base": "Main enemy $0E68 + $40 * i",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 indicates right-facing. The flag controls both muzzle displacement and velocity sign.",
+      "refs": [
+        "87D47A",
+        "87D4BD",
+        "87D50F"
+      ]
+    },
+    {
+      "base": "Main enemy $0E68 + $40 * i",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial health 13. After the weapon check a zero low-seven-bit result takes the death branch.",
+      "refs": [
+        "87D419",
+        "87D3CF"
+      ]
+    },
+    {
+      "base": "Main enemy $0E68 + $40 * i",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor offset $D3E8 in bank $86, with radii 16 and 14.",
+      "refs": [
+        "87D42E"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0BD3",
+      "size": 1,
+      "meaning": "A nonzero player contact byte enables the aiming-sector test when already facing the player.",
+      "refs": [
+        "87D566"
+      ]
+    },
+    {
+      "base": "Hostile projectile $1428 + $40 * i",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Hostile ID $13, dispatched from its own pool using a two-byte directory entry.",
+      "refs": [
+        "87D49F",
+        "80D4F9"
+      ]
+    },
+    {
+      "base": "Hostile projectile $1428 + $40 * i",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Script 2 of inherited assembly $28. The projectile entry consumes this at initialization.",
+      "refs": [
+        "87D4B5",
+        "83A676"
+      ]
+    },
+    {
+      "base": "Hostile projectile $1428 + $40 * i",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous visibility. Dispatch clears bit 7 only. The contact gate rejects zero before motion and the next draw.",
+      "refs": [
+        "80D4F7",
+        "849B09",
+        "8280D6",
+        "8280DD",
+        "83A69E"
+      ]
+    },
+    {
+      "base": "Hostile projectile $1428 + $40 * i",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal 8.8 signed speed $0200 or $FE00. Up to 95 moves precede timeout, totaling 190 pixels.",
+      "refs": [
+        "87D4CD",
+        "87D4DC",
+        "83A692"
+      ]
+    },
+    {
+      "base": "Hostile projectile $1428 + $40 * i",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor offset $D3ED in bank $86 with radii 8 and 5.",
+      "refs": [
+        "87D4F4"
+      ]
+    },
+    {
+      "base": "Hostile projectile $1428 + $40 * i",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Spawn clears it and initialization sets it to one. The normal active branch skips the player weapon receiver.",
+      "refs": [
+        "87D4B8",
+        "83A664",
+        "83A684"
+      ]
+    },
+    {
+      "base": "Hostile projectile $1428 + $40 * i",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "96 active visits. Decrement before contact and motion.",
+      "refs": [
+        "83A674",
+        "83A67D"
+      ]
+    },
+    {
+      "base": "Small effect $1928 + $20 * i",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Activity and state header. Both bytes must be zero for allocation. Activation changes only the low byte.",
+      "refs": [
+        "8282D8",
+        "87D502",
+        "87D59A",
+        "87D5D4"
+      ]
+    },
+    {
+      "base": "Small $09",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Timer for the current record. Script 0 reaches its final two-tick record on advance 24 and releases on advance 25.",
+      "refs": [
+        "81F03B",
+        "81F047",
+        "81F04B"
+      ]
+    },
+    {
+      "base": "Small $2B",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Initial variant bit 7 enables randomized velocity. Low seven bits index a four-byte descriptor. Initialization then stores slot parity as $00 or $20.",
+      "refs": [
+        "87D5FA",
+        "83F94D",
+        "83F980",
+        "83F9AC"
+      ]
+    },
+    {
+      "base": "Small $2B",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional vertical threshold. The producer zeroes only the low byte. The high byte may depend on prior allocation history.",
+      "refs": [
+        "87D5FE",
+        "83F9B7",
+        "83F9C1"
+      ]
+    },
+    {
+      "base": "Small $2B",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal 8.8 velocity from an eight-word table at $86:E1D5 using random bits 1..3.",
+      "refs": [
+        "83F991",
+        "83F994"
+      ]
+    },
+    {
+      "base": "Small $2B",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical 8.8 velocity from the independent eight-word table at $86:E1E5.",
+      "refs": [
+        "83F99E",
+        "83F9A1"
+      ]
+    },
+    {
+      "base": "Small $38",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "First interval 16, then 8. Reload occurs even if the small pool is full.",
+      "refs": [
+        "87F48E",
+        "87F4D3",
+        "87F4D9"
+      ]
+    },
+    {
+      "base": "Small $38",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Word initialized to 256. Reaching zero restores one, disabling further child attempts after at most 30 opportunities.",
+      "refs": [
+        "87F488",
+        "87F4CD",
+        "87F4E3"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F41",
+      "size": 1,
+      "meaning": "A nonzero value retires substate-zero small $38 after its interval logic.",
+      "refs": [
+        "87F4E7"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Shared state. Compute three times the old word modulo 65536, store its high byte and add that byte to the old low byte modulo 256.",
+      "refs": [
+        "849089",
+        "849094",
+        "849098",
+        "84909B"
+      ]
+    },
+    {
+      "base": "ROM $86",
+      "offset": "$D3F2",
+      "size": 4,
+      "meaning": "Byte mapping for random low bits 0..3. Entries $D8, $D9, $DA, $D8 select three distinct fragment variants.",
+      "refs": [
+        "87D5F7"
+      ]
+    },
+    {
+      "base": "ROM $86",
+      "offset": "$E185",
+      "size": 12,
+      "meaning": "Three four-byte records for variants $58..$5A. Each selects style $34, assembly $28, script 4..6 and order 2.",
+      "refs": [
+        "83F95A",
+        "83F972",
+        "83F977",
+        "83F9AE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F993",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB57",
+      "use": "80D55A",
+      "meaning": "Body ID $50 at $F8F3 + $A0."
+    },
+    {
+      "at": "80F7B9",
+      "width": 2,
+      "bank": "80",
+      "target": "80F853",
+      "use": "80D4FD",
+      "meaning": "Hostile ID $13 at $F793 + $26."
+    },
+    {
+      "at": "80F3E1",
+      "width": 2,
+      "bank": "80",
+      "target": "80F484",
+      "use": "80D36F",
+      "meaning": "Small ID $09, offset $12."
+    },
+    {
+      "at": "80F425",
+      "width": 2,
+      "bank": "80",
+      "target": "80F522",
+      "use": "80D36F",
+      "meaning": "Small ID $2B, offset $56."
+    },
+    {
+      "at": "80F43F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F563",
+      "use": "80D36F",
+      "meaning": "Small ID $38, offset $70."
+    },
+    {
+      "at": "87D3FF",
+      "width": 2,
+      "bank": "87",
+      "target": "87D405",
+      "use": "87D3B1",
+      "meaning": "Cannon state zero."
+    },
+    {
+      "at": "87D401",
+      "width": 2,
+      "bank": "87",
+      "target": "87D43D",
+      "use": "87D3B1",
+      "meaning": "Cannon state two."
+    },
+    {
+      "at": "87D403",
+      "width": 2,
+      "bank": "87",
+      "target": "87D472",
+      "use": "87D3B1",
+      "meaning": "Cannon state four."
+    },
+    {
+      "at": "83A658",
+      "width": 2,
+      "bank": "83",
+      "target": "83A65C",
+      "use": "83A654",
+      "meaning": "Shot initialization."
+    },
+    {
+      "at": "83A65A",
+      "width": 2,
+      "bank": "83",
+      "target": "83A67D",
+      "use": "83A654",
+      "meaning": "Active shot."
+    },
+    {
+      "at": "87F4C3",
+      "width": 2,
+      "bank": "87",
+      "target": "87F4C7",
+      "use": "87F4C0",
+      "meaning": "Small $38 substate zero."
+    },
+    {
+      "at": "80FB58",
+      "width": 3,
+      "bank": "87",
+      "target": "87D3AF",
+      "use": "80FB57",
+      "meaning": "Body wrapper."
+    },
+    {
+      "at": "80F854",
+      "width": 3,
+      "bank": "83",
+      "target": "83A652",
+      "use": "80F853",
+      "meaning": "Projectile wrapper."
+    },
+    {
+      "at": "80F485",
+      "width": 3,
+      "bank": "81",
+      "target": "81EFF1",
+      "use": "80F484",
+      "meaning": "Smoke wrapper."
+    },
+    {
+      "at": "80F523",
+      "width": 3,
+      "bank": "83",
+      "target": "83F945",
+      "use": "80F522",
+      "meaning": "Fragment wrapper."
+    },
+    {
+      "at": "80F564",
+      "width": 3,
+      "bank": "87",
+      "target": "87F477",
+      "use": "80F563",
+      "meaning": "Emitter wrapper."
+    },
+    {
+      "at": "87D454",
+      "width": 2,
+      "bank": "87",
+      "target": "87D492",
+      "use": "87D453",
+      "meaning": "Try shot."
+    },
+    {
+      "at": "87D457",
+      "width": 2,
+      "bank": "87",
+      "target": "87D4FA",
+      "use": "87D456",
+      "meaning": "Always try smoke next."
+    },
+    {
+      "at": "87D3D6",
+      "width": 2,
+      "bank": "87",
+      "target": "87D592",
+      "use": "87D3D5",
+      "meaning": "Try small $38."
+    },
+    {
+      "at": "87D3D9",
+      "width": 2,
+      "bank": "87",
+      "target": "87D5C9",
+      "use": "87D3D8",
+      "meaning": "Try fragments next."
+    },
+    {
+      "at": "87D5EC",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "87D5EB",
+      "meaning": "Choose a fragment variant."
+    },
+    {
+      "at": "83F98A",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "83F989",
+      "meaning": "Sample horizontal speed."
+    },
+    {
+      "at": "83F997",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "83F996",
+      "meaning": "Sample vertical speed."
+    },
+    {
+      "at": "87F4DC",
+      "width": 2,
+      "bank": "87",
+      "target": "87F519",
+      "use": "87F4DB",
+      "meaning": "Request small $39."
+    },
+    {
+      "at": "83A68D",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "83A68C",
+      "meaning": "Check previous visibility before testing contact."
+    },
+    {
+      "at": "87D495",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "87D494",
+      "meaning": "Search hostile projectile slots."
+    },
+    {
+      "at": "87D4FD",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "87D4FC",
+      "meaning": "Search small slots for smoke."
+    },
+    {
+      "at": "87D5CF",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "87D5CE",
+      "meaning": "Search small slots for fragments."
+    }
+  ],
+  "gaps": [
+    "Static code and package checks only. The ordinary pass order does not establish live spawn frames, player positioning, alternate scheduling or whole-scene parity. The synthetic invisible-spawn contact test differs from the native prior-visibility gate when no intervening writer changes +$0E.",
+    "The host uses a global entity-count limit for shot creation and approximates the contact byte with landed or blocked flags. The ROM uses an eight-slot hostile pool and reads $0BD3. No live capacity or geometry comparison was performed.",
+    "The fragment random count is scoped to the producer and each surviving child's first initialization. Other effects, including later $39 requests, can consume additional draws. Slot reuse, the source of $1F41 and the later $39 lifetime remain open.",
+    "Animation evidence is limited to script timing, flags and selectors. No graphics, audio, emulation, managed test or engine run was used to establish runtime parity."
+  ]
+}

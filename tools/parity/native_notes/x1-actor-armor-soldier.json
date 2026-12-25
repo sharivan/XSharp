@@ -1,0 +1,1893 @@
+{
+  "id": "x1-actor-armor-soldier",
+  "game": "X1",
+  "title": "Armor Soldier boarding, pursuit and pilot fire",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Enemy $2F dispatches through $80:F951 to $80:FAB2 and $83:C5AB. A same-ID scan precedes most subtype routing. The vacant vehicle path writes actor X + 32 for a player strictly to the left and X - 31 otherwise because CPX carry survives through TSB into ADC. Mounted pursuit moves before testing distances of 112 and 53 pixels. The stolen-vehicle pilot runs state $14 in the same actor slot. Its $15 shot requests one of eight separate slots and skips allocation on exhaustion without skipping animation processing. The 13 original stage streams contain ten type 3 placements of $2F. Stages 2 and 8 have three and two respectively, and decimal stage 10 has five. Two use subtype $01 and eight use $00. No high-bit subtype was found in those streams.",
+  "sources": [
+    "docs/enemies/native/review/X1-ArmorSoldier.md",
+    "docs/enemies/native/review/X1-ArmorSoldierPilot.md",
+    "docs/objects/x1-ride-armor-source.json",
+    "XSharp.Enemies.X1/Enemies/Functional/ArmorSoldier.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/ArmorSoldierPilot.cs",
+    "XSharp.Enemies.X1/Roster.cs",
+    "XSharp.Objects.X1/RideArmor.cs",
+    "XSharp.Tests/ArmorSoldierCombatRegressionTests.cs",
+    "XSharp.Tests/X1ArmorSoldierReviewTests.cs",
+    "XSharp.Tests/X1ArmorSoldierPilotReviewTests.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D24D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile pass selection before the enemy pass.",
+      "notes": {
+        "80D24D": "Test $1F14.",
+        "80D250": "Zero selects the ordinary projectile range.",
+        "80D252": "Alternate pass when set.",
+        "80D255": "Rejoin at the intervening object pass."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Normal projectile pass and intervening object selection.",
+      "notes": {
+        "80D257": "Call the $1428 pool before checking $1F15.",
+        "80D25D": "Zero chooses $D2F4.",
+        "80D25F": "Alternate object pass.",
+        "80D262": "Continue to the enemy selector."
+      }
+    },
+    {
+      "at": "80D264",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary object path and enemy selection.",
+      "notes": {
+        "80D264": "Run the intervening pass.",
+        "80D26A": "Zero selects the ordinary enemy range.",
+        "80D26C": "Alternate pass when set.",
+        "80D26F": "Skip the ordinary call."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary enemy call.",
+      "notes": {
+        "80D271": "The earlier projectile pass has already run on this path."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Fifteen enemy records at stride $40. SEP restores byte widths for each dispatch.",
+      "notes": {
+        "80D505": "Install D from the current address.",
+        "80D50A": "Skip a zero active byte.",
+        "80D50C": "Dispatch the active enemy.",
+        "80D512": "Step one record.",
+        "80D518": "Stop before $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy ID directory in the program bank.",
+      "notes": {
+        "80D54A": "Snapshot integer X at +$22.",
+        "80D54E": "Snapshot Y at +$24.",
+        "80D554": "Clear bit 7 of +$0E.",
+        "80D558": "Double ID $2F into byte offset $5E.",
+        "80D55A": "Read the program-bank word at $80:F951."
+      }
+    },
+    {
+      "at": "80FAB2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $2F veneer.",
+      "notes": {
+        "80FAB2": "Long call to the controller.",
+        "80FAB6": "Return to the enemy loop."
+      }
+    },
+    {
+      "at": "83C5AB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Three phase words indexed by unsigned byte offset.",
+      "notes": {
+        "83C5AB": "Load +$01.",
+        "83C5AD": "Offsets 0, 2 and 4 select setup, active and death."
+      }
+    },
+    {
+      "at": "83C5B6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check other occupied records before assigning the fixed vehicle.",
+      "notes": {
+        "83C5BA": "Subtype $01 bypasses the duplicate scan.",
+        "83C5BC": "Count bytes of other same-ID records.",
+        "83C5C1": "Zero permits setup.",
+        "83C5C3": "Any other match sends the current slot to release."
+      }
+    },
+    {
+      "at": "84A1D0",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Same-ID scan returns twice the count of other matches. Both registers return to byte mode.",
+      "notes": {
+        "84A1D2": "Clear the output byte offset.",
+        "84A1D8": "Read the active and phase pair together.",
+        "84A1DB": "Ignore a zero word.",
+        "84A1E2": "Compare candidate ID with caller +$0A.",
+        "84A1E6": "Mismatches skip the candidate.",
+        "84A1E9": "Write its address to absolute scratch indexed by Y.",
+        "84A1ED": "Save the caller direct page for comparison.",
+        "84A1F3": "Self writes scratch but does not advance Y.",
+        "84A1F5": "Count a different slot by two bytes.",
+        "84A1F9": "Advance X by $40.",
+        "84A200": "Scan through $11E8 inclusive.",
+        "84A202": "Return with byte indexes."
+      }
+    },
+    {
+      "at": "83C5C7",
+      "count": 49,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the soldier and optionally place the fixed neutral vehicle. Entry is byte mode. REP #$31 widens A and indexes and clears carry before CPX sets it again.",
+      "notes": {
+        "83C5C7": "Shared initializer sets active phase $02.",
+        "83C5CF": "Clear facing.",
+        "83C5D5": "Start with contact value 2.",
+        "83C5D9": "Foot health 3.",
+        "83C5E3": "Clear armor flags.",
+        "83C5EC": "Initial collision word $CF31.",
+        "83C5F5": "Set acceleration word $0040.",
+        "83C5FB": "Negative subtype skips the neutral vehicle.",
+        "83C600": "A busy fixed slot also skips creation.",
+        "83C602": "Activate the vehicle at $0E18.",
+        "83C605": "Clear its facing byte.",
+        "83C60D": "Read integer player X.",
+        "83C610": "CPX sets carry for player X >= actor X.",
+        "83C612": "Player left keeps +32 and carry clear.",
+        "83C617": "TSB sets facing bit $40 and updates Z. Carry remains set on this path.",
+        "83C61A": "Load -32 without changing carry.",
+        "83C61D": "Add actor X plus the surviving carry. Right or equal produces actor X - 31.",
+        "83C61F": "Write only the integer vehicle X word.",
+        "83C624": "Clear carry explicitly before the Y adjustment.",
+        "83C628": "Store actor Y - 16.",
+        "83C62B": "Clear the next four vehicle bytes using two word stores.",
+        "83C635": "Subtype zero keeps the soldier.",
+        "83C637": "Release a nonzero unarmored placement after creating the vehicle."
+      }
+    },
+    {
+      "at": "83C63B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Non-placement branch distinguishes a busy fixed slot from an occupied subtype.",
+      "notes": {
+        "83C63D": "Any high-bit subtype enters occupied setup.",
+        "83C63F": "A nonzero positive subtype with a busy vehicle releases the actor.",
+        "83C643": "Subtype zero with a busy vehicle also reaches state $06.",
+        "83C647": "Set health 16.",
+        "83C650": "Apply the independent Y - 16 correction to the soldier."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Common enemy phase initializer. Table reads use the caller data bank.",
+      "notes": {
+        "82827F": "Set phase 2.",
+        "828287": "Convert one-based ID to a zero-based index.",
+        "82828A": "Read the first byte at DB:$A5E4 + 2 * (ID - 1).",
+        "82828F": "The second byte selects the two bank $7F lookup bases.",
+        "82829D": "Store actor flags.",
+        "8282A3": "Clear both velocity words and the acceleration pair.",
+        "8282A9": "Restore byte A."
+      }
+    },
+    {
+      "at": "83C655",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retention is checked before AI.",
+      "notes": {
+        "83C655": "Test the shared camera margin.",
+        "83C659": "Carry clear admits an active update.",
+        "83C65B": "Release on a miss."
+      }
+    },
+    {
+      "at": "83C65F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Active state selection in bank $83.",
+      "notes": {
+        "83C663": "Merge facing with the shared flag byte.",
+        "83C667": "Read the even state offset.",
+        "83C669": "Call one of fourteen consecutive state words. No bounds check is visible."
+      }
+    },
+    {
+      "at": "83C66C",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Post-AI presentation and damage result. Entry indexes vary after gunner allocation. No index-width immediate occurs in this block.",
+      "notes": {
+        "83C66C": "Call the presentation gate before recording health.",
+        "83C674": "Snapshot seven health bits.",
+        "83C676": "Check incoming damage.",
+        "83C67A": "Zero result skips the hit response.",
+        "83C67C": "Positive result processes a hit.",
+        "83C680": "Negative result selects death phase 4.",
+        "83C682": "Clear +$02 for its first visit."
+      }
+    },
+    {
+      "at": "83C685",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Hit response for the occupied state.",
+      "notes": {
+        "83C687": "Clear flag bits selected by $0E.",
+        "83C68B": "Skip armor response when +$10 bit 6 is clear.",
+        "83C690": "Save the hit direction and copy it to +$33.",
+        "83C696": "Request a linked $2C child with subtype $0D.",
+        "83C69E": "Select the shared alternate command for hit class $19.",
+        "83C6A2": "Only $1A also takes this alternate value.",
+        "83C6A6": "Join the service call."
+      }
+    },
+    {
+      "at": "83C6A8",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "The hit counter and recoil are processed after the selected action.",
+      "notes": {
+        "83C6AA": "Issue the service request.",
+        "83C6B0": "Start the counter at 6.",
+        "83C6B4": "Set +$28 to 5.",
+        "83C6B8": "Select recoil offset 2.",
+        "83C6BA": "Decrement the new timer on this same path.",
+        "83C6BD": "Call recoil dispatch.",
+        "83C6C6": "Rebuild orientation bits.",
+        "83C6C8": "Run contact processing.",
+        "83C6CC": "Tail transfer to the terrain service."
+      }
+    },
+    {
+      "at": "83CBA5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Hit counter.",
+      "notes": {
+        "83CBA7": "Return if zero.",
+        "83CBAB": "Only the transition to zero restores +$28.",
+        "83CBAF": "Write 3."
+      }
+    },
+    {
+      "at": "8386F1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "State-change helper used by tail jumps.",
+      "notes": {
+        "8386F1": "Store next state from A.",
+        "8386F3": "Reset its phase to zero. STZ leaves the prior Z flag unchanged."
+      }
+    },
+    {
+      "at": "83C6EC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Waiting state dispatch and vehicle check.",
+      "notes": {
+        "83C6EE": "Use +$03 as an unscaled byte offset.",
+        "83C6F1": "Check ownership after the selected wait action."
+      }
+    },
+    {
+      "at": "83C6FA",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Alert phase 0 enters the phase 2 distance test immediately.",
+      "notes": {
+        "83C6FC": "Set phase 2.",
+        "83C700": "Request sequence $18.",
+        "83C70A": "Subtract integer actor X from player X.",
+        "83C710": "Compare the biased word with 192.",
+        "83C715": "Outside [-96,96) skip timer initialization.",
+        "83C719": "Select phase 4.",
+        "83C71D": "Seed 60 updates.",
+        "83C71F": "Check health.",
+        "83C722": "Advance the sequence."
+      }
+    },
+    {
+      "at": "83C727",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Countdown continues after leaving alert range.",
+      "notes": {
+        "83C727": "Recheck health.",
+        "83C72A": "Decrement one byte.",
+        "83C72C": "Continue animation if nonzero.",
+        "83C730": "Request state 2 at expiry."
+      }
+    },
+    {
+      "at": "83C733",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Waiting animation.",
+      "notes": {
+        "83C733": "Advance without repeating the range check."
+      }
+    },
+    {
+      "at": "83C738",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Foot health test.",
+      "notes": {
+        "83C73A": "Mask the high bit.",
+        "83C73E": "Exactly 3 skips the state change.",
+        "83C742": "Any other low-seven-bit value requests boarding."
+      }
+    },
+    {
+      "at": "83C745",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Health unchanged.",
+      "notes": {
+        "83C745": "Return to the waiting caller."
+      }
+    },
+    {
+      "at": "83C746",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Boarding compares the vehicle X against the soldier, then checks occupancy only on ground contact.",
+      "notes": {
+        "83C748": "Nonzero phase skips launch setup.",
+        "83C74E": "Default to right.",
+        "83C75A": "Equality retains positive velocity.",
+        "83C75F": "Otherwise clear the facing bit.",
+        "83C764": "Store signed 8.8 X speed of +1 or -1 pixel per update.",
+        "83C769": "Store vertical speed $0500.",
+        "83C76F": "Clear floor bit 2.",
+        "83C773": "Start the boarding sequence.",
+        "83C77B": "Without contact continue motion.",
+        "83C77D": "Test rider status only after landing.",
+        "83C780": "A state change still takes the motion tail on this visit.",
+        "83C784": "Mark the actor armored.",
+        "83C788": "Raise health to 16.",
+        "83C78A": "Clear $0E18..$0E1B, consuming the fixed slot.",
+        "83C79D": "Adjust the soldier Y by -8.",
+        "83C7A2": "Select collision word $CF3B.",
+        "83C7A8": "Request cockpit state 4."
+      }
+    },
+    {
+      "at": "83C7AB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Common motion tail.",
+      "notes": {
+        "83C7AB": "Call vertical and horizontal integration."
+      }
+    },
+    {
+      "at": "83CAF8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "An occupied vehicle changes this actor into a gunner without allocating another pilot.",
+      "notes": {
+        "83CAF8": "Sample bit 6 of $0E22 through V.",
+        "83CAFB": "Clear V returns zero.",
+        "83CAFF": "State $14 is nonzero and the state helper preserves Z through its stores."
+      }
+    },
+    {
+      "at": "83CB02",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Unoccupied return.",
+      "notes": {
+        "83CB02": "Return with Z set."
+      }
+    },
+    {
+      "at": "83C7B0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Cockpit entry.",
+      "notes": {
+        "83C7B2": "Skip setup after entry.",
+        "83C7BA": "Reverse facing once.",
+        "83C7BE": "Start sequence 9.",
+        "83C7C4": "A clear end flag takes the active path.",
+        "83C7C8": "End flag selects occupied idle."
+      }
+    },
+    {
+      "at": "83C7CB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Cockpit continuation.",
+      "notes": {
+        "83C7CC": "Skip the effect unless bit zero was set.",
+        "83C7CE": "Request a transient child.",
+        "83C7D1": "Advance the sequence."
+      }
+    },
+    {
+      "at": "83C7D6",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Occupied idle.",
+      "notes": {
+        "83C7D8": "Subsequent visits start at DEC.",
+        "83C7DE": "Set armor bit 6.",
+        "83C7E5": "Set the occupied collision word.",
+        "83C7E9": "Sample RNG.",
+        "83C7EF": "Store its low six bits.",
+        "83C7F3": "Start sequence zero.",
+        "83C7F7": "Decrement immediately. Initial zero wraps to 255.",
+        "83C7F9": "Nonzero checks ground.",
+        "83C7FD": "Expiry chooses pursuit before the ground check."
+      }
+    },
+    {
+      "at": "83C800",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Idle ground check.",
+      "notes": {
+        "83C804": "Floor contact keeps idle.",
+        "83C806": "Otherwise clear vertical velocity.",
+        "83C80C": "Request falling state $16."
+      }
+    },
+    {
+      "at": "83C80F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Idle stays active.",
+      "notes": {
+        "83C80F": "Return without changing state."
+      }
+    },
+    {
+      "at": "83C810",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Stationary punch.",
+      "notes": {
+        "83C812": "Skip initial setup after entry.",
+        "83C818": "Start sequence 2.",
+        "83C81E": "Until its end bit appears, process the punch.",
+        "83C822": "Return to idle at completion."
+      }
+    },
+    {
+      "at": "83C825",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Active punch update.",
+      "notes": {
+        "83C825": "Test the current hit flag.",
+        "83C828": "Advance afterward."
+      }
+    },
+    {
+      "at": "83C82D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Ground pursuit.",
+      "notes": {
+        "83C82F": "Continue at the contact test.",
+        "83C835": "Start sequence 1.",
+        "83C83D": "Contact permits movement.",
+        "83C83F": "Otherwise clear vertical speed.",
+        "83C845": "Enter falling state $16."
+      }
+    },
+    {
+      "at": "83C848",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Pursuit moves first, then measures distance.",
+      "notes": {
+        "83C848": "Face X and load signed speed.",
+        "83C84B": "Integrate horizontal position before the first comparison.",
+        "83C851": "Put zero in the hidden high byte of A.",
+        "83C854": "Test integer distance against 112.",
+        "83C857": "If below 112, test threats.",
+        "83C85B": "At least 112 requests dash $10."
+      }
+    },
+    {
+      "at": "83C85E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Threat priority.",
+      "notes": {
+        "83C85E": "Test height and player flags first.",
+        "83C861": "Carry skips the separate side-contact test.",
+        "83C867": "Neither side bit set permits the close-range check.",
+        "83C86B": "A side wall sets the forced-jump flag.",
+        "83C86F": "Request jump $0C."
+      }
+    },
+    {
+      "at": "83C872",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Pursuit short range.",
+      "notes": {
+        "83C877": "Compare against 53.",
+        "83C87A": "Equality continues walking.",
+        "83C87E": "Below 53 request state 8."
+      }
+    },
+    {
+      "at": "83C881",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Walk continuation.",
+      "notes": {
+        "83C881": "Advance the sequence.",
+        "83C889": "Skip the service request when the low two bits are zero.",
+        "83C88D": "Issue the flag-dependent command."
+      }
+    },
+    {
+      "at": "83CB05",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Integer horizontal facing shared by pursuit and the pilot.",
+      "notes": {
+        "83CB07": "Use byte X for facing while A is wide.",
+        "83CB0E": "Player on the same integer X or to the right keeps $40.",
+        "83CB12": "Store facing once."
+      }
+    },
+    {
+      "at": "83CB17",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Pursuit speed.",
+      "notes": {
+        "83CB17": "Face the player.",
+        "83CB1F": "Word BIT uses V from +$33 bit 6.",
+        "83CB21": "Set V retains positive speed.",
+        "83CB26": "Store signed $0178 or $FE88, equivalent to +/-376 subpixels."
+      }
+    },
+    {
+      "at": "83CB2B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Threshold helper takes the full accumulator prepared by XBA at its callers.",
+      "notes": {
+        "83CB2D": "Save the threshold in absolute scratch.",
+        "83CB34": "Compute player X minus current soldier X.",
+        "83CB36": "Skip negation for a clear sign.",
+        "83CB3B": "Complete two's complement magnitude.",
+        "83CB3C": "Return carry set for magnitude at least the threshold."
+      }
+    },
+    {
+      "at": "83CB42",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Height and opposite-facing trigger.",
+      "notes": {
+        "83CB4A": "Borrow skips the unsigned height threshold.",
+        "83CB4F": "A soldier at least 24 pixels below the player forces a jump.",
+        "83CB56": "Zero $1F0D returns carry clear.",
+        "83CB5B": "Mask player facing.",
+        "83CB5F": "Matching facing returns carry clear.",
+        "83CB61": "Differing facing returns carry set without setting the force flag."
+      }
+    },
+    {
+      "at": "83CB63",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "No threat.",
+      "notes": {
+        "83CB63": "Clear carry."
+      }
+    },
+    {
+      "at": "83CB65",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Height-triggered jump.",
+      "notes": {
+        "83CB65": "Restore byte A while preserving carry from CMP.",
+        "83CB69": "Set bit 7. TSB leaves carry set."
+      }
+    },
+    {
+      "at": "83C892",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Jump entry and ascent.",
+      "notes": {
+        "83C894": "A resumed jump skips initialization.",
+        "83C89A": "Bit 7 suppresses the RNG draw and reversal.",
+        "83C89C": "Otherwise sample RNG.",
+        "83C8A2": "Odd value keeps current speed.",
+        "83C8AC": "Even value negates the X velocity word.",
+        "83C8B2": "Consume the force flag.",
+        "83C8BA": "Finish writing $0553 to vertical velocity.",
+        "83C8BE": "Issue the launch request.",
+        "83C8C4": "Write 8 to +$2F.",
+        "83C8C8": "Request linked child subtype $0C.",
+        "83C8CD": "Start sequence 3.",
+        "83C8D3": "Negative vertical high byte enters fall.",
+        "83C8D9": "Clear ceiling bit continues to the range check.",
+        "83C8DD": "Otherwise request $16."
+      }
+    },
+    {
+      "at": "83C8E0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Ascent proximity.",
+      "notes": {
+        "83C8E5": "Compare with 53.",
+        "83C8E8": "Greater or equal continues motion.",
+        "83C8EC": "Otherwise request air punch $0E."
+      }
+    },
+    {
+      "at": "83C8EF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ascent motion.",
+      "notes": {
+        "83C8EF": "Integrate when no state switch occurred."
+      }
+    },
+    {
+      "at": "83C8F4",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Air punch.",
+      "notes": {
+        "83C8F6": "Skip entry when active.",
+        "83C8FC": "Start sequence 5.",
+        "83C904": "With no ceiling skip velocity cancellation.",
+        "83C906": "Clear both vertical bytes on ceiling contact.",
+        "83C90C": "No floor permits the end test.",
+        "83C910": "Ground takes priority and requests landing."
+      }
+    },
+    {
+      "at": "83C913",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Air punch completion.",
+      "notes": {
+        "83C915": "A running sequence performs its punch and motion.",
+        "83C919": "Nonnegative vertical speed chooses $16.",
+        "83C91D": "Negative speed takes $0C to the direct state store."
+      }
+    },
+    {
+      "at": "83C91F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Direct state write preserves +$03.",
+      "notes": {
+        "83C921": "This path bypasses $86F1, so $0C or $16 resumes without entry initialization."
+      }
+    },
+    {
+      "at": "83C924",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Active air strike.",
+      "notes": {
+        "83C924": "Process punch.",
+        "83C927": "Then move.",
+        "83C92B": "Advance last."
+      }
+    },
+    {
+      "at": "83C930",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Dash entry and timeout.",
+      "notes": {
+        "83C932": "Continue at the effect check after setup.",
+        "83C93D": "Keep positive speed for right-facing.",
+        "83C942": "Write signed +/-4 pixels per update.",
+        "83C946": "Reset the effect count.",
+        "83C94A": "Issue the dash request.",
+        "83C950": "Seed 64 ticks.",
+        "83C954": "Start sequence 6.",
+        "83C958": "Check for a secondary effect even before expiry.",
+        "83C95B": "Decrement on the first update as well.",
+        "83C95D": "Nonzero timer permits the floor check.",
+        "83C961": "Expiry chooses $1A."
+      }
+    },
+    {
+      "at": "83C964",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Dash footing.",
+      "notes": {
+        "83C968": "Ground keeps the dash eligible.",
+        "83C96A": "Clear the vertical velocity on loss of contact.",
+        "83C970": "Choose $16."
+      }
+    },
+    {
+      "at": "83C973",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Dash side collision.",
+      "notes": {
+        "83C975": "Neither side bit set reaches the distance check.",
+        "83C979": "Force the next jump.",
+        "83C97D": "Request $0C."
+      }
+    },
+    {
+      "at": "83C980",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Dash tests distance before its motion call.",
+      "notes": {
+        "83C985": "Compare against 80.",
+        "83C988": "Equality still moves.",
+        "83C98C": "Below 80 request dash punch $12."
+      }
+    },
+    {
+      "at": "83C98F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dash motion.",
+      "notes": {
+        "83C98F": "Apply X movement.",
+        "83C993": "Then advance animation."
+      }
+    },
+    {
+      "at": "83C998",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Dash punch inherits the unexpired +$34 timer.",
+      "notes": {
+        "83C99A": "Skip entry on continuation.",
+        "83C9A0": "Start sequence 8 without reseeding the timer.",
+        "83C9A4": "Decrement the shared timer.",
+        "83C9A6": "Expiry wins over all contact tests.",
+        "83C9AC": "Only grounded updates reach the wall check.",
+        "83C9AE": "Clear both vertical bytes.",
+        "83C9B4": "Loss of floor selects $16 even with a side bit set."
+      }
+    },
+    {
+      "at": "83C9B7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded dash punch.",
+      "notes": {
+        "83C9B9": "Clear side flags continue attacking.",
+        "83C9BD": "Side contact or timeout ends the dash."
+      }
+    },
+    {
+      "at": "83C9C0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Moving strike.",
+      "notes": {
+        "83C9C0": "Apply the punch before displacement.",
+        "83C9C3": "Integrate X.",
+        "83C9C7": "Advance the sequence."
+      }
+    },
+    {
+      "at": "83C9CC",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Dash recovery.",
+      "notes": {
+        "83C9CE": "Continue at the flag check.",
+        "83C9D4": "Select sequence 7.",
+        "83C9DA": "Clear end bit continues.",
+        "83C9DE": "Resume pursuit at the end."
+      }
+    },
+    {
+      "at": "83C9E1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shared RTS also used during pilot recovery.",
+      "notes": {
+        "83C9E1": "Advance the recovery sequence.",
+        "83C9E5": "Pilot countdown branches directly here, bypassing animation."
+      }
+    },
+    {
+      "at": "83C9E6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Foot gunner in enemy state $14.",
+      "notes": {
+        "83C9E6": "Read +$03 as an even byte offset.",
+        "83C9E8": "Dispatch setup, attack or recovery in bank $83."
+      }
+    },
+    {
+      "at": "83C9F1",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery falls into attack setup on the expiry update.",
+      "notes": {
+        "83C9F1": "Decrement the recovery timer.",
+        "83C9F3": "A nonzero value returns via $C9E5.",
+        "83C9F7": "Set phase 2.",
+        "83C9FB": "Request sequence $1B.",
+        "83C9FF": "Sample facing at entry.",
+        "83CA04": "Clear bit 6 bypasses allocation.",
+        "83CA06": "Request a projectile slot. This call widens X on both outcomes."
+      }
+    },
+    {
+      "at": "83CA0A",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "The allocator returns A8 and X16, with Z indicating success.",
+      "notes": {
+        "83CA0A": "Full pool skips the entire child write but reaches the end-flag test.",
+        "83CA0C": "Activate the selected free record.",
+        "83CA11": "Assign projectile $15.",
+        "83CA16": "Copy the stored facing byte.",
+        "83CA20": "Store integer Y - 7.",
+        "83CA28": "Set V keeps +19, otherwise load -19.",
+        "83CA30": "Store only integer X, leaving child +$04 untouched.",
+        "83CA33": "Restore byte A."
+      }
+    },
+    {
+      "at": "83CA35",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Common pilot tail. Index width shown for the allocator path. The no-fire branch reaches the same opcodes with byte indexes.",
+      "notes": {
+        "83CA37": "A clear end flag skips recovery initialization.",
+        "83CA3B": "Start a 60-update delay.",
+        "83CA3F": "Select sequence $18.",
+        "83CA45": "Set phase 4.",
+        "83CA47": "Advance the current sequence even after a failed shot request."
+      }
+    },
+    {
+      "at": "83CA4C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Fall.",
+      "notes": {
+        "83CA4E": "Skip entry if resumed.",
+        "83CA54": "Set +$2F to 8.",
+        "83CA58": "Request sequence 3.",
+        "83CA60": "Continue falling without floor contact.",
+        "83CA64": "Otherwise request landing."
+      }
+    },
+    {
+      "at": "83CA67",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Fall speed test and motion.",
+      "notes": {
+        "83CA6C": "Compare $FA80 against vertical speed.",
+        "83CA6E": "A negative subtraction result skips replacement.",
+        "83CA70": "Otherwise write $FA80.",
+        "83CA74": "Integrate motion."
+      }
+    },
+    {
+      "at": "83CA79",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Landing.",
+      "notes": {
+        "83CA7B": "Skip initialization after entry.",
+        "83CA85": "Submit shake parameters.",
+        "83CA8B": "Issue the landing request.",
+        "83CA8F": "Clear +$2F.",
+        "83CA91": "First effect call.",
+        "83CA94": "Second effect call.",
+        "83CA99": "Request sequence 4.",
+        "83CA9F": "Continue until the end bit.",
+        "83CAA3": "Return to pursuit."
+      }
+    },
+    {
+      "at": "83CAA6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Landing continuation.",
+      "notes": {
+        "83CAA6": "Advance the current sequence."
+      }
+    },
+    {
+      "at": "83CAAB",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Death uses phase $04 and repurposes +$02 as a latch.",
+      "notes": {
+        "83CAAD": "Reentry goes directly to countdown.",
+        "83CAAF": "Mark initialized.",
+        "83CAB3": "Default delay one.",
+        "83CAB7": "Without armor bypass the longer sequence.",
+        "83CABB": "Armored delay 30.",
+        "83CABD": "First fragment group.",
+        "83CAC0": "Second group.",
+        "83CAC3": "Third group.",
+        "83CAC6": "No decrement on this visit."
+      }
+    },
+    {
+      "at": "83CAC7",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Final retirement.",
+      "notes": {
+        "83CAC7": "Decrement once per subsequent call.",
+        "83CAC9": "A remaining count selects the scattered effect service.",
+        "83CACB": "Submit the final explosion request.",
+        "83CACF": "Release the actor. No pilot allocation occurs here."
+      }
+    },
+    {
+      "at": "83CAD3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Nonterminal death call.",
+      "notes": {
+        "83CAD8": "Set X bias -16.",
+        "83CADE": "Set Y bias -32.",
+        "83CAE4": "Set horizontal mask 31.",
+        "83CAEA": "Set vertical mask 63.",
+        "83CAF1": "Write cadence mask 7.",
+        "83CAF4": "Tail transfer to the effect service."
+      }
+    },
+    {
+      "at": "83CB6C",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Shared punch.",
+      "notes": {
+        "83CB6E": "No attack when flag bit 6 is clear.",
+        "83CB79": "Derive an offset of 0, 4, 8 or 12 from bits 4 and 5.",
+        "83CB7C": "Write the temporary collision selector.",
+        "83CB86": "Actor $2F retains 3. The $67 case sets 6.",
+        "83CB8A": "Store temporary damage.",
+        "83CB8C": "Call contact logic.",
+        "83CB90": "A zero result skips the command.",
+        "83CB94": "Issue impact feedback.",
+        "83CB9E": "Restore $CF3B at +$20.",
+        "83CBA2": "Restore damage 1."
+      }
+    },
+    {
+      "at": "83CD18",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Linked effect request.",
+      "notes": {
+        "83CD18": "Save requested subtype.",
+        "83CD1B": "Allocate from the $20-byte secondary pool."
+      }
+    },
+    {
+      "at": "83CD1F",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Successful linked effect allocation records its parent.",
+      "notes": {
+        "83CD1F": "Failure jumps to width restoration.",
+        "83CD21": "Activate the secondary record.",
+        "83CD26": "Select ID $2C.",
+        "83CD2C": "Copy subtype.",
+        "83CD33": "Merge facing into child flags.",
+        "83CD39": "Copy parent D to child +$0C.",
+        "83CD3E": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "83CDB3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Dash effect gate.",
+      "notes": {
+        "83CDB3": "Sample terrain.",
+        "83CDB6": "A result of $11 skips the effect.",
+        "83CDBC": "Stop after four successful requests.",
+        "83CDC3": "Require stage counter divisible by four.",
+        "83CDC5": "Request secondary storage."
+      }
+    },
+    {
+      "at": "83CDC9",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "The secondary allocator returns with X wide.",
+      "notes": {
+        "83CDC9": "Failure leaves the count unchanged.",
+        "83CDCB": "Count one successful allocation.",
+        "83CDD2": "Set ID $09.",
+        "83CDD5": "Set subtype zero.",
+        "83CDDF": "Store Y + 32.",
+        "83CDE4": "Store integer X.",
+        "83CDE7": "Restore byte registers."
+      }
+    },
+    {
+      "at": "83CDEA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Two terrain probes.",
+      "notes": {
+        "83CDEA": "Zero horizontal offset.",
+        "83CDEE": "Set vertical offset $22.",
+        "83CDF0": "First probe.",
+        "83CDF6": "Return Z set immediately for $11.",
+        "83CDFA": "Otherwise change the vertical offset to $10.",
+        "83CDFC": "Second probe.",
+        "83CE00": "Return Z from the second comparison."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Secondary pool used by linked and dash effects.",
+      "notes": {
+        "8282D5": "Start at $1928.",
+        "8282DB": "Zero leading word succeeds.",
+        "8282DF": "Step by $20.",
+        "8282E6": "Stop before $1D08.",
+        "8282EA": "Full pool returns one."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Gunner projectile allocation scans eight records.",
+      "notes": {
+        "82835A": "Start at $1428.",
+        "828360": "An entirely zero leading word selects this slot.",
+        "828364": "Step by $40.",
+        "82836B": "Stop before $1628.",
+        "82836F": "Exhaustion returns one with Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared success return.",
+      "notes": {
+        "82833B": "Set Z and byte A while retaining word X."
+      }
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile pass.",
+      "notes": {
+        "80D4A8": "Install the record direct page.",
+        "80D4AD": "Skip inactive records.",
+        "80D4AF": "Dispatch the projectile.",
+        "80D4B5": "Step $40 bytes.",
+        "80D4BB": "Stop before $1628."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile directory in bank $80.",
+      "notes": {
+        "80D4ED": "Save original X.",
+        "80D4F1": "Save original Y.",
+        "80D4F7": "Clear +$0E bit 7.",
+        "80D4FB": "Double ID $15.",
+        "80D4FD": "Read the word at $80:F7BD."
+      }
+    },
+    {
+      "at": "80F85D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile veneer.",
+      "notes": {
+        "80F85D": "Call the shot entry."
+      }
+    },
+    {
+      "at": "81B379",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile setup performs no motion.",
+      "notes": {
+        "81B37B": "Skip initialization after the first visit.",
+        "81B37D": "Mark initialized.",
+        "81B391": "Merge inherited facing with common flags.",
+        "81B399": "Set damage and health to one.",
+        "81B3A2": "Word BIT tests +$11 bit 6. Set keeps positive speed.",
+        "81B3A7": "Store signed +/-3 pixels per update.",
+        "81B3AC": "Set collision selector $C2CD.",
+        "81B3B2": "Seed 42 ticks.",
+        "81B3B6": "Set assembly $4F.",
+        "81B3BA": "Select sequence $19.",
+        "81B3BE": "Return before integration."
+      }
+    },
+    {
+      "at": "81B3BF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Lifetime and retention both precede motion.",
+      "notes": {
+        "81B3BF": "Decrement before movement.",
+        "81B3C1": "The 42nd active visit releases without moving.",
+        "81B3C3": "Check camera margins.",
+        "81B3C7": "Only carry clear permits movement.",
+        "81B3C9": "Tail release on timeout or camera miss."
+      }
+    },
+    {
+      "at": "81B3CD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retained shot update.",
+      "notes": {
+        "81B3CD": "Integrate X, at most 41 times before timeout.",
+        "81B3D1": "Submit for presentation.",
+        "81B3D5": "Tail transfer to contact processing."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile release.",
+      "notes": {
+        "8283A5": "Clear bytes 0 through 3 with two word stores.",
+        "8283A9": "Clear +$0E and +$0F.",
+        "8283AB": "Clear +$2C..$2D. The two position fractions are outside these stores."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy direct page, stride $40",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer phase byte offset 0, 2 or 4.",
+      "refs": [
+        "83C5AB",
+        "82827F",
+        "83C680"
+      ]
+    },
+    {
+      "base": "Enemy direct page, stride $40",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even action offset $00 through $1A. Reused as the death latch.",
+      "refs": [
+        "83C667",
+        "8386F1",
+        "83C921",
+        "83C682",
+        "83CAAF"
+      ]
+    },
+    {
+      "base": "Enemy direct page, stride $40",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Entry latch or subtable offset. The direct air-punch exit preserves this byte.",
+      "refs": [
+        "8386F3",
+        "83C6EC",
+        "83C9E6",
+        "83C9F7",
+        "83CA45"
+      ]
+    },
+    {
+      "base": "Enemy direct page, stride $40",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Unsigned integer X. Actor +$04 holds the fractional byte.",
+      "refs": [
+        "83C610",
+        "83C61D",
+        "83CB0C",
+        "83CB34",
+        "83CA2E"
+      ]
+    },
+    {
+      "base": "Enemy direct page, stride $40",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Boarding subtracts eight, initial occupied setup subtracts sixteen.",
+      "refs": [
+        "83C650",
+        "83C79D",
+        "83CA1B"
+      ]
+    },
+    {
+      "base": "Enemy direct page, stride $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy ID $2F. Matching actors are counted independently of subtype.",
+      "refs": [
+        "80D556",
+        "84A1E2",
+        "83CB82"
+      ]
+    },
+    {
+      "base": "Enemy direct page, stride $40",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype $01 bypasses duplicate rejection. Zero permits a pilot. Bit 7 selects occupied armor.",
+      "refs": [
+        "83C5B6",
+        "83C5BA",
+        "83C5F9",
+        "83C633",
+        "83C63B"
+      ]
+    },
+    {
+      "base": "Enemy direct page, stride $40",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 ends scripts, bit 6 gates punch or shot, bits 4..5 select the punch box.",
+      "refs": [
+        "83CB6C",
+        "83CB74",
+        "83CA02",
+        "83CA35"
+      ]
+    },
+    {
+      "base": "Enemy direct page, stride $40",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Bit 6 indicates occupied armor. Bit 7 suppresses the jump reversal roll once.",
+      "refs": [
+        "83C784",
+        "83C7DE",
+        "83C86B",
+        "83C89A",
+        "83C8B2",
+        "83CAB5"
+      ]
+    },
+    {
+      "base": "Enemy direct page, stride $40",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in units of 1/256 pixel per update.",
+      "refs": [
+        "83C764",
+        "83CB26",
+        "83C8AC",
+        "83C942"
+      ]
+    },
+    {
+      "base": "Enemy direct page, stride $40",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity in 8.8 units.",
+      "refs": [
+        "83C769",
+        "83C8B6",
+        "83C8BA",
+        "83CA70"
+      ]
+    },
+    {
+      "base": "Enemy direct page, stride $40",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision selector temporarily changed during a punch.",
+      "refs": [
+        "83C5EC",
+        "83C7A2",
+        "83CB7C",
+        "83CB9E"
+      ]
+    },
+    {
+      "base": "Enemy direct page, stride $40",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage, restored to one after the punch helper.",
+      "refs": [
+        "83C5D5",
+        "83CB8A",
+        "83CBA2"
+      ]
+    },
+    {
+      "base": "Enemy direct page, stride $40",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits contain health.",
+      "refs": [
+        "83C5D9",
+        "83C647",
+        "83C73A",
+        "83C788"
+      ]
+    },
+    {
+      "base": "Enemy direct page, stride $40",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Two side bits, floor $04, ceiling $08.",
+      "refs": [
+        "83C76F",
+        "83C779",
+        "83C865",
+        "83C8D7",
+        "83C90A",
+        "83C9B7"
+      ]
+    },
+    {
+      "base": "Enemy direct page, stride $40",
+      "offset": "+$31",
+      "size": 1,
+      "meaning": "Count of successful dash effects, limited to four.",
+      "refs": [
+        "83C946",
+        "83CDB8",
+        "83CDCB"
+      ]
+    },
+    {
+      "base": "Enemy direct page, stride $40",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Facing $40 right, zero left, tested by word BIT at +$32.",
+      "refs": [
+        "83CB12",
+        "83CB1F",
+        "83CA14",
+        "83CA26"
+      ]
+    },
+    {
+      "base": "Enemy direct page, stride $40",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Byte countdown shared by alert, idle, dash and dash punch, gunner recovery and death.",
+      "refs": [
+        "83C71D",
+        "83C7F7",
+        "83C950",
+        "83C9A4",
+        "83C9F1",
+        "83CA3B",
+        "83CABB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0E18",
+      "size": 1,
+      "meaning": "Fixed neutral vehicle active byte.",
+      "refs": [
+        "83C5FD",
+        "83C602",
+        "83C78A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0E1D",
+      "size": 2,
+      "meaning": "Vehicle integer X. Incoming carry adjusts the -32 immediate to -31.",
+      "refs": [
+        "83C61F",
+        "83C755"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0E22",
+      "size": 1,
+      "meaning": "Vehicle bit 6 changes the existing soldier to state $14.",
+      "refs": [
+        "83CAF8",
+        "83CAFB"
+      ]
+    },
+    {
+      "base": "Secondary record in X, stride $20",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent direct page copied from TDC on successful ID $2C creation.",
+      "refs": [
+        "83CD38",
+        "83CD39"
+      ]
+    },
+    {
+      "base": "Projectile $15, stride $40",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Lifetime initialized to 42, decremented only on later calls.",
+      "refs": [
+        "81B3B2",
+        "81B3BF"
+      ]
+    },
+    {
+      "base": "Projectile $15, stride $40",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit $40 copied from the pilot before speed selection.",
+      "refs": [
+        "83CA16",
+        "81B389",
+        "81B3A0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F951",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAB2",
+      "use": "80D55A",
+      "meaning": "Enemy directory $F8F3 + 2 * $2F."
+    },
+    {
+      "at": "80F7BD",
+      "width": 2,
+      "bank": "80",
+      "target": "80F85D",
+      "use": "80D4FD",
+      "meaning": "Projectile directory $F793 + 2 * $15."
+    },
+    {
+      "at": "83C5B0",
+      "width": 2,
+      "bank": "83",
+      "target": "83C5B6",
+      "use": "83C5AD",
+      "meaning": "Bank $83 word at byte offset $00 selects setup."
+    },
+    {
+      "at": "83C5B2",
+      "width": 2,
+      "bank": "83",
+      "target": "83C655",
+      "use": "83C5AD",
+      "meaning": "Bank $83 word at byte offset $02 selects active."
+    },
+    {
+      "at": "83C5B4",
+      "width": 2,
+      "bank": "83",
+      "target": "83CAAB",
+      "use": "83C5AD",
+      "meaning": "Bank $83 word at byte offset $04 selects death."
+    },
+    {
+      "at": "83C6D0",
+      "width": 2,
+      "bank": "83",
+      "target": "83C6EC",
+      "use": "83C669",
+      "meaning": "Bank $83 word at byte offset $00 selects wait."
+    },
+    {
+      "at": "83C6D2",
+      "width": 2,
+      "bank": "83",
+      "target": "83C746",
+      "use": "83C669",
+      "meaning": "Bank $83 word at byte offset $02 selects board."
+    },
+    {
+      "at": "83C6D4",
+      "width": 2,
+      "bank": "83",
+      "target": "83C7B0",
+      "use": "83C669",
+      "meaning": "Bank $83 word at byte offset $04 selects settle."
+    },
+    {
+      "at": "83C6D6",
+      "width": 2,
+      "bank": "83",
+      "target": "83C7D6",
+      "use": "83C669",
+      "meaning": "Bank $83 word at byte offset $06 selects idle."
+    },
+    {
+      "at": "83C6D8",
+      "width": 2,
+      "bank": "83",
+      "target": "83C810",
+      "use": "83C669",
+      "meaning": "Bank $83 word at byte offset $08 selects punch."
+    },
+    {
+      "at": "83C6DA",
+      "width": 2,
+      "bank": "83",
+      "target": "83C82D",
+      "use": "83C669",
+      "meaning": "Bank $83 word at byte offset $0A selects pursuit."
+    },
+    {
+      "at": "83C6DC",
+      "width": 2,
+      "bank": "83",
+      "target": "83C892",
+      "use": "83C669",
+      "meaning": "Bank $83 word at byte offset $0C selects jump."
+    },
+    {
+      "at": "83C6DE",
+      "width": 2,
+      "bank": "83",
+      "target": "83C8F4",
+      "use": "83C669",
+      "meaning": "Bank $83 word at byte offset $0E selects air-punch."
+    },
+    {
+      "at": "83C6E0",
+      "width": 2,
+      "bank": "83",
+      "target": "83C930",
+      "use": "83C669",
+      "meaning": "Bank $83 word at byte offset $10 selects dash."
+    },
+    {
+      "at": "83C6E2",
+      "width": 2,
+      "bank": "83",
+      "target": "83C998",
+      "use": "83C669",
+      "meaning": "Bank $83 word at byte offset $12 selects dash-punch."
+    },
+    {
+      "at": "83C6E4",
+      "width": 2,
+      "bank": "83",
+      "target": "83C9E6",
+      "use": "83C669",
+      "meaning": "Bank $83 word at byte offset $14 selects gunner."
+    },
+    {
+      "at": "83C6E6",
+      "width": 2,
+      "bank": "83",
+      "target": "83CA4C",
+      "use": "83C669",
+      "meaning": "Bank $83 word at byte offset $16 selects fall."
+    },
+    {
+      "at": "83C6E8",
+      "width": 2,
+      "bank": "83",
+      "target": "83CA79",
+      "use": "83C669",
+      "meaning": "Bank $83 word at byte offset $18 selects land."
+    },
+    {
+      "at": "83C6EA",
+      "width": 2,
+      "bank": "83",
+      "target": "83C9CC",
+      "use": "83C669",
+      "meaning": "Bank $83 word at byte offset $1A selects recover."
+    },
+    {
+      "at": "83C6F4",
+      "width": 2,
+      "bank": "83",
+      "target": "83C6FA",
+      "use": "83C6EE",
+      "meaning": "Bank $83 word at byte offset $00 selects setup."
+    },
+    {
+      "at": "83C6F6",
+      "width": 2,
+      "bank": "83",
+      "target": "83C704",
+      "use": "83C6EE",
+      "meaning": "Bank $83 word at byte offset $02 selects range."
+    },
+    {
+      "at": "83C6F8",
+      "width": 2,
+      "bank": "83",
+      "target": "83C727",
+      "use": "83C6EE",
+      "meaning": "Bank $83 word at byte offset $04 selects countdown."
+    },
+    {
+      "at": "83C9EB",
+      "width": 2,
+      "bank": "83",
+      "target": "83C9F5",
+      "use": "83C9E8",
+      "meaning": "Bank $83 word at byte offset $00 selects setup."
+    },
+    {
+      "at": "83C9ED",
+      "width": 2,
+      "bank": "83",
+      "target": "83CA02",
+      "use": "83C9E8",
+      "meaning": "Bank $83 word at byte offset $02 selects fire."
+    },
+    {
+      "at": "83C9EF",
+      "width": 2,
+      "bank": "83",
+      "target": "83C9F1",
+      "use": "83C9E8",
+      "meaning": "Bank $83 word at byte offset $04 selects recovery."
+    },
+    {
+      "at": "80FAB3",
+      "width": 3,
+      "bank": "83",
+      "target": "83C5AB",
+      "use": "80FAB2",
+      "meaning": "Enemy controller."
+    },
+    {
+      "at": "80F85E",
+      "width": 3,
+      "bank": "81",
+      "target": "81B379",
+      "use": "80F85D",
+      "meaning": "Projectile controller."
+    },
+    {
+      "at": "83C5BD",
+      "width": 3,
+      "bank": "84",
+      "target": "84A1D0",
+      "use": "83C5BC",
+      "meaning": "Same-ID scan."
+    },
+    {
+      "at": "83C5C8",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "83C5C7",
+      "meaning": "Shared initializer."
+    },
+    {
+      "at": "83C77E",
+      "width": 2,
+      "bank": "83",
+      "target": "83CAF8",
+      "use": "83C77D",
+      "meaning": "Vehicle check."
+    },
+    {
+      "at": "83C849",
+      "width": 2,
+      "bank": "83",
+      "target": "83CB17",
+      "use": "83C848",
+      "meaning": "Pursuit setup."
+    },
+    {
+      "at": "83C855",
+      "width": 2,
+      "bank": "83",
+      "target": "83CB2B",
+      "use": "83C854",
+      "meaning": "Distance gate."
+    },
+    {
+      "at": "83C85F",
+      "width": 2,
+      "bank": "83",
+      "target": "83CB42",
+      "use": "83C85E",
+      "meaning": "Threat gate."
+    },
+    {
+      "at": "83CA00",
+      "width": 2,
+      "bank": "83",
+      "target": "83CB05",
+      "use": "83C9FF",
+      "meaning": "Facing update."
+    },
+    {
+      "at": "83CA07",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "83CA06",
+      "meaning": "Shot pool search."
+    },
+    {
+      "at": "83CD1C",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "83CD1B",
+      "meaning": "Secondary pool search."
+    },
+    {
+      "at": "83C8C9",
+      "width": 2,
+      "bank": "83",
+      "target": "83CD18",
+      "use": "83C8C8",
+      "meaning": "Linked child setup."
+    },
+    {
+      "at": "83C959",
+      "width": 2,
+      "bank": "83",
+      "target": "83CDB3",
+      "use": "83C958",
+      "meaning": "Dash effects."
+    },
+    {
+      "at": "81B3CA",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "81B3C9",
+      "meaning": "Shot retirement."
+    }
+  ],
+  "gaps": [
+    "RideArmor.OnSpawn uses +/-32 and compares full origins. For event X = 200 and player X = 320 the regression expects 168. The native integer store at $83:C61F gives 169 before any later motion. The left case still gives 232. No live position trace was taken.",
+    "The XSharp pursuit switch computes distance before MoveOriginal and floors the absolute difference. The ROM checks the updated integer X words. For a stationary player 112 pixels to the right and zero starting fraction, adding $0178 reduces the tested integer separation to 111. The native dash gate then fails.",
+    "XSharp tests side obstruction before lost footing in dash punch $12. The original tests the floor first when the countdown remains nonzero. A simultaneous side bit and missing floor would choose $16 in the ROM and $1A in that switch. Occurrence in live play is unverified.",
+    "FireNativeShot uses a global entity-count guard. Native allocation depends on eight leading slot words. This comparison does not establish equivalent capacity, retained subpixels, hit ordering or live culling.",
+    "The explicit ArmorSoldierPilot class starts as a gunner. The reviewed native path changes an existing enemy to $14. The scan covers static type 3 placements only. Helper-driven spawns, collision services, alternate passes and exact stage timing remain outside this comparison."
+  ]
+}

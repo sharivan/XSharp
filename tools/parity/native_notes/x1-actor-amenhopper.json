@@ -1,0 +1,1604 @@
+{
+  "id": "x1-actor-amenhopper",
+  "game": "X1",
+  "title": "Amenhopper movement, first-update order and two child pools",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Across 13 streams, type 3 ID $20 has 15 placements. Four in stage 01 and eleven in stage 02 match the two packages by index, position, parameter, match bits and flags. Two children both numbered $0C run in different pools. The hostile shot pass precedes the enemy pass. The splash pass follows it. The hash-checked ground and controlled-water captures give 29 body random draws, 11 successful shots entering on the following numbered frame and two splashes entering on their allocation frame. All eleven sampled jumps took 17 ballistic updates from VY $0421. The first negative result was -31. The next fall update replaced it with -64 without resetting VX. These counts describe the archived cases and ordinary scheduler, not every stage or gate combination.",
+  "sources": [
+    "docs/enemies/native/review/X1-Amenhopper.md",
+    "docs/enemies/native/amenhopper-source.json",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/01.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/02.xlevel",
+    "XSharp.Enemies.X1/Enemies/Functional/AmenhopperMotion.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/Amenhopper.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/AmenhopperProjectile.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/AmenhopperProjectileMotion.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/AmenhopperSplash.cs",
+    "docs/enemies/native/captures/amenhopper-ground-actors.csv",
+    "docs/enemies/native/captures/amenhopper-ground-allocations.csv",
+    "docs/enemies/native/captures/amenhopper-ground-child-entries.csv",
+    "docs/enemies/native/captures/amenhopper-ground-random.csv",
+    "docs/enemies/native/captures/amenhopper-water-actors.csv",
+    "docs/enemies/native/captures/amenhopper-water-allocations.csv",
+    "docs/enemies/native/captures/amenhopper-water-child-entries.csv",
+    "docs/enemies/native/captures/amenhopper-water-random.csv",
+    "docs/enemies/native/captures/amenhopper-water-splash-inputs.csv"
+  ],
+  "blocks": [
+    {
+      "at": "80D24D",
+      "count": 4,
+      "role": "Select the hostile pass before the enemy pass.",
+      "notes": {
+        "80D24D": "Sample the scheduling byte separately from the body gate.",
+        "80D250": "Zero permits the ordinary pass.",
+        "80D252": "The alternate pass has a different range and status test."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D257",
+      "count": 1,
+      "role": "Visit the hostile pool first.",
+      "notes": {
+        "80D257": "A later body allocation cannot be visited by this earlier sweep."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D267",
+      "count": 4,
+      "role": "Select enemy processing.",
+      "notes": {
+        "80D267": "Sample the vehicle and enemy gate after the preceding pools.",
+        "80D26A": "Zero enables ordinary enemy processing.",
+        "80D26C": "The restricted pass applies a sign test."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "role": "Run the ordinary enemy pass.",
+      "notes": {
+        "80D271": "This is the body pass between hostile and small-effect updates."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D293",
+      "count": 4,
+      "role": "Select the later small-effect pass.",
+      "notes": {
+        "80D293": "The small pool has its own scheduler gate.",
+        "80D296": "Zero selects the ordinary sweep.",
+        "80D298": "The alternate sweep can delay a fresh positive record."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D29D",
+      "count": 1,
+      "role": "Process the small pool after the enemy.",
+      "notes": {
+        "80D29D": "An active splash can be visited on its allocation update."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "role": "Scan fifteen 64-byte enemy records.",
+      "notes": {
+        "80D502": "First slot at $0E68.",
+        "80D505": "D becomes the current slot.",
+        "80D506": "Normalize M and X to bytes before dispatch.",
+        "80D50A": "Skip an empty status byte.",
+        "80D50C": "Snapshot and dispatch the enemy.",
+        "80D512": "Stride by $40 bytes.",
+        "80D518": "Stop before $1228."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "role": "Resolve body ID $20.",
+      "notes": {
+        "80D54A": "Cache the integer X and Y words at +$22 and +$24.",
+        "80D554": "Clear bit 7 while retaining the low bit of a previous $81 draw flag.",
+        "80D558": "Double the ID as an eight-bit table offset.",
+        "80D55A": "In program bank $80, offset $40 selects the word at $F933."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80FA67",
+      "count": 2,
+      "role": "Call the body by long address.",
+      "notes": {
+        "80FA67": "The controller's RTL returns to this veneer before the scan resumes."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82AAD0",
+      "count": 15,
+      "role": "Run a mode before polling for weapon damage.",
+      "notes": {
+        "82AAD0": "Read the palette mask before even the first dispatch.",
+        "82AAD2": "Merge its set bits into the attribute byte.",
+        "82AAD4": "Mode is a byte offset with no local bounds check.",
+        "82AAD6": "Select one of five program-bank words.",
+        "82AAD9": "Poll weapons after the mode, so it can already have requested a child.",
+        "82AADD": "A zero return continues to the player test.",
+        "82AAE1": "Clear bits $0E for the hit presentation.",
+        "82AAE5": "Only the low seven HP bits determine survival.",
+        "82AAE7": "Survivors still take the player and retention path.",
+        "82AAE9": "Request the body explosion first.",
+        "82AAEF": "Then pass drop selector one.",
+        "82AAF3": "Release the placement link and clear the slot header."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82AAF7",
+      "count": 4,
+      "role": "Check player contact and the larger body lifetime window.",
+      "notes": {
+        "82AAF7": "The body polls the player after weapons, unlike the independent shot.",
+        "82AAFB": "Test the 64-pixel margins.",
+        "82AAFF": "Out of range returns through linked retirement without a drop.",
+        "82AB01": "Submit a surviving body. A failed draw alone does not retire this controller."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82AB0F",
+      "count": 22,
+      "role": "Initialize the body and its persistent anchor.",
+      "notes": {
+        "82AB0F": "Common initialization selects mode two and clears velocities and accelerations.",
+        "82AB17": "Retain bits $0E for later body updates.",
+        "82AB1B": "Set the draw-table offset to four.",
+        "82AB1F": "Contact damage is two.",
+        "82AB23": "Body HP is two.",
+        "82AB27": "Load 60 for the water-only shot clock.",
+        "82AB29": "Clear the land-jump marker.",
+        "82AB30": "Use the record at DBR:$CB6A.",
+        "82AB34": "Save integer X once as the anchor.",
+        "82AB3A": "Start selector four. Fall runs on a later dispatch."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82AB3F",
+      "count": 2,
+      "role": "Select a fall substate.",
+      "notes": {
+        "82AB41": "Offsets 0, 2, 4 and 6 select entry, falling, water landing and ground landing."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82AB4C",
+      "count": 11,
+      "role": "Reset vertical motion on entry to fall.",
+      "notes": {
+        "82AB4E": "Clear both bytes of VY, including the negative result left by jump. Retain VX.",
+        "82AB54": "Set gravity to 64 subpixels per update squared.",
+        "82AB58": "Mark airborne with $FF.",
+        "82AB5C": "Select script four again.",
+        "82AB62": "Set substate two and fall through to movement."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82AB64",
+      "count": 18,
+      "role": "Move before limiting descent and resolving landing priority.",
+      "notes": {
+        "82AB64": "Consume an animation tick first.",
+        "82AB68": "Integrate VY minus gravity and the existing VX.",
+        "82AB6C": "Resolve terrain before testing the speed.",
+        "82AB77": "BPL tests N after the word comparison, without signed overflow correction.",
+        "82AB7C": "Cap stored VY at -2048 on the ordinary descent path. The preceding move has already run.",
+        "82AB84": "Only the absence of floor contact permits a water check.",
+        "82AB88": "Floor contact selects landing six even over water.",
+        "82AB8C": "Load selector five for the landing wait."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82AB91",
+      "count": 24,
+      "role": "Recognize exact surface bytes and align integer Y.",
+      "notes": {
+        "82AB95": "An exact $0E qualifies.",
+        "82AB99": "Any other result except $0D returns without a splash.",
+        "82AB9D": "Select water landing before allocation.",
+        "82ABA1": "Select the same landing script as on ground.",
+        "82ABAD": "Round (integer Y + 7) down to a multiple of 16.",
+        "82ABB0": "Keep the unadjusted surface for the child.",
+        "82ABB6": "Use only the low byte of $1F2D.",
+        "82ABC1": "Store surface plus offset minus seven, preserving the Y fraction.",
+        "82ABC5": "Ask for a 32-byte small-effect slot. The allocator returns byte A and wide indexes."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82ABC9",
+      "count": 11,
+      "role": "Install the splash at the unadjusted surface.",
+      "notes": {
+        "82ABC9": "A full pool skips only child creation.",
+        "82ABCB": "Mark the free slot active.",
+        "82ABD0": "Assign small-effect ID $0C.",
+        "82ABD5": "Supply subtype one.",
+        "82ABDD": "Copy the aligned surface, not the parent's adjusted Y.",
+        "82ABE2": "Copy only integer X. Both child fractions survive."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "82ABE5",
+      "count": 2,
+      "role": "Unify both splash allocation exits.",
+      "notes": {
+        "82ABE5": "Success has word A and failure byte A. SEP restores byte widths on both.",
+        "82ABE7": "An ordinary non-water fall can also return here."
+      },
+      "m": 16,
+      "x": 16
+    },
+    {
+      "at": "82ABE8",
+      "count": 7,
+      "role": "Wait for the water landing script.",
+      "notes": {
+        "82ABEE": "The terminal flag must be set after advancement.",
+        "82ABF2": "Select water mode four.",
+        "82ABF4": "Clear substate for the next dispatch."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82ABF7",
+      "count": 12,
+      "role": "Choose the first or subsequent ground delay.",
+      "notes": {
+        "82ABFD": "Keep waiting for the terminal flag.",
+        "82AC01": "Select mode six.",
+        "82AC09": "A zero marker keeps the initial delay of one.",
+        "82AC0B": "A previous land jump requests 120 visits.",
+        "82AC0D": "Commit the delay without decrementing it yet."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82AC10",
+      "count": 16,
+      "role": "Snap before every water substate.",
+      "notes": {
+        "82AC18": "Recalculate the aligned surface from the current integer Y.",
+        "82AC21": "Ignore the adjacent high byte of the word read.",
+        "82AC2C": "Apply offset minus seven before motion.",
+        "82AC32": "Select preparation, waiting, left or right."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82AC3D",
+      "count": 15,
+      "role": "Choose a facing and prepare a water run.",
+      "notes": {
+        "82AC3D": "Face the player or anchor according to horizontal distance.",
+        "82AC46": "Start preparation selector one.",
+        "82AC4A": "Disable gravity.",
+        "82AC4E": "Store 28 as the horizontal acceleration magnitude.",
+        "82AC53": "Shift facing bit 6 into carry.",
+        "82AC56": "Clear carry selects negative VX.",
+        "82AC58": "Right starts at +1120 subpixels per update.",
+        "82AC5B": "Join the word stores with M16."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82AC5D",
+      "count": 4,
+      "role": "Install signed run speed and zero VY.",
+      "notes": {
+        "82AC5D": "Left begins at -1120.",
+        "82AC60": "Both paths store VX here.",
+        "82AC62": "Clear VY before the wait."
+      },
+      "m": 16,
+      "x": 8
+    },
+    {
+      "at": "82AC66",
+      "count": 13,
+      "role": "Wait for preparation before allowing water motion.",
+      "notes": {
+        "82AC66": "Entry falls through, spending the first tick immediately.",
+        "82AC6C": "Without the terminal flag, return without moving or aging +$35.",
+        "82AC70": "Select script two.",
+        "82AC7A": "Clear carry keeps left substate four.",
+        "82AC7E": "Right selects six. The first move waits for another update."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82AC81",
+      "count": 29,
+      "role": "Move left, attempt a shot and choose the obstacle response.",
+      "notes": {
+        "82AC85": "Add 28 before moving. The first unobstructed step is -1092 subpixels.",
+        "82AC89": "Age the shot clock before the terrain call.",
+        "82AC8C": "Terrain can change integer position after the shot origin was copied.",
+        "82AC94": "Without contact bit 1, go directly to the zero-speed test.",
+        "82AC98": "Probe 26 pixels left.",
+        "82AC9C": "Use -32 pixels vertically.",
+        "82AC9E": "Read the side material.",
+        "82ACA4": "An unsigned byte below $34 starts a water jump even when VX just reached zero.",
+        "82ACA8": "A higher or equal result sets facing right.",
+        "82ACAC": "Switch substate without a new preparation.",
+        "82ACB6": "Negate the post-move velocity in 16 bits.",
+        "82ACB8": "Normalize A after both paths.",
+        "82ACBE": "Test the full word loaded before SEP. Nonzero continues.",
+        "82ACC0": "Zero requests fresh preparation."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82ACC3",
+      "count": 5,
+      "role": "Select a jump from water.",
+      "notes": {
+        "82ACC5": "Install mode eight without jumping immediately.",
+        "82ACC7": "Reset its substate.",
+        "82ACC9": "Clear the land flag so preparation still snaps to the surface."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82ACCC",
+      "count": 29,
+      "role": "Move right with symmetric drag and a distinct contact bit.",
+      "notes": {
+        "82ACD0": "Subtract 28 before movement. The first unobstructed step is +1092 subpixels.",
+        "82ACD4": "Use the same persistent clock as the left path.",
+        "82ACD7": "Resolve the moved body.",
+        "82ACDF": "Right checks contact bit zero.",
+        "82ACE3": "Set the horizontal probe to +26.",
+        "82ACE7": "Set the vertical probe to -32.",
+        "82ACEF": "Codes below $34 use the shared jump path. There is no six-bit mask in this comparison.",
+        "82ACF3": "Clear facing bit 6 for left.",
+        "82ACF7": "Select substate four.",
+        "82AD01": "Negate VX after movement.",
+        "82AD09": "Nonzero stays in motion. Forty unobstructed steps sum to 21840 subpixels in magnitude.",
+        "82AD0B": "Restart preparation without resetting the shot timer."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82AD0E",
+      "count": 9,
+      "role": "Advance the ground wait.",
+      "notes": {
+        "82AD12": "Decrement after the animation tick.",
+        "82AD14": "Only a nonzero remainder can request a shot.",
+        "82AD16": "Recompute facing on expiry.",
+        "82AD1B": "Select jump mode eight.",
+        "82AD1F": "Mark a land jump before returning."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82AD22",
+      "count": 5,
+      "role": "Attempt a shot at 40 remaining ground visits.",
+      "notes": {
+        "82AD26": "The test uses the decremented count, so it is the 41 to 40 transition.",
+        "82AD28": "Enter the random gate directly. Do not decrement or reload the water timer."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82AD2C",
+      "count": 2,
+      "role": "Dispatch jump entry, preparation and flight.",
+      "notes": {
+        "82AD2E": "Use raw byte offsets zero, two and four."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82AD37",
+      "count": 18,
+      "role": "Prepare a fixed launch without immediately integrating.",
+      "notes": {
+        "82AD39": "Set substate two.",
+        "82AD3E": "Facing bit 6 becomes carry.",
+        "82AD44": "Carry set keeps +320. Otherwise load -320.",
+        "82AD49": "Store signed VX.",
+        "82AD4E": "Store upward speed 1057.",
+        "82AD54": "Install gravity 64.",
+        "82AD58": "Select script three.",
+        "82AD5C": "Skip the preparation tick and join the optional water correction."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82AD5E",
+      "count": 11,
+      "role": "On the terminal flag lift the integer origin by six.",
+      "notes": {
+        "82AD64": "While waiting, skip the lift but still check the water correction.",
+        "82AD6B": "Subtract six pixels from integer Y only.",
+        "82AD6E": "The surface correction can subsequently replace this result.",
+        "82AD74": "Select substate four for the next visit."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82AD76",
+      "count": 17,
+      "role": "Apply the jump preparation water correction.",
+      "notes": {
+        "82AD78": "A nonzero land flag skips the correction entirely.",
+        "82AD82": "Realign using the current integer Y, including a possible six-pixel lift.",
+        "82AD8B": "Again use only the unsigned low byte of the global offset.",
+        "82AD96": "Commit the adjusted integer Y without replacing its fraction.",
+        "82AD98": "Normalize byte A even if no correction ran."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82AD9B",
+      "count": 11,
+      "role": "Advance the ballistic phase through its first negative VY.",
+      "notes": {
+        "82AD9B": "Subtract gravity before moving. This entry ignores the horizontal drag byte left by water.",
+        "82AD9F": "The animation advances after motion.",
+        "82ADA3": "Resolve terrain before testing the stored VY word.",
+        "82ADAD": "A nonnegative velocity keeps flight. At constant gravity, visit 16 leaves +33 and visit 17 leaves -31.",
+        "82ADB1": "Request fall only after the negative step has already moved.",
+        "82ADB3": "The next update enters fall zero, which resets VY but retains VX."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82ADB6",
+      "count": 15,
+      "role": "Choose player or anchor by unsigned X distance.",
+      "notes": {
+        "82ADB8": "Clear facing bit 6 before computing a new value.",
+        "82ADC1": "If current X is at least the anchor, skip negation.",
+        "82ADC6": "Otherwise complete the two's complement to get absolute distance.",
+        "82ADCA": "Strictly below 128 pixels, target the player.",
+        "82ADCF": "At 128 or beyond, compare anchor against current X.",
+        "82ADD1": "Carry is the unsigned greater-or-equal result."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82ADD3",
+      "count": 9,
+      "role": "Encode target X greater than or equal to current X as facing right.",
+      "notes": {
+        "82ADD3": "Read the player's integer X only on the near-anchor route.",
+        "82ADD7": "Equality sets carry and therefore faces right.",
+        "82ADD9": "SEP and LDA leave carry intact on either route.",
+        "82ADDE": "The second rotation moves the original carry into bit 6.",
+        "82ADDF": "Merge the resulting mask into the attributes."
+      },
+      "m": 16,
+      "x": 8
+    },
+    {
+      "at": "82ADE2",
+      "count": 4,
+      "role": "Count only moving water updates.",
+      "notes": {
+        "82ADE2": "Both movement directions decrement this byte.",
+        "82ADE4": "A nonzero result returns without consuming a random value.",
+        "82ADE8": "Reload 60 before testing randomness or slot pressure."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82ADEA",
+      "count": 5,
+      "role": "Draw one random value before asking for a hostile slot.",
+      "notes": {
+        "82ADEA": "Ground attempts enter here without touching +$35.",
+        "82ADF0": "The low five bits must be in 0 through 10 inclusive.",
+        "82ADF2": "Reject 11 through 31 before scanning the pool.",
+        "82ADF4": "A successful gate requests a free 64-byte record."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82ADF8",
+      "count": 9,
+      "role": "Publish hostile family $0C before terrain resolution.",
+      "notes": {
+        "82ADF8": "A full pool skips all child stores.",
+        "82ADFA": "Increment the free status byte, leaving the phase zero.",
+        "82ADFF": "ID $0C here uses the hostile directory, not the splash directory.",
+        "82AE06": "Copy the current integer X without its fraction.",
+        "82AE0B": "Copy the integer Y in the same way. This path writes no parent pointer or subtype."
+      },
+      "m": 8,
+      "x": 16
+    },
+    {
+      "at": "82AE0E",
+      "count": 2,
+      "role": "Restore byte widths after a shot attempt.",
+      "notes": {
+        "82AE0E": "The random rejection, allocation failure and success paths enter with different widths. SEP normalizes them.",
+        "82AE10": "A non-expired moving clock also returns here."
+      },
+      "m": 16,
+      "x": 16
+    },
+    {
+      "at": "80D4A3",
+      "count": 14,
+      "role": "Visit eight hostile slots of 64 bytes each.",
+      "notes": {
+        "80D4A5": "Begin at $1428.",
+        "80D4AD": "Ignore empty slots.",
+        "80D4AF": "Snapshot the previous position and dispatch.",
+        "80D4B5": "Advance by 64 bytes.",
+        "80D4BB": "Stop before $1628."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "role": "Look up a hostile projectile.",
+      "notes": {
+        "80D4ED": "Save both integer coordinates for collision.",
+        "80D4F7": "Clear bit 7 of +$0E, leaving the prior $81 draw result as one.",
+        "80D4FB": "Double the family ID.",
+        "80D4FD": "For $0C use $80:F7AB in program bank $80."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80F830",
+      "count": 2,
+      "role": "Dispatch the hostile child.",
+      "notes": {
+        "80F830": "This veneer calls the independent projectile controller."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "role": "Visit the distinct small-effect pool.",
+      "notes": {
+        "80D35D": "Start at $1928.",
+        "80D365": "Skip free records.",
+        "80D369": "Clear only the high presentation bit.",
+        "80D36F": "For ID $0C select $80:F3E7, not $80:F7AB.",
+        "80D375": "Use a 32-byte stride.",
+        "80D37B": "The exclusive end $1D08 allows 31 entries."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "80F493",
+      "count": 2,
+      "role": "Dispatch the surface splash.",
+      "notes": {
+        "80F493": "The small-effect veneer reaches $81:F11D."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "81F11D",
+      "count": 16,
+      "role": "Identify the splash subtype-one initialization route.",
+      "notes": {
+        "81F11F": "Subsequent calls bypass the initialization prefix.",
+        "81F121": "Mark the first visit.",
+        "81F12F": "Select group $1A.",
+        "81F133": "Use the low seven subtype bits for the selector.",
+        "81F135": "Load selector one in the body-created splash.",
+        "81F13F": "Subtype one has bit 1 clear, joining the ordinary continuation at $81:F165."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "828D97",
+      "count": 13,
+      "role": "Run the child mode before prioritizing terminal conditions.",
+      "notes": {
+        "828D99": "Four words dispatch initialization, dry descent, wet descent or a stationary timer.",
+        "828D9E": "Any nonzero contact short-circuits fuse and receiver checks.",
+        "828DA2": "Zero remaining also explodes immediately.",
+        "828DA4": "Test the player before weapons.",
+        "828DA8": "A player hit bypasses the weapon drop path.",
+        "828DAE": "No weapon hit goes to draw.",
+        "828DB0": "Pass the weapon result to the drop routine before explosion.",
+        "828DB4": "All three terminal tests and the weapon path request the explosion.",
+        "828DB8": "Use projectile cleanup without releasing a body reservation."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "828DBC",
+      "count": 4,
+      "role": "Draw only a surviving projectile.",
+      "notes": {
+        "828DBC": "Attempt a draw after the queries.",
+        "828DC2": "Zero draw state skips the explosion and reaches cleanup directly."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "828DCD",
+      "count": 32,
+      "role": "Temporarily borrow the body identity and initialize the projectile lifetime.",
+      "notes": {
+        "828DCF": "Use ID $20 only while selecting common resource metadata.",
+        "828DD1": "Set mode two and clear velocity and accelerations.",
+        "828DD7": "Restore the hostile ID $0C.",
+        "828DDF": "Set HP and contact damage to one.",
+        "828DE5": "Select script six.",
+        "828DEE": "Use DBR:$C129 independently of the body descriptor.",
+        "828DF2": "Capture the spawn Y word as the distance origin.",
+        "828DF8": "Set acceleration to 64.",
+        "828DFA": "Use a separate random draw from the parent's admission draw.",
+        "828E01": "The two-bit index selects one of four distances or timer values.",
+        "828E06": "Test terrain before the first draw.",
+        "828E0C": "Without initial contact, retain mode two.",
+        "828E10": "Any initial contact selects mode six.",
+        "828E12": "Clear contact so the outer test does not explode the newly stationary shot."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "828E15",
+      "count": 19,
+      "role": "Advance dry descent and detect the water transition.",
+      "notes": {
+        "828E15": "Apply the existing gravity before checking water.",
+        "828E21": "Only exact $0E or $0D select the wet mode.",
+        "828E25": "Other values bypass the mode change.",
+        "828E29": "The wet controller starts on the next dispatch.",
+        "828E2D": "Change gravity to 32 after the present move.",
+        "828E36": "The current update still compares against the dry limit -1024.",
+        "828E3B": "Limit stored VY after moving.",
+        "828E3F": "Continue in byte mode to the distance check."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "828E42",
+      "count": 11,
+      "role": "Advance the wet projectile.",
+      "notes": {
+        "828E42": "Integrate with the reduced acceleration.",
+        "828E46": "Advance the animation only on this moving wet route.",
+        "828E52": "Use the negative flag of the comparison with -512.",
+        "828E5A": "Limit stored descent speed after movement.",
+        "828E5E": "Use the same displacement check as on dry descent."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "828E61",
+      "count": 2,
+      "role": "Consume the stationary timer.",
+      "notes": {
+        "828E61": "One decrement per stationary visit, without translation or animation advancement."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "828E64",
+      "count": 8,
+      "role": "Test unsigned vertical distance using only low bytes.",
+      "notes": {
+        "828E64": "Both incoming jumps have already restored byte A.",
+        "828E67": "Subtract the low spawn Y from the low current Y modulo 256. The high bytes do not participate.",
+        "828E6B": "Compare with the original threshold. Moving shots do not age it by decrement.",
+        "828E6D": "Only a strictly smaller displacement survives.",
+        "828E6F": "Set zero so the outer routine explodes the child."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "role": "Resolve common resources and reset movement.",
+      "notes": {
+        "828288": "Double ID minus one. The body and temporary projectile ID $20 select byte offset $3E.",
+        "82827F": "Set phase two for either caller.",
+        "82828A": "With DBR $86 the entry at $86:A622 supplies group $2E.",
+        "82828F": "The second byte $2C indexes the two WRAM resource arrays.",
+        "82829D": "Load the current attributes from the resource mapping.",
+        "8282A3": "Clear VX and then VY.",
+        "8282A7": "A single word clears both acceleration bytes."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "8281E8",
+      "count": 10,
+      "role": "Apply vertical acceleration without the horizontal term.",
+      "notes": {
+        "8281EE": "Mask off the separate horizontal byte.",
+        "8281F3": "Complement and increment the difference to obtain VY minus gravity.",
+        "8281F7": "Store VY before moving.",
+        "8281F9": "The shared integrator still applies VX. It never reads the horizontal acceleration here."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "role": "Apply signed 8.8 velocities to 16.8 coordinates.",
+      "notes": {
+        "828211": "Add VX to the fraction and low integer byte.",
+        "828219": "Negative VX needs $FF for sign extension.",
+        "828225": "Subtract upward-positive VY from screen Y.",
+        "828230": "Negative VY uses $FF as its high extension.",
+        "82820B": "The gravity path enters with M16. Widen A and clear carry.",
+        "82821E": "Commit the high X byte with carry.",
+        "82823A": "Propagate the borrow into the high Y byte.",
+        "82823C": "Restore caller status saved by the movement entry."
+      },
+      "m": 16,
+      "x": 8
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "role": "Return from integration.",
+      "notes": {
+        "82823D": "These calls restore byte A and indexes."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "role": "Use the larger body retention interval.",
+      "notes": {
+        "828089": "Unsigned Y minus camera Y plus 64 must be under 352.",
+        "82807D": "Unsigned X minus camera X plus 64 must be under 384.",
+        "82808C": "Restore byte A without changing comparison carry."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "role": "Evaluate the smaller draw interval.",
+      "notes": {
+        "8280C3": "Require X relative to camera in [-32, 288).",
+        "8280D2": "Require Y relative to camera in [-16, 240).",
+        "8280D6": "A failed draw clears the entire draw byte."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "role": "Mark a successful draw before selecting the draw routine.",
+      "notes": {
+        "8280DD": "Set +$0E to $81. The next normal pool sweep strips the high bit only.",
+        "8280DF": "Restore byte widths.",
+        "8280E7": "Dispatch through the selected word. Submission is outside this controller review."
+      },
+      "m": 16,
+      "x": 8
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "role": "Find a free hostile record.",
+      "notes": {
+        "828360": "A zero word selects the common success return.",
+        "82835A": "Scan from $1428 in steps of $40.",
+        "82836B": "Terminate below $1628, for eight slots.",
+        "82836F": "Failure returns one with wide X."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "role": "Find a free small-effect record.",
+      "notes": {
+        "8282D5": "Scan from $1928 in steps of $20.",
+        "8282DB": "Check the leading word, not just the activity byte.",
+        "8282E6": "Stop before $1D08, for 31 slots.",
+        "8282EA": "Failure returns one with wide X."
+      },
+      "m": 8,
+      "x": 8
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "role": "Return success for either pool.",
+      "notes": {
+        "82833B": "Set Z and select byte A without narrowing the slot address in X."
+      },
+      "m": 16,
+      "x": 16
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "role": "Release a hostile shot.",
+      "notes": {
+        "8283A5": "Clear activity, mode and the next word.",
+        "8283A9": "Clear the draw and flag bytes together.",
+        "8283AB": "Clear +$2C and +$2D. This sequence leaves coordinate fractions intact."
+      },
+      "m": 8,
+      "x": 8
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy $0E68 + $40 * i, i = 0..14",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode byte. Offsets zero, two, four, six and eight dispatch initialization, fall, water, ground and jump.",
+      "refs": [
+        "82AAD4",
+        "82AAD6",
+        "82827F",
+        "82ABF2",
+        "82AC01",
+        "82AD1B",
+        "82ADB1"
+      ]
+    },
+    {
+      "base": "Enemy $0E68 + $40 * i, i = 0..14",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even substate offset. Fall and water each use four words. Jump has three. The next controller interprets zero as entry.",
+      "refs": [
+        "82AB3F",
+        "82AC30",
+        "82AD2C"
+      ]
+    },
+    {
+      "base": "Body or shot direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X in 16.8 pixels, low fraction first. Children receive only the upper two bytes from the parent.",
+      "refs": [
+        "828211",
+        "82821E",
+        "82ABE2",
+        "82AE06"
+      ]
+    },
+    {
+      "base": "Body or shot direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y in 16.8 pixels, increasing downward. Surface alignment and the six-pixel lift preserve the low fraction.",
+      "refs": [
+        "828225",
+        "82823A",
+        "82ABC1",
+        "82AD6E",
+        "82AE0B"
+      ]
+    },
+    {
+      "base": "Enemy $0E68 + $40 * i, i = 0..14",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Body ID $20, used for dispatch and common initialization.",
+      "refs": [
+        "80D556",
+        "828285"
+      ]
+    },
+    {
+      "base": "Body or shot direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Draw value $81 is reduced to one by the next normal pass. Failure or release clears it.",
+      "refs": [
+        "80D554",
+        "80D4F7",
+        "8280DD",
+        "8280D6",
+        "8283A9"
+      ]
+    },
+    {
+      "base": "Body or shot direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 signals the terminal script record after an animation tick. Fall, water and jump consume this bit independently.",
+      "refs": [
+        "82ABEC",
+        "82ABFB",
+        "82AC6A",
+        "82AD62"
+      ]
+    },
+    {
+      "base": "Enemy $0E68 + $40 * i, i = 0..14",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 selects right. Bits 1 through 3 are restored by the body mask and cleared on weapon response.",
+      "refs": [
+        "82AAD2",
+        "82AAE1",
+        "82ACA8",
+        "82ACF3",
+        "82ADDF"
+      ]
+    },
+    {
+      "base": "Body or shot direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel per update. Water starts at plus or minus 1120. Jump uses plus or minus 320 and fall preserves it.",
+      "refs": [
+        "82AC60",
+        "82AD49",
+        "82820F"
+      ]
+    },
+    {
+      "base": "Body or shot direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in 1/256 pixel per update. Jump starts at 1057, fall resets zero and terminals use post-move clamps.",
+      "refs": [
+        "82AD4E",
+        "82AB4E",
+        "82AB7C",
+        "828E3B",
+        "828E5A"
+      ]
+    },
+    {
+      "base": "Body or shot direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned gravity. Body and dry shot use 64. Wet shot uses 32 and surface motion uses zero.",
+      "refs": [
+        "82AB54",
+        "82AC4A",
+        "82AD54",
+        "828DF8",
+        "828E2D",
+        "8281EE"
+      ]
+    },
+    {
+      "base": "Enemy $0E68 + $40 * i, i = 0..14",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration magnitude 28 in water. The sign depends on the integration entry. Vertical-only acceleration ignores this byte even when it retains 28.",
+      "refs": [
+        "82AC4E",
+        "82AC85",
+        "82ACD0",
+        "8281EC"
+      ]
+    },
+    {
+      "base": "Body or shot direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "DBR-relative collider pointer. Body $CB6A and shot $C129 assume bank $86, also observed in the archived child entry logs.",
+      "refs": [
+        "82AB30",
+        "828DEE"
+      ]
+    },
+    {
+      "base": "Body or shot direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Integer previous X and Y words saved before the ordinary controller call.",
+      "refs": [
+        "80D54A",
+        "80D54E",
+        "80D4ED",
+        "80D4F1"
+      ]
+    },
+    {
+      "base": "Body or shot direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage two for body and one for shot.",
+      "refs": [
+        "82AB1F",
+        "828DE1"
+      ]
+    },
+    {
+      "base": "Body or shot direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health two for body and one for shot. Body survival tests the low seven bits.",
+      "refs": [
+        "82AB23",
+        "828DDF",
+        "82AAE5"
+      ]
+    },
+    {
+      "base": "Body or shot direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact flags. Body checks floor bit 2 ahead of water and bits 1 or 0 during left or right runs. A new shot clears initial contact after choosing stationary mode.",
+      "refs": [
+        "82AB80",
+        "82AC90",
+        "82ACDB",
+        "828E12"
+      ]
+    },
+    {
+      "base": "Body or shot direct page",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Unmasked terrain-below byte. Water entry compares exact $0D or $0E.",
+      "refs": [
+        "82AB91",
+        "828E1D"
+      ]
+    },
+    {
+      "base": "Enemy $0E68 + $40 * i, i = 0..14",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Saved resource attribute mask $0E restored with TSB before each dispatch.",
+      "refs": [
+        "82AB17",
+        "82AAD0"
+      ]
+    },
+    {
+      "base": "Enemy $0E68 + $40 * i, i = 0..14",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Ground timer. First wait one, later waits 120 after land jumps. A single attempt occurs on 41 to 40.",
+      "refs": [
+        "82AC0D",
+        "82AD12",
+        "82AD24"
+      ]
+    },
+    {
+      "base": "Enemy $0E68 + $40 * i, i = 0..14",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Sixty moving water visits per attempt. Retained over pauses, reversals, jumps, fall and grounded attempts.",
+      "refs": [
+        "82AB27",
+        "82ADE2",
+        "82ADE8"
+      ]
+    },
+    {
+      "base": "Enemy $0E68 + $40 * i, i = 0..14",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Spawn integer X. At absolute distance at least 128 pixels, turn toward this anchor instead of the player.",
+      "refs": [
+        "82AB34",
+        "82ADBF",
+        "82ADCA",
+        "82ADCC"
+      ]
+    },
+    {
+      "base": "Enemy $0E68 + $40 * i, i = 0..14",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Land jump marker. Zero selects water correction during preparation and a single ground visit on landing.",
+      "refs": [
+        "82AB29",
+        "82AC07",
+        "82ACC9",
+        "82AD1F",
+        "82AD76"
+      ]
+    },
+    {
+      "base": "Hostile shot $1428 + $40 * i, i = 0..7",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Offsets zero, two, four and six dispatch initialization, dry descent, wet descent and stationary countdown.",
+      "refs": [
+        "828D97",
+        "82827F",
+        "828E29",
+        "828E10"
+      ]
+    },
+    {
+      "base": "Hostile shot $1428 + $40 * i, i = 0..7",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Hostile ID $0C, temporarily $20 during common initialization.",
+      "refs": [
+        "82ADFF",
+        "828DCF",
+        "828DD7",
+        "80D4F9"
+      ]
+    },
+    {
+      "base": "Hostile shot $1428 + $40 * i, i = 0..7",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Stationary lifetime in updates or moving limit in pixels. Zero triggers the explosion before either overlap query.",
+      "refs": [
+        "828E04",
+        "828E61",
+        "828E6B",
+        "828DA0"
+      ]
+    },
+    {
+      "base": "Hostile shot $1428 + $40 * i, i = 0..7",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Spawn integer Y. Only the low byte participates in the modulo-256 distance subtraction.",
+      "refs": [
+        "828DF2",
+        "828E67"
+      ]
+    },
+    {
+      "base": "Splash $1928 + $20 * i, i = 0..30",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Small-effect ID $0C and subtype one, two separate bytes. The caller supplies the unadjusted surface height.",
+      "refs": [
+        "82ABD0",
+        "82ABD5",
+        "82ABDD",
+        "81F131"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$C13D",
+      "size": 4,
+      "meaning": "Four bytes at stride one contain 24, 48, 80 and 128. The child masks its own random return to two bits.",
+      "refs": [
+        "828DFE",
+        "828E00",
+        "828E01"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2D",
+      "size": 1,
+      "meaning": "Low byte of the surface offset. Only the body adds this offset and subtracts seven when placing the parent at entry. The splash gets the aligned surface.",
+      "refs": [
+        "82ABB3",
+        "82ABB6",
+        "82AC1E",
+        "82AD88"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F933",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA67",
+      "use": "80D55A",
+      "meaning": "Enemy ID $20 at twice its ID from $80:F8F3."
+    },
+    {
+      "at": "80F7AB",
+      "width": 2,
+      "bank": "80",
+      "target": "80F830",
+      "use": "80D4FD",
+      "meaning": "Hostile $0C, byte offset $18 in the $F793 table."
+    },
+    {
+      "at": "80F3E7",
+      "width": 2,
+      "bank": "80",
+      "target": "80F493",
+      "use": "80D36F",
+      "meaning": "Small-effect $0C, byte offset $18 in the $F3CF table."
+    },
+    {
+      "at": "82AB05",
+      "width": 2,
+      "bank": "82",
+      "target": "82AB0F",
+      "use": "82AAD6",
+      "meaning": "Body initialization at raw byte offset 0."
+    },
+    {
+      "at": "82AB07",
+      "width": 2,
+      "bank": "82",
+      "target": "82AB3F",
+      "use": "82AAD6",
+      "meaning": "Falling at raw byte offset 2."
+    },
+    {
+      "at": "82AB09",
+      "width": 2,
+      "bank": "82",
+      "target": "82AC10",
+      "use": "82AAD6",
+      "meaning": "Water travel at raw byte offset 4."
+    },
+    {
+      "at": "82AB0B",
+      "width": 2,
+      "bank": "82",
+      "target": "82AD0E",
+      "use": "82AAD6",
+      "meaning": "Ground wait at raw byte offset 6."
+    },
+    {
+      "at": "82AB0D",
+      "width": 2,
+      "bank": "82",
+      "target": "82AD2C",
+      "use": "82AAD6",
+      "meaning": "Jump at raw byte offset 8."
+    },
+    {
+      "at": "82AB44",
+      "width": 2,
+      "bank": "82",
+      "target": "82AB4C",
+      "use": "82AB41",
+      "meaning": "Fall initialization at raw byte offset 0."
+    },
+    {
+      "at": "82AB46",
+      "width": 2,
+      "bank": "82",
+      "target": "82AB64",
+      "use": "82AB41",
+      "meaning": "Fall motion at raw byte offset 2."
+    },
+    {
+      "at": "82AB48",
+      "width": 2,
+      "bank": "82",
+      "target": "82ABE8",
+      "use": "82AB41",
+      "meaning": "Water landing at raw byte offset 4."
+    },
+    {
+      "at": "82AB4A",
+      "width": 2,
+      "bank": "82",
+      "target": "82ABF7",
+      "use": "82AB41",
+      "meaning": "Ground landing at raw byte offset 6."
+    },
+    {
+      "at": "82AC35",
+      "width": 2,
+      "bank": "82",
+      "target": "82AC3D",
+      "use": "82AC32",
+      "meaning": "Start water cycle at raw byte offset 0."
+    },
+    {
+      "at": "82AC37",
+      "width": 2,
+      "bank": "82",
+      "target": "82AC66",
+      "use": "82AC32",
+      "meaning": "Preparation tick at raw byte offset 2."
+    },
+    {
+      "at": "82AC39",
+      "width": 2,
+      "bank": "82",
+      "target": "82AC81",
+      "use": "82AC32",
+      "meaning": "Left run at raw byte offset 4."
+    },
+    {
+      "at": "82AC3B",
+      "width": 2,
+      "bank": "82",
+      "target": "82ACCC",
+      "use": "82AC32",
+      "meaning": "Right run at raw byte offset 6."
+    },
+    {
+      "at": "82AD31",
+      "width": 2,
+      "bank": "82",
+      "target": "82AD37",
+      "use": "82AD2E",
+      "meaning": "Enter jump at raw byte offset 0."
+    },
+    {
+      "at": "82AD33",
+      "width": 2,
+      "bank": "82",
+      "target": "82AD5E",
+      "use": "82AD2E",
+      "meaning": "Advance preparation at raw byte offset 2."
+    },
+    {
+      "at": "82AD35",
+      "width": 2,
+      "bank": "82",
+      "target": "82AD9B",
+      "use": "82AD2E",
+      "meaning": "Ballistic motion at raw byte offset 4."
+    },
+    {
+      "at": "828DC5",
+      "width": 2,
+      "bank": "82",
+      "target": "828DCD",
+      "use": "828D99",
+      "meaning": "Initialize shot at raw byte offset 0."
+    },
+    {
+      "at": "828DC7",
+      "width": 2,
+      "bank": "82",
+      "target": "828E15",
+      "use": "828D99",
+      "meaning": "Dry descent at raw byte offset 2."
+    },
+    {
+      "at": "828DC9",
+      "width": 2,
+      "bank": "82",
+      "target": "828E42",
+      "use": "828D99",
+      "meaning": "Wet descent at raw byte offset 4."
+    },
+    {
+      "at": "828DCB",
+      "width": 2,
+      "bank": "82",
+      "target": "828E61",
+      "use": "828D99",
+      "meaning": "Stationary countdown at raw byte offset 6."
+    },
+    {
+      "at": "80FA68",
+      "width": 3,
+      "bank": "82",
+      "target": "82AAD0",
+      "use": "80FA67",
+      "meaning": "Enemy body long call."
+    },
+    {
+      "at": "80F831",
+      "width": 3,
+      "bank": "82",
+      "target": "828D97",
+      "use": "80F830",
+      "meaning": "Independent hostile projectile."
+    },
+    {
+      "at": "80F494",
+      "width": 3,
+      "bank": "81",
+      "target": "81F11D",
+      "use": "80F493",
+      "meaning": "Splash subtype one."
+    },
+    {
+      "at": "82AB10",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "82AB0F",
+      "meaning": "Shared body initializer."
+    },
+    {
+      "at": "828DD2",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "828DD1",
+      "meaning": "Shot borrows the same initializer."
+    },
+    {
+      "at": "82ABC6",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "82ABC5",
+      "meaning": "Allocate a splash."
+    },
+    {
+      "at": "82ADF5",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "82ADF4",
+      "meaning": "Allocate the hostile projectile."
+    },
+    {
+      "at": "82AC86",
+      "width": 3,
+      "bank": "82",
+      "target": "828195",
+      "use": "82AC85",
+      "meaning": "Apply positive horizontal drag on a left run."
+    },
+    {
+      "at": "82ACD1",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "82ACD0",
+      "meaning": "Apply negative horizontal drag on a right run."
+    },
+    {
+      "at": "82AD9C",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "82AD9B",
+      "meaning": "Gravity without a VX correction."
+    },
+    {
+      "at": "82ADEB",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82ADEA",
+      "meaning": "Random gate before requesting the slot."
+    },
+    {
+      "at": "828DFB",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "828DFA",
+      "meaning": "Separate child draw for the timer or distance."
+    },
+    {
+      "at": "82AAFC",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "82AAFB",
+      "meaning": "Larger retention check."
+    },
+    {
+      "at": "828DBD",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "828DBC",
+      "meaning": "Smaller draw window."
+    },
+    {
+      "at": "828DB9",
+      "width": 3,
+      "bank": "82",
+      "target": "8283A3",
+      "use": "828DB8",
+      "meaning": "Clean up the projectile."
+    },
+    {
+      "at": "82AB2E",
+      "width": 2,
+      "bank": "86",
+      "target": "86CB6A",
+      "use": "82AB2D",
+      "meaning": "Body collision descriptor stored at +$20."
+    },
+    {
+      "at": "828DEC",
+      "width": 2,
+      "bank": "86",
+      "target": "86C129",
+      "use": "828DEB",
+      "meaning": "Independent projectile descriptor."
+    },
+    {
+      "at": "828E02",
+      "width": 2,
+      "bank": "86",
+      "target": "86C13D",
+      "use": "828E01",
+      "meaning": "Byte table indexed by the low two random bits."
+    },
+    {
+      "at": "82828B",
+      "width": 2,
+      "bank": "86",
+      "target": "86A5E4",
+      "use": "82828A",
+      "meaning": "Group and resource pairs indexed by twice (ID minus one)."
+    }
+  ],
+  "gaps": [
+    "The ground and controlled-water fixtures each contain 1800 body rows. Water queries and some receiver outcomes were substituted in the archived experiment. The six ground shots and five water shots all used $1428, and both water splashes used $1968. These samples do not test a saturated pool, fresh random sequences, all placements or render timing.",
+    "The XSharp body rounds shot origins to integer pixels, the slot bridge reapplies retained fractions and the projectile skips its spawn frame. The splash calls Advance on spawn. These choices agree with the reviewed ordering. The optional slot mode, scheduler interruptions, external damage, natural water offsets and live world collision equivalence were not run here.",
+    "The arithmetic examples assume ordinary in-range motion. The native speed comparisons test N after CMP without correcting signed overflow. The managed signed comparison is not evidence for arbitrary out-of-range inputs. Absolute data reads assume DBR $86. Other callers and the continuation of the splash controller are outside this review."
+  ]
+}

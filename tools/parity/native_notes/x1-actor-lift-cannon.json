@@ -1,0 +1,2419 @@
+{
+  "id": "x1-actor-lift-cannon",
+  "game": "X1",
+  "title": "Lift Cannon support, firing and linked slots",
+  "summary": "X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The 13 ordinary stage streams contain one regular $59 placement, at $85:92BF in stage 05, matching native record 37 at (1363,920) with parameter zero. No regular $58 or $5A record occurs in those streams. Platform, gun and shaft have separate 64-byte slots. The regular dispatch selects A8 and X8. The support resolver at $82:D7D0 saves and restores status. Allocation returns A8/X16 with Z set on success. The platform supplies $80 in +$2C on each support check. Only a shallow overlap from above sets bit 0. The horizontal separation path writes player flags without setting support. This distinction controls carrying, the upper stop and the ninety-call recovery counter. The primary shaft sets its extension latch before trying to allocate the decorative segment, even on failure.",
+  "sources": [
+    "docs/enemies/native/review/X1-LiftCannon.md",
+    "docs/enemies/native/lift-cannon-controller.md",
+    "docs/enemies/native/lift-cannon-controller-source.json",
+    "XSharpShared/Engine/Enemies/X1/X1LiftCannonControl.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/LiftCannon.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/LiftCannonParts.cs",
+    "XSharp.Tests/LiftCannonNativeTests.cs",
+    "XSharp.Tests/X1LiftCannonControlTests.cs",
+    "XSharp.Tests/X1LiftCannonReviewTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/05.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the ordinary enemy slot pass.",
+      "notes": {
+        "80D502": "Start at $0E68.",
+        "80D505": "Select this slot as direct page.",
+        "80D506": "Reset both widths to eight before each occupied slot.",
+        "80D50A": "Skip inactive entries.",
+        "80D50C": "Save previous position and dispatch the active enemy.",
+        "80D512": "The $40 stride and exclusive end $1228 give fifteen slots.",
+        "80D518": "Continue until the upper bound."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save previous coordinates for linked movement.",
+      "notes": {
+        "80D54A": "Save previous integer X.",
+        "80D54E": "Save previous integer Y for gun, shaft and rider deltas.",
+        "80D550": "The ordinary path enters this SEP with A16. An alternate call enters here with A8.",
+        "80D554": "Remove the display high bit.",
+        "80D558": "Double the regular ID for the bank-local word table.",
+        "80D55A": "IDs $58, $59 and $5A select three consecutive wrappers."
+      }
+    },
+    {
+      "at": "80FB7F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the gun.",
+      "notes": {
+        "80FB7F": "Call the gun with D at its own regular slot."
+      }
+    },
+    {
+      "at": "80FB84",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the placed platform.",
+      "notes": {
+        "80FB84": "Call the platform at $87:E7D4."
+      }
+    },
+    {
+      "at": "80FB89",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter either column.",
+      "notes": {
+        "80FB89": "Both column variants share the handler."
+      }
+    },
+    {
+      "at": "87E7D4",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch platform state, consume head loss and retire off camera.",
+      "notes": {
+        "87E7D6": "Index nine words by the even phase offset.",
+        "87E7DB": "A zero gun-loss flag skips the falling override.",
+        "87E7DF": "Force phase $0C only after the selected phase has run.",
+        "87E7E1": "Consume the pending loss.",
+        "87E7E5": "Zero horizontal speed.",
+        "87E7E7": "Zero vertical speed before the first gravity update.",
+        "87E7ED": "Set gravity to 64 subpixels per call.",
+        "87E7EF": "Run the weapon receiver without a local death branch here.",
+        "87E7F3": "Test extended visibility against the camera.",
+        "87E7F7": "Carry clear keeps the composite active.",
+        "87E7F9": "Clear matching linked slots before releasing the platform.",
+        "87E7FC": "Rearm the original placement and release this slot."
+      }
+    },
+    {
+      "at": "87E813",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the platform and request both children.",
+      "notes": {
+        "87E813": "Common setup selects phase 2 and clears motion words.",
+        "87E819": "Set HP to 1.",
+        "87E81B": "Select response row zero.",
+        "87E81D": "Clear gun-loss notification.",
+        "87E823": "Set display queue offset 4.",
+        "87E827": "Begin a 37-count gate.",
+        "87E82B": "First target wait lasts one handler call.",
+        "87E82F": "Load selector 7.",
+        "87E835": "Initially require gun marker bit 0.",
+        "87E83C": "Install $86:D4C9 with radii 17 and 6.",
+        "87E844": "Save integer spawn Y minus 144 as the upper limit.",
+        "87E848": "Request the gun. Failure can leave X16 on return.",
+        "87E84B": "Request the primary column even when the gun request failed."
+      }
+    },
+    {
+      "at": "87E84F",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Test support, then choose a lower target when the player is level or below.",
+      "notes": {
+        "87E851": "Reset contact to $80.",
+        "87E853": "Resolve solid contact before sampling player Y.",
+        "87E857": "Decrement the one- or 96-count wait.",
+        "87E859": "Return if the timer remains nonzero.",
+        "87E863": "A borrow means the player is above the platform.",
+        "87E868": "Save -32 as a subtractive adjustment.",
+        "87E86E": "Store downward speed -384 in upward-positive units.",
+        "87E874": "Select descent.",
+        "87E876": "Join the target calculation."
+      }
+    },
+    {
+      "at": "87E879",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Select ascent or complete a common target.",
+      "notes": {
+        "87E87E": "An upper target subtracts 72 pixels.",
+        "87E884": "Store upward speed +384 in 8.8 units.",
+        "87E88A": "Select ascent.",
+        "87E88C": "The descending path joins with A8. REP makes the target arithmetic 16-bit.",
+        "87E892": "Subtract either 72 or -32 from current player Y.",
+        "87E895": "Latch the target rather than tracking each change of player Y.",
+        "87E89B": "Reload 96 for the next wait."
+      }
+    },
+    {
+      "at": "87E89E",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Test the firing gate before upward movement.",
+      "notes": {
+        "87E8A0": "Reset the support byte.",
+        "87E8A2": "Resolve solid contact.",
+        "87E8A8": "Pending head loss suppresses the gate decrement.",
+        "87E8AE": "Only the zero crossing reads the gun marker.",
+        "87E8B0": "Fetch the linked gun base with X16.",
+        "87E8B4": "Nonzero mode tests marker bit 1.",
+        "87E8BB": "A set marker bit 0 starts firing.",
+        "87E8BD": "Otherwise retry after one motion call."
+      }
+    },
+    {
+      "at": "87E8C0",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Check the second marker bit or retry next time.",
+      "notes": {
+        "87E8C5": "A set bit 1 starts firing.",
+        "87E8C9": "Increment the exhausted counter to 1.",
+        "87E8CB": "Continue the same upward motion call."
+      }
+    },
+    {
+      "at": "87E8CE",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Pause on an accepted ascending shot.",
+      "notes": {
+        "87E8D0": "Latch phase and notify the gun.",
+        "87E8D3": "Skip motion and sequence advance but keep the support test."
+      }
+    },
+    {
+      "at": "87E8D6",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Check the upper stop before moving.",
+      "notes": {
+        "87E8D6": "A pending head loss can enter with X8. The usual countdown path arrives with X16.",
+        "87E8DE": "Nonnegative Y minus limit still moves, including equality.",
+        "87E8E4": "After crossing the limit, enter upper wait.",
+        "87E8E6": "Continue to the sequence tick, skipping motion."
+      }
+    },
+    {
+      "at": "87E8E9",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Move upward and carry a supported player.",
+      "notes": {
+        "87E8E9": "Subtract signed upward velocity from the fixed-point position. This helper restores A16.",
+        "87E8F4": "Continue at equality. Only a strictly negative Y minus target returns to waiting.",
+        "87E8FA": "Set phase 2.",
+        "87E8FC": "Normalize A on the different target and limit paths.",
+        "87E8FE": "Advance the platform sequence even on entry to upper wait.",
+        "87E906": "Ignore bit 7, returning when there is no lower contact bit.",
+        "87E908": "Transfer the integer displacement to the player."
+      }
+    },
+    {
+      "at": "87E90D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Check the same gun gate while descending.",
+      "notes": {
+        "87E90F": "Seed contact with $80.",
+        "87E911": "Resolve support.",
+        "87E917": "Skip the gun gate on pending loss.",
+        "87E91D": "A nonzero timer keeps moving.",
+        "87E91F": "Read the gun slot.",
+        "87E923": "Alternate mode selects marker bit 1.",
+        "87E92A": "Bit 0 starts firing in the initial mode.",
+        "87E92C": "A missing marker retries next time."
+      }
+    },
+    {
+      "at": "87E92F",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Retry a missing diagonal marker.",
+      "notes": {
+        "87E934": "A matching second bit accepts the request.",
+        "87E938": "Restore one count when the gun is not ready.",
+        "87E93A": "Fall through to descent work via the common jump."
+      }
+    },
+    {
+      "at": "87E93D",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Pause on a descending shot.",
+      "notes": {
+        "87E93F": "Request the shot and preserve descent.",
+        "87E942": "Skip movement but retain the rider transfer gate."
+      }
+    },
+    {
+      "at": "87E945",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Integrate downward motion before testing floor and target.",
+      "notes": {
+        "87E945": "Reset X width on both wide and narrow entries.",
+        "87E947": "Move by the stored signed speed.",
+        "87E94B": "Apply terrain correction at the updated position.",
+        "87E953": "Floor bit 2 immediately ends descent.",
+        "87E95C": "Otherwise continue if target minus current integer Y is nonnegative.",
+        "87E962": "Select target waiting.",
+        "87E966": "Advance the sequence.",
+        "87E96E": "With no support return through the ascent RTS.",
+        "87E970": "Carry a supported player by integer displacement."
+      }
+    },
+    {
+      "at": "87E975",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Handshake after a sixteen-count pause.",
+      "notes": {
+        "87E979": "Resolve support while stationary.",
+        "87E97D": "Decrement the fire wait.",
+        "87E97F": "Do not resume while nonzero.",
+        "87E983": "Restore the saved platform phase.",
+        "87E987": "Fetch the regular gun slot.",
+        "87E98B": "Set the completion latch in the gun."
+      }
+    },
+    {
+      "at": "87E991",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wait at the top while supported.",
+      "notes": {
+        "87E995": "Refresh the support result.",
+        "87E99B": "Discard the seeded high bit.",
+        "87E99D": "With support, advance the pose and stay here.",
+        "87E9A1": "Otherwise select the next wait.",
+        "87E9A3": "Skip the sequence tick on release."
+      }
+    },
+    {
+      "at": "87E9A6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the upper wait.",
+      "notes": {
+        "87E9A6": "Tick the sequence while held."
+      }
+    },
+    {
+      "at": "87E9AB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Apply gravity after gun loss.",
+      "notes": {
+        "87E9AB": "Apply the gravity byte and move.",
+        "87E9AF": "Resolve terrain.",
+        "87E9B7": "Keep falling unless floor bit 2 is set.",
+        "87E9BB": "Select grounded phase $0E.",
+        "87E9BD": "Start with zero consecutive support calls."
+      }
+    },
+    {
+      "at": "87E9C0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the recovery streak when unsupported.",
+      "notes": {
+        "87E9C2": "Reset the result to $80 before every probe.",
+        "87E9C4": "Resolve the player contact and set bit 0 only on the shallow upper branch.",
+        "87E9CC": "A nonzero low result permits one count.",
+        "87E9CE": "Side separation, underside contact or no overlap clears the entire streak.",
+        "87E9D0": "Skip the positive count path."
+      }
+    },
+    {
+      "at": "87E9D3",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Require ninety consecutive successful probes.",
+      "notes": {
+        "87E9D3": "Increment the support count.",
+        "87E9D9": "Only equality with decimal 90 selects recovery.",
+        "87E9DD": "Enter phase $10.",
+        "87E9E4": "Store +384 upward velocity.",
+        "87E9EC": "Latch integer Y minus 200 as recovery target."
+      }
+    },
+    {
+      "at": "87E9F1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Lift until the integer position is strictly above the target.",
+      "notes": {
+        "87E9F5": "Probe for support but do not require it to keep moving.",
+        "87EA00": "Negative Y minus target skips movement. Phase $10 remains set.",
+        "87EA04": "Move upward even at equality.",
+        "87EA0C": "Without support skip the carry routine.",
+        "87EA0E": "Carry by the actual displacement.",
+        "87EA12": "Both the early A16 path and moving A8 path restore A8."
+      }
+    },
+    {
+      "at": "87EA15",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Latch a gun request and choose the next marker.",
+      "notes": {
+        "87EA17": "Reload the 37-count gate.",
+        "87EA1B": "Pause for 16 updates.",
+        "87EA1F": "Save the current direction phase.",
+        "87EA23": "Switch to the firing pause.",
+        "87EA2B": "Write request 1 to the linked gun.",
+        "87EA33": "Only the exact marker value 1 selects mode 1 next time.",
+        "87EA35": "Otherwise restore mode zero.",
+        "87EA37": "Exit with narrow indexes."
+      }
+    },
+    {
+      "at": "87EA3A",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate the requested marker bit.",
+      "notes": {
+        "87EA3C": "Set mode 1 for marker bit 1.",
+        "87EA3E": "Narrow indexes on both paths."
+      }
+    },
+    {
+      "at": "87EA41",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Try to create the regular gun.",
+      "notes": {
+        "87EA43": "Scan the 15 regular slots for a zero first word.",
+        "87EA47": "Failure returns before writing the link and bypasses the final SEP.",
+        "87EA49": "Retain the gun slot address.",
+        "87EA4B": "Activate it.",
+        "87EA50": "Set regular ID $58.",
+        "87EA53": "Clear the parameter.",
+        "87EA56": "Clear the pending shot request.",
+        "87EA61": "Set integer Y to platform Y minus 14.",
+        "87EA66": "Copy integer X.",
+        "87EA6A": "Store owner D as a word in gun +$3A.",
+        "87EA6F": "Failure reaches this return with A8/X16, success with A8/X8."
+      }
+    },
+    {
+      "at": "87EA70",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Request the solid primary shaft independently.",
+      "notes": {
+        "87EA70": "Both possible gun returns normalize to X16.",
+        "87EA72": "Search the same regular pool.",
+        "87EA76": "Failure skips the link write and restores widths.",
+        "87EA78": "Save the primary shaft address.",
+        "87EA7A": "Activate the free slot.",
+        "87EA7F": "Set regular ID $5A.",
+        "87EA8A": "Copy integer Y plus 83.",
+        "87EA8F": "Copy integer X.",
+        "87EA93": "Store the platform address in child +$3A.",
+        "87EA96": "Clear the extension latch and the following byte with a word store.",
+        "87EA99": "Clear the decorative flag and latch together.",
+        "87EA9C": "Restore A8/X8."
+      }
+    },
+    {
+      "at": "87EAC2",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Clear recorded child slots on platform retirement.",
+      "notes": {
+        "87EAC4": "Load the gun link.",
+        "87EACD": "Require ID $58 before clearing three words.",
+        "87EAD1": "Clear activity and phase.",
+        "87EAD4": "Clear state bytes 2 and 3.",
+        "87EAD7": "Clear flags and marker.",
+        "87EADA": "Read the primary shaft address with X16. A may be 8 or 16 depending on the prior match. The following SEP normalizes A.",
+        "87EAE3": "Skip the clear unless its type is $5A.",
+        "87EAE7": "Clear primary activity.",
+        "87EAEA": "Clear primary state bytes.",
+        "87EAED": "Clear primary flags and marker.",
+        "87EAF0": "Read the lower shaft link with X16. The primary match leaves A16 and the skipped clear leaves A8. The next SEP normalizes A.",
+        "87EAF9": "Check type $5A. These tests do not compare owner pointers.",
+        "87EAFD": "Clear lower shaft activity.",
+        "87EB00": "Clear lower shaft state bytes.",
+        "87EB03": "Clear lower shaft flags and marker.",
+        "87EB06": "Restore both widths on every exit."
+      }
+    },
+    {
+      "at": "82D7D0",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Require a live player and a genuine overlap.",
+      "notes": {
+        "82D7D0": "Save caller widths before using A8/X16.",
+        "82D7DA": "Health low seven bits zero bypasses contact.",
+        "82D7DC": "Pass player slot $0BA8 in X.",
+        "82D7DF": "Return carry set for inclusive descriptor overlap and populate signed separation scratch.",
+        "82D7E3": "Only a successful overlap proceeds to separation.",
+        "82D7E5": "Restore status on the ignored path."
+      }
+    },
+    {
+      "at": "82D7E6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the early overlap exit.",
+      "notes": {
+        "82D7E6": "The platform and shaft here use an A8/X8 caller."
+      }
+    },
+    {
+      "at": "82D7E7",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Classify deep vertical overlap as horizontal separation.",
+      "notes": {
+        "82D7ED": "Compute player integer X minus its saved X.",
+        "82D7F0": "Keep this delta in scratch.",
+        "82D7F6": "Compare inclusive Y depth against 8.",
+        "82D7F9": "Only depths below 8 use vertical separation.",
+        "82D7FB": "Start with horizontal player flag 2.",
+        "82D804": "Cap inclusive X depth at 7 before subtracting one.",
+        "82D80D": "A negative signed X overlap selects the opposite correction.",
+        "82D80F": "Select player flag 1.",
+        "82D81A": "Write the bounded horizontal correction to player X.",
+        "82D81E": "Set a player flag, leaving the platform support byte unchanged.",
+        "82D821": "Exit without executing the support write at $82:D82E."
+      }
+    },
+    {
+      "at": "82D823",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Mark only the shallow upper contact.",
+      "notes": {
+        "82D823": "Start with underside flag 8.",
+        "82D826": "Read signed inclusive Y overlap.",
+        "82D829": "A nonnegative value selects the underside response.",
+        "82D82E": "This is the sole support write. With D at the platform it transforms $80 to $81. The word mask is $0001.",
+        "82D830": "Select player flag 4.",
+        "82D839": "Cap inclusive depth at 3.",
+        "82D83E": "Subtract one before negation. Depths 1, 2, 3 through 7 yield 0, -1, -2 pixels respectively.",
+        "82D843": "Join the player Y correction."
+      }
+    },
+    {
+      "at": "82D845",
+      "count": 20,
+      "m": 16,
+      "x": 16,
+      "role": "Handle underside contact and merge vertical player flags.",
+      "notes": {
+        "82D849": "The platform and shaft seed bit 7 and therefore bypass the special response.",
+        "82D850": "With bit 7 clear this second condition can also skip it.",
+        "82D854": "Write the special response byte only on that alternative path.",
+        "82D857": "Invoke the shared response on that unseeded path.",
+        "82D85B": "Resume 16-bit correction arithmetic.",
+        "82D863": "Cap underside pushes at 3 pixels.",
+        "82D86C": "Apply either signed vertical correction to player Y.",
+        "82D870": "Merge flag 4 or 8 into the player without separately setting platform support.",
+        "82D873": "Restore the original A and index widths."
+      }
+    },
+    {
+      "at": "82D874",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish player separation.",
+      "notes": {
+        "82D874": "Return with the saved caller status."
+      }
+    },
+    {
+      "at": "849C0E",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Require an actor contact descriptor.",
+      "notes": {
+        "849C0F": "Read the actor descriptor pointer in the current direct page.",
+        "849C11": "Continue only if it is nonzero.",
+        "849C14": "A missing actor descriptor returns carry clear."
+      }
+    },
+    {
+      "at": "849C16",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Require a player contact descriptor.",
+      "notes": {
+        "849C16": "X still holds $0BA8 on this path.",
+        "849C19": "A nonzero player descriptor permits the overlap calculation.",
+        "849C1C": "A missing player descriptor also returns carry clear."
+      }
+    },
+    {
+      "at": "849C1E",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "Assemble integer centers and sum descriptor radii.",
+      "notes": {
+        "849C24": "Copy player integer X to absolute scratch.",
+        "849C2A": "Copy player integer Y.",
+        "849C2F": "Copy actor integer X.",
+        "849C34": "Copy actor integer Y.",
+        "849C3C": "Save player flags.",
+        "849C41": "Save actor flags.",
+        "849C44": "Y becomes the player descriptor address.",
+        "849C47": "X becomes the actor descriptor address.",
+        "849C4D": "Temporarily set D to zero. The following scratch offsets are no longer actor fields.",
+        "849C55": "Store the byte sum of both X radii.",
+        "849C57": "Zero the high byte.",
+        "849C60": "Store the byte sum of both Y radii.",
+        "849C62": "Zero the high byte."
+      }
+    },
+    {
+      "at": "849C64",
+      "count": 42,
+      "m": 8,
+      "x": 16,
+      "role": "Test horizontal overlap inclusively.",
+      "notes": {
+        "849C64": "Select word arithmetic with carry clear.",
+        "849C6F": "Sign-extend the player horizontal center offset.",
+        "849C76": "Mirror that offset when player flag bit 6 is set.",
+        "849C7C": "Save the signed offset.",
+        "849C7E": "Clear the side indicator.",
+        "849C89": "Sign-extend the actor offset.",
+        "849C90": "Reflect it using the actor flag if needed.",
+        "849C9C": "Finish actor center minus player center.",
+        "849C9E": "Skip the negative-distance correction for a nonnegative difference.",
+        "849CA0": "Record the sign before taking the magnitude.",
+        "849CAB": "Carry is set for center distance no larger than the summed radii.",
+        "849CAE": "Store inclusive X depth, equal to sum minus distance plus one.",
+        "849CB2": "Keep the depth positive if the actor is left of the player. Otherwise negate it.",
+        "849CB8": "Store signed X separation.",
+        "849CBA": "Reject a horizontal miss before testing Y."
+      }
+    },
+    {
+      "at": "849CBC",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "Derive signed vertical depth and return overlap carry.",
+      "notes": {
+        "849CC5": "Sign-extend the player Y center offset.",
+        "849CCA": "Save the offset.",
+        "849CCC": "Clear the vertical sign indicator.",
+        "849CD7": "Sign-extend the actor Y center offset.",
+        "849CE3": "Finish actor Y center minus player Y center.",
+        "849CE5": "A nonnegative difference means the player is at or above the actor center.",
+        "849CE7": "A negative difference stores $FFFF in the sign scratch.",
+        "849CF2": "Subtract absolute center distance from summed radii. Carry denotes overlap including equality.",
+        "849CF5": "Store the inclusive depth after adding one.",
+        "849CF7": "BIT at $0F reads the sign from bit 7 of byte $10.",
+        "849CF9": "When the actor is above the player, keep the depth positive. Otherwise negate it.",
+        "849CFF": "Store signed Y overlap. Only overlaps are consumed by the caller.",
+        "849D03": "Restore the original slot direct page.",
+        "849D06": "Return with comparison carry unchanged."
+      }
+    },
+    {
+      "at": "82C70E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Carry by actual integer displacement.",
+      "notes": {
+        "82C714": "Subtract the saved actor X.",
+        "82C71A": "Add that delta to the player integer X.",
+        "82C720": "Subtract the saved actor Y.",
+        "82C726": "Add the integer Y delta to the player. No fractional byte is copied.",
+        "82C72B": "Restore the caller status."
+      }
+    },
+    {
+      "at": "82C72C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after carrying.",
+      "notes": {
+        "82C72C": "The platform and primary shaft invoke the routine with A8/X8."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Select a free regular slot for a linked part.",
+      "notes": {
+        "828321": "Normalize to word accumulator and indexes. Either caller width is accepted.",
+        "828323": "Start at $0E68.",
+        "828329": "A zero word takes the success return.",
+        "82832D": "Advance one 64-byte slot.",
+        "828334": "Repeat below $1228.",
+        "828338": "Exhaustion returns 1 with Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free slot.",
+      "notes": {
+        "82833B": "Set M and Z together. A is eight bits and X remains a 16-bit address."
+      }
+    },
+    {
+      "at": "82808F",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check the extended camera rectangle.",
+      "notes": {
+        "828092": "Test integer X relative to camera left with bias 96.",
+        "82809E": "A result at least 448 exits with carry set.",
+        "8280A3": "Test integer Y relative to camera top with bias 80.",
+        "8280AD": "Values below 384 enter the display branch. In room coordinates the retained rectangle is X -96 through 351 and Y -80 through 303.",
+        "8280B1": "Clear visibility without losing the rejection carry."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm the platform placement on camera exit.",
+      "notes": {
+        "82838B": "Load the placement record pointer.",
+        "82838D": "A zero pointer skips the rearm write.",
+        "828393": "Select bank $7E.",
+        "828394": "Clear the placement claim byte.",
+        "828397": "Restore the previous data bank.",
+        "828398": "A direct gun release enters here with eight-bit indexes and skips the placement write.",
+        "82839A": "Clear activity and phase.",
+        "82839C": "Clear the next state word.",
+        "82839E": "Clear flags and marker.",
+        "8283A0": "Restore byte accumulator mode."
+      }
+    },
+    {
+      "at": "87E547",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the linked gun before damage.",
+      "notes": {
+        "87E549": "Select the gun phase by even byte offset.",
+        "87E54C": "The tracking path may return X16. This health test only reads A8.",
+        "87E54E": "Zero health skips weapon and player contact processing.",
+        "87E550": "Apply the shared weapon receiver to the gun.",
+        "87E554": "A zero result restores the saved flags.",
+        "87E55A": "A nonzero low-seven health result keeps the gun alive.",
+        "87E55C": "Run the common destruction effect on a lethal result.",
+        "87E560": "Then notify the platform."
+      }
+    },
+    {
+      "at": "87E562",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Handle a surviving weapon hit.",
+      "notes": {
+        "87E566": "Clear bits 1 through 3 while preserving the other flags.",
+        "87E568": "Continue to player contact."
+      }
+    },
+    {
+      "at": "87E56A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Restore gun flags and process contact.",
+      "notes": {
+        "87E56E": "Merge the originally saved low flag bits.",
+        "87E570": "Test contact against the player.",
+        "87E574": "Update gun visibility separately from the owner.",
+        "87E578": "Return without reporting death."
+      }
+    },
+    {
+      "at": "87E57B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Notify the platform and release the gun.",
+      "notes": {
+        "87E57D": "Read the owner address with 16-bit X.",
+        "87E581": "Set platform +$3B to 1. The platform will consume it after running its own state.",
+        "87E586": "Release the gun directly without rearming the placement.",
+        "87E58A": "Return to the gun wrapper."
+      }
+    },
+    {
+      "at": "87E591",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the gun as a regular enemy.",
+      "notes": {
+        "87E591": "Common initialization selects phase 2 and clears velocity.",
+        "87E599": "Retain flag mask $0E for later restoration.",
+        "87E59D": "Assign 4 HP.",
+        "87E5A1": "Select weapon response row 1.",
+        "87E5A5": "Contact damage is 3.",
+        "87E5A9": "Set display offset 4.",
+        "87E5AD": "Initialize the local byte to $50.",
+        "87E5AF": "Clear the platform completion latch.",
+        "87E5B6": "Install the $86:D4BA descriptor with radii 14 and 11.",
+        "87E5BC": "Set the local byte at +$34 to 1.",
+        "87E5C0": "Load selector zero."
+      }
+    },
+    {
+      "at": "87E5C5",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Follow integer Y and consume a request.",
+      "notes": {
+        "87E5C7": "Load the platform slot address.",
+        "87E5CD": "Subtract previous owner Y from current integer owner Y.",
+        "87E5D3": "Add the signed difference to the gun Y, retaining its own fraction.",
+        "87E5D9": "Without a request follow the owner phase gate.",
+        "87E5DB": "Select the firing pose and try the hostile pair. The return has X16 even if the pool is full."
+      }
+    },
+    {
+      "at": "87E5DE",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Emit smoke independently of the hostile result.",
+      "notes": {
+        "87E5DE": "Attempt the separate effect pair. The helper narrows indexes before returning.",
+        "87E5E1": "Clear the request even if either pool was full.",
+        "87E5E3": "Skip ordinary pose advancement."
+      }
+    },
+    {
+      "at": "87E5E6",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Suppress idle advancement in two platform phases.",
+      "notes": {
+        "87E5E8": "Read the platform with X16.",
+        "87E5EF": "Platform 2 waits without advancing the gun.",
+        "87E5F3": "Phase $0A also suppresses the tick.",
+        "87E5F5": "Advance on the other platform phases.",
+        "87E5F9": "On the no-request path X can remain wide. The smoke path arrives with X8."
+      }
+    },
+    {
+      "at": "87E5FA",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the firing marker and owner release.",
+      "notes": {
+        "87E5FC": "A nonnegative marker continues advancement regardless of the owner latch.",
+        "87E600": "A negative marker alone is insufficient while completion is zero.",
+        "87E604": "Restore saved gun phase.",
+        "87E606": "Consume the platform completion signal.",
+        "87E60A": "Load the owner with wide indexes.",
+        "87E60F": "Mode zero selects the alternate pose.",
+        "87E613": "Nonzero mode loads selector 0.",
+        "87E617": "Return through index restoration."
+      }
+    },
+    {
+      "at": "87E61A",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Resume the alternate pose.",
+      "notes": {
+        "87E61C": "Restore selector 14 after the other gate mode.",
+        "87E620": "Return through the common width fix."
+      }
+    },
+    {
+      "at": "87E623",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Advance a still-waiting firing sequence.",
+      "notes": {
+        "87E623": "Neither condition can be skipped. Tick the sequence while waiting.",
+        "87E627": "Completed branches arrive here with X16. Restore byte indexes on all paths."
+      }
+    },
+    {
+      "at": "87E62A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Capture the actual marker before changing the firing pose.",
+      "notes": {
+        "87E62C": "Reload the local $50 byte.",
+        "87E630": "Store a local 16-count byte.",
+        "87E634": "Save the gun phase before firing.",
+        "87E638": "Select gun step 4.",
+        "87E63C": "Save the marker for both hostile and smoke allocation.",
+        "87E640": "Exact value 1 means horizontal. Every other accepted value takes the diagonal branch.",
+        "87E644": "Load selector 13 for diagonal fire.",
+        "87E648": "Join the pair loop."
+      }
+    },
+    {
+      "at": "87E64B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Set up a two-shot descending loop.",
+      "notes": {
+        "87E64D": "Load selector 2 for horizontal fire.",
+        "87E653": "Set remaining shots to 2 on both pose paths.",
+        "87E657": "A nonzero count enters the hostile allocator.",
+        "87E659": "Count zero returns without another attempt.",
+        "87E655": "Load the remaining byte. The first pass has X8 and the retry has X16. The count test is independent of index width."
+      }
+    },
+    {
+      "at": "87E65C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Request one hostile slot.",
+      "notes": {
+        "87E65C": "Force X16 even on the first attempt.",
+        "87E65E": "Scan the eight hostile slots beginning at $1428 with stride $40.",
+        "87E662": "Z set means the candidate in X is free.",
+        "87E664": "On failure stop the pair without canceling smoke."
+      }
+    },
+    {
+      "at": "87E667",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Claim the slot and choose horizontal type.",
+      "notes": {
+        "87E667": "Activate the hostile slot.",
+        "87E66E": "Anything except exact marker 1 selects diagonal.",
+        "87E672": "Store hostile type $13.",
+        "87E675": "Join common settings."
+      }
+    },
+    {
+      "at": "87E678",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize projectile attributes and the left horizontal origin.",
+      "notes": {
+        "87E67A": "Store hostile type $27 for the diagonal case.",
+        "87E67F": "Copy the gun attribute byte.",
+        "87E686": "Combine saved and live gun flags.",
+        "87E68B": "Copy the sequence set.",
+        "87E690": "Store selector 5 in the subtype byte.",
+        "87E697": "Count 2 is the first shot. Count 1 selects the right one.",
+        "87E69D": "Nonhorizontal first shots use the diagonal offset.",
+        "87E6A4": "First horizontal X offset is -16.",
+        "87E6A7": "Clear the Y offset word.",
+        "87E6AA": "Join the coordinate writes."
+      }
+    },
+    {
+      "at": "87E6AD",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Use the left diagonal muzzle.",
+      "notes": {
+        "87E6B2": "Set X offset -8.",
+        "87E6B8": "Set Y offset -8.",
+        "87E6BB": "Join the common origin calculation."
+      }
+    },
+    {
+      "at": "87E6BE",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Select the right horizontal muzzle.",
+      "notes": {
+        "87E6C4": "A nonhorizontal second shot uses the alternate pair.",
+        "87E6CB": "Set X offset +16.",
+        "87E6CE": "Set Y offset zero.",
+        "87E6D1": "Join the origin calculation."
+      }
+    },
+    {
+      "at": "87E6D4",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Write integer shot coordinates and select leftward speed.",
+      "notes": {
+        "87E6D9": "Right diagonal X offset is +8.",
+        "87E6DF": "Right diagonal Y offset is -8.",
+        "87E6E8": "Store gun integer X plus the signed offset.",
+        "87E6F1": "Store gun integer Y plus the signed offset.",
+        "87E6F7": "Reference the $86:D4C4 contact descriptor.",
+        "87E6FC": "Ignore the adjacent byte after the word load of remaining count.",
+        "87E702": "Count 1 takes the positive speed path.",
+        "87E70A": "Nonhorizontal first shots also set upward speed.",
+        "87E711": "Set X velocity to -512 subpixels. This branch does not write the vertical word here.",
+        "87E714": "Join the loop decrement."
+      }
+    },
+    {
+      "at": "87E717",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Apply the left diagonal speed.",
+      "notes": {
+        "87E71C": "Set X to -368 subpixels per update.",
+        "87E722": "Set upward speed to +368.",
+        "87E725": "Join the loop decrement."
+      }
+    },
+    {
+      "at": "87E728",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Apply the right horizontal speed.",
+      "notes": {
+        "87E72E": "A nonhorizontal second shot takes the diagonal assignment.",
+        "87E735": "Set positive X velocity to 512 subpixels.",
+        "87E738": "Join the loop decrement."
+      }
+    },
+    {
+      "at": "87E73B",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Apply right diagonal velocity and advance the pair.",
+      "notes": {
+        "87E740": "Set X to +368 subpixels.",
+        "87E746": "Set upward speed to +368.",
+        "87E74B": "Decrement only after a successful slot initialization.",
+        "87E74D": "Repeat the count check with A8 and X16."
+      }
+    },
+    {
+      "at": "87E750",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return from hostile allocation.",
+      "notes": {
+        "87E750": "Both exhaustion and successful completion leave X16 for the independent smoke routine."
+      }
+    },
+    {
+      "at": "87E751",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate the first smoke effect independently.",
+      "notes": {
+        "87E753": "Y counts two attempts in descending order.",
+        "87E756": "Scan the 31 small slots at $1928 with stride $20.",
+        "87E75A": "A failure stops this effect loop only.",
+        "87E75C": "Activate the effect.",
+        "87E761": "Store effect ID 9.",
+        "87E764": "Set subtype zero explicitly.",
+        "87E769": "Copy live gun flags.",
+        "87E76F": "The second successful pass uses a right muzzle.",
+        "87E775": "The saved marker still chooses between horizontal and diagonal.",
+        "87E77C": "First horizontal X offset is -20.",
+        "87E77F": "Its Y offset is zero.",
+        "87E782": "Join the smoke origin stores."
+      }
+    },
+    {
+      "at": "87E785",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Use the left diagonal smoke origin.",
+      "notes": {
+        "87E78A": "X offset is -12.",
+        "87E790": "Y offset is -12.",
+        "87E793": "Join the common writes."
+      }
+    },
+    {
+      "at": "87E796",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Set the second horizontal smoke offset.",
+      "notes": {
+        "87E79C": "A marker other than 1 uses the diagonal offset.",
+        "87E7A3": "X offset is +20.",
+        "87E7A6": "Y offset is zero.",
+        "87E7A9": "Join the coordinate writes."
+      }
+    },
+    {
+      "at": "87E7AC",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Write smoke coordinates and finish the independent pair.",
+      "notes": {
+        "87E7B1": "Right diagonal X offset is +12.",
+        "87E7B7": "Right diagonal Y offset is -12.",
+        "87E7C0": "Store integer gun X plus offset.",
+        "87E7C9": "Store integer gun Y plus offset.",
+        "87E7CE": "Count one completed effect.",
+        "87E7CF": "Y nonzero retries the allocator.",
+        "87E7D1": "Restore X8 on both exits."
+      }
+    },
+    {
+      "at": "87EB09",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the shaft and suppress decorative contact.",
+      "notes": {
+        "87EB0B": "Both columns share the same two phase words.",
+        "87EB10": "Nonzero decorative flag skips the receiver.",
+        "87EB12": "Apply the weapon receiver to the primary shaft only.",
+        "87EB1E": "Store a temporary Y minus 32.",
+        "87EB2A": "The next word addition exactly restores Y with no intervening call.",
+        "87EB2E": "Test the shaft against the extended display bounds."
+      }
+    },
+    {
+      "at": "87EB37",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a shaft and account for the owner delta.",
+      "notes": {
+        "87EB37": "Common actor setup selects tracking phase 2.",
+        "87EB3D": "Assign HP 1.",
+        "87EB3F": "Set the adjacent control flag to 1.",
+        "87EB41": "Select receiver row zero.",
+        "87EB45": "Set display offset 4.",
+        "87EB49": "Decorative instances skip descriptor installation.",
+        "87EB50": "Store $86:D4D3 for the primary shaft.",
+        "87EB5A": "Save initial shaft Y minus 96 as the extension threshold.",
+        "87EB61": "The primary shaft starts with latch zero and skips this delta.",
+        "87EB65": "The decorative copy starts latched. Load the owner address.",
+        "87EB6B": "Compute the integer platform Y delta.",
+        "87EB71": "Apply the delta to the existing decorative Y on initialization.",
+        "87EB79": "Initialize selector 6."
+      }
+    },
+    {
+      "at": "87EB7E",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the owner and latch the extension attempt.",
+      "notes": {
+        "87EB80": "Decorative instances skip player collision.",
+        "87EB84": "Reset the support byte for the solid shaft.",
+        "87EB86": "Resolve player contact before moving the primary shaft.",
+        "87EB8C": "Load the shared platform base.",
+        "87EB92": "Subtract previous integer platform Y.",
+        "87EB98": "Write the adjusted shaft Y.",
+        "87EB9F": "A nonzero latch excludes both a second attempt and recursive extensions.",
+        "87EBA6": "Equality with initial Y minus 96 still waits. Trigger only after crossing above it.",
+        "87EBAC": "Set latch 1 before allocation, so a failed attempt is consumed.",
+        "87EBAE": "Try once to create the lower shaft."
+      }
+    },
+    {
+      "at": "87EBB1",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Advance the shaft and conditionally carry the player.",
+      "notes": {
+        "87EBB1": "A skipped request can arrive with A16/X16. A completed request returns A8/X8.",
+        "87EBB3": "Advance the shaft animation.",
+        "87EBB9": "Decorative instances never carry.",
+        "87EBBF": "The primary requires a low support bit.",
+        "87EBC1": "Transfer the primary shaft displacement."
+      }
+    },
+    {
+      "at": "87EBC6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Try to reserve a regular slot for the lower shaft.",
+      "notes": {
+        "87EBC8": "The allocator normalizes both widths and returns A8/X16."
+      }
+    },
+    {
+      "at": "87EBCC",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Link the decorative instance directly to the platform.",
+      "notes": {
+        "87EBCC": "A full pool exits without setting a new link and without clearing the primary latch.",
+        "87EBCE": "Activate the free slot.",
+        "87EBD3": "Assign the same regular ID $5A.",
+        "87EBD8": "Mark this slot as already extended.",
+        "87EBDD": "Mark it decorative, suppressing contact and carry.",
+        "87EBE8": "Copy the current primary Y plus 64 pixels.",
+        "87EBED": "Copy the integer X word.",
+        "87EBF2": "Copy the platform address from the primary so both shafts have the same owner.",
+        "87EBF6": "Change X from the new slot to its platform.",
+        "87EBF8": "Publish the saved new slot address at platform +$3E.",
+        "87EBFB": "Restore both widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Platform $59 at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even dispatch offset 0 through $10. Gun loss after dispatch overrides the selected phase with $0C.",
+      "refs": [
+        "87E7D4",
+        "87E7DF",
+        "87E874",
+        "87E88A",
+        "87E983",
+        "87E9BB",
+        "87E9DD"
+      ]
+    },
+    {
+      "base": "Platform $59 at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Direction phase to resume when firing completes.",
+      "refs": [
+        "87EA1F",
+        "87E981"
+      ]
+    },
+    {
+      "base": "Platform $59 at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Marker gate mode 0 requires bit 0 and mode 1 requires bit 1.",
+      "refs": [
+        "87E835",
+        "87E8B2",
+        "87E921",
+        "87EA35",
+        "87EA3C"
+      ]
+    },
+    {
+      "base": "Platform $59 at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward 8.8 speed, subtracted from Y. Zeroed on head loss.",
+      "refs": [
+        "87E7E7",
+        "87E86E",
+        "87E884",
+        "87E9E4"
+      ]
+    },
+    {
+      "base": "Platform $59 at D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity magnitude of 64 subpixels per falling update.",
+      "refs": [
+        "87E7ED",
+        "87E9AB"
+      ]
+    },
+    {
+      "base": "Platform $59 at D",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Initial one-call delay, then 96 calls between target choices. Reused as the grounded streak counter.",
+      "refs": [
+        "87E82B",
+        "87E857",
+        "87E89B",
+        "87E9BD",
+        "87E9CE",
+        "87E9D3"
+      ]
+    },
+    {
+      "base": "Platform $59 at D",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Seed $80 suppresses the underside special path. Low bits are cleared before the probe. Bit 0 reports shallow top support.",
+      "refs": [
+        "87E851",
+        "87E904",
+        "87E99B",
+        "87E9C2",
+        "87E9CA",
+        "87EA0A",
+        "82D82E",
+        "82D847",
+        "87E9C8"
+      ]
+    },
+    {
+      "base": "Platform $59 at D",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Regular gun slot address, installed only on allocation success.",
+      "refs": [
+        "87EA49",
+        "87E8B0",
+        "87E987",
+        "87EAC4"
+      ]
+    },
+    {
+      "base": "Platform $59 at D",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Primary shaft slot address, installed only on success.",
+      "refs": [
+        "87EA78",
+        "87EADA"
+      ]
+    },
+    {
+      "base": "Platform $59 at D",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Integer target Y, either player Y plus 32, player Y minus 72, or landing Y minus 200.",
+      "refs": [
+        "87E895",
+        "87E8F2",
+        "87E957",
+        "87E9EC",
+        "87E9FE"
+      ]
+    },
+    {
+      "base": "Platform $59 at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Gate countdown decremented only in moving phases without pending gun loss. A missing marker restores 1.",
+      "refs": [
+        "87E827",
+        "87E8AC",
+        "87E8C9",
+        "87E91B",
+        "87E938",
+        "87EA17"
+      ]
+    },
+    {
+      "base": "Platform $59 at D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Fire pause counter initialized to 16.",
+      "refs": [
+        "87EA1B",
+        "87E97D"
+      ]
+    },
+    {
+      "base": "Platform $59 at D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Pending destruction flag from the gun. Consumed after one platform state dispatch.",
+      "refs": [
+        "87E7D9",
+        "87E7E1",
+        "87E81D",
+        "87E8A6",
+        "87E915"
+      ]
+    },
+    {
+      "base": "Platform $59 at D",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Integer spawn Y minus 144, tested before each upward move.",
+      "refs": [
+        "87E844",
+        "87E8DC"
+      ]
+    },
+    {
+      "base": "Platform $59 at D",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Lower shaft address checked for type $5A on cleanup.",
+      "refs": [
+        "87EAF0",
+        "87EAF4"
+      ]
+    },
+    {
+      "base": "Regular slot",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous integer Y captured by the ordinary scheduler before the controller runs.",
+      "refs": [
+        "80D54C",
+        "80D54E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Signed horizontal overlap in pixels after the descriptor test. A negative value requests leftward correction.",
+      "refs": [
+        "849CB8",
+        "82D80A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Signed inclusive vertical overlap. Negative when the player center is at or above the actor center and a valid overlap exists.",
+      "refs": [
+        "849CFF",
+        "82D826"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 2,
+      "meaning": "Unsigned inclusive X depth on overlap. The horizontal correction uses min(depth,7) minus one.",
+      "refs": [
+        "849CAE",
+        "82D7FE",
+        "82D809"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Unsigned inclusive Y depth on overlap. Values 1 through 7 use the vertical path, 8 and greater select horizontal separation.",
+      "refs": [
+        "849CF5",
+        "82D7F3",
+        "82D7F6",
+        "82D833",
+        "82D85D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0010",
+      "size": 2,
+      "meaning": "Temporary sign indicator. The low byte becomes the high byte of the word BIT reads from $0F.",
+      "refs": [
+        "849CCC",
+        "849CE7",
+        "849CF7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BD4",
+      "size": 2,
+      "meaning": "Player collision flags are ORed by a word TSB. Horizontal corrections use masks 1 and 2, upper support uses 4 and underside uses 8. These are distinct from actor +$2C.",
+      "refs": [
+        "82D81E",
+        "82D870"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer world X. May receive a bounded push and a later carry delta.",
+      "refs": [
+        "82D81A",
+        "82C71A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer world Y. The seek target reads this coordinate after resolving support.",
+      "refs": [
+        "82D86C",
+        "82C726",
+        "87E85D",
+        "87E88E"
+      ]
+    },
+    {
+      "base": "Gun $58 at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even state offset 0, 2 or 4. The gun stores its previous step in +$02 while firing.",
+      "refs": [
+        "87E547",
+        "87E634",
+        "87E638",
+        "87E604"
+      ]
+    },
+    {
+      "base": "Gun $58 at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y updated by the change in platform integer Y while in tracking state. Gun setup and firing wait do not execute this tracking write.",
+      "refs": [
+        "87E5D3",
+        "87E6EB",
+        "87E7C3"
+      ]
+    },
+    {
+      "base": "Gun $58 at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 0 or bit 1 permits a shot in the corresponding owner mode. Exact value 1 determines horizontal launches. Bit 7 marks firing animation end.",
+      "refs": [
+        "87E5FA",
+        "87E63A",
+        "87E8B6",
+        "87E8C0",
+        "87EA2E"
+      ]
+    },
+    {
+      "base": "Gun $58 at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage value 3.",
+      "refs": [
+        "87E5A5"
+      ]
+    },
+    {
+      "base": "Gun $58 at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial gun HP 4. The death branch checks the low seven bits after weapon reception.",
+      "refs": [
+        "87E59D",
+        "87E54C",
+        "87E556",
+        "87E558"
+      ]
+    },
+    {
+      "base": "Gun $58 at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row 1. The managed weapon receiver reads the corresponding 30-column table at $86:EF7D for reviewed X1 indexes.",
+      "refs": [
+        "87E5A1",
+        "87E550"
+      ]
+    },
+    {
+      "base": "Gun $58 at D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Hostile pair count starts at 2. A successful first allocation selects the negative horizontal offset. The second selects the positive offset.",
+      "refs": [
+        "87E653",
+        "87E655",
+        "87E693",
+        "87E74B"
+      ]
+    },
+    {
+      "base": "Gun $58 at D",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Platform slot address copied from D on regular gun allocation. Used for positioning and death notification.",
+      "refs": [
+        "87EA6A",
+        "87E5C7",
+        "87E57D"
+      ]
+    },
+    {
+      "base": "Gun $58 at D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Shot request set by the platform and cleared after both independent batches.",
+      "refs": [
+        "87EA56",
+        "87EA2B",
+        "87E5D7",
+        "87E5E1"
+      ]
+    },
+    {
+      "base": "Gun $58 at D",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Release latch set by the platform after its 16-call pause and consumed only with the end marker.",
+      "refs": [
+        "87E5AF",
+        "87E98B",
+        "87E5FE",
+        "87E606"
+      ]
+    },
+    {
+      "base": "Gun $58 at D",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Saved firing marker shared by hostile and smoke selection.",
+      "refs": [
+        "87E63C",
+        "87E66A",
+        "87E771",
+        "87E798"
+      ]
+    },
+    {
+      "base": "Column $5A at D",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Integer initial shaft Y minus 96. Only a strictly negative current Y minus this threshold triggers the extension.",
+      "refs": [
+        "87EB5A",
+        "87EBA4",
+        "87EBA6"
+      ]
+    },
+    {
+      "base": "Column $5A at D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Zero for the primary, one for the decorative extension. Nonzero skips the contact descriptor, receiver, solid resolution and carry.",
+      "refs": [
+        "87EA99",
+        "87EBDD",
+        "87EB10",
+        "87EB47",
+        "87EB7E",
+        "87EBB7"
+      ]
+    },
+    {
+      "base": "Column $5A at D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "One-shot extension latch, initially zero for primary and one for the lower instance. Set before the slot request.",
+      "refs": [
+        "87EA96",
+        "87EB5C",
+        "87EB9A",
+        "87EBAC",
+        "87EBD8"
+      ]
+    },
+    {
+      "base": "Column $5A at D",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Both shaft actors point to the same platform slot.",
+      "refs": [
+        "87EA93",
+        "87EB65",
+        "87EB8C",
+        "87EBF0",
+        "87EBF2"
+      ]
+    },
+    {
+      "base": "Low WRAM during emission",
+      "offset": "$0000",
+      "size": 4,
+      "meaning": "Two signed 16-bit offsets in pixels. Gun and smoke preparation overwrite the same scratch separately.",
+      "refs": [
+        "87E6A4",
+        "87E6A7",
+        "87E6E5",
+        "87E6EE",
+        "87E77C",
+        "87E77F",
+        "87E7BD",
+        "87E7C6"
+      ]
+    },
+    {
+      "base": "New hostile slot at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X after muzzle adjustment. This write leaves the previous +$04 fraction untouched.",
+      "refs": [
+        "87E6E8"
+      ]
+    },
+    {
+      "base": "New hostile slot at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y after muzzle adjustment. This write leaves the previous +$07 fraction untouched.",
+      "refs": [
+        "87E6F1"
+      ]
+    },
+    {
+      "base": "New hostile slot at X",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X velocity in 8.8 units. Horizontal shots receive plus or minus 512, diagonals plus or minus 368.",
+      "refs": [
+        "87E711",
+        "87E71C",
+        "87E735",
+        "87E740"
+      ]
+    },
+    {
+      "base": "New hostile slot at X",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Positive upward speed 368 for both diagonal shots. No vertical speed word is written on the two horizontal paths in this emitter.",
+      "refs": [
+        "87E722",
+        "87E746"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Save previous position and dispatch the active enemy."
+    },
+    {
+      "at": "80F9A3",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB7F",
+      "use": "80D55A",
+      "meaning": "Regular $58 gun."
+    },
+    {
+      "at": "80F9A5",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB84",
+      "use": "80D55A",
+      "meaning": "Regular $59 platform."
+    },
+    {
+      "at": "80F9A7",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB89",
+      "use": "80D55A",
+      "meaning": "Regular $5A primary or decorative column."
+    },
+    {
+      "at": "80FB80",
+      "width": 3,
+      "bank": "87",
+      "target": "87E547",
+      "use": "80FB7F",
+      "meaning": "Call the gun with D at its own regular slot."
+    },
+    {
+      "at": "80FB85",
+      "width": 3,
+      "bank": "87",
+      "target": "87E7D4",
+      "use": "80FB84",
+      "meaning": "Call the platform at $87:E7D4."
+    },
+    {
+      "at": "80FB8A",
+      "width": 3,
+      "bank": "87",
+      "target": "87EB09",
+      "use": "80FB89",
+      "meaning": "Both column variants share the handler."
+    },
+    {
+      "at": "87E7F0",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "87E7EF",
+      "meaning": "Run the weapon receiver without a local death branch here."
+    },
+    {
+      "at": "87E7F4",
+      "width": 3,
+      "bank": "82",
+      "target": "82808F",
+      "use": "87E7F3",
+      "meaning": "Test extended visibility against the camera."
+    },
+    {
+      "at": "87E7FA",
+      "width": 2,
+      "bank": "87",
+      "target": "87EAC2",
+      "use": "87E7F9",
+      "meaning": "Clear matching linked slots before releasing the platform."
+    },
+    {
+      "at": "87E7FD",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "87E7FC",
+      "meaning": "Rearm the original placement and release this slot."
+    },
+    {
+      "at": "87E801",
+      "width": 2,
+      "bank": "87",
+      "target": "87E813",
+      "use": "87E7D6",
+      "meaning": "Offset 0 initializes the platform."
+    },
+    {
+      "at": "87E803",
+      "width": 2,
+      "bank": "87",
+      "target": "87E84F",
+      "use": "87E7D6",
+      "meaning": "Offset 2 selects a target."
+    },
+    {
+      "at": "87E805",
+      "width": 2,
+      "bank": "87",
+      "target": "87E89E",
+      "use": "87E7D6",
+      "meaning": "Offset 4 rises."
+    },
+    {
+      "at": "87E807",
+      "width": 2,
+      "bank": "87",
+      "target": "87E90D",
+      "use": "87E7D6",
+      "meaning": "Offset 6 descends."
+    },
+    {
+      "at": "87E809",
+      "width": 2,
+      "bank": "87",
+      "target": "87E975",
+      "use": "87E7D6",
+      "meaning": "Offset 8 pauses for a shot."
+    },
+    {
+      "at": "87E80B",
+      "width": 2,
+      "bank": "87",
+      "target": "87E991",
+      "use": "87E7D6",
+      "meaning": "Offset $0A waits at the top."
+    },
+    {
+      "at": "87E80D",
+      "width": 2,
+      "bank": "87",
+      "target": "87E9AB",
+      "use": "87E7D6",
+      "meaning": "Offset $0C falls after head loss."
+    },
+    {
+      "at": "87E80F",
+      "width": 2,
+      "bank": "87",
+      "target": "87E9C0",
+      "use": "87E7D6",
+      "meaning": "Offset $0E counts support."
+    },
+    {
+      "at": "87E811",
+      "width": 2,
+      "bank": "87",
+      "target": "87E9F1",
+      "use": "87E7D6",
+      "meaning": "Offset $10 lifts the rider."
+    },
+    {
+      "at": "87E814",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "87E813",
+      "meaning": "Common setup selects phase 2 and clears motion words."
+    },
+    {
+      "at": "87E830",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87E82F",
+      "meaning": "Load selector 7."
+    },
+    {
+      "at": "87E849",
+      "width": 2,
+      "bank": "87",
+      "target": "87EA41",
+      "use": "87E848",
+      "meaning": "Request the gun. Failure can leave X16 on return."
+    },
+    {
+      "at": "87E84C",
+      "width": 2,
+      "bank": "87",
+      "target": "87EA70",
+      "use": "87E84B",
+      "meaning": "Request the primary column even when the gun request failed."
+    },
+    {
+      "at": "87E854",
+      "width": 3,
+      "bank": "82",
+      "target": "82D7D0",
+      "use": "87E853",
+      "meaning": "Resolve solid contact before sampling player Y."
+    },
+    {
+      "at": "87E8A3",
+      "width": 3,
+      "bank": "82",
+      "target": "82D7D0",
+      "use": "87E8A2",
+      "meaning": "Resolve solid contact."
+    },
+    {
+      "at": "87E8D1",
+      "width": 2,
+      "bank": "87",
+      "target": "87EA15",
+      "use": "87E8D0",
+      "meaning": "Latch phase and notify the gun."
+    },
+    {
+      "at": "87E8EA",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "87E8E9",
+      "meaning": "Subtract signed upward velocity from the fixed-point position. This helper restores A16."
+    },
+    {
+      "at": "87E8FF",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87E8FE",
+      "meaning": "Advance the platform sequence even on entry to upper wait."
+    },
+    {
+      "at": "87E909",
+      "width": 3,
+      "bank": "82",
+      "target": "82C70E",
+      "use": "87E908",
+      "meaning": "Transfer the integer displacement to the player."
+    },
+    {
+      "at": "87E912",
+      "width": 3,
+      "bank": "82",
+      "target": "82D7D0",
+      "use": "87E911",
+      "meaning": "Resolve support."
+    },
+    {
+      "at": "87E940",
+      "width": 2,
+      "bank": "87",
+      "target": "87EA15",
+      "use": "87E93F",
+      "meaning": "Request the shot and preserve descent."
+    },
+    {
+      "at": "87E948",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "87E947",
+      "meaning": "Move by the stored signed speed."
+    },
+    {
+      "at": "87E94C",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "87E94B",
+      "meaning": "Apply terrain correction at the updated position."
+    },
+    {
+      "at": "87E967",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87E966",
+      "meaning": "Advance the sequence."
+    },
+    {
+      "at": "87E971",
+      "width": 3,
+      "bank": "82",
+      "target": "82C70E",
+      "use": "87E970",
+      "meaning": "Carry a supported player by integer displacement."
+    },
+    {
+      "at": "87E97A",
+      "width": 3,
+      "bank": "82",
+      "target": "82D7D0",
+      "use": "87E979",
+      "meaning": "Resolve support while stationary."
+    },
+    {
+      "at": "87E996",
+      "width": 3,
+      "bank": "82",
+      "target": "82D7D0",
+      "use": "87E995",
+      "meaning": "Refresh the support result."
+    },
+    {
+      "at": "87E9A7",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87E9A6",
+      "meaning": "Tick the sequence while held."
+    },
+    {
+      "at": "87E9AC",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "87E9AB",
+      "meaning": "Apply the gravity byte and move."
+    },
+    {
+      "at": "87E9B0",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "87E9AF",
+      "meaning": "Resolve terrain."
+    },
+    {
+      "at": "87E9C5",
+      "width": 3,
+      "bank": "82",
+      "target": "82D7D0",
+      "use": "87E9C4",
+      "meaning": "Resolve the player contact and set bit 0 only on the shallow upper branch."
+    },
+    {
+      "at": "87E9F6",
+      "width": 3,
+      "bank": "82",
+      "target": "82D7D0",
+      "use": "87E9F5",
+      "meaning": "Probe for support but do not require it to keep moving."
+    },
+    {
+      "at": "87EA05",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "87EA04",
+      "meaning": "Move upward even at equality."
+    },
+    {
+      "at": "87EA0F",
+      "width": 3,
+      "bank": "82",
+      "target": "82C70E",
+      "use": "87EA0E",
+      "meaning": "Carry by the actual displacement."
+    },
+    {
+      "at": "87EA44",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "87EA43",
+      "meaning": "Scan the 15 regular slots for a zero first word."
+    },
+    {
+      "at": "87EA73",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "87EA72",
+      "meaning": "Search the same regular pool."
+    },
+    {
+      "at": "82D7E0",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "82D7DF",
+      "meaning": "Return carry set for inclusive descriptor overlap and populate signed separation scratch."
+    },
+    {
+      "at": "82D858",
+      "width": 3,
+      "bank": "84",
+      "target": "849F2A",
+      "use": "82D857",
+      "meaning": "Invoke the shared response on that unseeded path."
+    },
+    {
+      "at": "87E551",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "87E550",
+      "meaning": "Apply the shared weapon receiver to the gun."
+    },
+    {
+      "at": "87E55D",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "87E55C",
+      "meaning": "Run the common destruction effect on a lethal result."
+    },
+    {
+      "at": "87E58B",
+      "width": 2,
+      "bank": "87",
+      "target": "87E591",
+      "use": "87E549",
+      "meaning": "Gun step 0 initializes."
+    },
+    {
+      "at": "87E58D",
+      "width": 2,
+      "bank": "87",
+      "target": "87E5C5",
+      "use": "87E549",
+      "meaning": "Gun step 2 follows the platform and polls the fire request."
+    },
+    {
+      "at": "87E58F",
+      "width": 2,
+      "bank": "87",
+      "target": "87E5FA",
+      "use": "87E549",
+      "meaning": "Gun step 4 waits for both completion conditions."
+    },
+    {
+      "at": "87E571",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "87E570",
+      "meaning": "Test contact against the player."
+    },
+    {
+      "at": "87E575",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87E574",
+      "meaning": "Update gun visibility separately from the owner."
+    },
+    {
+      "at": "87E587",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "87E586",
+      "meaning": "Release the gun directly without rearming the placement."
+    },
+    {
+      "at": "87E592",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "87E591",
+      "meaning": "Common initialization selects phase 2 and clears velocity."
+    },
+    {
+      "at": "87E5C1",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87E5C0",
+      "meaning": "Load selector zero."
+    },
+    {
+      "at": "87E5DC",
+      "width": 2,
+      "bank": "87",
+      "target": "87E62A",
+      "use": "87E5DB",
+      "meaning": "Select the firing pose and try the hostile pair. The return has X16 even if the pool is full."
+    },
+    {
+      "at": "87E5DF",
+      "width": 2,
+      "bank": "87",
+      "target": "87E751",
+      "use": "87E5DE",
+      "meaning": "Attempt the separate effect pair. The helper narrows indexes before returning."
+    },
+    {
+      "at": "87E5F6",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87E5F5",
+      "meaning": "Advance on the other platform phases."
+    },
+    {
+      "at": "87E614",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87E613",
+      "meaning": "Nonzero mode loads selector 0."
+    },
+    {
+      "at": "87E61D",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87E61C",
+      "meaning": "Restore selector 14 after the other gate mode."
+    },
+    {
+      "at": "87E624",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87E623",
+      "meaning": "Neither condition can be skipped. Tick the sequence while waiting."
+    },
+    {
+      "at": "87E645",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87E644",
+      "meaning": "Load selector 13 for diagonal fire."
+    },
+    {
+      "at": "87E64E",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87E64D",
+      "meaning": "Load selector 2 for horizontal fire."
+    },
+    {
+      "at": "87E65F",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "87E65E",
+      "meaning": "Scan the eight hostile slots beginning at $1428 with stride $40."
+    },
+    {
+      "at": "87E757",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "87E756",
+      "meaning": "Scan the 31 small slots at $1928 with stride $20."
+    },
+    {
+      "at": "87EB13",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "87EB12",
+      "meaning": "Apply the weapon receiver to the primary shaft only."
+    },
+    {
+      "at": "87EB2F",
+      "width": 3,
+      "bank": "82",
+      "target": "82808F",
+      "use": "87EB2E",
+      "meaning": "Test the shaft against the extended display bounds."
+    },
+    {
+      "at": "87EB33",
+      "width": 2,
+      "bank": "87",
+      "target": "87EB37",
+      "use": "87EB0B",
+      "meaning": "Step 0 initializes either shaft."
+    },
+    {
+      "at": "87EB35",
+      "width": 2,
+      "bank": "87",
+      "target": "87EB7E",
+      "use": "87EB0B",
+      "meaning": "Step 2 follows the owner and may extend the shaft."
+    },
+    {
+      "at": "87EB38",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "87EB37",
+      "meaning": "Common actor setup selects tracking phase 2."
+    },
+    {
+      "at": "87EB7A",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87EB79",
+      "meaning": "Initialize selector 6."
+    },
+    {
+      "at": "87EB87",
+      "width": 3,
+      "bank": "82",
+      "target": "82D7D0",
+      "use": "87EB86",
+      "meaning": "Resolve player contact before moving the primary shaft."
+    },
+    {
+      "at": "87EBAF",
+      "width": 2,
+      "bank": "87",
+      "target": "87EBC6",
+      "use": "87EBAE",
+      "meaning": "Try once to create the lower shaft."
+    },
+    {
+      "at": "87EBB4",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87EBB3",
+      "meaning": "Advance the shaft animation."
+    },
+    {
+      "at": "87EBC2",
+      "width": 3,
+      "bank": "82",
+      "target": "82C70E",
+      "use": "87EBC1",
+      "meaning": "Transfer the primary shaft displacement."
+    },
+    {
+      "at": "87EBC9",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "87EBC8",
+      "meaning": "The allocator normalizes both widths and returns A8/X16."
+    },
+    {
+      "at": "87E83A",
+      "width": 2,
+      "bank": "86",
+      "target": "86D4C9",
+      "use": "87E839",
+      "meaning": "Immediate descriptor word stored at actor +$20. Platform with radii 17,6."
+    },
+    {
+      "at": "87E5B4",
+      "width": 2,
+      "bank": "86",
+      "target": "86D4BA",
+      "use": "87E5B3",
+      "meaning": "Immediate descriptor word stored at actor +$20. Gun with radii 14,11."
+    },
+    {
+      "at": "87EB4E",
+      "width": 2,
+      "bank": "86",
+      "target": "86D4D3",
+      "use": "87EB4D",
+      "meaning": "Immediate descriptor word stored at actor +$20. Primary shaft with Y offset 24 and radii 15,105."
+    },
+    {
+      "at": "87E6F5",
+      "width": 2,
+      "bank": "86",
+      "target": "86D4C4",
+      "use": "87E6F4",
+      "meaning": "Immediate descriptor word stored at actor +$20. Hostile contact descriptor with radii 5,5."
+    }
+  ],
+  "gaps": [
+    "Static review only. Active slot order, swept contact and exact collision outcomes have not been measured in a paired recording. The data pointers use the standard X1 bank $86. The placement came from the default stage stream, not an execution trace.",
+    "LiftCannon.HasPlayerContact uses a one-pixel-expanded box on every side. LiftCannonNativeRecoveryCountsSideContactAsWellAsTopSupport expects recovery on a side contact. The native horizontal path sets a player collision bit but no low bit in platform +$2C. With inclusive vertical depth 8 or more, the counter resets. Compare depth 7 against 8, top against underside and a broken streak at update 89.",
+    "LiftCannon.OnPostSpawn kills its owner if gun or column creation fails. In the native setup the two requests are independent. Failure skips the corresponding link write. A stale or zero link is possible, but no particular residual address or runtime outcome is assumed.",
+    "The C# extension creation condition is tested on later updates while the extension is missing. The native shaft latches the attempt first. No retry follows a full pool. The primary and decorative $5A actors move by integer owner deltas. Retained slot fractions and same-update order can affect comparison.",
+    "X1LiftCannonControl.Advance exits immediately on the upper-limit transition. The native branch still reaches the sequence tick and support test. The head waits for both a completion latch and an end marker. Detailed rendering, projectile flight, shared weapon effects and live camera timing are outside this review.",
+    "The three state tables were followed through all listed targets. The bytes at $87:EA9F through $87:EAC1 have no identified incoming branch from these handlers and are excluded. The player support service is decoded separately from the generic receiver."
+  ]
+}

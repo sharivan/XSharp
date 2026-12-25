@@ -1,0 +1,2036 @@
+{
+  "id": "x3-actor-caterkiller",
+  "game": "X3",
+  "title": "Caterkiller patrol, tread scheduling and bomb capture",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Body ID $0B dispatches independently of the $27 tread and two $05 shots. The 32-update wait begins after initialization. A word write clears the hold command during setup and the next body update restores it. Dive motion crosses the speed threshold on the 77th unobstructed accelerating step. The late weapon scan can redirect normal action or defeat into a private reaction. The seven primary X3 packages listed here contain 31 type-three ID $0B records, including stage 05 index four at (816,1632), subtype $80. These are placement records, independent of runtime admission. In the ordinary passes the projectile loop precedes bodies, and helpers follow them. The tread can initialize in the body creation update. Newly requested enemy shots must wait for a later projectile pass. Receiver five and attack eight give response $84, linking the body and weapon without direct damage. The body enters mode $0A. The carrier bit selects a word coordinate copy. When the bit and linked submission byte are both clear, the body requests mode four with action zero, which routes through the ordinary defeat sequence.",
+  "sources": [
+    "docs/enemies/native/review/X3-Caterkiller.md",
+    "docs/enemies/native/x3-weapon-scan.md",
+    "docs/parity/x3-parasitic-bomb/README.md",
+    "XSharp.Enemies.X3/Enemies/Functional/Caterkiller.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/CaterkillerShot.cs",
+    "XSharp.Enemies.X3/X3EnemyDamage.cs",
+    "XSharp/Engine/Entities/Weapons/X3ParasiticBombWeapon.cs",
+    "XSharp.Tests/X3CaterkillerReviewTests.cs",
+    "XSharp.Tests/X3EnemyVolleySlotTests.cs",
+    "XSharp.Tests/ParasiticBombTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/00.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/04.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/05.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/08.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/10.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/11.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/12.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "00DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a body from the ordinary enemy pass.",
+      "notes": {
+        "00DD10": "The normal loop at $00:DCC0 visits fifteen $40-byte slots from $0D18 through $1098. It narrows indices before calling.",
+        "00DD14": "Save the previous integer X and Y in +$22 and +$24.",
+        "00DD1E": "Clear bit 7 of the prior submission byte before dispatch.",
+        "00DD20": "Read the native enemy ID and double it to index words.",
+        "00DD24": "Program-bank table $FA2F. ID $0B selects the word at $FA45."
+      }
+    },
+    {
+      "at": "00FB3E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the controller in bank $07.",
+      "notes": {
+        "00FB3E": "The long call returns to an RTS for the body loop."
+      }
+    },
+    {
+      "at": "07A2A3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select a Caterkiller primary mode.",
+      "notes": {
+        "07A2A3": "Normalize A and both index registers to bytes.",
+        "07A2A5": "Already scaled byte offset, with six words at $07:A2AB.",
+        "07A2A7": "Call the selected mode. A child weapon can change the mode before the next dispatch."
+      }
+    },
+    {
+      "at": "07A2B7",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize motion, wall orientation and the independent tread.",
+      "notes": {
+        "07A2B7": "$02:E15C reads the five-byte row at $06:E28E + 5 * ($0B - 1), sets primary mode two and returns in byte mode.",
+        "07A2BD": "Set the submission group to six.",
+        "07A2C1": "Start the 32-update pause.",
+        "07A2C3": "Zero the recovery latch.",
+        "07A2C7": "Tell the tread to hold.",
+        "07A2CB": "Bit 7 clear keeps the inherited direction.",
+        "07A2CF": "A left wall adds facing bit $40.",
+        "07A2D3": "Cache the inherited flags for active updates.",
+        "07A2D9": "Start body selector two.",
+        "07A2E2": "Set signed upward velocity to -192 subpixels per update.",
+        "07A2E6": "This word clear covers both acceleration and the tread command. The first waiting update reasserts command two.",
+        "07A2E8": "Clear saved velocity and the volley timer.",
+        "07A2EF": "Set the descriptor offset to $BD1B under DBR $06.",
+        "07A2F3": "Attempt one helper allocation after the command byte was cleared.",
+        "07A2F6": "Select descent regardless of allocation success."
+      }
+    },
+    {
+      "at": "07A2FB",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Handle primary mode six.",
+      "notes": {
+        "07A2FD": "A negative +$33 bypasses the countdown.",
+        "07A301": "A nonzero decremented timer runs the ordinary action.",
+        "07A303": "Otherwise call the shared special-mode service."
+      }
+    },
+    {
+      "at": "07A308",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume the ordinary action in mode eight.",
+      "notes": {
+        "07A30A": "Switch to mode two.",
+        "07A30C": "Run the action immediately."
+      }
+    },
+    {
+      "at": "07A30E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use the shared linked or drill handler in mode $0A.",
+      "notes": {
+        "07A30E": "Jump through $02:DDF6 instead of the ordinary AI. Selection $04 reaches the carrier logic at $02:DE63."
+      }
+    },
+    {
+      "at": "07A313",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Order action, weapon pass, animation, player contact and submission.",
+      "notes": {
+        "07A315": "Merge saved flags into +$11.",
+        "07A319": "Dispatch an even action byte through five words.",
+        "07A31C": "Scan player weapons after the action and before advancing the body script.",
+        "07A320": "Z set skips the private reaction check. The $84 link route also returns zero.",
+        "07A322": "Negative result enters lethal processing.",
+        "07A324": "Try the private reaction on a surviving hit.",
+        "07A327": "Carry set preserves the flags.",
+        "07A32B": "Otherwise clear bits 1 through 3.",
+        "07A32D": "Advance the current selector, including a newly installed reaction.",
+        "07A331": "Check player contact before generating the new submission.",
+        "07A335": "Update the submission byte.",
+        "07A33B": "A nonzero submission returns immediately.",
+        "07A33F": "Select primary mode four.",
+        "07A341": "Set the action to four as well so retirement skips the defeat effects."
+      }
+    },
+    {
+      "at": "07A344",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Handle negative weapon results.",
+      "notes": {
+        "07A344": "A qualifying hit can still replace defeat.",
+        "07A347": "Carry set rejoins the animation and player pass.",
+        "07A34B": "Otherwise schedule mode four.",
+        "07A34D": "Zero action selects the effect-producing defeat path."
+      }
+    },
+    {
+      "at": "07A35A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait before descending.",
+      "notes": {
+        "07A35C": "A zero counter at entry allows motion.",
+        "07A360": "Command a held tread even on the last waiting tick.",
+        "07A362": "Decrement and return. Motion begins next time."
+      }
+    },
+    {
+      "at": "07A366",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Move before measuring the player.",
+      "notes": {
+        "07A366": "Integrate signed motion before the two integer range checks.",
+        "07A36C": "Use player Y minus actor Y in [-64,64).",
+        "07A370": "Outside that band, test the wall.",
+        "07A374": "Use player X minus actor X in [-48,48).",
+        "07A378": "Outside the horizontal band request a volley.",
+        "07A37E": "Save cruise speed for recovery and clear live Y speed.",
+        "07A386": "Pause for forty updates.",
+        "07A38A": "Subtract five subpixels from native Y velocity on each moving dive update.",
+        "07A38E": "Hold the tread.",
+        "07A392": "Select action four.",
+        "07A394": "The attack transition bypasses the normal wall probe."
+      }
+    },
+    {
+      "at": "07A396",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the paired-shot hold.",
+      "notes": {
+        "07A39B": "Seed a 16-bit timer of 288 updates.",
+        "07A39F": "Make both allocation attempts.",
+        "07A3A4": "Hold the tread even with an empty projectile pool.",
+        "07A3A8": "Enter action two without checking how many shots succeeded."
+      }
+    },
+    {
+      "at": "07A3AC",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Check floor and support after ordinary descent.",
+      "notes": {
+        "07A3AE": "Command downward tread movement.",
+        "07A3B0": "Compute contact at the current position.",
+        "07A3B8": "A floor contact skips the displaced probe.",
+        "07A3BA": "Otherwise probe 32 pixels below.",
+        "07A3BD": "Nonzero wall support keeps the current direction.",
+        "07A3BF": "Reverse to ascent on floor contact or missing support."
+      }
+    },
+    {
+      "at": "07A3C3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Count the stationary volley interval.",
+      "notes": {
+        "07A3C5": "Decrement the full word.",
+        "07A3C9": "At zero reverse the retained cruise speed. This call enters and leaves with 16-bit A."
+      }
+    },
+    {
+      "at": "07A3CF",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Test wall geometry before accelerating a dive.",
+      "notes": {
+        "07A3D1": "A pending initial or recovery pause bypasses both terrain and movement.",
+        "07A3DB": "Floor contact starts recovery immediately.",
+        "07A3E0": "Missing wall support also starts recovery.",
+        "07A3E2": "Apply acceleration, then integrate position.",
+        "07A3E6": "Command downward tread movement only after motion.",
+        "07A3EF": "Unsigned word comparison keeps $FE80 itself. From zero the 77th five-unit step reaches -385 and triggers recovery after displacement if unobstructed.",
+        "07A3F1": "Normalize A on all stop paths.",
+        "07A3F5": "Hold the tread.",
+        "07A3F7": "Mark the second pause as recovery.",
+        "07A3FB": "Reload forty updates and clear acceleration."
+      }
+    },
+    {
+      "at": "07A401",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the dive windup from recovery.",
+      "notes": {
+        "07A403": "Continue waiting until zero.",
+        "07A407": "A zero recovery latch leaves the dive armed for the next update.",
+        "07A40D": "Restore the saved downward cruise velocity.",
+        "07A40F": "Negate that value to begin ascent.",
+        "07A412": "Normalize A after the word path or either byte countdown branch."
+      }
+    },
+    {
+      "at": "07A415",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Move upward until the ceiling or wall edge.",
+      "notes": {
+        "07A415": "Move before probing, unlike the dive.",
+        "07A421": "Ceiling contact turns immediately.",
+        "07A423": "Otherwise probe 32 pixels above.",
+        "07A426": "A nonzero support bit continues the climb.",
+        "07A430": "Negate Y speed in 16 bits.",
+        "07A434": "Reset the recovery latch.",
+        "07A438": "Hold the tread.",
+        "07A43C": "Use a shorter 16-update pause before resuming descent.",
+        "07A43E": "Select action zero."
+      }
+    },
+    {
+      "at": "07A441",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the special reaction active after countdown expiry.",
+      "notes": {
+        "07A443": "A nonzero timer only decrements.",
+        "07A447": "Every update starting at zero writes HP one, with no action change."
+      }
+    },
+    {
+      "at": "07A44B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Count one reaction update.",
+      "notes": {
+        "07A44B": "Reaching zero does not write HP until the next call."
+      }
+    },
+    {
+      "at": "07A44E",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Request effects only on the first defeat update.",
+      "notes": {
+        "07A452": "A nonzero action skips the effect requests and releases the slot.",
+        "07A454": "Increment action so the next mode-four call releases.",
+        "07A458": "Request drop row $0A.",
+        "07A45E": "Set shared fragment group two.",
+        "07A463": "Supply the secondary fragment argument $2B.",
+        "07A468": "Request fragment selector six, followed by seven, eight and ten via the same helper.",
+        "07A47E": "Request the small explosion after the four fragment attempts.",
+        "07A482": "Return without running slot release on this update."
+      }
+    },
+    {
+      "at": "07A484",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the body record.",
+      "notes": {
+        "07A484": "The slot release service clears the optional placement byte and local record words. It returns with 16-bit indices."
+      }
+    },
+    {
+      "at": "07A488",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return from defeat or offscreen retirement.",
+      "notes": {
+        "07A488": "Shown after slot release. The effects-only branch also reaches this width-independent return with byte indices."
+      }
+    },
+    {
+      "at": "07A489",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Save the original integer Y and probe upward.",
+      "notes": {
+        "07A48D": "Save the Y word, leaving the fractional byte untouched.",
+        "07A48F": "Subtract 32 pixels.",
+        "07A492": "Join the displaced wall check."
+      }
+    },
+    {
+      "at": "07A494",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Save integer Y and test the wall below.",
+      "notes": {
+        "07A498": "Save integer Y.",
+        "07A49A": "Add 32 pixels.",
+        "07A49D": "The upward entry joins here.",
+        "07A4A1": "Push integer X above Y.",
+        "07A4A4": "Mask only placement bit 7 despite the word load.",
+        "07A4A7": "Set means left wall.",
+        "07A4AC": "Otherwise shift eight pixels right."
+      }
+    },
+    {
+      "at": "07A4B1",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Run terrain resolution at the displaced point.",
+      "notes": {
+        "07A4B4": "For left support shift eight pixels left.",
+        "07A4B9": "Compute contacts, preserving caller status through the terrain helper.",
+        "07A4BE": "Pop the original X word first.",
+        "07A4C1": "Restore the Y word. The displaced contact result remains in +$2B.",
+        "07A4C7": "Placement sign selects the side bit.",
+        "07A4CB": "Test bit zero for right support and return its Z flag."
+      }
+    },
+    {
+      "at": "07A4CF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return the left support condition.",
+      "notes": {
+        "07A4D1": "Test bit one for left support.",
+        "07A4D3": "Return the final BIT flags to the caller."
+      }
+    },
+    {
+      "at": "07A4D4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse velocity and command ascent.",
+      "notes": {
+        "07A4D4": "Save the status. Both byte and word accumulator callers use this helper.",
+        "07A4DD": "Negate the Y velocity word.",
+        "07A4E3": "Select upward tread movement.",
+        "07A4E7": "Select action six.",
+        "07A4E9": "Restore the calling width before returning."
+      }
+    },
+    {
+      "at": "07A4EA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the reversal caller.",
+      "notes": {
+        "07A4EA": "The descent path uses byte A. Volley and dive recovery reach this same RTS with word A."
+      }
+    },
+    {
+      "at": "07A4EB",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Filter the weapon column for the special reaction.",
+      "notes": {
+        "07A4F2": "Do not restart action eight.",
+        "07A4F4": "Read the global player weapon column.",
+        "07A4F9": "Column $07 qualifies.",
+        "07A4FD": "Column $10 qualifies.",
+        "07A501": "Column $18 also qualifies.",
+        "07A503": "Restore caller flags before explicitly returning failure."
+      }
+    },
+    {
+      "at": "07A504",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reject the private reaction.",
+      "notes": {
+        "07A504": "Carry clear allows ordinary damage handling."
+      }
+    },
+    {
+      "at": "07A506",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Replace the hit with a timed reaction.",
+      "notes": {
+        "07A508": "Install selector $0B before the ordinary animation tick.",
+        "07A50E": "Set HP to 32 even after a lethal result.",
+        "07A512": "Start 48 updates.",
+        "07A516": "Select action eight. This leaves the prior tread command intact.",
+        "07A518": "Restore flags before explicitly returning acceptance."
+      }
+    },
+    {
+      "at": "07A519",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Accept the private reaction.",
+      "notes": {
+        "07A519": "Carry set redirects both the lethal and nonlethal callers."
+      }
+    },
+    {
+      "at": "00D9B1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the earlier enemy-shot pass.",
+      "notes": {
+        "00D9B4": "Zero $1F26 selects the ordinary shot loop.",
+        "00D9B6": "The alternate loop at $00:DC7B only dispatches records with bit 7 of +$00 set.",
+        "00D9B9": "Both shot passes precede the ordinary body and helper passes."
+      }
+    },
+    {
+      "at": "00D9BB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the ordinary enemy-shot pass.",
+      "notes": {
+        "00D9BB": "Visit $1318 through $14D8 at stride $40. A new Caterkiller volley created later in this frame misses the pass."
+      }
+    },
+    {
+      "at": "00D9CB",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the body pass after enemy shots.",
+      "notes": {
+        "00D9CE": "Zero $1F27 selects the unrestricted loop.",
+        "00D9D0": "The other loop checks the record sign before dispatch.",
+        "00D9D3": "The helper scan is later in this frame routine."
+      }
+    },
+    {
+      "at": "00D9D5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Process ordinary bodies.",
+      "notes": {
+        "00D9D5": "The body can allocate its tread before the helper scan starts."
+      }
+    },
+    {
+      "at": "00DA16",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the later helper pass.",
+      "notes": {
+        "00DA19": "Zero $1F29 selects the ordinary helper loop.",
+        "00DA1B": "$00:DB2C dispatches only negative occupancy bytes. A new helper with +$00 equal to one will not initialize through that path."
+      }
+    },
+    {
+      "at": "00DA20",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Process all occupied helpers.",
+      "notes": {
+        "00DA20": "Ordinary scheduling permits the tread to initialize on the same update as its body."
+      }
+    },
+    {
+      "at": "00DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch helpers from forty independent slots.",
+      "notes": {
+        "00DB09": "Start at $1818.",
+        "00DB0C": "Set direct page to the current helper record.",
+        "00DB11": "Skip vacant slots.",
+        "00DB15": "Clear the prior submission high bit.",
+        "00DB19": "Double helper ID $27 to obtain $4E.",
+        "00DB1B": "The word at $00:F575 selects the tread veneer.",
+        "00DB21": "Each helper record is $20 bytes.",
+        "00DB27": "Continue up to but excluding $1D18."
+      }
+    },
+    {
+      "at": "00F66D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge helper ID $27 to bank $02.",
+      "notes": {
+        "00F66D": "The helper has its own dispatcher and independent lifetime."
+      }
+    },
+    {
+      "at": "07A51B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt the lower and upper projectiles in order.",
+      "notes": {
+        "07A51E": "Set the argument byte to zero.",
+        "07A521": "Attempt the lower charge first.",
+        "07A526": "Set one for the upper charge.",
+        "07A529": "Attempt it unconditionally. There is no reservation of both records.",
+        "07A52C": "Restore the byte widths from the volley call."
+      }
+    },
+    {
+      "at": "07A52D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the volley action.",
+      "notes": {
+        "07A52D": "No success count is returned."
+      }
+    },
+    {
+      "at": "07A52E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Acquire an enemy projectile record.",
+      "notes": {
+        "07A52F": "$02:D8DE examines eight $40-byte records starting at $1318. It returns byte A and word indices, explicitly setting Z with SEP #$22 after a successful search."
+      }
+    },
+    {
+      "at": "07A533",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the projectile and its owner.",
+      "notes": {
+        "07A533": "Z clear means failure. Skip all writes.",
+        "07A539": "Copy only integer Y.",
+        "07A53E": "Copy only integer X. Neither fractional byte is initialized here.",
+        "07A542": "Save the caller direct page as the projectile owner address.",
+        "07A549": "Set projectile ID five.",
+        "07A54E": "Set occupancy to one.",
+        "07A554": "Store the lower or upper argument from absolute scratch $0000.",
+        "07A557": "Zero primary and secondary state and the tertiary byte.",
+        "07A562": "Copy the owner assembly.",
+        "07A567": "Copy facing and flags.",
+        "07A56C": "Copy the companion attribute byte.",
+        "07A56F": "Both exits restore the caller status."
+      }
+    },
+    {
+      "at": "07A570",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Finish one allocation attempt.",
+      "notes": {
+        "07A570": "Return in the byte mode of the volley wrapper."
+      }
+    },
+    {
+      "at": "07A571",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Try the tread pool once.",
+      "notes": {
+        "07A572": "$02:D859 searches $1818 through $1CF8 at stride $20 and returns byte A with word indices."
+      }
+    },
+    {
+      "at": "07A576",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a tread child independently of the body record.",
+      "notes": {
+        "07A576": "Z clear means the pool was exhausted. There is no retry in any active body action.",
+        "07A57C": "Copy only integer Y.",
+        "07A581": "Copy only integer X.",
+        "07A585": "Store the body direct page in helper +$1A, a different link field from the projectile.",
+        "07A58C": "Set ID $27.",
+        "07A591": "Set occupancy to one.",
+        "07A596": "Copy the placement parameter.",
+        "07A599": "Initialize the three state bytes.",
+        "07A5A4": "Copy assembly, flags and attribute bytes from the owner.",
+        "07A5B1": "Restore caller status on success and failure."
+      }
+    },
+    {
+      "at": "07A5B2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to body initialization.",
+      "notes": {
+        "07A5B2": "The caller continues even if no tread exists."
+      }
+    },
+    {
+      "at": "02F938",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the tread primary state.",
+      "notes": {
+        "02F938": "Select 8-bit A and indices.",
+        "02F93C": "Offsets zero, two and four select the three local words."
+      }
+    },
+    {
+      "at": "02F945",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and submit the tread.",
+      "notes": {
+        "02F947": "Use the same submission group as the body.",
+        "02F94B": "Select script one before consulting the parent command.",
+        "02F951": "Activate the helper for its next turn.",
+        "02F953": "Submit immediately without advancing the script."
+      }
+    },
+    {
+      "at": "02F957",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Process the tread command before checking the owner lifetime.",
+      "notes": {
+        "02F959": "The local action first reads owner +$1F and may change the script.",
+        "02F95E": "Reload the owner pointer from the helper record.",
+        "02F963": "Copy integer Y before validating the owner.",
+        "02F968": "Copy integer X.",
+        "02F96F": "Zero owner occupancy releases the helper immediately. No owner ID or generation is compared.",
+        "02F976": "Any occupied owner mode except four retains the active helper. Mode $0A is included.",
+        "02F97A": "Owner mode four schedules cleanup without skipping the remaining submission work.",
+        "02F982": "Only tread action four freezes the current frame.",
+        "02F984": "A newly chosen moving script also advances on this call.",
+        "02F988": "Submit after following the owner, including the update that scheduled cleanup."
+      }
+    },
+    {
+      "at": "02F992",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Maintain the downward tread action.",
+      "notes": {
+        "02F996": "Read the command from the linked body with a word index.",
+        "02F99D": "One selects the upward script.",
+        "02F9A1": "Two freezes the existing frame. Other commands leave downward motion unchanged."
+      }
+    },
+    {
+      "at": "02F9A4",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Maintain the upward tread action.",
+      "notes": {
+        "02F9A8": "Load the body command.",
+        "02F9AD": "Zero selects downward motion. SEP #$10 leaves the zero flag from the load intact.",
+        "02F9B1": "Two selects hold."
+      }
+    },
+    {
+      "at": "02F9B4",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Keep a held frame or resume movement.",
+      "notes": {
+        "02F9B8": "Consult the body despite the frozen animation.",
+        "02F9BD": "Zero restarts downward movement.",
+        "02F9C1": "One restarts upward movement. Otherwise remain frozen."
+      }
+    },
+    {
+      "at": "02F9C4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Restart the downward script.",
+      "notes": {
+        "02F9C6": "Select script one.",
+        "02F9CC": "Return to action zero."
+      }
+    },
+    {
+      "at": "02F9CF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Restart the upward script.",
+      "notes": {
+        "02F9D1": "Select script zero.",
+        "02F9D7": "Enter action two."
+      }
+    },
+    {
+      "at": "02F9DA",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Freeze without changing scripts.",
+      "notes": {
+        "02F9DC": "Set action four without calling the selector service."
+      }
+    },
+    {
+      "at": "02F9DF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the tread only.",
+      "notes": {
+        "02F9DF": "Enter $02:D928 after the optional placement-marker clear. Direct dispatch uses byte indices and owner loss can arrive with word indices."
+      }
+    },
+    {
+      "at": "00DCA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the projectile produced by the body.",
+      "notes": {
+        "00DCA9": "The ordinary $00:DC59 loop calls with 8-bit indices. Widen A to preserve the previous integer coordinates.",
+        "00DCB7": "Clear bit 7 of the prior submission.",
+        "00DCB9": "Double the projectile ID to index program-bank words.",
+        "00DCBD": "ID five selects the word at $00:F8E2."
+      }
+    },
+    {
+      "at": "00F952",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the charged projectile controller.",
+      "notes": {
+        "00F952": "Long-call projectile five. The body and tread use other tables."
+      }
+    },
+    {
+      "at": "04ED8B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the projectile primary state.",
+      "notes": {
+        "04ED8B": "Force byte registers.",
+        "04ED8F": "Six words select initialization, action dispatch, release and three identical reentry targets."
+      }
+    },
+    {
+      "at": "04ED9F",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a charge without taking an active tick.",
+      "notes": {
+        "04EDA1": "Set submission group two.",
+        "04EDA5": "Default contact damage to three.",
+        "04EDA9": "Set HP 32 and clear the inhibition byte.",
+        "04EDAF": "Choose receiver one.",
+        "04EDB3": "Cache inherited facing and flags.",
+        "04EDB7": "If bit 6 is set, increment the lower or upper index twice to select the other orientation.",
+        "04EDBF": "Read the full owner address.",
+        "04EDC6": "Owner contact two retains three damage. Other values raise it to four.",
+        "04EDCC": "Start charge script three. The selector service preserves the word index width.",
+        "04EDD4": "Save the initial integer X as the return anchor before any release offset.",
+        "04EDD6": "Clear velocity and acceleration words.",
+        "04EDDF": "Set the charge descriptor offset to $D18B.",
+        "04EDE5": "Enter mode two.",
+        "04EDE9": "Clear the remaining state and return without advancing the animation."
+      }
+    },
+    {
+      "at": "04EDEC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resume from any of the three alternate modes.",
+      "notes": {
+        "04EDEE": "Return to mode two and fall through immediately."
+      }
+    },
+    {
+      "at": "04EDF0",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Order the attack phase, animation and two ranges before testing the owner.",
+      "notes": {
+        "04EDF2": "Restore the cached flags.",
+        "04EDF6": "Run one phase before advancing the script.",
+        "04EDF9": "Advance even on the release or return-crossing update.",
+        "04EDFD": "Check the outer 64-pixel margin.",
+        "04EE01": "Outside this margin skip both contact passes.",
+        "04EE05": "Only phase zero can receive weapons. Release changed the phase already.",
+        "04EE07": "Scan against receiver one while charging.",
+        "04EE0F": "Restore HP 32 after a nonzero weapon result.",
+        "04EE11": "Player contact precedes the inner submission test.",
+        "04EE15": "Use the ordinary 32-pixel margin.",
+        "04EE1B": "A zero submission schedules cleanup.",
+        "04EE1F": "Read the raw owner address after all contact work.",
+        "04EE21": "Read only the owner mode here. There is no owner ID or occupancy validation in this tail.",
+        "04EE28": "An unsigned mode below four continues. This includes active mode two and excludes linked or drill mode $0A.",
+        "04EE2C": "Request release on a later dispatch."
+      }
+    },
+    {
+      "at": "04EE37",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the owner until the current charge has a terminal marker.",
+      "notes": {
+        "04EE37": "Copy the owner integer coordinates first.",
+        "04EE3C": "Bit 7 clear leaves the shot charging.",
+        "04EE3E": "Apply offsets and shrink the descriptor.",
+        "04EE41": "Install the signed velocity pair.",
+        "04EE46": "Select script four before the common animation tick.",
+        "04EE4C": "Set inhibition to one.",
+        "04EE50": "Seed 67 outbound updates.",
+        "04EE54": "Select phase two. No outbound motion occurs on the release update."
+      }
+    },
+    {
+      "at": "04EE57",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Move for 67 outbound updates.",
+      "notes": {
+        "04EE57": "Integrate before decrementing.",
+        "04EE5D": "Nonzero remaining time continues flight.",
+        "04EE61": "Seed 48 stationary updates.",
+        "04EE65": "Select phase four."
+      }
+    },
+    {
+      "at": "04EE68",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse both velocity components at pause expiry.",
+      "notes": {
+        "04EE6A": "Stay still while time remains.",
+        "04EE74": "Negate the Y word.",
+        "04EE7C": "Negate the X word.",
+        "04EE82": "Return motion begins on the next dispatch."
+      }
+    },
+    {
+      "at": "04EE85",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Compare returning integer X against the saved anchor.",
+      "notes": {
+        "04EE85": "Move before comparing.",
+        "04EE8D": "Compare the unsigned integer X word to the original anchor.",
+        "04EE91": "Preserve the comparison while choosing the facing.",
+        "04EE96": "Bit 6 set uses the right-facing crossing rule.",
+        "04EE98": "Restore the original carry for the left-facing test."
+      }
+    },
+    {
+      "at": "04EE99",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use inclusive crossing for left launch.",
+      "notes": {
+        "04EE99": "Stay active while current X is less than the anchor. Equality retires the left-launched shot.",
+        "04EE9B": "Join the retirement request."
+      }
+    },
+    {
+      "at": "04EE9D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Recover the compare result for right launch.",
+      "notes": {
+        "04EE9D": "Restore byte widths and the saved carry."
+      }
+    },
+    {
+      "at": "04EE9E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Use strict crossing for right launch.",
+      "notes": {
+        "04EE9E": "Stay active at or above the anchor. A right-launched shot retires strictly below it.",
+        "04EEA2": "Set mode four but return to the active contact tail first."
+      }
+    },
+    {
+      "at": "04EEA5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Release a projectile slot.",
+      "notes": {
+        "04EEA5": "The common projectile release clears words at +$00, +$02, +$0E and +$2C. It leaves the position fractions intact."
+      }
+    },
+    {
+      "at": "04EEAA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Follow only the two integer words.",
+      "notes": {
+        "04EEAD": "Load owner pointer +$35 as a word.",
+        "04EEB2": "Copy Y, retaining the current fraction.",
+        "04EEB7": "Copy X, retaining the current fraction.",
+        "04EEB9": "Restore byte widths."
+      }
+    },
+    {
+      "at": "04EEBA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the follow operation.",
+      "notes": {
+        "04EEBA": "Resume the charge marker check."
+      }
+    },
+    {
+      "at": "04EEBB",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Offset the release point and change the collision descriptor.",
+      "notes": {
+        "04EEC2": "X is four times the oriented shot index.",
+        "04EEC3": "Widen A and clear carry before adding X.",
+        "04EEC7": "Add the signed horizontal integer offset. For X at least 16, adding $FFF0 sets carry.",
+        "04EED0": "Add vertical offset with the carry from the horizontal sum. Neither INX nor LDA clears carry.",
+        "04EED8": "Change descriptor to $D195, reducing the half extents from 15 to 9.",
+        "04EEDA": "Restore byte widths."
+      }
+    },
+    {
+      "at": "04EEDB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from offset setup.",
+      "notes": {
+        "04EEDB": "Continue to velocity selection."
+      }
+    },
+    {
+      "at": "04EEDC",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Translate the oriented index into a velocity pair.",
+      "notes": {
+        "04EEDF": "Read index zero through three from the projectile.",
+        "04EEE1": "The DBR $06 lookup returns $15, $1B, $0B or $05.",
+        "04EEE6": "Multiply by four to reach adjacent velocity words.",
+        "04EEEC": "Store signed X velocity, negative on indices zero and one.",
+        "04EEF1": "Store signed positive-up Y velocity, negative on lower charges.",
+        "04EEF3": "Restore the caller status."
+      }
+    },
+    {
+      "at": "04EEF4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from velocity selection.",
+      "notes": {
+        "04EEF4": "The release caller now selects the flight animation."
+      }
+    },
+    {
+      "at": "04CEDC",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Compute the response for a weapon overlapping receiver five.",
+      "notes": {
+        "04CEDC": "The weapon scan enters with byte A, word indices and X pointing to a player weapon record. Reset the receiver scratch byte.",
+        "04CEE0": "Preserve the attacking weapon offset.",
+        "04CEE6": "Extract its low type byte. For the ordinary bomb this is eight.",
+        "04CEF1": "Double the receiver byte to index little-endian row offsets.",
+        "04CEF3": "Under DBR $06 the word at $E4AF is $012A. Adding the column and indexing $E4A5 reaches $E5D7 for this case.",
+        "04CF03": "Publish the attack column before interpreting the response."
+      }
+    },
+    {
+      "at": "04CF06",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Dispatch a high-bit response before the ordinary HP path.",
+      "notes": {
+        "04CF08": "Initialize the ordinary result to one.",
+        "04CF0D": "Clear the hidden accumulator high byte before a later transfer into word X.",
+        "04CF0E": "Receiver five, column eight gives $84 at $06:E5D7.",
+        "04CF11": "Positive or zero responses take a different damage path.",
+        "04CF13": "Save the attacking slot in absolute scratch.",
+        "04CF16": "Mask $84 to byte offset four. There is no extra shift.",
+        "04CF19": "Call the word at $04:CFE8 with X equal to four.",
+        "04CF1C": "Recover the weapon address.",
+        "04CF1F": "Join the common impact tail."
+      }
+    },
+    {
+      "at": "04D00E",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Link Caterkiller to the normal Parasitic Bomb without subtracting HP.",
+      "notes": {
+        "04D00E": "Preserve the masked response offset in Y.",
+        "04D00F": "Recover the attacking slot from scratch.",
+        "04D014": "Set weapon mode six.",
+        "04D019": "Write $FF to the weapon substate.",
+        "04D01D": "Weapon +$03 receives four, selecting the stationary carrier after wrapping.",
+        "04D022": "Receiver +$01 becomes $0A, the same primary branch also used by drill logic.",
+        "04D026": "The temporary word at receiver +$33 is immediately overwritten.",
+        "04D028": "Install the weapon address as a 16-bit link at receiver +$33.",
+        "04D02B": "Store the reciprocal receiver address at weapon +$38.",
+        "04D030": "Return a zero result via scratch, without entering the ordinary HP subtraction path."
+      }
+    },
+    {
+      "at": "04CFBF",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Preserve the scanner result through the shared impact tail.",
+      "notes": {
+        "04CFBF": "The direction paths after $04:CFA3 rejoin here. Save the zero result of the link case.",
+        "04CFC3": "Save the secondary result separately.",
+        "04CFC8": "Call the common impact helper with X saved.",
+        "04CFD2": "Write the returned X position to the weapon. This is unrelated to receiver +$33.",
+        "04CFD8": "Write the Y position to the weapon.",
+        "04CFDB": "Return both register widths to byte mode.",
+        "04CFE2": "The final PLA restores A zero for the link. The BEQ at $07:A320 therefore takes the animation and player-contact path on this update."
+      }
+    },
+    {
+      "at": "02DDF6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the shared mode $0A handler as a body.",
+      "notes": {
+        "02DDF8": "Clear the draw suppression byte for this entry.",
+        "02DDFC": "Continue to the player selection test."
+      }
+    },
+    {
+      "at": "02DE04",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish a linked bomb from the drill path.",
+      "notes": {
+        "02DE04": "Refresh the receiver appearance flags through the common helper.",
+        "02DE07": "Inspect the current player selection at $0A0B. The response byte alone does not select this branch.",
+        "02DE0C": "Selection $10 branches to the drill-specific path.",
+        "02DE10": "Selection $04 reaches the link test at $02:DE63."
+      }
+    },
+    {
+      "at": "02DE63",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Validate the link and select the coordinate copy width.",
+      "notes": {
+        "02DE63": "The first test reads only the low byte of the receiver link. All nine normal player weapon offsets $10D8..$12D8 at stride $40 have nonzero low bytes.",
+        "02DE65": "A zero low byte clears inhibition and restores mode two through $02:DE2F.",
+        "02DE69": "Now load both bytes of the raw weapon address.",
+        "02DE71": "Bit 6 set in the linked occupancy byte goes straight to the copy with word A.",
+        "02DE73": "Bit 6 clear takes an alternate path with byte A.",
+        "02DE7A": "Overwrite the body action byte with the linked submission byte only on this alternate path.",
+        "02DE7C": "If zero, select mode four with action zero. That combination enters the defeat effects path at $07:A44E."
+      }
+    },
+    {
+      "at": "02DE7E",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Follow the carrier in the linked state.",
+      "notes": {
+        "02DE7E": "Shown for the bit-6-set carrier, where A and X are both 16-bit. The alternate nonzero submission path reaches these same opcodes with byte A.",
+        "02DE81": "Copy integer X for the linked carrier. The alternate path writes only the low byte.",
+        "02DE86": "Copy integer Y with the same width. Neither path copies position fractions."
+      }
+    },
+    {
+      "at": "02DE88",
+      "count": 11,
+      "m": 16,
+      "x": 16,
+      "role": "Submit a captured body and check its outer boundary.",
+      "notes": {
+        "02DE88": "Restore byte registers after either copy width.",
+        "02DE8E": "The body entry cleared this flag so the normal draw path remains enabled.",
+        "02DE90": "Submit the body independently of its tread.",
+        "02DE94": "Check the outer 64-pixel margin.",
+        "02DE98": "In-range bodies keep their mode.",
+        "02DE9C": "Outside the margin, or after a zero linked submission on the alternate path, request mode four. This assignment leaves the existing action byte intact.",
+        "02DEA0": "Restore byte indices even when arriving from the word-index link check."
+      }
+    },
+    {
+      "at": "02DE2F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Resume normal logic on the missing-link branch.",
+      "notes": {
+        "02DE31": "Clear bit 6 in the HP byte.",
+        "02DE33": "Clear the inhibition byte.",
+        "02DE37": "Set mode two.",
+        "02DE39": "Join submission without a fresh action dispatch."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Caterkiller direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary mode byte used directly as a word-table offset. The ordinary main pass visits 15 slots at $0D18..$1098, stride $40.",
+      "refs": [
+        "07A2A5",
+        "07A30A",
+        "07A33F",
+        "07A34B"
+      ]
+    },
+    {
+      "base": "Caterkiller direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even offset for active actions. In mode four a zero value requests the defeat sequence and a nonzero value releases immediately.",
+      "refs": [
+        "07A317",
+        "07A341",
+        "07A34D",
+        "07A392",
+        "07A3A8",
+        "07A43E",
+        "07A450",
+        "07A4E7",
+        "07A516"
+      ]
+    },
+    {
+      "base": "Caterkiller direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Little-endian X pixel coordinate. The wall probe saves and restores only the integer word.",
+      "refs": [
+        "07A49F",
+        "07A4B7",
+        "07A4BE"
+      ]
+    },
+    {
+      "base": "Caterkiller direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Y pixel coordinate. Support is probed 32 pixels above or below the body.",
+      "refs": [
+        "07A48B",
+        "07A496",
+        "07A49D",
+        "07A4C1"
+      ]
+    },
+    {
+      "base": "Caterkiller direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement bit 7 selects left support. The initialization path sets facing bit 6 for this orientation.",
+      "refs": [
+        "07A2C9",
+        "07A4A2",
+        "07A4C5"
+      ]
+    },
+    {
+      "base": "Caterkiller direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission flags. The normal loop clears bit 7 before the action. A zero result after the draw call sends the actor to non-effect retirement.",
+      "refs": [
+        "00DD1E",
+        "07A339"
+      ]
+    },
+    {
+      "base": "Caterkiller direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 velocity in subpixels per update with positive upward. Initial $FF40 descends by 192.",
+      "refs": [
+        "07A2E2",
+        "07A37C",
+        "07A380",
+        "07A3EA",
+        "07A40D",
+        "07A430",
+        "07A4DD"
+      ]
+    },
+    {
+      "base": "Caterkiller direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Dive acceleration of five subpixels per update squared, subtracted from signed Y speed.",
+      "refs": [
+        "07A2E6",
+        "07A38A",
+        "07A3FD"
+      ]
+    },
+    {
+      "base": "Caterkiller direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Desired helper motion. Zero is down, one is up and two holds the current frame. The word clear at +$1E supersedes the early byte setup.",
+      "refs": [
+        "07A2C7",
+        "07A2E6",
+        "07A360",
+        "07A38E",
+        "07A3A4",
+        "07A3AE",
+        "07A3E6",
+        "07A3F5",
+        "07A438",
+        "07A4E3"
+      ]
+    },
+    {
+      "base": "Caterkiller direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "DBR-relative descriptor offset $BD1B. The ten bytes at $06:BD1B describe centered half extents (12,18) and (15,18).",
+      "refs": [
+        "07A2EF",
+        "07A4B9"
+      ]
+    },
+    {
+      "base": "Caterkiller direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP. The special reaction sets 32, then writes one on each update that starts with a zero countdown.",
+      "refs": [
+        "07A447",
+        "07A50E"
+      ]
+    },
+    {
+      "base": "Caterkiller direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact flags. Masks $01 and $02 test the right and left walls, $04 the floor and $08 the ceiling.",
+      "refs": [
+        "07A3B4",
+        "07A3D7",
+        "07A41D",
+        "07A4C9",
+        "07A4CF"
+      ]
+    },
+    {
+      "base": "Caterkiller direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Recovery latch. Set by terminating the moving dive and reset at the upper turn.",
+      "refs": [
+        "07A2C3",
+        "07A3F7",
+        "07A405",
+        "07A434"
+      ]
+    },
+    {
+      "base": "Caterkiller direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Byte timer reused for 32 initial ticks, 40-tick dive and recovery pauses, 16 upper-turn ticks and the 48-tick special hit.",
+      "refs": [
+        "07A2C1",
+        "07A362",
+        "07A386",
+        "07A3FB",
+        "07A401",
+        "07A43C",
+        "07A44B",
+        "07A512"
+      ]
+    },
+    {
+      "base": "Caterkiller direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Little-endian 288-update volley hold. Counts down without consulting child success.",
+      "refs": [
+        "07A39B",
+        "07A3C5"
+      ]
+    },
+    {
+      "base": "Caterkiller direct page",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Saved cruise velocity restored before reversal after a dive.",
+      "refs": [
+        "07A37E",
+        "07A40B"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$E2C0",
+      "size": 5,
+      "meaning": "Event $0B uses offset $32 from $E28E, stride five. The row supplies assembly $1F, lookup index $08, contact damage two, five HP and receiver five.",
+      "refs": [
+        "07A2B7"
+      ]
+    },
+    {
+      "base": "Helper $27",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode two follows an occupied owner. Mode four releases on its next dispatch.",
+      "refs": [
+        "02F93A",
+        "02F951",
+        "02F97A"
+      ]
+    },
+    {
+      "base": "Helper $27",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Tread action offsets zero, two and four select downward, upward and hold.",
+      "refs": [
+        "02F957",
+        "02F97E",
+        "02F9CC",
+        "02F9D7",
+        "02F9DC"
+      ]
+    },
+    {
+      "base": "Helper $27",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Raw low-WRAM body address stored by the allocating actor. No reciprocal helper pointer is written by this constructor.",
+      "refs": [
+        "07A585",
+        "02F95E",
+        "02F994",
+        "02F9A6",
+        "02F9B6"
+      ]
+    },
+    {
+      "base": "Projectile $05",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Raw body address copied from the caller direct page. Distinct from the tread link at +$1A.",
+      "refs": [
+        "07A542"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Enemy projectile scan selector. Zero uses the ordinary occupied-slot loop before the body pass.",
+      "refs": [
+        "00D9B1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F27",
+      "size": 1,
+      "meaning": "Enemy body scan selector. Zero uses the ordinary occupied-slot loop.",
+      "refs": [
+        "00D9CB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F29",
+      "size": 1,
+      "meaning": "Helper scan selector. Zero permits new positive occupancy bytes to dispatch in the later helper loop.",
+      "refs": [
+        "00DA16"
+      ]
+    },
+    {
+      "base": "Projectile $05",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Oriented index. Zero and one select lower and upper leftward shots. Facing bit 6 converts them to two and three for the rightward pair.",
+      "refs": [
+        "04EDB9",
+        "04EDBB",
+        "04EEBE",
+        "04EEDF"
+      ]
+    },
+    {
+      "base": "Projectile $05",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Data-bank-relative offset changing from $D18B to $D195 when charge ends.",
+      "refs": [
+        "04EDDF",
+        "04EED8"
+      ]
+    },
+    {
+      "base": "Projectile $05",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Unsigned integer return anchor copied from X on initialization, before following or release offsets.",
+      "refs": [
+        "04EDD4",
+        "04EE8D"
+      ]
+    },
+    {
+      "base": "Projectile $05",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "First 67 outbound decrements, then 48 stationary decrements.",
+      "refs": [
+        "04EE50",
+        "04EE5B",
+        "04EE61",
+        "04EE68"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$D19F",
+      "size": 4,
+      "meaning": "One-byte selection into the four-byte velocity table at $E20E. Verified signed pairs (X, upward Y) are (-425,-284), (-425,284), (425,-284) and (425,284) at $E262, $E27A, $E23A and $E222 respectively. Units are 1/256 pixel per update.",
+      "refs": [
+        "04EEE1",
+        "04EEE9",
+        "04EEEE"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$D1A3",
+      "size": 16,
+      "meaning": "Four pairs of signed little-endian integer offsets at stride four. In order (-16,16), (-16,-16), (16,16), (16,-16), with horizontal carry also applied to Y.",
+      "refs": [
+        "04EEC7",
+        "04EED0"
+      ]
+    },
+    {
+      "base": "Caterkiller direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "When response $84 is accepted this stores the attacking player weapon slot address. In mode $0A the player selection must also be $04 for this field to be treated as a link.",
+      "refs": [
+        "04D028",
+        "02DE63",
+        "02DE69"
+      ]
+    },
+    {
+      "base": "Player weapon record",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Reciprocal link to the captured body, installed from the receiver direct page.",
+      "refs": [
+        "04D02B"
+      ]
+    },
+    {
+      "base": "Player weapon record",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Masked special response offset. Value four selects a stationary carrier after wrapping.",
+      "refs": [
+        "04D01D"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$E4AF",
+      "size": 2,
+      "meaning": "Receiver five offset $012A relative to $E4A5. Its column eight is $84, a control response.",
+      "refs": [
+        "04CEF3",
+        "04CF0E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A0B",
+      "size": 1,
+      "meaning": "Current selected weapon. The linked path checks for $04 separately from the original attack column $08.",
+      "refs": [
+        "02DE07"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FA45",
+      "width": 2,
+      "bank": "00",
+      "target": "00FB3E",
+      "use": "00DD24",
+      "meaning": "Enemy ID $0B doubles to offset $16 in $00:FA2F."
+    },
+    {
+      "at": "00FB3F",
+      "width": 3,
+      "bank": "07",
+      "target": "07A2A3",
+      "use": "00FB3E",
+      "meaning": "Body mode dispatcher."
+    },
+    {
+      "at": "07A2AB",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2B7",
+      "use": "07A2A7",
+      "meaning": "Mode zero initializes the wall actor."
+    },
+    {
+      "at": "07A2AD",
+      "width": 2,
+      "bank": "07",
+      "target": "07A313",
+      "use": "07A2A7",
+      "meaning": "Mode two is the normal update."
+    },
+    {
+      "at": "07A2AF",
+      "width": 2,
+      "bank": "07",
+      "target": "07A44E",
+      "use": "07A2A7",
+      "meaning": "Mode four distinguishes defeat from retirement."
+    },
+    {
+      "at": "07A2B1",
+      "width": 2,
+      "bank": "07",
+      "target": "07A2FB",
+      "use": "07A2A7",
+      "meaning": "Mode six checks a countdown."
+    },
+    {
+      "at": "07A2B3",
+      "width": 2,
+      "bank": "07",
+      "target": "07A308",
+      "use": "07A2A7",
+      "meaning": "Mode eight immediately returns to normal dispatch."
+    },
+    {
+      "at": "07A2B5",
+      "width": 2,
+      "bank": "07",
+      "target": "07A30E",
+      "use": "07A2A7",
+      "meaning": "Mode $0A uses the shared linked or drill path."
+    },
+    {
+      "at": "07A350",
+      "width": 2,
+      "bank": "07",
+      "target": "07A35A",
+      "use": "07A319",
+      "meaning": "Action zero runs the wait or descent."
+    },
+    {
+      "at": "07A352",
+      "width": 2,
+      "bank": "07",
+      "target": "07A3C3",
+      "use": "07A319",
+      "meaning": "Action two holds after a volley."
+    },
+    {
+      "at": "07A354",
+      "width": 2,
+      "bank": "07",
+      "target": "07A3CF",
+      "use": "07A319",
+      "meaning": "Action four shares the windup, moving dive and recovery."
+    },
+    {
+      "at": "07A356",
+      "width": 2,
+      "bank": "07",
+      "target": "07A415",
+      "use": "07A319",
+      "meaning": "Action six ascends."
+    },
+    {
+      "at": "07A358",
+      "width": 2,
+      "bank": "07",
+      "target": "07A441",
+      "use": "07A319",
+      "meaning": "Action eight maintains the long hit reaction."
+    },
+    {
+      "at": "07A2B8",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "07A2B7",
+      "meaning": "Initialize the actor from its five-byte row."
+    },
+    {
+      "at": "07A2F4",
+      "width": 2,
+      "bank": "07",
+      "target": "07A571",
+      "use": "07A2F3",
+      "meaning": "Attempt the single tread allocation."
+    },
+    {
+      "at": "07A30F",
+      "width": 3,
+      "bank": "02",
+      "target": "02DDF6",
+      "use": "07A30E",
+      "meaning": "Linked and drill primary mode service."
+    },
+    {
+      "at": "07A31D",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "07A31C",
+      "meaning": "Check the previous receiver submission after the action."
+    },
+    {
+      "at": "07A325",
+      "width": 2,
+      "bank": "07",
+      "target": "07A4EB",
+      "use": "07A324",
+      "meaning": "Nonlethal reaction test."
+    },
+    {
+      "at": "07A345",
+      "width": 2,
+      "bank": "07",
+      "target": "07A4EB",
+      "use": "07A344",
+      "meaning": "Lethal reaction override."
+    },
+    {
+      "at": "07A3A0",
+      "width": 2,
+      "bank": "07",
+      "target": "07A51B",
+      "use": "07A39F",
+      "meaning": "Volley entry schedules two independent allocations."
+    },
+    {
+      "at": "07A3BB",
+      "width": 2,
+      "bank": "07",
+      "target": "07A494",
+      "use": "07A3BA",
+      "meaning": "Downward wall probe on ordinary descent."
+    },
+    {
+      "at": "07A3DE",
+      "width": 2,
+      "bank": "07",
+      "target": "07A494",
+      "use": "07A3DD",
+      "meaning": "Same probe before accelerated motion."
+    },
+    {
+      "at": "07A424",
+      "width": 2,
+      "bank": "07",
+      "target": "07A489",
+      "use": "07A423",
+      "meaning": "Upward wall probe."
+    },
+    {
+      "at": "07A4BA",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "use": "07A4B9",
+      "meaning": "Displaced terrain contact service."
+    },
+    {
+      "at": "00F575",
+      "width": 2,
+      "bank": "00",
+      "target": "00F66D",
+      "use": "00DB1B",
+      "meaning": "ID $27 uses word offset $4E in the helper table at $F527."
+    },
+    {
+      "at": "00F66E",
+      "width": 3,
+      "bank": "02",
+      "target": "02F938",
+      "use": "00F66D",
+      "meaning": "Tread dispatch veneer."
+    },
+    {
+      "at": "07A522",
+      "width": 2,
+      "bank": "07",
+      "target": "07A52E",
+      "use": "07A521",
+      "meaning": "Lower charge allocation."
+    },
+    {
+      "at": "07A52A",
+      "width": 2,
+      "bank": "07",
+      "target": "07A52E",
+      "use": "07A529",
+      "meaning": "Upper charge allocation."
+    },
+    {
+      "at": "07A530",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "07A52F",
+      "meaning": "Eight-slot enemy projectile allocator."
+    },
+    {
+      "at": "07A573",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "07A572",
+      "meaning": "Forty-slot helper allocator."
+    },
+    {
+      "at": "02F93F",
+      "width": 2,
+      "bank": "02",
+      "target": "02F945",
+      "use": "02F93C",
+      "meaning": "Initialize and submit."
+    },
+    {
+      "at": "02F941",
+      "width": 2,
+      "bank": "02",
+      "target": "02F957",
+      "use": "02F93C",
+      "meaning": "Follow the owner and update the tread."
+    },
+    {
+      "at": "02F943",
+      "width": 2,
+      "bank": "02",
+      "target": "02F9DF",
+      "use": "02F93C",
+      "meaning": "Release the helper."
+    },
+    {
+      "at": "02F98C",
+      "width": 2,
+      "bank": "02",
+      "target": "02F992",
+      "use": "02F959",
+      "meaning": "Downward tread."
+    },
+    {
+      "at": "02F98E",
+      "width": 2,
+      "bank": "02",
+      "target": "02F9A4",
+      "use": "02F959",
+      "meaning": "Upward tread."
+    },
+    {
+      "at": "02F990",
+      "width": 2,
+      "bank": "02",
+      "target": "02F9B4",
+      "use": "02F959",
+      "meaning": "Frozen tread."
+    },
+    {
+      "at": "00F8E2",
+      "width": 2,
+      "bank": "00",
+      "target": "00F952",
+      "use": "00DCBD",
+      "meaning": "Projectile ID five uses offset ten from $F8D8."
+    },
+    {
+      "at": "00F953",
+      "width": 3,
+      "bank": "04",
+      "target": "04ED8B",
+      "use": "00F952",
+      "meaning": "Caterkiller shot handler."
+    },
+    {
+      "at": "04ED93",
+      "width": 2,
+      "bank": "04",
+      "target": "04ED9F",
+      "use": "04ED8F",
+      "meaning": "Mode zero initializes."
+    },
+    {
+      "at": "04ED95",
+      "width": 2,
+      "bank": "04",
+      "target": "04EDF0",
+      "use": "04ED8F",
+      "meaning": "Mode two updates."
+    },
+    {
+      "at": "04ED97",
+      "width": 2,
+      "bank": "04",
+      "target": "04EEA5",
+      "use": "04ED8F",
+      "meaning": "Mode four releases."
+    },
+    {
+      "at": "04ED99",
+      "width": 2,
+      "bank": "04",
+      "target": "04EDEC",
+      "use": "04ED8F",
+      "meaning": "Mode six resumes."
+    },
+    {
+      "at": "04ED9B",
+      "width": 2,
+      "bank": "04",
+      "target": "04EDEC",
+      "use": "04ED8F",
+      "meaning": "Mode eight resumes."
+    },
+    {
+      "at": "04ED9D",
+      "width": 2,
+      "bank": "04",
+      "target": "04EDEC",
+      "use": "04ED8F",
+      "meaning": "Mode $0A resumes."
+    },
+    {
+      "at": "04EE2F",
+      "width": 2,
+      "bank": "04",
+      "target": "04EE37",
+      "use": "04EDF6",
+      "meaning": "Phase zero charges."
+    },
+    {
+      "at": "04EE31",
+      "width": 2,
+      "bank": "04",
+      "target": "04EE57",
+      "use": "04EDF6",
+      "meaning": "Phase two moves outward."
+    },
+    {
+      "at": "04EE33",
+      "width": 2,
+      "bank": "04",
+      "target": "04EE68",
+      "use": "04EDF6",
+      "meaning": "Phase four pauses."
+    },
+    {
+      "at": "04EE35",
+      "width": 2,
+      "bank": "04",
+      "target": "04EE85",
+      "use": "04EDF6",
+      "meaning": "Phase six returns."
+    },
+    {
+      "at": "04EE38",
+      "width": 2,
+      "bank": "04",
+      "target": "04EEAA",
+      "use": "04EE37",
+      "meaning": "Copy integer coordinates."
+    },
+    {
+      "at": "04EE3F",
+      "width": 2,
+      "bank": "04",
+      "target": "04EEBB",
+      "use": "04EE3E",
+      "meaning": "Apply release offsets."
+    },
+    {
+      "at": "04EE42",
+      "width": 2,
+      "bank": "04",
+      "target": "04EEDC",
+      "use": "04EE41",
+      "meaning": "Install velocity."
+    },
+    {
+      "at": "04EEA6",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "04EEA5",
+      "meaning": "Release projectile record."
+    },
+    {
+      "at": "04CFE8",
+      "width": 2,
+      "bank": "04",
+      "target": "04D00E",
+      "use": "04CF19",
+      "meaning": "Response $84 masks to $04, indexing the third word at $04:CFE4."
+    },
+    {
+      "at": "04CF20",
+      "width": 2,
+      "bank": "04",
+      "target": "04CFA3",
+      "use": "04CF1F",
+      "meaning": "Rejoin common impact processing after the high-bit handler."
+    },
+    {
+      "at": "02DE05",
+      "width": 2,
+      "bank": "02",
+      "target": "02DEA7",
+      "use": "02DE04",
+      "meaning": "Refresh appearance flags before testing the weapon selection."
+    }
+  ],
+  "gaps": [
+    "Static review only. Dynamic slot reuse, visual ordering and the exact terrain responses on slopes or special tiles have not been measured. The package count uses only primary events/native.json streams.",
+    "The ordinary data-bank references assume DBR $06. The $00 dispatch addresses use the low ROM mirror. The call order does not establish the visible ordering of submitted sprites.",
+    "Caterkiller.SyncFrames always shows a second animation on the body. Native helper allocation can fail, and an occupied mode-four owner allows one more helper submission before cleanup. This identifies lifecycle differences, without establishing visible frame order.",
+    "CaterkillerShot.ThinkOriginalControl checks the managed owner reference before motion. Native charge following reads a raw address and the later test only compares the owner mode to four. Whether a reused record produces an observable difference needs a controlled capture.",
+    "X3EnemyDamage.TryReceiver05 returns zero for $84, while Caterkiller declares BombReaction.Anchor and X3ParasiticBombWeapon.TryAttach maintains a managed captive reference. The zero damage lookup alone cannot establish missing capture behavior. The ordering of attachment, suppression of owned parts and release relative to the native tread and projectile passes remains unverified."
+  ]
+}

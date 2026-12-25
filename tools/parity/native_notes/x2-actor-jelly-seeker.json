@@ -1,0 +1,1566 @@
+{
+  "id": "x2-actor-jelly-seeker",
+  "game": "X2",
+  "title": "Jelly Seeker companion, alternating visibility and death sequence",
+  "summary": "Static X2 USA review, SHA-1 637079014421563283CDED6AEAA0604597B2E33C. All seven ranges in jelly-seeker-source.json match this image. The stage 03 package places ten type 3 ID $32 bodies with subtype zero. Each body must reserve a type 1 ID $23 companion from the forty-slot $1818 pool. Failure schedules body retirement. On success the body writes the companion's integer position and requests its action directly through a 16-bit slot address. During ordinary active passes, the body asks for presentation on odd frames and the advancing companion on even frames. Discharge disables the companion and allows body presentation every visit. The negative hit branch attempts one initial effect, six debris allocations and one final effect before a separate drop roll. All eight requests use the companion pool before the body retires its companion. The drop, if selected, uses a different pool. Actor dispatch enters with byte A and indices. The common allocation helpers return byte A with a 16-bit slot index. Indexed data reads assume the startup bank $06, while jump words use their executing program bank.",
+  "sources": [
+    "docs/enemies/native/review/X2-JellySeeker.md",
+    "docs/enemies/native/jelly-seeker-source.json",
+    "XSharp.Enemies.Common/Native/JellySeekerControl.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/JellySeeker.cs",
+    "XSharp.Enemies.X2/Roster.cs",
+    "XSharp.Tests/JellySeekerControlTests.cs",
+    "XSharp.Tests/X2JellySeekerReviewTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/03.xlevel",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md"
+  ],
+  "gaps": [
+    "The managed control models the body phases, timing and swim choices. The reviewed JellySeeker host has no independently allocated ID $23, no corresponding allocation-failure exit and no alternating body/companion calls. Its hitbox switches with Discharging. Generic host combat and destruction may perform other work outside these two files.",
+    "Static slot and presentation calls do not prove that either part renders. Held passes, queue capacity, delayed child initialization and slot reuse can alter the observable sequence. No emulator, replay, rendering or build was run.",
+    "The body checks only the linked slot ID during cleanup. This review does not establish whether independent retirement or reuse can invalidate the saved reference in a live room. The six debris requests are traced through their initial fields, not their complete downstream lifetimes."
+  ],
+  "blocks": [
+    {
+      "at": "00CEE4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the held or ordinary type 3 pass.",
+      "notes": {
+        "00CEE7": "A clear $1F27 chooses the ordinary body scan.",
+        "00CEE9": "Otherwise run the held version."
+      }
+    },
+    {
+      "at": "00CEEE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run bodies before type 1 effects in the ordinary schedule.",
+      "notes": {
+        "00CEEE": "The type 3 scheduler precedes the later $CF2F test."
+      }
+    },
+    {
+      "at": "00CF2F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check the independent hold byte for companions.",
+      "notes": {
+        "00CF32": "Zero selects the ordinary short-slot scan.",
+        "00CF34": "Nonzero selects the separate held path."
+      }
+    },
+    {
+      "at": "00CF39",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the ordinary short-slot pass.",
+      "notes": {
+        "00CF39": "A new companion is eligible later on the same scheduler pass."
+      }
+    },
+    {
+      "at": "00D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Scan fifteen $40-byte type 3 actors.",
+      "notes": {
+        "00D1C3": "Start at $0D18.",
+        "00D1C7": "Force byte A and indices for each record.",
+        "00D1CD": "Dispatch occupied body slots.",
+        "00D1D3": "A changed hold byte redirects the scan.",
+        "00D1DE": "Loop by $40 below $10D8."
+      }
+    },
+    {
+      "at": "00D21B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Index the body dispatch table by twice the placement ID.",
+      "notes": {
+        "00D21F": "Clear the previous presentation high bit.",
+        "00D221": "The Jelly Seeker body uses $32.",
+        "00D225": "Word at $FB8E + $64 selects the body veneer."
+      }
+    },
+    {
+      "at": "00FD54",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the body in bank $2A.",
+      "notes": {
+        "00FD54": "Pass the current type 3 direct page to the controller."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search for a vacant type 1 record.",
+      "notes": {
+        "00DA97": "Both A and X become wide for the header and address arithmetic.",
+        "00DA99": "First of forty slots at $1818.",
+        "00DA9C": "A word read requires both header bytes clear.",
+        "00DA9F": "Return early with Z set on success.",
+        "00DAA3": "Stride is $20 bytes.",
+        "00DAAA": "Exclusive limit $1D18.",
+        "00DAAE": "Exhaustion returns one in byte A and leaves X wide."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the selected address in X.",
+      "notes": {
+        "00DAFF": "Set M and Z. The index-width bit remains clear."
+      }
+    },
+    {
+      "at": "00D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule type 1 companions and effects.",
+      "notes": {
+        "00D00A": "Start at the same base searched by $DA97.",
+        "00D00E": "Force byte mode on each slot.",
+        "00D012": "Skip empty records.",
+        "00D016": "Reset the presentation high bit before dispatch.",
+        "00D018": "Read the short-slot ID.",
+        "00D01A": "Double ID $23 to $46.",
+        "00D01C": "Use $F653 + $46, independent of the enemy projectile table.",
+        "00D022": "Advance by $20.",
+        "00D028": "Repeat through the last slot at $1CF8."
+      }
+    },
+    {
+      "at": "00D02D",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "A held short-slot scan still dispatches negative status bytes.",
+      "notes": {
+        "00D033": "Select byte widths.",
+        "00D037": "Skip empty slots.",
+        "00D039": "A positive status instead takes the prior-presentation path.",
+        "00D043": "Negative statuses still reach the ordinary ID table."
+      }
+    },
+    {
+      "at": "00D048",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Held positive statuses bypass the actor controller.",
+      "notes": {
+        "00D04A": "No prior high-bit marker skips the queue request.",
+        "00D04C": "Try presentation without advancing the action.",
+        "00D059": "Continue the held scan."
+      }
+    },
+    {
+      "at": "00F786",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge ID $23 to the companion controller.",
+      "notes": {
+        "00F786": "The direct page is the allocated short slot, not the parent."
+      }
+    },
+    {
+      "at": "2AC504",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the primary body state.",
+      "notes": {
+        "2AC504": "Read the existing byte offset directly.",
+        "2AC506": "Choose setup, active combat or retirement."
+      }
+    },
+    {
+      "at": "2AC50F",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the body and request a companion.",
+      "notes": {
+        "2AC50F": "The type 3 initializer selects per-ID resources and clears initial motion.",
+        "2AC517": "Set attribute bits $30.",
+        "2AC519": "Retain this version for discharge and destruction.",
+        "2AC51F": "Save the alternate value after (attributes & $F1) | $04.",
+        "2AC523": "Set body HP to four.",
+        "2AC527": "Set contact damage to two.",
+        "2AC52B": "Use damage row three.",
+        "2AC52F": "Store three in +$2F as well.",
+        "2AC531": "Start with the alternating presentation flag nonzero.",
+        "2AC538": "Install normal descriptor offset $CDF6.",
+        "2AC53C": "Save home integer X.",
+        "2AC540": "Save home integer Y.",
+        "2AC544": "Call the type 1 allocator, which changes the index width."
+      }
+    },
+    {
+      "at": "2AC548",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Schedule retirement when no companion slot is available.",
+      "notes": {
+        "2AC548": "Z set takes the successful allocation path.",
+        "2AC54A": "Jump to the body retirement-state write. No saved companion pointer is used on this path."
+      }
+    },
+    {
+      "at": "2AC54D",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Publish a one-way companion link.",
+      "notes": {
+        "2AC54D": "Store the 16-bit short-slot address at body +$38.",
+        "2AC54F": "Activate the selected header.",
+        "2AC554": "Assign ID $23 within the type 1 pool.",
+        "2AC559": "Copy +$18.",
+        "2AC55E": "Copy +$16 from the body.",
+        "2AC563": "Copy the original attribute byte before the body switches to its alternate appearance.",
+        "2AC566": "Restore 8-bit indices.",
+        "2AC56A": "Seed the previous-decision indicator with $FF.",
+        "2AC56E": "Activate the body.",
+        "2AC570": "Start with a decision.",
+        "2AC572": "Clear the attack phase. Setup has not yet copied a position into the companion."
+      }
+    },
+    {
+      "at": "2AC575",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the body, handle combat and publish integer coordinates.",
+      "notes": {
+        "2AC575": "Compare camera-relative position with the wide admission rectangle.",
+        "2AC579": "Carry set starts paired retirement before movement or hit resolution.",
+        "2AC57D": "Restore the alternate attributes before each behavior.",
+        "2AC581": "Call the selected action. It can override those attributes and the collision descriptor.",
+        "2AC584": "Check contact after the action.",
+        "2AC588": "Scan player weapons.",
+        "2AC58C": "A zero result skips the hit response.",
+        "2AC58E": "Negative result bypasses position synchronization and goes to destruction.",
+        "2AC592": "On a positive result clear only mask $0E from the current attributes.",
+        "2AC596": "Load the saved child pointer as a word, without an ID check on this normal path.",
+        "2AC59A": "Copy integer X to the companion after movement.",
+        "2AC59F": "Copy integer Y. Neither store touches the fractional bytes.",
+        "2AC5A6": "Zero enables a body presentation request on every active pass.",
+        "2AC5AC": "With +$37 nonzero, even frames return before the body request.",
+        "2AC5AE": "Tail-call the presentation gate on eligible frames."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Reject distant bodies using unsigned rectangle tests.",
+      "notes": {
+        "00D81C": "Bias the signed horizontal offset by 64.",
+        "00D822": "With 16-bit wrap, X outside [-64,319] leaves carry set.",
+        "00D82B": "Apply the same bias to Y.",
+        "00D82E": "Y outside [-64,287] sets carry.",
+        "00D831": "Return to byte A without changing carry."
+      }
+    },
+    {
+      "at": "2AC5D0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Request companion retirement on cull or lethal damage.",
+      "notes": {
+        "2AC5D2": "Load the linked short slot.",
+        "2AC5D7": "Check only ID $23.",
+        "2AC5D9": "A mismatched slot skips the child write.",
+        "2AC5DD": "Set the matching companion's primary state to $04. The slot remains occupied until dispatched.",
+        "2AC5E0": "Restore the normal index width."
+      }
+    },
+    {
+      "at": "2AC5E2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select body retirement for a later dispatch.",
+      "notes": {
+        "2AC5E2": "The failed-allocation jump can also arrive with a wide index. This suffix uses only byte A and direct-page addressing.",
+        "2AC5E4": "Select the retirement entry without clearing the body header yet.",
+        "2AC5E6": "Even-frame presentation skips branch directly to this return."
+      }
+    },
+    {
+      "at": "2AC703",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm the body event and release its slot.",
+      "notes": {
+        "2AC703": "Use the event-aware retirement service, unlike the companion."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Release a linked event row if one exists.",
+      "notes": {
+        "00DB4F": "Read the 16-bit placement link.",
+        "00DB51": "No event pointer skips the row write.",
+        "00DB57": "Select data bank $7E for the event status.",
+        "00DB58": "Clear the linked status byte.",
+        "00DB5B": "Restore the previous data bank before clearing the actor."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Clear local ownership and state.",
+      "notes": {
+        "00DB5C": "Companion arrives with byte X. The body fallthrough can have wide X, unused by this code.",
+        "00DB5E": "Clear both status and primary state.",
+        "00DB60": "Clear both action bytes.",
+        "00DB62": "Clear presentation and script flags. The higher slot bytes are not cleared here."
+      }
+    },
+    {
+      "at": "2AC7CA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the companion primary state.",
+      "notes": {
+        "2AC7CC": "Three words indexed by +$01 in the short slot."
+      }
+    },
+    {
+      "at": "2AC7D5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the short-slot controller without presenting.",
+      "notes": {
+        "2AC7D5": "Clear the child byte at +$12.",
+        "2AC7D9": "Enable active processing.",
+        "2AC7DB": "Set the internal action to zero."
+      }
+    },
+    {
+      "at": "2AC7DE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a body-controlled child action.",
+      "notes": {
+        "2AC7E0": "Offsets $00, $02 and $04 select start, advance and return."
+      }
+    },
+    {
+      "at": "2AC7E9",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the requested companion script.",
+      "notes": {
+        "2AC7E9": "Use the byte written by the body at +$0B.",
+        "2AC7EB": "Select the child's own script.",
+        "2AC7F1": "Set action $02 and return without calling presentation on the selection visit."
+      }
+    },
+    {
+      "at": "2AC7F4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Advance first and check frame parity second.",
+      "notes": {
+        "2AC7F4": "Advance the current child script even on an odd frame.",
+        "2AC7FC": "Odd frame skips the presentation request.",
+        "2AC7FE": "Even frame tail-calls the same presentation gate used by the body."
+      }
+    },
+    {
+      "at": "2AC802",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Suppress the companion during discharge.",
+      "notes": {
+        "2AC802": "Action $04 goes directly to this return. The same address handles odd frames of action $02."
+      }
+    },
+    {
+      "at": "2AC803",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Free the companion without touching an event record.",
+      "notes": {
+        "2AC803": "Primary state $04 bypasses the event-row rearm used by the body."
+      }
+    },
+    {
+      "at": "2AC5ED",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Check the home rectangle before drawing a random byte.",
+      "notes": {
+        "2AC5ED": "Return carry set outside the home rectangle.",
+        "2AC5F1": "Only inside the rectangle can the random selection run.",
+        "2AC5F3": "Outside, start preparation with no decision RNG call."
+      }
+    },
+    {
+      "at": "2AC5F6",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the far route unless horizontal separation is below 32.",
+      "notes": {
+        "2AC5F6": "Compute the near flag using X only.",
+        "2AC5FB": "A nonzero flag takes the alternate threshold.",
+        "2AC5FD": "Sample the low nibble of one random result.",
+        "2AC605": "Values 12 through 15 start preparation.",
+        "2AC607": "Otherwise select the aim direction toward the player.",
+        "2AC60D": "Two shifts make a four-byte index per direction.",
+        "2AC613": "Shift the horizontal signed word once.",
+        "2AC616": "Store horizontal speed.",
+        "2AC61B": "Shift the upward signed word once.",
+        "2AC61E": "Store upward speed.",
+        "2AC620": "Join the common swim setup with wide A."
+      }
+    },
+    {
+      "at": "2AC622",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the near threshold and a smaller velocity.",
+      "notes": {
+        "2AC622": "Use one draw in this branch as well.",
+        "2AC62A": "Values 6 through 15 start preparation.",
+        "2AC62C": "Aim using the same player-target service.",
+        "2AC635": "Read horizontal speed from the same four-byte row.",
+        "2AC63E": "Third sign-preserving shift of the horizontal word.",
+        "2AC641": "Store the result.",
+        "2AC643": "Read the vertical word two bytes later.",
+        "2AC64C": "Third sign-preserving shift of the vertical word.",
+        "2AC64F": "Store upward speed."
+      }
+    },
+    {
+      "at": "2AC651",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Swim for twenty movement visits without restarting consecutive swims.",
+      "notes": {
+        "2AC653": "Clear both acceleration bytes with successive byte stores.",
+        "2AC659": "Seed the swim counter to 20.",
+        "2AC65D": "Select movement for the next update.",
+        "2AC65F": "Read the previous decision marker.",
+        "2AC661": "STZ preserves the previous load's Z flag.",
+        "2AC663": "A previous nonzero marker takes the new-swim path.",
+        "2AC665": "Consecutive swims advance the existing body script and leave the companion action untouched."
+      }
+    },
+    {
+      "at": "2AC66A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Start a new swim and request companion selector zero.",
+      "notes": {
+        "2AC66C": "Start body selector three.",
+        "2AC670": "Put the companion selector in byte A.",
+        "2AC672": "Reuse the same child command writer as preparation."
+      }
+    },
+    {
+      "at": "2AC674",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Enter preparation and request companion selector one.",
+      "notes": {
+        "2AC676": "Select attack action $04.",
+        "2AC678": "Reset its internal phase.",
+        "2AC67A": "Mark this as a non-swim decision.",
+        "2AC67E": "Begin body selector four.",
+        "2AC682": "Prepare child selector one."
+      }
+    },
+    {
+      "at": "2AC684",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Publish a child script command.",
+      "notes": {
+        "2AC686": "Use the full companion address.",
+        "2AC688": "Store selector zero or one at child +$0B.",
+        "2AC68B": "Reset child action so its next active visit selects the requested script.",
+        "2AC68E": "Restore byte indices."
+      }
+    },
+    {
+      "at": "2AC691",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the swim before testing whether movement is still allowed.",
+      "notes": {
+        "2AC691": "Advance even if the home check will stop movement.",
+        "2AC695": "Retest the current integer position relative to home.",
+        "2AC699": "Outside, skip both integration and decrement.",
+        "2AC69B": "Add horizontal velocity and subtract upward velocity.",
+        "2AC69F": "Consume one of the twenty movement visits.",
+        "2AC6A1": "Keep moving unless the count reaches zero.",
+        "2AC6A3": "Return to choosing without clearing the stored velocity words."
+      }
+    },
+    {
+      "at": "2AC6A6",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "End preparation and suppress the companion.",
+      "notes": {
+        "2AC6A8": "A nonzero internal phase selects ongoing discharge.",
+        "2AC6AA": "Advance preparation before reading flags.",
+        "2AC6B0": "Wait for script flag bit 7.",
+        "2AC6B4": "Arm 180 discharge visits.",
+        "2AC6B8": "Set contact damage to two.",
+        "2AC6BA": "Make the body eligible every visit.",
+        "2AC6BE": "Select body script two.",
+        "2AC6C4": "Restore original attributes.",
+        "2AC6CB": "Swap to the wider descriptor.",
+        "2AC6CD": "Use the companion pointer as a 16-bit index.",
+        "2AC6D1": "Set child action four. This points directly at the return instruction.",
+        "2AC6D6": "Advance the attack phase without decrementing its new timer."
+      }
+    },
+    {
+      "at": "2AC6D9",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Restore normal collision on expiry without restarting either script.",
+      "notes": {
+        "2AC6DB": "Restore the saved attributes before advancing.",
+        "2AC6DD": "Advance discharge first.",
+        "2AC6E3": "Only zero skips the feedback call.",
+        "2AC6E7": "Submit marker feedback before the counter decrement.",
+        "2AC6ED": "A nonzero remainder keeps the companion suppressed.",
+        "2AC6F4": "Restore the ordinary contact descriptor.",
+        "2AC6FA": "Write two to contact damage.",
+        "2AC6FC": "Re-enable alternating body eligibility. The child stays paused until another decision writes its action.",
+        "2AC6FE": "Return to choosing.",
+        "2AC700": "Reset attack phase. Neither a new body selector nor a companion command is issued here."
+      }
+    },
+    {
+      "at": "2AC707",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Measure integer horizontal separation with word wrap.",
+      "notes": {
+        "2AC707": "Default to far.",
+        "2AC70E": "Subtract player X from body X in 16 bits.",
+        "2AC711": "Only negative differences need two's complement.",
+        "2AC71A": "Unsigned magnitude 32 and above stays far.",
+        "2AC71E": "Store one in the byte near flag.",
+        "2AC720": "Leave both registers in byte mode."
+      }
+    },
+    {
+      "at": "2AC723",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Use a sign-preserving right shift for each velocity component.",
+      "notes": {
+        "2AC723": "Save the input word in scratch.",
+        "2AC729": "Save bit 15 separately.",
+        "2AC72F": "Shift the original word logically.",
+        "2AC730": "Reinsert the sign, rounding negative odd values downward."
+      }
+    },
+    {
+      "at": "2AC7AE",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare unsigned home limits in absolute scratch.",
+      "notes": {
+        "2AC7B3": "Horizontal limit 128 pixels.",
+        "2AC7B9": "Vertical limit 100 pixels.",
+        "2AC7BE": "Supply the stored home X.",
+        "2AC7C3": "Supply the stored home Y.",
+        "2AC7C6": "Tail-call the common comparison with wide A."
+      }
+    },
+    {
+      "at": "2ACD59",
+      "count": 20,
+      "m": 16,
+      "x": 8,
+      "role": "Compare magnitudes of signed wrapped coordinate differences.",
+      "notes": {
+        "2ACD5E": "Compute current X minus home X.",
+        "2ACD61": "Negate the signed word only when negative.",
+        "2ACD6A": "Equality with the X limit also counts as outside.",
+        "2ACD6F": "Compute Y minus home Y.",
+        "2ACD72": "Apply the same signed magnitude rule.",
+        "2ACD7B": "Equality with the Y limit is outside.",
+        "2ACD7F": "Return carry clear only when both strict tests passed."
+      }
+    },
+    {
+      "at": "2ACD81",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Signal an out-of-bounds point.",
+      "notes": {
+        "2ACD81": "Set both the accumulator byte-width flag and carry."
+      }
+    },
+    {
+      "at": "2AC5B2",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the negative weapon result before retiring the companion.",
+      "notes": {
+        "2AC5B4": "Restore the original attributes.",
+        "2AC5B6": "Try the initial type 1 effect before any fragments.",
+        "2AC5BA": "Start the six-entry byte table at index five.",
+        "2AC5BC": "Save the loop index before the allocator replaces X.",
+        "2AC5BD": "Read one fragment variant in descending order.",
+        "2AC5C0": "Attempt one fragment. Failure still returns to the same loop.",
+        "2AC5C3": "Restore the byte index.",
+        "2AC5C5": "Repeat through index zero, even if a preceding allocation failed.",
+        "2AC5C7": "Attempt the final type 1 ID $0C variant 3.",
+        "2AC5CC": "Use drop row two, then fall through to the ID-checked companion retirement at $C5D0."
+      }
+    },
+    {
+      "at": "08E0F0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the initial death effect.",
+      "notes": {
+        "08E0F3": "Submit feedback before the allocation attempt.",
+        "08E0FB": "Copy body X to scratch.",
+        "08E100": "Copy body Y.",
+        "08E106": "Write $0508 as two consecutive selector bytes.",
+        "08E109": "Tail-branch with wide A to the effect allocator."
+      }
+    },
+    {
+      "at": "08E0BF",
+      "count": 18,
+      "m": 16,
+      "x": 8,
+      "role": "Attempt the initial effect in the type 1 pool.",
+      "notes": {
+        "08E0C3": "Acquire a short slot with byte A and wide X on return.",
+        "08E0C7": "Exhaustion jumps to status restoration.",
+        "08E0C9": "Mark the new slot active.",
+        "08E0CE": "Write ID $02.",
+        "08E0D4": "Copy low byte $08 of the packed setup word.",
+        "08E0DA": "Copy high byte $05 as the variant.",
+        "08E0DD": "Clear +$18.",
+        "08E0E5": "Copy integer X.",
+        "08E0EB": "Copy integer Y.",
+        "08E0EE": "Restore incoming processor status from $E0F0."
+      }
+    },
+    {
+      "at": "08E0EF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the fragment loop setup.",
+      "notes": {
+        "08E0EF": "The Jelly Seeker caller resumes with byte A and indices."
+      }
+    },
+    {
+      "at": "2AC756",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve one requested fragment variant across the allocator.",
+      "notes": {
+        "2AC756": "Save the variant byte in absolute scratch.",
+        "2AC759": "Try a type 1 slot. X returns wide."
+      }
+    },
+    {
+      "at": "2AC75D",
+      "count": 31,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize one fragment with three conditional random draws.",
+      "notes": {
+        "2AC75D": "A failed allocation reaches $C7AB before any random draws.",
+        "2AC75F": "Activate the slot.",
+        "2AC764": "Set ID $2B.",
+        "2AC76A": "Restore the saved variant into child +$0B.",
+        "2AC76D": "First draw supplies one attribute bit.",
+        "2AC775": "XOR only random bit 6 with the restored body attributes.",
+        "2AC778": "Clear the high acceleration byte.",
+        "2AC77D": "Set the low acceleration byte to $20.",
+        "2AC782": "Clear the event link as a word.",
+        "2AC787": "Copy integer X.",
+        "2AC78C": "Copy integer Y.",
+        "2AC78F": "Second draw selects horizontal speed.",
+        "2AC793": "Limit Y to even byte offsets $00 through $0E.",
+        "2AC79A": "Write the indexed horizontal word.",
+        "2AC79D": "Third draw independently selects upward speed.",
+        "2AC7A8": "Write the indexed vertical word.",
+        "2AC7AB": "Restore byte widths on success and failure."
+      }
+    },
+    {
+      "at": "2AC734",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a final short slot after all six fragments.",
+      "notes": {
+        "2AC734": "Use the same type 1 pool as the still-live companion."
+      }
+    },
+    {
+      "at": "2AC738",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the final effect at the parent position.",
+      "notes": {
+        "2AC738": "Exhaustion skips all writes.",
+        "2AC73A": "Activate the short slot.",
+        "2AC73F": "Assign effect ID $0C.",
+        "2AC744": "Assign variant 3.",
+        "2AC74B": "Copy body X.",
+        "2AC750": "Copy body Y.",
+        "2AC753": "Restore byte widths."
+      }
+    },
+    {
+      "at": "08DFF5",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a separate drop outcome with a single byte draw.",
+      "notes": {
+        "08DFF5": "Multiply caller row two by eight.",
+        "08DFF8": "Back up one index before entering the subtraction loop.",
+        "08DFFA": "Draw one random byte after all fragment attempts.",
+        "08DFFE": "First trial uses table index $10.",
+        "08E000": "Subtract successive weights $BE, $2A, $18 from $06:B0A6. These total 256.",
+        "08E003": "Only continue when no borrow occurred.",
+        "08E006": "Keep the within-row outcome index.",
+        "08E00A": "Only the first three jump words are reachable for row two."
+      }
+    },
+    {
+      "at": "08E035",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No item request for random values 0 through 189.",
+      "notes": {
+        "08E035": "Return directly to the body's companion cleanup."
+      }
+    },
+    {
+      "at": "08E02A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose type 0 variant two for random values 190 through 231.",
+      "notes": {
+        "08E02A": "Select variant two.",
+        "08E02C": "Jump into the type 0 allocation path."
+      }
+    },
+    {
+      "at": "08E026",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose type 0 variant zero for random values 232 through 255.",
+      "notes": {
+        "08E026": "Select variant zero.",
+        "08E028": "Reuse the jump at $E02C."
+      }
+    },
+    {
+      "at": "08E036",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request a type 0 slot for an item outcome.",
+      "notes": {
+        "08E038": "Preserve the variant while X is widened.",
+        "08E03B": "The type 0 allocator scans $30-byte records at $1518, independent of short-slot exhaustion."
+      }
+    },
+    {
+      "at": "08E03F",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Create the selected item if a type 0 slot is available.",
+      "notes": {
+        "08E03F": "No vacancy skips initialization.",
+        "08E041": "Activate the slot.",
+        "08E046": "Set type 0 ID $02.",
+        "08E04C": "Assign the chosen variant.",
+        "08E053": "Copy integer X.",
+        "08E058": "Copy integer Y.",
+        "08E05D": "Narrow the indices before returning to the body."
+      }
+    },
+    {
+      "at": "00F7AE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the fragments through their own veneer.",
+      "notes": {
+        "00F7AE": "The shared handler receives type 1 ID $2B."
+      }
+    },
+    {
+      "at": "00F717",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the final effect through its own veneer.",
+      "notes": {
+        "00F717": "The shared handler receives type 1 ID $0C."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 actor",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Body ID $32 in stage 03. The ordinary type 3 dispatcher doubles it before the word lookup.",
+      "refs": [
+        "00D221",
+        "00D225"
+      ]
+    },
+    {
+      "base": "Type 1 pool",
+      "offset": "$1818 + $20 * i",
+      "size": 2,
+      "meaning": "Header word tested for zero by the allocator, with i from 0 to 39. Dispatch tests the low status byte alone.",
+      "refs": [
+        "00DA9C",
+        "00DAA3",
+        "00D010"
+      ]
+    },
+    {
+      "base": "Type 1 actor",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Unscaled ID for the table at $00:F653. The companion uses $23 and the six debris attempts use $2B.",
+      "refs": [
+        "00D018",
+        "00D01C"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset. Zero initializes, two runs the body and four releases the event-linked slot.",
+      "refs": [
+        "2AC504",
+        "2AC56E",
+        "2AC5E4"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Starting HP is four.",
+      "refs": [
+        "2AC523"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage starts at two, is explicitly rewritten on discharge and remains two after expiry.",
+      "refs": [
+        "2AC527",
+        "2AC6B8",
+        "2AC6FA"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon response row initialized to three.",
+      "refs": [
+        "2AC52B"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Original post-initialization attributes including mask $30. Reused for discharge and destruction.",
+      "refs": [
+        "2AC519",
+        "2AC6C2",
+        "2AC6D9",
+        "2AC5B2"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Alternate attributes derived from +$33 for the default active path.",
+      "refs": [
+        "2AC51F",
+        "2AC57B"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Odd-frame-only body request while nonzero. Initialized to three, cleared at discharge onset and reset to two on expiry.",
+      "refs": [
+        "2AC531",
+        "2AC5A4",
+        "2AC6BA",
+        "2AC6FC"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Little-endian address of the companion in $1818..$1CF8 at $20-byte stride. Normal position writes use this address unconditionally. Cleanup first compares its ID.",
+      "refs": [
+        "2AC54D",
+        "2AC596",
+        "2AC5D2",
+        "2AC5D4"
+      ]
+    },
+    {
+      "base": "Companion direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary lifetime offset. A body cleanup request writes four only if the companion ID still matches.",
+      "refs": [
+        "2AC7CA",
+        "2AC7D9",
+        "2AC5DD"
+      ]
+    },
+    {
+      "base": "Companion direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset controlled by the body. Zero selects a script, two advances it and four pauses both advancement and presentation.",
+      "refs": [
+        "2AC7DE",
+        "2AC7F1",
+        "2AC68B",
+        "2AC6D1"
+      ]
+    },
+    {
+      "base": "Companion direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Script choice from the body. Zero accompanies swim and one accompanies preparation.",
+      "refs": [
+        "2AC688",
+        "2AC7E9"
+      ]
+    },
+    {
+      "base": "Companion direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied from the body on the nonlethal active path.",
+      "refs": [
+        "2AC59A"
+      ]
+    },
+    {
+      "base": "Companion direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y copied from the body on the nonlethal active path.",
+      "refs": [
+        "2AC59F"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset. Zero chooses, two swims, four prepares or discharges.",
+      "refs": [
+        "2AC57F",
+        "2AC65D",
+        "2AC676",
+        "2AC6A3",
+        "2AC6FE"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Zero selects preparation and one selects the discharge countdown under action four.",
+      "refs": [
+        "2AC678",
+        "2AC6A6",
+        "2AC6D6",
+        "2AC700"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Horizontal near flag for an unsigned wrapped magnitude strictly below 32 pixels.",
+      "refs": [
+        "2AC707",
+        "2AC71E",
+        "2AC5F9"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Shared countdown for twenty successful movement visits or 180 discharge visits.",
+      "refs": [
+        "2AC659",
+        "2AC69F",
+        "2AC6B4",
+        "2AC6EB"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Previous choice marker. $FF on setup, zero after a swim choice and four on preparation. A repeated swim leaves both scripts running.",
+      "refs": [
+        "2AC56A",
+        "2AC65F",
+        "2AC661",
+        "2AC67A"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$3A",
+      "size": 4,
+      "meaning": "Two 16-bit integer home coordinates in X then Y order. Signed wrapped differences with magnitudes of at least 128 or 100 trigger the outside branch.",
+      "refs": [
+        "2AC53C",
+        "2AC540",
+        "2AC7BC",
+        "2AC7C1"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact descriptor word in bank $06. $CDF6 has center (0,0) and half extents (9,17). $CDFB has center (0,-2) and half extents (24,22), in pixels.",
+      "refs": [
+        "2AC538",
+        "2AC6CB",
+        "2AC6F4"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Consecutive signed 8.8 horizontal and positive-up velocity words. The native end-of-swim branch only resets the action. The managed Velocity property reports zero outside Moving.",
+      "refs": [
+        "2AC616",
+        "2AC61E",
+        "2AC641",
+        "2AC64F",
+        "2AC6A3"
+      ]
+    },
+    {
+      "base": "Movement data under DBR $06",
+      "offset": "$F324 + 4 * direction",
+      "size": 4,
+      "meaning": "Thirty-two four-byte records in the source receipt. Horizontal word at offset zero and positive-up word at offset two. Both use one right shift when far or three when near.",
+      "refs": [
+        "2AC610",
+        "2AC618",
+        "2AC635",
+        "2AC643"
+      ]
+    },
+    {
+      "base": "Fragment variants under DBR $06",
+      "offset": "$CE00",
+      "size": 6,
+      "meaning": "Bytes $54, $55, $56, $56, $57, $57. Six attempts run in reverse order, so partial capacity favors the later table entries.",
+      "refs": [
+        "2AC5BA",
+        "2AC5BD",
+        "2AC5C5",
+        "2AC76A"
+      ]
+    },
+    {
+      "base": "Fragment speeds under DBR $06",
+      "offset": "$CE06",
+      "size": 16,
+      "meaning": "Eight signed little-endian horizontal words in 1/256-pixel units, with values of -512, -256, 128, 384, -640, -384, 256 and 512. Even byte offsets come from the second draw.",
+      "refs": [
+        "2AC793",
+        "2AC797",
+        "2AC79A"
+      ]
+    },
+    {
+      "base": "Fragment speeds under DBR $06",
+      "offset": "$CE16",
+      "size": 16,
+      "meaning": "Eight upward words in 1/256-pixel units, with values of 768, 1024, 1408, 896, 896, 1152, 1280 and 512. Both offsets six and eight yield 896.",
+      "refs": [
+        "2AC7A1",
+        "2AC7A5",
+        "2AC7A8"
+      ]
+    },
+    {
+      "base": "Type 1 fragment",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "An unlinked transient actor. Both bytes are cleared during initialization.",
+      "refs": [
+        "2AC782"
+      ]
+    },
+    {
+      "base": "Type 1 fragment",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Initial acceleration word $0020, written as two bytes.",
+      "refs": [
+        "2AC778",
+        "2AC77D"
+      ]
+    },
+    {
+      "base": "Drop weights under DBR $06",
+      "offset": "$B096 + 8 * row",
+      "size": 8,
+      "meaning": "Row two starts at $B0A6. The first three byte weights consume the full 256-value range. Residual entries never participate for this caller.",
+      "refs": [
+        "2AC5CA",
+        "08DFF5",
+        "08E000",
+        "08E003"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00CEEF",
+      "use": "00CEEE",
+      "width": 2,
+      "meaning": "Normal body scan.",
+      "bank": "00",
+      "target": "00D1C1"
+    },
+    {
+      "at": "00CF3A",
+      "use": "00CF39",
+      "width": 2,
+      "meaning": "Normal short-slot scan.",
+      "bank": "00",
+      "target": "00D008"
+    },
+    {
+      "at": "00FBF2",
+      "use": "00D225",
+      "width": 2,
+      "meaning": "Type 3 ID $32, byte offset $64 from $FB8E.",
+      "bank": "00",
+      "target": "00FD54"
+    },
+    {
+      "at": "00FD55",
+      "use": "00FD54",
+      "width": 3,
+      "meaning": "Long entry for the body.",
+      "target": "2AC504"
+    },
+    {
+      "at": "00F699",
+      "use": "00D01C",
+      "width": 2,
+      "meaning": "Type 1 ID $23, byte offset $46 from $F653.",
+      "bank": "00",
+      "target": "00F786"
+    },
+    {
+      "at": "00F787",
+      "use": "00F786",
+      "width": 3,
+      "meaning": "Long entry for the companion.",
+      "target": "2AC7CA"
+    },
+    {
+      "at": "00F6A9",
+      "use": "00D01C",
+      "width": 2,
+      "meaning": "Type 1 ID $2B, byte offset $56.",
+      "bank": "00",
+      "target": "00F7AE"
+    },
+    {
+      "at": "00F66B",
+      "use": "00D01C",
+      "width": 2,
+      "meaning": "Type 1 ID $0C, byte offset $18.",
+      "bank": "00",
+      "target": "00F717"
+    },
+    {
+      "at": "2AC509",
+      "use": "2AC506",
+      "width": 2,
+      "meaning": "Primary offset $00, setup.",
+      "bank": "2A",
+      "target": "2AC50F"
+    },
+    {
+      "at": "2AC50B",
+      "use": "2AC506",
+      "width": 2,
+      "meaning": "Primary offset $02, active.",
+      "bank": "2A",
+      "target": "2AC575"
+    },
+    {
+      "at": "2AC50D",
+      "use": "2AC506",
+      "width": 2,
+      "meaning": "Primary offset $04, retirement.",
+      "bank": "2A",
+      "target": "2AC703"
+    },
+    {
+      "at": "2AC545",
+      "use": "2AC544",
+      "width": 3,
+      "meaning": "Reserve a type 1 slot.",
+      "target": "00DA97"
+    },
+    {
+      "at": "2AC54B",
+      "use": "2AC54A",
+      "width": 2,
+      "meaning": "Allocation failure jumps past all companion dereferences.",
+      "bank": "2A",
+      "target": "2AC5E2"
+    },
+    {
+      "at": "2AC576",
+      "use": "2AC575",
+      "width": 3,
+      "meaning": "Wide camera gate.",
+      "target": "00D813"
+    },
+    {
+      "at": "2AC704",
+      "use": "2AC703",
+      "width": 3,
+      "meaning": "Event-aware parent teardown.",
+      "target": "00DB4B"
+    },
+    {
+      "at": "2AC7CF",
+      "use": "2AC7CC",
+      "width": 2,
+      "meaning": "Child setup.",
+      "bank": "2A",
+      "target": "2AC7D5"
+    },
+    {
+      "at": "2AC7D1",
+      "use": "2AC7CC",
+      "width": 2,
+      "meaning": "Child active lifetime.",
+      "bank": "2A",
+      "target": "2AC7DE"
+    },
+    {
+      "at": "2AC7D3",
+      "use": "2AC7CC",
+      "width": 2,
+      "meaning": "Child retirement.",
+      "bank": "2A",
+      "target": "2AC803"
+    },
+    {
+      "at": "2AC7E3",
+      "use": "2AC7E0",
+      "width": 2,
+      "meaning": "Child action $00 starts a script.",
+      "bank": "2A",
+      "target": "2AC7E9"
+    },
+    {
+      "at": "2AC7E5",
+      "use": "2AC7E0",
+      "width": 2,
+      "meaning": "Child action $02 advances.",
+      "bank": "2A",
+      "target": "2AC7F4"
+    },
+    {
+      "at": "2AC7E7",
+      "use": "2AC7E0",
+      "width": 2,
+      "meaning": "Child action $04 is the return instruction.",
+      "bank": "2A",
+      "target": "2AC802"
+    },
+    {
+      "at": "2AC7FF",
+      "use": "2AC7FE",
+      "width": 3,
+      "meaning": "Even-frame presentation gate.",
+      "target": "00D859"
+    },
+    {
+      "at": "2AC804",
+      "use": "2AC803",
+      "width": 3,
+      "meaning": "Child-local teardown.",
+      "target": "00DB5C"
+    },
+    {
+      "at": "2AC5E7",
+      "use": "2AC581",
+      "width": 2,
+      "meaning": "Choice handler at byte offset zero.",
+      "bank": "2A",
+      "target": "2AC5ED"
+    },
+    {
+      "at": "2AC5E9",
+      "use": "2AC581",
+      "width": 2,
+      "meaning": "Swim handler at offset two.",
+      "bank": "2A",
+      "target": "2AC691"
+    },
+    {
+      "at": "2AC5EB",
+      "use": "2AC581",
+      "width": 2,
+      "meaning": "Attack handler at offset four.",
+      "bank": "2A",
+      "target": "2AC6A6"
+    },
+    {
+      "at": "2AC5EE",
+      "use": "2AC5ED",
+      "width": 3,
+      "meaning": "Home-bound check before choosing.",
+      "target": "2AC7AE"
+    },
+    {
+      "at": "2AC7C7",
+      "use": "2AC7C6",
+      "width": 3,
+      "meaning": "Magnitude comparison.",
+      "target": "2ACD59"
+    },
+    {
+      "at": "2AC5F7",
+      "use": "2AC5F6",
+      "width": 2,
+      "meaning": "Horizontal proximity.",
+      "bank": "2A",
+      "target": "2AC707"
+    },
+    {
+      "at": "2AC614",
+      "use": "2AC613",
+      "width": 2,
+      "meaning": "Far horizontal arithmetic shift.",
+      "bank": "2A",
+      "target": "2AC723"
+    },
+    {
+      "at": "2AC69C",
+      "use": "2AC69B",
+      "width": 3,
+      "meaning": "Integrate stored motion.",
+      "target": "00D9AF"
+    },
+    {
+      "at": "2AC66D",
+      "use": "2AC66C",
+      "width": 3,
+      "meaning": "Start the body swim script.",
+      "target": "08C690"
+    },
+    {
+      "at": "2AC7EC",
+      "use": "2AC7EB",
+      "width": 3,
+      "meaning": "Start the companion script from its own direct page.",
+      "target": "08C690"
+    },
+    {
+      "at": "2AC5B7",
+      "use": "2AC5B6",
+      "width": 3,
+      "meaning": "Attempt the initial effect.",
+      "target": "08E0F0"
+    },
+    {
+      "at": "08E0C4",
+      "use": "08E0C3",
+      "width": 3,
+      "meaning": "Reserve the first short slot.",
+      "target": "00DA97"
+    },
+    {
+      "at": "2AC5C1",
+      "use": "2AC5C0",
+      "width": 2,
+      "meaning": "One fragment attempt per loop iteration.",
+      "bank": "2A",
+      "target": "2AC756"
+    },
+    {
+      "at": "2AC75A",
+      "use": "2AC759",
+      "width": 3,
+      "meaning": "Reserve a short slot for one fragment.",
+      "target": "00DA97"
+    },
+    {
+      "at": "2AC5C8",
+      "use": "2AC5C7",
+      "width": 2,
+      "meaning": "Final type 1 effect.",
+      "bank": "2A",
+      "target": "2AC734"
+    },
+    {
+      "at": "2AC735",
+      "use": "2AC734",
+      "width": 3,
+      "meaning": "Reserve its short slot.",
+      "target": "00DA97"
+    },
+    {
+      "at": "2AC5CD",
+      "use": "2AC5CC",
+      "width": 3,
+      "meaning": "Select the drop using row two.",
+      "target": "08DFF5"
+    },
+    {
+      "at": "08E00D",
+      "use": "08E00A",
+      "width": 2,
+      "meaning": "Drop outcome zero, return.",
+      "bank": "08",
+      "target": "08E035"
+    },
+    {
+      "at": "08E00F",
+      "use": "08E00A",
+      "width": 2,
+      "meaning": "Drop outcome one, variant two.",
+      "bank": "08",
+      "target": "08E02A"
+    },
+    {
+      "at": "08E011",
+      "use": "08E00A",
+      "width": 2,
+      "meaning": "Drop outcome two, variant zero.",
+      "bank": "08",
+      "target": "08E026"
+    },
+    {
+      "at": "08E03C",
+      "use": "08E03B",
+      "width": 3,
+      "meaning": "Request an item from the type 0 pool.",
+      "target": "00DA7D"
+    },
+    {
+      "at": "00F7AF",
+      "use": "00F7AE",
+      "width": 3,
+      "meaning": "Long fragment entry.",
+      "target": "01F068"
+    },
+    {
+      "at": "00F718",
+      "use": "00F717",
+      "width": 3,
+      "meaning": "Long final-effect entry.",
+      "target": "01EB6A"
+    }
+  ]
+}

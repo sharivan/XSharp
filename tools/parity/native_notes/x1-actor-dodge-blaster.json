@@ -1,0 +1,1140 @@
+{
+  "id": "x1-actor-dodge-blaster",
+  "game": "X1",
+  "title": "Dodge Blaster firing signal, wall motion and projectile order",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Family $13 enters at $82:999F. The 419-byte manifest starts at its initialization state $82:99D8. Thirteen packaged type 3 rows use this ID across stages 07, 09 and 10. The ROM tests $1F0D, cleared before the player update and written by firing paths. The XSharp controller uses Player.Shooting, which can stay true during the firing pose. The ROM therefore needs a fresh nonzero signal on a later eligible tracking update. The body waits 48 charging visits and requests one family $02 projectile from eight dedicated slots. The normal projectile iteration precedes the body iteration, and a projectile moves on its first dispatch. Its contact check precedes the timer decrement and the new visibility check. These are static ordering findings.",
+  "sources": [
+    "docs/enemies/native/review/X1-DodgeBlaster.md",
+    "docs/enemies/native/direct-control-source.json",
+    "EnemyExtractor/Data/catalog.json",
+    "XSharp.Enemies.X1/Enemies/Functional/DodgeBlaster.cs",
+    "XSharp.Enemies.X1/Roster.cs",
+    "XSharp.Enemies.X1/Module.cs",
+    "XSharp.Enemies.Common/Native/OriginalAnimatedEnemy.cs",
+    "XSharp/Engine/Entities/PlayerX1BusterCharge.cs",
+    "XSharp.Tests/X1DodgeBlasterReviewTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/07.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/09.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X1/10.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D21A",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "The frame path clears the firing signal before player processing.",
+      "notes": {
+        "80D21A": "Return to byte accumulator after position snapshots.",
+        "80D21C": "Clear only $1F0D. The Dodge Blaster reads this byte later in the update."
+      }
+    },
+    {
+      "at": "80D22C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Player update.",
+      "notes": {
+        "80D22C": "Player action handlers can populate $1F0D after the clear."
+      }
+    },
+    {
+      "at": "8193C0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "First admitted firing path.",
+      "notes": {
+        "8193C0": "Request a player-shot record. Both outcomes leave M8 and X16."
+      }
+    },
+    {
+      "at": "8193C4",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the firing code before the later activation checks.",
+      "notes": {
+        "8193C4": "A full player-shot pool branches out.",
+        "8193C6": "Choose the projectile family and validate the request.",
+        "8193C9": "Skip publication on the selection helper's zero flag.",
+        "8193CB": "Increment the returned family byte.",
+        "8193CC": "Write the resulting byte for other controllers to read this update."
+      }
+    },
+    {
+      "at": "819452",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Second player-shot request.",
+      "notes": {
+        "819452": "The same allocator again returns 16-bit indexes."
+      }
+    },
+    {
+      "at": "819456",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Second firing path writes the same signal.",
+      "notes": {
+        "819456": "A failed allocation bypasses publication.",
+        "819458": "Use the same selection helper.",
+        "81945B": "Zero flag set bypasses the store.",
+        "81945E": "Publish the incremented family byte."
+      }
+    },
+    {
+      "at": "81952F",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Successful selection tail.",
+      "notes": {
+        "819532": "Recover the nonzero record address from Y. TYX updates Z even if the family byte is zero.",
+        "819533": "Set M8 without replacing Z. The two callers can publish one for family zero.",
+        "81952F": "Read the family from the selected player-shot record."
+      }
+    },
+    {
+      "at": "838247",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "An additional bank $83 action writes the same byte.",
+      "notes": {
+        "838249": "Only substate zero executes the request.",
+        "838253": "Publish A+1 even if the helper returned failure value one. This signal alone cannot prove a shot was created.",
+        "83824B": "Advance the substate before allocation.",
+        "83824F": "Pass family $19 to the helper."
+      }
+    },
+    {
+      "at": "838933",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the requested family and try the player bank.",
+      "notes": {
+        "838933": "Keep the caller's argument in scratch.",
+        "838936": "Request a player shot. X becomes a word."
+      }
+    },
+    {
+      "at": "83893A",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate producer has no separate failure return.",
+      "notes": {
+        "838942": "Store the restored family in the record and leave it in A.",
+        "838945": "Restore short indexes without changing the accumulator.",
+        "83893A": "On failure skip the family reload, leaving the allocator's A=1.",
+        "83893C": "Claim a successful allocation."
+      }
+    },
+    {
+      "at": "828353",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Player bank exhaustion.",
+      "notes": {
+        "828353": "Set M8 after the last candidate.",
+        "828355": "Return one with Z clear. The alternate producer increments it to two."
+      }
+    },
+    {
+      "at": "80D24D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Hostile shots run before the main actor walk.",
+      "notes": {
+        "80D250": "Zero selects the ordinary hostile bank walk.",
+        "80D252": "Nonzero selects its alternate traversal.",
+        "80D255": "Join after the normal call."
+      }
+    },
+    {
+      "at": "80D257",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal projectile pass.",
+      "notes": {
+        "80D257": "A shot created by the later body pass cannot move in this earlier traversal."
+      }
+    },
+    {
+      "at": "80D267",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the main actor traversal later in the frame.",
+      "notes": {
+        "80D26A": "Zero selects the normal actor walk.",
+        "80D26C": "Nonzero selects the alternate walk.",
+        "80D26F": "Skip the normal traversal after the alternate walk."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal actor pass.",
+      "notes": {
+        "80D271": "The actor range is $0E68 to $1228 exclusive, with 15 records of 64 bytes."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Actor dispatcher uses D as the current slot.",
+      "notes": {
+        "80D54A": "Save integer X.",
+        "80D54E": "Save integer Y.",
+        "80D550": "Restore M8. The loop selected short indexes.",
+        "80D554": "Clear bit 7 without clearing the low visibility bits.",
+        "80D556": "Read family $13 for this actor.",
+        "80D55A": "Use doubled family as an offset into bank $80 words. No local bounds check."
+      }
+    },
+    {
+      "at": "80FA26",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dodge Blaster actor veneer.",
+      "notes": {
+        "80FA26": "The long target precedes the manifest's initialization address."
+      }
+    },
+    {
+      "at": "82999F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Lifecycle dispatch and post-state contact checks.",
+      "notes": {
+        "8299A1": "Restore the cached mask to +$11.",
+        "8299A5": "Use the byte offset in +$01 to select one of four state words.",
+        "8299A8": "Test outgoing contact after the state routine returns.",
+        "8299AC": "Then process player-shot contact.",
+        "8299B0": "A zero result goes to the camera-distance test.",
+        "8299B2": "A positive result first clears mask $0E.",
+        "8299B4": "Negative return invokes the first removal helper.",
+        "8299BA": "Call the second helper with selector one.",
+        "8299BE": "Tail transfer to release the actor."
+      }
+    },
+    {
+      "at": "8299C2",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Shared post-contact distance and visibility path.",
+      "notes": {
+        "8299C4": "Clear bits 1 through 3 following a positive result.",
+        "8299C6": "Check actor position against the larger camera bounds.",
+        "8299CA": "Carry set branches back to release.",
+        "8299CC": "Otherwise refresh visibility and queue the actor as appropriate."
+      }
+    },
+    {
+      "at": "8299D8",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and search for a wall in up to eight steps.",
+      "notes": {
+        "8299D8": "Shared setup sets +$01 to two and clears velocity and acceleration.",
+        "8299E1": "Store the $C93B bounds offset, read in the normal $86 data bank.",
+        "8299E6": "Set initial upward velocity to $0080.",
+        "8299EE": "Save flag bits 1 through 3 for later visits.",
+        "8299F2": "Set +$2F to $FF for collision.",
+        "8299F8": "Set facing bit 6 if requested by the subtype.",
+        "8299FD": "The second shift places subtype bit 6 in carry.",
+        "829A03": "Clear selects +8 pixels per step. Set selects -8.",
+        "829A08": "Store signed horizontal velocity in 1/256 pixel units.",
+        "829A0E": "Budget eight attempts.",
+        "829A10": "Move horizontally before every collision check.",
+        "829A14": "Run terrain collision on this attempted step.",
+        "829A1C": "Either horizontal bit at +$2B accepts the wall.",
+        "829A20": "Repeat while attempts remain.",
+        "829A22": "Discard the first of two bytes pushed by the indexed state JSR.",
+        "829A23": "Remove its remaining return byte so release skips the outer contact path.",
+        "829A24": "Tail transfer on the eighth miss."
+      }
+    },
+    {
+      "at": "829A28",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Wall attachment succeeds.",
+      "notes": {
+        "829A2A": "Set health to three.",
+        "829A2E": "Set contact damage to two.",
+        "829A32": "Select script zero. No local write clears +$1A here."
+      }
+    },
+    {
+      "at": "829A37",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal approach uses only the low integer bytes.",
+      "notes": {
+        "829A3B": "Subtract body X low byte from player X low byte.",
+        "829A3D": "A borrow immediately opens the gate.",
+        "829A41": "Without borrow a difference from 128 to 255 waits. Smaller differences advance.",
+        "829A45": "Select state four for a later visit. No tracking occurs on this transition."
+      }
+    },
+    {
+      "at": "829A48",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Tracking and dodge substates.",
+      "notes": {
+        "829A4A": "Index the two-word directory by the even offset in +$02."
+      }
+    },
+    {
+      "at": "829A51",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "A nonzero fire signal permits a dodge within 31 integer rows.",
+      "notes": {
+        "829A54": "A zero $1F0D goes straight to normal tracking.",
+        "829A56": "Clear the direction byte before widening A.",
+        "829A5D": "Subtract integer player Y from integer actor Y, excluding fractions.",
+        "829A60": "No borrow includes equality and keeps direction zero.",
+        "829A66": "Increment the word at +$36. The low byte was zero, so no carry reaches +$37.",
+        "829A6D": "Unsigned magnitude at least 32 falls back to tracking.",
+        "829A71": "Enter dodge substate two.",
+        "829A78": "Start script two for equal or higher player rows, three for lower rows.",
+        "829A7E": "Set sixteen future movement visits.",
+        "829A82": "Move the direction bit into carry.",
+        "829A88": "For a lower player keep +$0200 upward. Otherwise choose -$0200 downward.",
+        "829A8D": "Store velocity, returning before motion."
+      }
+    },
+    {
+      "at": "829A92",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Normal tracking precedes the strict four-row check.",
+      "notes": {
+        "829A92": "Attempt the half-pixel tracking step.",
+        "829A9A": "Compare the updated integer position to player Y.",
+        "829A9D": "Skip negation on no borrow.",
+        "829AA8": "A magnitude of four or more remains in tracking.",
+        "829AAC": "Enter firing state six.",
+        "829AAE": "Clear the substate.",
+        "829AB2": "Select script one.",
+        "829AB8": "Seed a 48-visit delay without decrementing it yet."
+      }
+    },
+    {
+      "at": "829ABB",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Dodge reverses on lost support, then moves in the same visit.",
+      "notes": {
+        "829ABB": "Probe in the current direction.",
+        "829AC0": "Raw byte at least $34 retains the current direction.",
+        "829AC6": "Otherwise flip the direction bit.",
+        "829AD0": "Negate the signed velocity word without restarting the sequence.",
+        "829AD4": "Move even on a reversal tick.",
+        "829AD8": "Resolve terrain after motion.",
+        "829ADC": "Advance the sequence.",
+        "829AE2": "Remain in dodge until the sixteenth decrement.",
+        "829AE4": "Return to tracking substate zero.",
+        "829AE8": "Restart script zero on exit."
+      }
+    },
+    {
+      "at": "829AED",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Charge updates and one allocation attempt.",
+      "notes": {
+        "829AED": "Track even during preparation, including the firing visit.",
+        "829AF0": "Advance the sequence before decrementing.",
+        "829AF6": "Nonzero timer returns directly. No second alignment test.",
+        "829AF8": "Request a hostile projectile. X returns 16-bit on both paths."
+      }
+    },
+    {
+      "at": "829AFC",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Commit the child only after a successful scan.",
+      "notes": {
+        "829AFC": "Failure skips all writes and still exits state six.",
+        "829AFE": "Claim the slot by incrementing its low activity byte.",
+        "829B03": "Set hostile projectile family two.",
+        "829B08": "Copy facing and other flags.",
+        "829B0D": "Copy the resource byte.",
+        "829B12": "Assign sequence family three.",
+        "829B19": "Copy integer Y without overwriting the slot fraction.",
+        "829B1C": "Read the word spanning +$10 and +$11.",
+        "829B1F": "The second shift exposes bit 6 of +$11 in carry.",
+        "829B23": "Choose +12 for right and -12 for left.",
+        "829B2B": "Store integer X only. No owner link is written here."
+      }
+    },
+    {
+      "at": "829B2E",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Both shot outcomes resume tracking.",
+      "notes": {
+        "829B2E": "Failure arrives in M8 and X16. SEP restores short widths on either path.",
+        "829B32": "Set state four even if no projectile slot was available.",
+        "829B36": "Restart script zero.",
+        "829B3A": "Earlier charge updates also reach this return directly."
+      }
+    },
+    {
+      "at": "829B3B",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Tracking holds position at a missing wall sample.",
+      "notes": {
+        "829B41": "Subtract actor Y from player Y.",
+        "829B46": "Borrow selects +$0080 upward. Equal or lower player rows use -$0080.",
+        "829B4B": "Store the half-pixel signed speed.",
+        "829B4F": "Probe at a signed diagonal offset.",
+        "829B54": "Raw material below $34 returns without motion, unlike the dodge path.",
+        "829B56": "Apply vertical motion.",
+        "829B5A": "Resolve terrain after tracking."
+      }
+    },
+    {
+      "at": "829B5F",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Construct the wall sample relative to the actor.",
+      "notes": {
+        "829B65": "After the shifts, clear carry retains X+16. Set carry selects X-16.",
+        "829B69": "Write the signed X offset.",
+        "829B70": "Negative velocity retains Y+16. Nonnegative velocity selects Y-16.",
+        "829B74": "Write the signed Y offset.",
+        "829B76": "Return the full material byte to the threshold comparison."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "The projectile allocation limit is local to its bank.",
+      "notes": {
+        "828358": "Select 16-bit A and indexes.",
+        "828360": "A zero leading word branches to allocation success.",
+        "828364": "Each slot occupies 64 bytes.",
+        "82835A": "First candidate starts at $1428.",
+        "82836B": "Exclusive end $1628 gives exactly eight candidates.",
+        "82836D": "Restore M8 and keep X16.",
+        "82836F": "Failure returns one with Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful pool search.",
+      "notes": {
+        "82833B": "Set M and Z while retaining the word slot index."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Normal hostile projectile dispatch.",
+      "notes": {
+        "80D4ED": "Save prior integer X.",
+        "80D4F1": "Save prior integer Y.",
+        "80D4F3": "Return to byte widths for flags and dispatch.",
+        "80D4F7": "Clear only bit 7 of +$0E. A prior $81 becomes one.",
+        "80D4FD": "Use twice the family byte in the $F793 table."
+      }
+    },
+    {
+      "at": "80F7FE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Family two shot veneer.",
+      "notes": {
+        "80F7FE": "Call the projectile entry immediately beyond the manifest span."
+      }
+    },
+    {
+      "at": "829B7B",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once, then move and test contact on every dispatch.",
+      "notes": {
+        "829B7D": "A nonzero state goes directly to the active path.",
+        "829B7F": "Mark the initialized shot.",
+        "829B83": "Initialize script four.",
+        "829B90": "Original +$11 bit 6 selects +$0200 right or -$0200 left.",
+        "829B95": "Set horizontal speed to two pixels per visit.",
+        "829B9A": "Store hitbox pointer $C937. Under DBR $86 the record is centered with half-extents eight and two.",
+        "829BA0": "Seed lifetime at sixty.",
+        "829BA4": "Set +$27 to two.",
+        "829BA6": "Set damage to two.",
+        "829BA8": "Write the same value to +$28.",
+        "829BAA": "Clear the +$30 byte.",
+        "829BAC": "Advance animation on the birth visit as well as later visits.",
+        "829BB0": "Move horizontally before contact.",
+        "829BB4": "Test contact against the prior visibility byte.",
+        "829BB8": "A nonzero result releases immediately without decrementing the timer.",
+        "829BBA": "Count this movement even when timer expiry ends the shot.",
+        "829BBC": "Expiry releases before checking the new position.",
+        "829BBE": "Refresh the current visibility byte.",
+        "829BC4": "A zero result also releases the shot."
+      }
+    },
+    {
+      "at": "829BC7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shot retirement.",
+      "notes": {
+        "829BC7": "Contact, expiry and visibility rejection converge here."
+      }
+    },
+    {
+      "at": "8283A3",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release clears selected words, leaving coordinate fractions intact.",
+      "notes": {
+        "8283A5": "Free the leading activity and state word.",
+        "8283A7": "Clear two additional state bytes.",
+        "8283A9": "Clear visibility and adjacent flags. Such a reused record starts with zero eligibility.",
+        "8283AB": "Clear the word at +$2C. No coordinate write occurs.",
+        "8283AD": "Restore byte accumulator."
+      }
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Shared contact gate checks prior eligibility before overlap.",
+      "notes": {
+        "849B03": "Use word indexes for target addresses.",
+        "849B07": "Zero +$27 returns zero via the common exit.",
+        "849B0B": "A zero +$0E bypasses overlap tests. The shot producer and initializer do not set this byte.",
+        "849B10": "Nonzero $1F0C blocks this contact path.",
+        "849B15": "Nonzero $0C32 redirects to the alternate target check.",
+        "849B1A": "Nonzero $0C30 also redirects.",
+        "849B1C": "Select the player record.",
+        "849B1F": "Test overlap against the selected target.",
+        "849B23": "Carry clear exits with zero.",
+        "849B25": "Carry set enters the player response path."
+      }
+    },
+    {
+      "at": "849B28",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate contact target.",
+      "notes": {
+        "849B2B": "An inactive $0E18 record returns zero.",
+        "849B30": "A nonzero $0E48 also rejects contact.",
+        "849B35": "Test the alternate target at $0E18.",
+        "849B39": "No overlap returns zero.",
+        "849B3B": "Overlap transfers to its response handler."
+      }
+    },
+    {
+      "at": "849B3E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Rejected contact returns to lifetime handling.",
+      "notes": {
+        "849B3E": "Restore byte indexes.",
+        "849B40": "Return zero with Z set."
+      }
+    },
+    {
+      "at": "849D79",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Player response completion.",
+      "notes": {
+        "849D79": "Restore short indexes.",
+        "849D7B": "Return one, which takes the projectile's immediate retirement branch."
+      }
+    },
+    {
+      "at": "849DC0",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate target response completion.",
+      "notes": {
+        "849DC0": "Restore short indexes.",
+        "849DC2": "The positive damage path also returns one."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Post-contact screen bounds use integer coordinates.",
+      "notes": {
+        "8280BD": "Bias X minus camera X by 32.",
+        "8280C3": "Unsigned result at least 320 clears visibility.",
+        "8280CC": "Bias Y minus camera Y by 16.",
+        "8280D2": "Unsigned result below 256 takes the accepted path.",
+        "8280D6": "Zero +$0E causes shot retirement on return."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Accepted position.",
+      "notes": {
+        "8280D9": "Restore byte accumulator.",
+        "8280DD": "Set +$0E to $81 before the queue logic. The next normal dispatch retains its low bit."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Low WRAM",
+      "offset": "$1F0D",
+      "size": 1,
+      "meaning": "Firing signal cleared per update. Any nonzero value is sufficient for this actor.",
+      "refs": [
+        "80D21C",
+        "8193CC",
+        "81945E",
+        "838253",
+        "829A51"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 1,
+      "meaning": "Player X low integer byte. The approach test ignores the high byte.",
+      "refs": [
+        "829A37"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Integer player Y used before dodge, after ordinary tracking and for movement direction.",
+      "refs": [
+        "829A5D",
+        "829A9A",
+        "829B3D"
+      ]
+    },
+    {
+      "base": "Dodge Blaster, 64 bytes",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even controller offset. Zero initializes, two waits, four tracks or dodges and six prepares a shot.",
+      "refs": [
+        "8299A3",
+        "829A45",
+        "829AAC",
+        "829B32"
+      ]
+    },
+    {
+      "base": "Dodge Blaster, 64 bytes",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Offset zero samples the signal. Two executes the active dodge.",
+      "refs": [
+        "829A48",
+        "829A71",
+        "829AE4"
+      ]
+    },
+    {
+      "base": "Dodge Blaster, 64 bytes",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement parameter. Bit 6 sets facing and selects the negative attachment step.",
+      "refs": [
+        "8299F4",
+        "8299FA"
+      ]
+    },
+    {
+      "base": "Dodge Blaster, 64 bytes",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit 6 controls the wall side and muzzle sign and is copied into the projectile.",
+      "refs": [
+        "8299F8",
+        "829B06",
+        "829B1C",
+        "829B5F"
+      ]
+    },
+    {
+      "base": "Dodge Blaster, 64 bytes",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity for the eight-pixel probes, measured in 1/256 pixel units.",
+      "refs": [
+        "829A08"
+      ]
+    },
+    {
+      "base": "Dodge Blaster, 64 bytes",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity. Magnitude $0080 while tracking or $0200 while dodging.",
+      "refs": [
+        "829A8D",
+        "829AD0",
+        "829B4B"
+      ]
+    },
+    {
+      "base": "Dodge Blaster, 64 bytes",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bounds offset $C93B in the current data bank. The ordinary $86 record begins with offsets +2,0 and half-extents 11,10.",
+      "refs": [
+        "8299E1"
+      ]
+    },
+    {
+      "base": "Dodge Blaster, 64 bytes",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Two signed pixel offsets, X then Y, each plus or minus 16.",
+      "refs": [
+        "829B69",
+        "829B74"
+      ]
+    },
+    {
+      "base": "Dodge Blaster, 64 bytes",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Remaining attachment probes, initially eight.",
+      "refs": [
+        "829A0E",
+        "829A1E"
+      ]
+    },
+    {
+      "base": "Dodge Blaster, 64 bytes",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Shared substate timer for 16 dodge visits or 48 preparation visits.",
+      "refs": [
+        "829A7E",
+        "829AB8",
+        "829AE0",
+        "829AF4"
+      ]
+    },
+    {
+      "base": "Dodge Blaster, 64 bytes",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Direction bit. Set for a lower player and toggled when the wall sample falls below $34.",
+      "refs": [
+        "829A56",
+        "829A66",
+        "829AC6"
+      ]
+    },
+    {
+      "base": "Hostile shot, 64 bytes",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active after the low byte is incremented. The allocator checks the full leading word.",
+      "refs": [
+        "82835D",
+        "829AFE",
+        "8283A5"
+      ]
+    },
+    {
+      "base": "Hostile shot, 64 bytes",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Zero on allocation. Incremented on the first update before the first translation.",
+      "refs": [
+        "829B7B",
+        "829B7F"
+      ]
+    },
+    {
+      "base": "Hostile shot, 64 bytes",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Whole X offset by twelve pixels. The preceding fraction remains from this slot.",
+      "refs": [
+        "829B2B"
+      ]
+    },
+    {
+      "base": "Hostile shot, 64 bytes",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Whole Y copied after the last tracking attempt.",
+      "refs": [
+        "829B19"
+      ]
+    },
+    {
+      "base": "Hostile shot, 64 bytes",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Family two selects the projectile veneer.",
+      "refs": [
+        "829B03",
+        "80D4F9"
+      ]
+    },
+    {
+      "base": "Hostile shot, 64 bytes",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Contact eligibility from the prior position. Retired shots clear it, and the accepted position path writes $81.",
+      "refs": [
+        "80D4F7",
+        "849B09",
+        "8280D6",
+        "8280DD",
+        "829BC2",
+        "8283A9"
+      ]
+    },
+    {
+      "base": "Hostile shot, 64 bytes",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copied facing flags used to choose horizontal speed.",
+      "refs": [
+        "829B08",
+        "829B87"
+      ]
+    },
+    {
+      "base": "Hostile shot, 64 bytes",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Data-bank offset $C937 for the projectile collision record.",
+      "refs": [
+        "829B9A"
+      ]
+    },
+    {
+      "base": "Hostile shot, 64 bytes",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Sixty-move maximum, reduced after the contact call unless the shot is already being released.",
+      "refs": [
+        "829BA0",
+        "829BBA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D22D",
+      "width": 3,
+      "target": "81812E",
+      "use": "80D22C",
+      "meaning": "Player controller entry."
+    },
+    {
+      "at": "8193C1",
+      "width": 3,
+      "target": "82833E",
+      "use": "8193C0",
+      "meaning": "Player-shot allocator, distinct from the hostile bank."
+    },
+    {
+      "at": "8193C7",
+      "width": 2,
+      "target": "8194A5",
+      "use": "8193C6",
+      "meaning": "Player-shot selection helper.",
+      "bank": "81"
+    },
+    {
+      "at": "838250",
+      "width": 2,
+      "target": "838933",
+      "use": "83824F",
+      "meaning": "Alternate producer returning either the family or the allocator's failure value.",
+      "bank": "83"
+    },
+    {
+      "at": "838937",
+      "width": 3,
+      "target": "82833E",
+      "use": "838936",
+      "meaning": "Shared player-shot bank scan."
+    },
+    {
+      "at": "80D258",
+      "width": 2,
+      "target": "80D4A3",
+      "use": "80D257",
+      "meaning": "Ordinary eight-record hostile projectile bank.",
+      "bank": "80"
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Main actor traversal.",
+      "bank": "80"
+    },
+    {
+      "at": "80F919",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA26",
+      "use": "80D55A",
+      "meaning": "The word at $F8F3 + 2*$13 selects the actor veneer."
+    },
+    {
+      "at": "80FA27",
+      "width": 3,
+      "target": "82999F",
+      "use": "80FA26",
+      "meaning": "Outer controller for family $13."
+    },
+    {
+      "at": "8299D0",
+      "width": 2,
+      "bank": "82",
+      "target": "8299D8",
+      "use": "8299A5",
+      "meaning": "Offset zero attaches to a wall."
+    },
+    {
+      "at": "8299D2",
+      "width": 2,
+      "bank": "82",
+      "target": "829A37",
+      "use": "8299A5",
+      "meaning": "Offset two waits for horizontal approach."
+    },
+    {
+      "at": "8299D4",
+      "width": 2,
+      "bank": "82",
+      "target": "829A48",
+      "use": "8299A5",
+      "meaning": "Offset four selects tracking or dodge."
+    },
+    {
+      "at": "8299D6",
+      "width": 2,
+      "bank": "82",
+      "target": "829AED",
+      "use": "8299A5",
+      "meaning": "Offset six tracks through shot preparation."
+    },
+    {
+      "at": "8299A9",
+      "width": 3,
+      "target": "849B03",
+      "use": "8299A8",
+      "meaning": "Shared contact check also used by the child."
+    },
+    {
+      "at": "8299AD",
+      "width": 3,
+      "target": "849B43",
+      "use": "8299AC",
+      "meaning": "Scan player-shot contacts."
+    },
+    {
+      "at": "8299BF",
+      "width": 3,
+      "target": "828387",
+      "use": "8299BE",
+      "meaning": "Release with placement pointer handling."
+    },
+    {
+      "at": "8299D9",
+      "width": 3,
+      "target": "82827D",
+      "use": "8299D8",
+      "meaning": "Common state initialization."
+    },
+    {
+      "at": "829A11",
+      "width": 3,
+      "target": "82823E",
+      "use": "829A10",
+      "meaning": "Horizontal fixed-point step."
+    },
+    {
+      "at": "829A15",
+      "width": 3,
+      "target": "8491BE",
+      "use": "829A14",
+      "meaning": "Actor terrain resolution."
+    },
+    {
+      "at": "829A25",
+      "width": 3,
+      "target": "828387",
+      "use": "829A24",
+      "meaning": "Release after unwinding the state return."
+    },
+    {
+      "at": "829A4D",
+      "width": 2,
+      "bank": "82",
+      "target": "829A51",
+      "use": "829A4A",
+      "meaning": "Offset zero samples the current firing signal."
+    },
+    {
+      "at": "829A4F",
+      "width": 2,
+      "bank": "82",
+      "target": "829ABB",
+      "use": "829A4A",
+      "meaning": "Offset two runs dodge motion."
+    },
+    {
+      "at": "829A93",
+      "width": 2,
+      "target": "829B3B",
+      "use": "829A92",
+      "meaning": "Half-pixel vertical tracking shared with state six.",
+      "bank": "82"
+    },
+    {
+      "at": "829ABC",
+      "width": 2,
+      "target": "829B5F",
+      "use": "829ABB",
+      "meaning": "Wall probe before dodge motion.",
+      "bank": "82"
+    },
+    {
+      "at": "829AD5",
+      "width": 3,
+      "target": "82825D",
+      "use": "829AD4",
+      "meaning": "Apply the upward-positive velocity to Y."
+    },
+    {
+      "at": "829AF9",
+      "width": 3,
+      "target": "828358",
+      "use": "829AF8",
+      "meaning": "Scan the eight hostile shot records."
+    },
+    {
+      "at": "829B77",
+      "width": 3,
+      "target": "8490A0",
+      "use": "829B76",
+      "meaning": "Actor-relative terrain sampler."
+    },
+    {
+      "at": "80F797",
+      "width": 2,
+      "bank": "80",
+      "target": "80F7FE",
+      "use": "80D4FD",
+      "meaning": "Hostile family two word at $F793 + 4."
+    },
+    {
+      "at": "80F7FF",
+      "width": 3,
+      "target": "829B7B",
+      "use": "80F7FE",
+      "meaning": "Shot handler on the inspected X1 image."
+    },
+    {
+      "at": "829BB1",
+      "width": 3,
+      "target": "82823E",
+      "use": "829BB0",
+      "meaning": "Use the horizontal step shared with the actor's initial wall search."
+    },
+    {
+      "at": "829BB5",
+      "width": 3,
+      "target": "849B03",
+      "use": "829BB4",
+      "meaning": "Common contact gate before shot lifetime and visibility updates."
+    },
+    {
+      "at": "829BBF",
+      "width": 3,
+      "target": "8280B4",
+      "use": "829BBE",
+      "meaning": "Refresh position eligibility after the contact check."
+    },
+    {
+      "at": "829BC8",
+      "width": 3,
+      "target": "8283A3",
+      "use": "829BC7",
+      "meaning": "Release the projectile slot."
+    },
+    {
+      "at": "849B20",
+      "width": 3,
+      "target": "849C0E",
+      "use": "849B1F",
+      "meaning": "Common overlap test using the two bounds offsets."
+    }
+  ],
+  "gaps": [
+    "No live execution or test run. The X1 module registers the functional class. Packaged placements, registration and the existing integer-row tests do not establish encounter timing, wall resolution, player damage or whole-scene parity.",
+    "XSharp checks total entity headroom before creating a shot and adds its offset to Origin. The native request instead scans eight specific records and writes only integer coordinates. The effect of slot history on exact trajectories needs a capture. The class's contact callback and 60-tick timer alone do not establish native activation or deletion order.",
+    "A useful comparison would leave the player in the firing pose, enter the 32-pixel band one update after the shot request, then repeat with a fresh request. Also check a full shot bank, a recycled record with nonzero fractions and a shot moving out of the visible region. The per-update signal writers shown are representative, not an exhaustive account of indirect changes."
+  ]
+}

@@ -1,0 +1,1397 @@
+{
+  "id": "x1-actor-rolling-gabyoall",
+  "game": "X1",
+  "title": "Rolling Gabyoall patrol and transformation timing",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The thirteen original stage streams at $8582C2 contain seven type 3 ID $4F placements, all in stage 04 with parameter zero. The controller overwrites that parameter with an alternating form latch. A successful choice holds position twice, on selection and on entry. A long choice saves the integer player X and biases that copy by 32 pixels on entry. Only the timer controls the ensuing long phase. Its 128th update changes phase without motion. Phase eight advances the script before movement, unlike the short phases. After contact checks the actor can join a capped queue inside a narrower rectangle and remain allocated outside it until a wider retirement test fails.",
+  "sources": [
+    "docs/enemies/native/review/X1-RollingGabyoall.md",
+    "XSharp.Enemies.X1/Enemies/Functional/RollingGabyoall.cs",
+    "XSharp.Enemies.X1/Roster.cs",
+    "XSharp/Engine/IO/LevelEntityLoader.cs",
+    "XSharp/Engine/Entities/Enemies/RollingGabyoall.cs",
+    "XSharp.Tests/X1RollingGabyoallReviewTests.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "docs/parity/native-code/x1/x1-proximity.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Select an occupied enemy record during the ordinary pass.",
+      "notes": {
+        "80D502": "The first enemy direct page is $0E68.",
+        "80D505": "Use that record as D for the entire controller.",
+        "80D506": "Force both widths to eight before reading the status.",
+        "80D50A": "Ignore only zero status in the ordinary pass.",
+        "80D50C": "Save integer coordinates and dispatch.",
+        "80D50F": "The controller may have returned with word indexes. This step uses only A.",
+        "80D512": "Advance by $40 bytes.",
+        "80D518": "Stop before $1228 after fifteen slots."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot integer positions and select the enemy veneer.",
+      "notes": {
+        "80D54A": "Save current integer X at +$22.",
+        "80D54E": "Save current integer Y at +$24.",
+        "80D550": "Use byte A and X for the flag and ID.",
+        "80D554": "Clear bit 7 of +$0E before the handler. Lower bits survive.",
+        "80D558": "ID $4F becomes the even byte displacement $9E.",
+        "80D55A": "The program-bank entry at $80F991 addresses the long-call veneer."
+      }
+    },
+    {
+      "at": "80FB52",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the ID $4F controller.",
+      "notes": {
+        "80FB52": "The long call leaves D on this enemy record.",
+        "80FB56": "Return to the scheduling loop. This instruction is width independent."
+      }
+    },
+    {
+      "at": "87D119",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Run the current phase before choosing a collision record.",
+      "notes": {
+        "87D119": "Phase is an existing byte offset of zero, two or four.",
+        "87D11B": "Select a bank $87 word at $D173 plus the phase.",
+        "87D124": "Bit 4 takes priority over the remaining hitbox mask.",
+        "87D12C": "Without bit 4 require both bits 5 and 1 for the centered box.",
+        "87D12E": "All other combinations use the lower box."
+      }
+    },
+    {
+      "at": "87D131",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the upper contact box.",
+      "notes": {
+        "87D133": "Load a bank $86 offset as a word.",
+        "87D136": "Replace the slot contact pointer at +$20."
+      }
+    },
+    {
+      "at": "87D13B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the centered contact box.",
+      "notes": {
+        "87D13D": "Load a bank $86 offset as a word.",
+        "87D140": "Replace the slot contact pointer at +$20."
+      }
+    },
+    {
+      "at": "87D145",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the lower contact box.",
+      "notes": {
+        "87D147": "Load a bank $86 offset as a word.",
+        "87D14A": "Replace the slot contact pointer at +$20."
+      }
+    },
+    {
+      "at": "87D14C",
+      "count": 14,
+      "m": 16,
+      "x": 8,
+      "role": "Apply contact masks, update queue eligibility, then test retention.",
+      "notes": {
+        "87D14C": "Return to byte A for the script flags.",
+        "87D154": "Bypass the weapon helper only when both bits 4 and 5 are set.",
+        "87D156": "The weapon helper can inspect +$0E before its refresh below.",
+        "87D15A": "Read the flags again after any weapon processing.",
+        "87D15E": "Bit 5 suppresses the player contact call independently.",
+        "87D160": "Call the player contact routine after weapon handling.",
+        "87D164": "Test the smaller rectangle and try the queue selected by +$12.",
+        "87D168": "Test the wider rectangle even when no queue entry was available.",
+        "87D16C": "Retain on clear carry. No extra state reset occurs along this branch.",
+        "87D16E": "Rearm a nonzero placement link and release the slot."
+      }
+    },
+    {
+      "at": "87D172",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the enemy veneer.",
+      "notes": {
+        "87D172": "Retained path widths shown. The release path leaves 16-bit indexes. RTL has no width-sensitive operand."
+      }
+    },
+    {
+      "at": "87D179",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the body and choose initial travel from the integer player side.",
+      "notes": {
+        "87D179": "The common initializer sets phase two, loads actor metadata and clears velocity.",
+        "87D17F": "Set the health byte to one.",
+        "87D181": "Override the initial value of three at +$28 with zero.",
+        "87D185": "Set contact damage to three.",
+        "87D189": "Choose queue byte offset four.",
+        "87D18B": "Clear the first local offset.",
+        "87D18D": "Clear the adjacent offset.",
+        "87D194": "Seed the collision pointer. The common tail will select it again from flags.",
+        "87D19C": "A borrow means the unsigned player X is lower. Equality uses positive motion.",
+        "87D1A1": "Store +192 units of 1/256 pixel per update.",
+        "87D1A3": "Join at the home-coordinate save."
+      }
+    },
+    {
+      "at": "87D1A6",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Set negative travel when needed and finish the common initialization.",
+      "notes": {
+        "87D1A9": "The left branch stores -192 in the signed speed word.",
+        "87D1AD": "Either side saves the integer home X. The fraction is excluded.",
+        "87D1B3": "Load a forty-update decision countdown.",
+        "87D1B7": "Select script three without taking a patrol step.",
+        "87D1BD": "Overwrite the original subtype byte with one for the first choice distribution."
+      }
+    },
+    {
+      "at": "87D1C0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Count patrol updates and act on a decision only at zero.",
+      "notes": {
+        "87D1C0": "Predecrement the one-byte countdown.",
+        "87D1C2": "Until zero, advance X immediately.",
+        "87D1C4": "Clear old script and direction bits before deciding.",
+        "87D1C6": "Choose skip, short or long and latch the target side on success.",
+        "87D1CB": "An accepted decision returns immediately. The old speed remains stored.",
+        "87D1CF": "A skipped decision reloads forty, then moves on the same update.",
+        "87D1D1": "Integrate signed horizontal speed into the fractional position.",
+        "87D1D5": "Clamp and turn only after the step."
+      }
+    },
+    {
+      "at": "87D1D9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch one transformation step.",
+      "notes": {
+        "87D1D9": "Load the already doubled phase offset.",
+        "87D1DB": "Five two-byte entries occupy $D1DF through $D1E8. There is no local bounds check."
+      }
+    },
+    {
+      "at": "87D1E9",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Install script two when the low choice bits differ from one.",
+      "notes": {
+        "87D1EF": "A low pair equal to one chooses the other script.",
+        "87D1F3": "Start script two.",
+        "87D1F7": "Record form zero.",
+        "87D1FB": "Set short phase two until the long override is tested.",
+        "87D1FD": "Apply the saved side without sampling the player again."
+      }
+    },
+    {
+      "at": "87D200",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Install script one and decode the shared direction bits.",
+      "notes": {
+        "87D202": "Start script one.",
+        "87D208": "Record form one.",
+        "87D20C": "Choose short phase four.",
+        "87D210": "Use only bits 2 and 3 of the decision byte.",
+        "87D214": "A latched $04 selects positive speed.",
+        "87D21B": "Otherwise install -192/256 pixel per update.",
+        "87D21D": "Continue without integrating the new speed."
+      }
+    },
+    {
+      "at": "87D220",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the positive latched velocity.",
+      "notes": {
+        "87D225": "Store +192/256 pixel per update. This does not toggle the orientation bit.",
+        "87D227": "Join the long-choice test."
+      }
+    },
+    {
+      "at": "87D22A",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Override the short subphase for a long choice.",
+      "notes": {
+        "87D22E": "A zero +$39 returns without touching the saved player coordinate.",
+        "87D232": "Use phase six for the alternating countdown.",
+        "87D236": "The countdown begins at 128.",
+        "87D23C": "A negative velocity chooses the negative offset.",
+        "87D241": "Prepare +32 pixels for the saved target word.",
+        "87D244": "Apply the selected offset."
+      }
+    },
+    {
+      "at": "87D247",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Bias the saved player X by 32 pixels along travel.",
+      "notes": {
+        "87D24A": "Prepare -32 in absolute scratch.",
+        "87D24D": "Read the player X saved at decision time.",
+        "87D253": "Store the sum back at +$37. Later local branches never compare against it."
+      }
+    },
+    {
+      "at": "87D257",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "End transformation setup.",
+      "notes": {
+        "87D257": "The entry update does not integrate X on either path."
+      }
+    },
+    {
+      "at": "87D258",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Run short subphase 2.",
+      "notes": {
+        "87D25A": "If bit 7 is already set, leave without a step.",
+        "87D25C": "Integrate X before changing animation state.",
+        "87D260": "Apply the integer turn limit.",
+        "87D263": "Advance the script only after movement.",
+        "87D267": "Return without restarting the timer."
+      }
+    },
+    {
+      "at": "87D26A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Complete short subphase 2.",
+      "notes": {
+        "87D26C": "Resume patrol mode.",
+        "87D270": "Clear the transformation phase.",
+        "87D274": "Reset the timer to forty. This update includes no movement."
+      }
+    },
+    {
+      "at": "87D277",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Run short subphase 4.",
+      "notes": {
+        "87D279": "If bit 7 is already set, leave without a step.",
+        "87D27B": "Integrate X before changing animation state.",
+        "87D27F": "Apply the integer turn limit.",
+        "87D282": "Advance the script only after movement.",
+        "87D286": "Return without restarting the timer."
+      }
+    },
+    {
+      "at": "87D289",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Complete short subphase 4.",
+      "notes": {
+        "87D28B": "Resume patrol mode.",
+        "87D28F": "Clear the transformation phase.",
+        "87D293": "Reset the timer to forty. This update includes no movement."
+      }
+    },
+    {
+      "at": "87D296",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Count the long phase and select a replacement at a script boundary.",
+      "notes": {
+        "87D296": "Decrement before inspecting script flags.",
+        "87D298": "At zero go directly to phase eight. This skips script work and motion.",
+        "87D29C": "With bit 7 clear, advance the current script.",
+        "87D2A2": "At a boundary, only a low nibble of one selects script two.",
+        "87D2A6": "Select script two before the step.",
+        "87D2AA": "Record form zero.",
+        "87D2AC": "Proceed directly to the shared motion tail."
+      }
+    },
+    {
+      "at": "87D2AF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Restart script one at other long-phase boundaries.",
+      "notes": {
+        "87D2B1": "Record form one before installing the new script.",
+        "87D2B3": "Use one as the script selector.",
+        "87D2B7": "Proceed to the same motion tail."
+      }
+    },
+    {
+      "at": "87D2BA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Move on the 127 nonzero long-phase updates.",
+      "notes": {
+        "87D2BA": "Advance the script on nonterminal ticks.",
+        "87D2BE": "The two replacement-script paths join here. Motion follows script processing.",
+        "87D2C2": "Apply the usual home-relative turn.",
+        "87D2C5": "Leave the countdown active."
+      }
+    },
+    {
+      "at": "87D2C8",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Stop alternating on the 128th long-phase update.",
+      "notes": {
+        "87D2CA": "Select phase eight. The current script survives this transition."
+      }
+    },
+    {
+      "at": "87D2CD",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the outstanding script in phase eight.",
+      "notes": {
+        "87D2CF": "An existing terminal bit exits before movement.",
+        "87D2D1": "Advance the script first. Short phases do this after the clamp.",
+        "87D2D5": "Take one step even if the advance just set the terminal flag.",
+        "87D2D9": "Reapply the 48-pixel limit.",
+        "87D2DC": "Wait for the next update to observe the terminal flag."
+      }
+    },
+    {
+      "at": "87D2DF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Return to patrol after the long sequence.",
+      "notes": {
+        "87D2E1": "Restore primary mode two.",
+        "87D2E3": "Reset the subphase.",
+        "87D2E7": "Start a fresh forty-update interval. Keep the last form latch."
+      }
+    },
+    {
+      "at": "87D2EA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Commit a successful transformation and toggle form one to zero.",
+      "notes": {
+        "87D2EA": "Draw once and classify the duration or skip.",
+        "87D2ED": "An $FF return leaves patrol active and bypasses the direction latch.",
+        "87D2F1": "Enter mode four now. Its first dispatch occurs on the next actor update.",
+        "87D2F5": "Form zero uses the other choice.",
+        "87D2FB": "Set bit 1 for script two.",
+        "87D2FD": "Switch the form latch to zero.",
+        "87D2FF": "Join the integer player comparison."
+      }
+    },
+    {
+      "at": "87D302",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Toggle form zero to one and latch the player side.",
+      "notes": {
+        "87D304": "Set form one.",
+        "87D308": "Set bit 0 for script one.",
+        "87D30C": "Read the current player integer X, independently of the optional long target copy.",
+        "87D312": "Borrow selects a target strictly to the left. Equal words take the right branch.",
+        "87D31A": "Store $04 together with the script bits.",
+        "87D31C": "The non-$FF combined byte makes the patrol handler return without movement."
+      }
+    },
+    {
+      "at": "87D31F",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Latch the left side.",
+      "notes": {
+        "87D325": "Store $08 combined with the script bits."
+      }
+    },
+    {
+      "at": "87D327",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the choice status.",
+      "notes": {
+        "87D327": "The skip branch retains $FF. Accepted paths return $05, $06, $09 or $0A."
+      }
+    },
+    {
+      "at": "87D328",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Classify a draw for form zero.",
+      "notes": {
+        "87D32A": "Form one has a different distribution.",
+        "87D32C": "Take one draw.",
+        "87D330": "Let r be the low three bits of the returned byte.",
+        "87D333": "After one shift, r = 0 or 1 selects short.",
+        "87D336": "After a second shift, r = 2 or 3 selects long.",
+        "87D338": "Values 4 through 7 skip. This exit does not clear the old long flag."
+      }
+    },
+    {
+      "at": "87D33B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a long choice.",
+      "notes": {
+        "87D33D": "Set the duration flag.",
+        "87D344": "Save a word copy of player X for the later signed 32-pixel bias.",
+        "87D348": "Reset the phase without clearing the long flag."
+      }
+    },
+    {
+      "at": "87D34B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Complete a short or long choice.",
+      "notes": {
+        "87D34B": "Only short choices clear the duration flag here.",
+        "87D34F": "Accepted choices begin in subphase zero.",
+        "87D351": "Return zero with Z set so the caller commits the transition."
+      }
+    },
+    {
+      "at": "87D354",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Classify a draw for form one, including the initial patrol.",
+      "notes": {
+        "87D354": "Draw once using the same RNG routine.",
+        "87D35A": "Only r = 0 skips here.",
+        "87D35E": "The two shifts select short for r = 1 through 3.",
+        "87D360": "Values 4 through 7 are long."
+      }
+    },
+    {
+      "at": "87D363",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Skip from form one.",
+      "notes": {
+        "87D363": "Clear the long flag on this skip path.",
+        "87D365": "Return $FF to continue moving on the decision tick."
+      }
+    },
+    {
+      "at": "87D368",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Limit travel using the integer coordinate after motion.",
+      "notes": {
+        "87D36D": "Subtract the saved home word from the current integer X.",
+        "87D36F": "Preserve the difference in absolute scratch.",
+        "87D375": "Default to +48. STA and the preceding LDA preserve subtraction carry.",
+        "87D378": "No borrow retains the positive offset.",
+        "87D381": "On borrow store the two-complement magnitude.",
+        "87D387": "Select -48 as the clamp displacement.",
+        "87D390": "BMI tests the sign of magnitude minus 48. In ordinary patrol range only magnitudes below 48 bypass reversal.",
+        "87D39A": "Clamp the integer coordinate. Byte +$04 keeps its incoming fraction.",
+        "87D3A2": "Negate the signed speed word for the next step.",
+        "87D3AA": "Toggle only bit 6 of the orientation byte.",
+        "87D3AC": "Force M8 on both paths. The bypass can arrive with M16."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the generic actor initialization before the local overrides.",
+      "notes": {
+        "82827F": "Set phase two. The local initialization returns without explicitly writing +$01 again.",
+        "828283": "Generic +$28 = 3 is cleared by this actor.",
+        "828288": "Twice ID minus one in the sense 2 * (ID - 1). ID $4F yields byte index $9C.",
+        "82828A": "Under DBR $86 the first byte is at $86A680.",
+        "82828D": "Store its metadata selector.",
+        "82828F": "The second byte indexes two runtime byte tables.",
+        "828297": "Copy the selected $7F8200 table value.",
+        "82829D": "Initialize the flag byte including the orientation bit from $7F8300.",
+        "82829F": "Clear the contact delay byte.",
+        "8282A3": "Clear the horizontal speed before local initialization replaces it.",
+        "8282A5": "Zero the next velocity word.",
+        "8282A7": "Clear the following word as well."
+      }
+    },
+    {
+      "at": "82823E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate the low fixed-point word and propagate positive carry.",
+      "notes": {
+        "82823F": "Use a word accumulator with carry clear.",
+        "828243": "Add the signed speed in units of 1/256 pixel.",
+        "828245": "Store the fraction and low integer byte together.",
+        "82824B": "The sign of the high velocity byte distinguishes a negative step. BIT preserves carry.",
+        "828251": "Write back the high integer byte plus propagated carry.",
+        "828253": "Restore the caller status."
+      }
+    },
+    {
+      "at": "828254",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from nonnegative movement.",
+      "notes": {
+        "828254": "Both widths are restored for this caller."
+      }
+    },
+    {
+      "at": "828255",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Propagate negative sign extension.",
+      "notes": {
+        "828257": "Adding $FF and the low-word carry implements the high byte of a signed step.",
+        "828259": "Commit the high integer byte.",
+        "82825B": "Restore caller status."
+      }
+    },
+    {
+      "at": "82825C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from negative movement.",
+      "notes": {
+        "82825C": "Resume at the home limit check."
+      }
+    },
+    {
+      "at": "849086",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Produce the decision byte from the shared X1 generator.",
+      "notes": {
+        "849089": "Read the 16-bit game seed.",
+        "84908E": "Add the original seed to its left shift, retaining the low word.",
+        "849091": "Bring the high product byte into the low accumulator.",
+        "849094": "Replace the high seed byte.",
+        "849098": "Add the previous low seed byte with carry clear.",
+        "84909B": "Replace the low seed byte and leave that byte in A for the caller mask.",
+        "84909E": "Recover the incoming widths."
+      }
+    },
+    {
+      "at": "84909F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the decision byte.",
+      "notes": {
+        "84909F": "Each of the two form branches calls this routine once."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Check weapon eligibility before the actor refreshes its visibility byte.",
+      "notes": {
+        "849B49": "Clear the high health bit and store the remaining seven bits.",
+        "849B4B": "Zero skips the search.",
+        "849B4F": "A nonzero +$30 also bypasses weapon checks.",
+        "849B53": "A zero +$0E skips the search before the actor reaches $87D164.",
+        "849B55": "Otherwise begin the shared weapon scan at $1228. Damage resolution is outside this note."
+      }
+    },
+    {
+      "at": "849B03",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check player contact eligibility.",
+      "notes": {
+        "849B07": "Zero health exits the helper.",
+        "849B0B": "The player path also tests the existing +$0E before visibility refresh.",
+        "849B10": "A nonzero $1F0C blocks further checks."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Test the smaller queue rectangle.",
+      "notes": {
+        "8280C3": "Reject unsigned marker X minus scroll X plus 32 at or above 320. The accepted offsets are -32 through 287.",
+        "8280D2": "The Y test uses bias 16 and span 256, accepting -16 through 239.",
+        "8280D6": "Outside this smaller area clear +$0E before returning."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Select the queue while inside the smaller rectangle.",
+      "notes": {
+        "8280DD": "Write $81 even if the selected queue will be full.",
+        "8280E1": "The actor sets +$12 to four on initialization.",
+        "8280E3": "A nonnegative selector is used unchanged. Negative values fall back to ten.",
+        "8280E7": "The word at program-bank table $80EA plus four points to $8135."
+      }
+    },
+    {
+      "at": "828135",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Append the direct-page address to the selected queue when space remains.",
+      "notes": {
+        "82813A": "Reject a count of 32 or greater without writing or clearing the marker.",
+        "82813C": "Double the count for the word index.",
+        "828140": "Copy the current enemy direct page into word A.",
+        "828141": "Store that address at $09E0 plus twice the old count.",
+        "828146": "Increment the byte count after the store."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the wider lifetime test.",
+      "notes": {
+        "82807D": "Relative X outside -64 through 319 leaves carry set and bypasses Y.",
+        "828089": "Compare biased Y with 352. Relative Y from -64 through 287 retains the slot.",
+        "82808C": "Return to byte A without changing carry."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm the placement if linked and release the enemy.",
+      "notes": {
+        "82838B": "Read the 16-bit link from +$0C.",
+        "82838D": "A zero link skips the placement write.",
+        "828393": "Select WRAM bank $7E temporarily.",
+        "828394": "Clear the referenced admission byte.",
+        "82839A": "Clear status and mode.",
+        "82839C": "Clear the phase and adjacent byte.",
+        "82839E": "Clear +$0E and the adjoining script flag byte.",
+        "8283A0": "Return in byte A with 16-bit indexes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy direct page at $0E68 + $40 * i, i = 0 through 14",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "A nonzero status admits the ordinary pass. The retirement helper clears it together with mode.",
+      "refs": [
+        "80D508",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Enemy direct page at $0E68 + $40 * i, i = 0 through 14",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even primary phase offset. Zero initializes, two patrols, four dispatches a transformation.",
+      "refs": [
+        "87D119",
+        "82827F",
+        "87D2F1",
+        "87D26C",
+        "87D28B",
+        "87D2E1"
+      ]
+    },
+    {
+      "base": "Enemy direct page at $0E68 + $40 * i, i = 0 through 14",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even subphase offset. Zero installs the choice, two and four are short, six is timed and eight drains the current script.",
+      "refs": [
+        "87D1D9",
+        "87D1FB",
+        "87D20C",
+        "87D232",
+        "87D2CA",
+        "87D34F"
+      ]
+    },
+    {
+      "base": "Enemy direct page at $0E68 + $40 * i, i = 0 through 14",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Horizontal position in units of 1/256 pixel. +$05 is the unsigned integer word used for side selection and clamping.",
+      "refs": [
+        "828245",
+        "828251",
+        "828259",
+        "87D19A",
+        "87D310",
+        "87D39A"
+      ]
+    },
+    {
+      "base": "Enemy direct page at $0E68 + $40 * i, i = 0 through 14",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels used by both rectangle tests. Local patrol only changes X.",
+      "refs": [
+        "8280C6",
+        "828080"
+      ]
+    },
+    {
+      "base": "Enemy direct page at $0E68 + $40 * i, i = 0 through 14",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy ID $4F. The controller directory uses twice this byte. Initialization metadata uses twice the decremented ID.",
+      "refs": [
+        "80D556",
+        "828285"
+      ]
+    },
+    {
+      "base": "Enemy direct page at $0E68 + $40 * i, i = 0 through 14",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "All seven source placements carry zero. Initialization replaces this with one. The value selects the RNG distribution and changes when a form is installed.",
+      "refs": [
+        "87D1BD",
+        "87D328",
+        "87D2FD",
+        "87D304",
+        "87D2AA",
+        "87D2B1"
+      ]
+    },
+    {
+      "base": "Enemy direct page at $0E68 + $40 * i, i = 0 through 14",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional bank $7E admission link. Cleared at the target on distance retirement.",
+      "refs": [
+        "82838B",
+        "828394"
+      ]
+    },
+    {
+      "base": "Enemy direct page at $0E68 + $40 * i, i = 0 through 14",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Eligibility flags. The caller clears bit 7 before dispatch. Existing lower bits can admit contact before this update writes zero or $81.",
+      "refs": [
+        "80D554",
+        "849B09",
+        "849B51",
+        "8280D6",
+        "8280DD"
+      ]
+    },
+    {
+      "base": "Enemy direct page at $0E68 + $40 * i, i = 0 through 14",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flags. Bit 7 marks a terminal condition, bits 4 and 5 gate contact, and the low nibble distinguishes long-phase replacements.",
+      "refs": [
+        "87D11E",
+        "87D14E",
+        "87D15A",
+        "87D258",
+        "87D29A",
+        "87D29E",
+        "87D2CD"
+      ]
+    },
+    {
+      "base": "Enemy direct page at $0E68 + $40 * i, i = 0 through 14",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Orientation flags. Reaching a patrol edge toggles bit 6. The local speed selection alone does not perform that toggle.",
+      "refs": [
+        "82829D",
+        "87D3A6",
+        "87D3AA"
+      ]
+    },
+    {
+      "base": "Enemy direct page at $0E68 + $40 * i, i = 0 through 14",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Queue selector expressed as a byte displacement of four.",
+      "refs": [
+        "87D189",
+        "8280E1"
+      ]
+    },
+    {
+      "base": "Enemy direct page at $0E68 + $40 * i, i = 0 through 14",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity, +$00C0 or -$00C0 in 1/256 pixel per update. Reversal uses word negation.",
+      "refs": [
+        "87D1A1",
+        "87D1A9",
+        "87D21B",
+        "87D225",
+        "828243",
+        "87D3A2"
+      ]
+    },
+    {
+      "base": "Enemy direct page at $0E68 + $40 * i, i = 0 through 14",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision record pointer in bank $86. The host reads signed center offsets and unsigned half extents from its first four bytes.",
+      "refs": [
+        "87D136",
+        "87D140",
+        "87D14A",
+        "87D194"
+      ]
+    },
+    {
+      "base": "Enemy direct page at $0E68 + $40 * i, i = 0 through 14",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y words copied before the ordinary dispatch.",
+      "refs": [
+        "80D54A",
+        "80D54E"
+      ]
+    },
+    {
+      "base": "Enemy direct page at $0E68 + $40 * i, i = 0 through 14",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage initialized to three. A separate flag decides whether to call the contact routine.",
+      "refs": [
+        "87D185",
+        "87D15E"
+      ]
+    },
+    {
+      "base": "Enemy direct page at $0E68 + $40 * i, i = 0 through 14",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial health one. The shared weapon gate masks out bit 7 before its zero test.",
+      "refs": [
+        "87D17F",
+        "849B45",
+        "849B49"
+      ]
+    },
+    {
+      "base": "Enemy direct page at $0E68 + $40 * i, i = 0 through 14",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Set to three in common initialization and overwritten with zero locally. Further interpretation remains open.",
+      "refs": [
+        "828283",
+        "87D181"
+      ]
+    },
+    {
+      "base": "Enemy direct page at $0E68 + $40 * i, i = 0 through 14",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Predecremented update counter. Patrol reloads forty and a long transformation starts at 128.",
+      "refs": [
+        "87D1B3",
+        "87D1C0",
+        "87D1CF",
+        "87D236",
+        "87D296",
+        "87D2E7"
+      ]
+    },
+    {
+      "base": "Enemy direct page at $0E68 + $40 * i, i = 0 through 14",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Integer home X in pixels. The clamp uses home plus or minus 48.",
+      "refs": [
+        "87D1AD",
+        "87D36D",
+        "87D394"
+      ]
+    },
+    {
+      "base": "Enemy direct page at $0E68 + $40 * i, i = 0 through 14",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Decision bits. The low pair identifies script one or two. Bit 2 indicates right or equal and bit 3 indicates left.",
+      "refs": [
+        "87D1C4",
+        "87D2FB",
+        "87D308",
+        "87D31A",
+        "87D325",
+        "87D1E9",
+        "87D20E"
+      ]
+    },
+    {
+      "base": "Enemy direct page at $0E68 + $40 * i, i = 0 through 14",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Integer player X captured only for a long choice. Add 32 when moving right or subtract 32 when moving left on entry.",
+      "refs": [
+        "87D344",
+        "87D24D",
+        "87D253"
+      ]
+    },
+    {
+      "base": "Enemy direct page at $0E68 + $40 * i, i = 0 through 14",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Duration flag. Accepted short choices store zero, long choices one. A stale flag on a form-zero skip is ignored in patrol.",
+      "refs": [
+        "87D22C",
+        "87D33D",
+        "87D34B",
+        "87D363"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X word. The two initial direction tests use unsigned subtraction carry with equality on the positive branch.",
+      "refs": [
+        "87D196",
+        "87D30C",
+        "87D341"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00EA",
+      "size": 1,
+      "meaning": "Current count in queue four. Values 32 and above prevent insertion.",
+      "refs": [
+        "828135",
+        "82813A",
+        "828146"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 64,
+      "meaning": "Space addressed as 32 little-endian slot pointers by this queue path.",
+      "refs": [
+        "82813C",
+        "828141"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Shared gameplay RNG seed. This actor masks the returned low byte with seven and takes one draw per decision.",
+      "refs": [
+        "849089",
+        "849094",
+        "84909B",
+        "87D330",
+        "87D358"
+      ]
+    },
+    {
+      "base": "Bank $86 collision records",
+      "offset": "$D3D9",
+      "size": 15,
+      "meaning": "Three starts at five-byte intervals. The upper and lower centers use Y offsets -16 and +16 with half sizes 9 by 7. The centered record uses 10 by 8. The fifth byte is not interpreted here.",
+      "refs": [
+        "87D133",
+        "87D13D",
+        "87D147"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Ordinary enemy dispatch for each occupied record."
+    },
+    {
+      "at": "80F991",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB52",
+      "use": "80D55A",
+      "meaning": "Bank $80 word at $F8F3 + 2 * $4F."
+    },
+    {
+      "at": "80FB53",
+      "width": 3,
+      "bank": "87",
+      "target": "87D119",
+      "use": "80FB52",
+      "meaning": "Rolling Gabyoall controller for type 3 ID $4F."
+    },
+    {
+      "at": "87D173",
+      "width": 2,
+      "bank": "87",
+      "target": "87D179",
+      "use": "87D11B",
+      "meaning": "Primary phase 0. Initialize."
+    },
+    {
+      "at": "87D175",
+      "width": 2,
+      "bank": "87",
+      "target": "87D1C0",
+      "use": "87D11B",
+      "meaning": "Primary phase 2. Patrol and make timed choices."
+    },
+    {
+      "at": "87D177",
+      "width": 2,
+      "bank": "87",
+      "target": "87D1D9",
+      "use": "87D11B",
+      "meaning": "Primary phase 4. Run a transformation."
+    },
+    {
+      "at": "87D1DF",
+      "width": 2,
+      "bank": "87",
+      "target": "87D1E9",
+      "use": "87D1DB",
+      "meaning": "Subphase 0. Install the latched choice."
+    },
+    {
+      "at": "87D1E1",
+      "width": 2,
+      "bank": "87",
+      "target": "87D258",
+      "use": "87D1DB",
+      "meaning": "Subphase 2. Short script two."
+    },
+    {
+      "at": "87D1E3",
+      "width": 2,
+      "bank": "87",
+      "target": "87D277",
+      "use": "87D1DB",
+      "meaning": "Subphase 4. Short script one."
+    },
+    {
+      "at": "87D1E5",
+      "width": 2,
+      "bank": "87",
+      "target": "87D296",
+      "use": "87D1DB",
+      "meaning": "Subphase 6. Long countdown."
+    },
+    {
+      "at": "87D1E7",
+      "width": 2,
+      "bank": "87",
+      "target": "87D2CD",
+      "use": "87D1DB",
+      "meaning": "Subphase 8. Finish the current script."
+    },
+    {
+      "at": "87D157",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "87D156",
+      "meaning": "Weapon gate and slot check."
+    },
+    {
+      "at": "87D161",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "87D160",
+      "meaning": "Player contact gate."
+    },
+    {
+      "at": "87D165",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87D164",
+      "meaning": "Refresh queue eligibility."
+    },
+    {
+      "at": "87D169",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "87D168",
+      "meaning": "Test retention."
+    },
+    {
+      "at": "87D16F",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "87D16E",
+      "meaning": "Release a distant enemy."
+    },
+    {
+      "at": "87D17A",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "87D179",
+      "meaning": "Shared initialization."
+    },
+    {
+      "at": "87D1C7",
+      "width": 2,
+      "bank": "87",
+      "target": "87D2EA",
+      "use": "87D1C6",
+      "meaning": "Choose and latch an action."
+    },
+    {
+      "at": "87D2EB",
+      "width": 2,
+      "bank": "87",
+      "target": "87D328",
+      "use": "87D2EA",
+      "meaning": "Classify one draw."
+    },
+    {
+      "at": "87D1B8",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87D1B7",
+      "meaning": "Select a script using byte A."
+    },
+    {
+      "at": "87D1F4",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87D1F3",
+      "meaning": "Select a script using byte A."
+    },
+    {
+      "at": "87D203",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87D202",
+      "meaning": "Select a script using byte A."
+    },
+    {
+      "at": "87D2A7",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87D2A6",
+      "meaning": "Select a script using byte A."
+    },
+    {
+      "at": "87D2B4",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87D2B3",
+      "meaning": "Select a script using byte A."
+    },
+    {
+      "at": "87D264",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87D263",
+      "meaning": "Advance the current script."
+    },
+    {
+      "at": "87D283",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87D282",
+      "meaning": "Advance the current script."
+    },
+    {
+      "at": "87D2BB",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87D2BA",
+      "meaning": "Advance the current script."
+    },
+    {
+      "at": "87D2D2",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87D2D1",
+      "meaning": "Advance the current script."
+    },
+    {
+      "at": "87D1D2",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "87D1D1",
+      "meaning": "Integrate horizontal fixed-point motion."
+    },
+    {
+      "at": "87D25D",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "87D25C",
+      "meaning": "Integrate horizontal fixed-point motion."
+    },
+    {
+      "at": "87D27C",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "87D27B",
+      "meaning": "Integrate horizontal fixed-point motion."
+    },
+    {
+      "at": "87D2BF",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "87D2BE",
+      "meaning": "Integrate horizontal fixed-point motion."
+    },
+    {
+      "at": "87D2D6",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "87D2D5",
+      "meaning": "Integrate horizontal fixed-point motion."
+    },
+    {
+      "at": "87D1D6",
+      "width": 2,
+      "bank": "87",
+      "target": "87D368",
+      "use": "87D1D5",
+      "meaning": "Clamp the just-updated integer X and reverse at the edge."
+    },
+    {
+      "at": "87D261",
+      "width": 2,
+      "bank": "87",
+      "target": "87D368",
+      "use": "87D260",
+      "meaning": "Clamp the just-updated integer X and reverse at the edge."
+    },
+    {
+      "at": "87D280",
+      "width": 2,
+      "bank": "87",
+      "target": "87D368",
+      "use": "87D27F",
+      "meaning": "Clamp the just-updated integer X and reverse at the edge."
+    },
+    {
+      "at": "87D2C3",
+      "width": 2,
+      "bank": "87",
+      "target": "87D368",
+      "use": "87D2C2",
+      "meaning": "Clamp the just-updated integer X and reverse at the edge."
+    },
+    {
+      "at": "87D2DA",
+      "width": 2,
+      "bank": "87",
+      "target": "87D368",
+      "use": "87D2D9",
+      "meaning": "Clamp the just-updated integer X and reverse at the edge."
+    },
+    {
+      "at": "87D32D",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "87D32C",
+      "meaning": "Consume one RNG draw."
+    },
+    {
+      "at": "87D355",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "87D354",
+      "meaning": "Consume one RNG draw."
+    },
+    {
+      "at": "8280EE",
+      "width": 2,
+      "bank": "82",
+      "target": "828135",
+      "use": "8280E7",
+      "meaning": "Queue offset four is the third little-endian word in the program-bank directory."
+    }
+  ],
+  "gaps": [
+    "Static review only. Placement records establish the seven available instances, without measuring admission, concurrent slot pressure or timing in a live stage. The data-bank interpretation assumes the normal X1 DBR $86.",
+    "The functional C# controller has no equivalent of the biased word at +$37. The complete local state machine never reads that word after adjusting it. No gameplay effect from its omission has been established.",
+    "In phase eight the ROM advances the script before moving. The managed code runs Patrol before AdvanceOriginalAnimation in its shared short and finishing path. Those operations may commute. Their order differs, while an observable result remains unproven.",
+    "The module roster and level loader expose an X1 implementation, with a separate legacy fallback when the module declines the placement. No module selection, managed tests, projectile response, weapon damage or visual output was exercised. No child allocation or projectile launch occurs in these actor-specific branches."
+  ]
+}

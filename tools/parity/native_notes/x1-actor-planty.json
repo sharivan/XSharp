@@ -1,0 +1,987 @@
+{
+  "id": "x1-actor-planty",
+  "game": "X1",
+  "title": "Planty state transitions, Iworm allocation and debris order",
+  "summary": "The X1 USA 1.0 image (SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1) matches the recorded Planty controller digest. Common actor $06 dispatches through $80:F9E5 to $81:C241. Its four behavior states distinguish an opening body marker from the closing debris marker. The production state attempts a child before the exit proximity check. A successful request places projectile $05 at the integer parent X and six pixels above its integer Y, then stores the parent slot address. A failed request still proceeds to the exit test and animation advance. Planty.cs instead gates allocation on a global entity count and copies the full Origin. The ROM searches eight projectile slots and writes only the two integer coordinate words in this routine. Debris uses a separate 31-slot pool with a three-entry reverse-order loop. Package X1/02 lists four type 3 records for ID $06 at (368,711), (674,695), (3752,631), (4048,647).",
+  "sources": [
+    "docs/enemies/native/review/X1-Planty.md",
+    "docs/enemies/native/direct-control-source.json",
+    "XSharp.Enemies.X1/Enemies/Functional/Planty.cs",
+    "XSharp.Tests/X1PlantyReviewTests.cs",
+    "docs/enemies/native/review/X1-Iworm.md",
+    "XSharp.Enemies.X1/Enemies/Functional/Iworm.cs",
+    "docs/parity/native-code/x1/x1-dash-command.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/02.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80F9E5",
+      "m": 8,
+      "x": 8,
+      "role": "Common enemy $06 long-call veneer in the bank $80 dispatcher.",
+      "notes": {
+        "80F9E5": "The actor direct page survives the long call. The wrapper selects the lifecycle phase.",
+        "80F9E9": "Return through the dispatcher stack. RTS does not depend on the returned index width."
+      },
+      "count": 2
+    },
+    {
+      "at": "81C241",
+      "m": 8,
+      "x": 8,
+      "role": "Three lifecycle handlers share a facing update after the indexed call.",
+      "notes": {
+        "81C241": "Use the even phase byte as an unscaled byte offset.",
+        "81C243": "The three words at $81:C24F select initialization, update and release. No local range check.",
+        "81C248": "Discard the top two bits of the current attribute byte.",
+        "81C24A": "Merge the facing value retained in +$33.",
+        "81C24C": "Write the recombined byte on return from any phase. These operations are independent of returned index width."
+      },
+      "count": 7
+    },
+    {
+      "at": "81C255",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the actor and choose facing from the unsigned integer X comparison.",
+      "notes": {
+        "81C255": "The common initializer sets lifecycle +$01 to 2 and clears +$30 and the three motion words.",
+        "81C25B": "Initial health is two.",
+        "81C25F": "Store the contact damage value three. Exposure also depends on body presence.",
+        "81C263": "Initialize +$12 to four.",
+        "81C265": "Clear the local byte at +$2F.",
+        "81C26E": "Compare player integer X against Planty X without a signed conversion.",
+        "81C270": "A smaller unsigned player X keeps zero. Equality selects $40.",
+        "81C274": "Latch the facing value before visibility processing.",
+        "81C276": "Refresh the shared actor state.",
+        "81C27E": "Initialize selector zero before the first active dispatch."
+      },
+      "count": 20
+    },
+    {
+      "at": "81C283",
+      "m": 8,
+      "x": 8,
+      "role": "Viewport retirement is checked before any behavior, child or contact work.",
+      "notes": {
+        "81C283": "The helper returns carry set outside the padded camera rectangle.",
+        "81C287": "Carry clear enters behavior dispatch.",
+        "81C28B": "Write lifecycle 4 and return. This path skips the defeat debris request."
+      },
+      "count": 5
+    },
+    {
+      "at": "81C28E",
+      "m": 8,
+      "x": 8,
+      "role": "Run behavior, then process shared interaction results. The zero-health branch ends in a debris tail jump.",
+      "notes": {
+        "81C28E": "Use +$02 as the byte offset 0, 2, 4 or 6.",
+        "81C290": "Dispatch to hidden, opening, production or closing.",
+        "81C293": "Refresh visibility after behavior. $82:80B4 clears +$0E outside a tighter rectangle or stores $81 on its accepted path. Some behavior calls leave wide indexes, which do not alter this JSL.",
+        "81C297": "Read the live attribute byte from bank $7F.",
+        "81C29B": "The outer wrapper will merge the saved facing after this phase returns.",
+        "81C29D": "Shared projectile interaction tests the low health bits, +$30 and +$0E before scanning player shots.",
+        "81C2A1": "Zero skips the attribute reset and defeat branch.",
+        "81C2A5": "Clear bits 1 through 3 of +$11.",
+        "81C2A9": "Only the low seven health bits participate in the defeat decision.",
+        "81C2AB": "Nonzero health joins the normal contact path.",
+        "81C2AF": "Select lifecycle 4 for later cleanup.",
+        "81C2B3": "Call the first defeat helper with A = 0.",
+        "81C2B7": "Call the second defeat helper before resetting the offset.",
+        "81C2BB": "Clear the low byte of the debris Y adjustment.",
+        "81C2BE": "Clear its high byte.",
+        "81C2C1": "Tail jump to the same fragment producer used by the opening and closing markers."
+      },
+      "count": 20
+    },
+    {
+      "at": "81C2C4",
+      "m": 8,
+      "x": 8,
+      "role": "Normal return from shared interactions.",
+      "notes": {
+        "81C2C4": "Invoke the shared player interaction path after behavior and shot processing."
+      },
+      "count": 2
+    },
+    {
+      "at": "81C2D1",
+      "m": 8,
+      "x": 8,
+      "role": "Hidden entry clears the physical body and returns immediately.",
+      "notes": {
+        "81C2D3": "An entered state proceeds directly to the proximity test.",
+        "81C2D5": "Latch the first hidden update.",
+        "81C2D7": "Clear the body pointer low byte.",
+        "81C2D9": "Clear its high byte.",
+        "81C2DB": "Increment the shot-inhibition byte tested by $84:9B4D.",
+        "81C2DF": "Initialize selector zero. The first proximity test occurs on a later visit."
+      },
+      "count": 9
+    },
+    {
+      "at": "81C2E4",
+      "m": 8,
+      "x": 8,
+      "role": "Hidden continuation.",
+      "notes": {
+        "81C2E4": "Test the temporary proximity descriptor against the player.",
+        "81C2E7": "No overlap leaves the state unchanged.",
+        "81C2E9": "Clear shot inhibition before the physical body is installed.",
+        "81C2ED": "Select opening.",
+        "81C2EF": "Request the opening entry action next time."
+      },
+      "count": 7
+    },
+    {
+      "at": "81C2F2",
+      "m": 8,
+      "x": 8,
+      "role": "Opening entry.",
+      "notes": {
+        "81C2F4": "Entered opening updates read the control flags.",
+        "81C2F6": "Latch entry.",
+        "81C2FA": "Restart selector zero and return without advancing."
+      },
+      "count": 6
+    },
+    {
+      "at": "81C2FF",
+      "m": 8,
+      "x": 8,
+      "role": "Opening completion has priority over the body marker.",
+      "notes": {
+        "81C301": "Only a clear bit 7 allows the bit 1 test.",
+        "81C305": "Select production.",
+        "81C307": "Reset its entry latch and return without advancing."
+      },
+      "count": 6
+    },
+    {
+      "at": "81C30A",
+      "m": 8,
+      "x": 8,
+      "role": "Opening marker enables the body before requesting raised debris.",
+      "notes": {
+        "81C30C": "Without mask $02, skip directly to advancement.",
+        "81C313": "Install $C5E3 as a word in the current actor. It remains until hidden entry.",
+        "81C319": "Issue the shared CPU-side effect request.",
+        "81C31F": "Use eight pixels of additional upward debris displacement.",
+        "81C322": "Clear the adjustment high byte.",
+        "81C325": "Try to allocate three fragments from the separate small-effect pool.",
+        "81C328": "Advance the selector even if effect allocation stopped early. The control service saves and restores caller status."
+      },
+      "count": 14
+    },
+    {
+      "at": "81C32D",
+      "m": 8,
+      "x": 8,
+      "role": "Production entry.",
+      "notes": {
+        "81C32F": "An entered state refreshes facing and tests both markers.",
+        "81C331": "Latch entry before selecting the production script.",
+        "81C335": "Select script 1 and return."
+      },
+      "count": 6
+    },
+    {
+      "at": "81C33A",
+      "m": 8,
+      "x": 8,
+      "role": "On production updates, refresh facing, attempt child creation and only then decide whether to close.",
+      "notes": {
+        "81C343": "Unsigned player X below the plant retains zero. Equality goes right.",
+        "81C347": "Save facing separately from the byte later loaded from $7F8304.",
+        "81C34F": "Mask $01 clear skips the allocation.",
+        "81C351": "Request projectile $05. The allocator returns with wide indexes on either outcome.",
+        "81C354": "Reload flags after the attempt. This byte load is independent of whether X is still wide.",
+        "81C356": "A clear sign bit proceeds to script advance without checking distance.",
+        "81C358": "At the end marker test proximity, even after an attempted emission.",
+        "81C35B": "A nonzero result leaves production active.",
+        "81C35F": "Switch to closing only for a missed proximity test.",
+        "81C361": "Clear the entry latch.",
+        "81C363": "Advance the current script even on the transition to closing. The call preserves incoming widths."
+      },
+      "count": 21
+    },
+    {
+      "at": "81C368",
+      "m": 8,
+      "x": 8,
+      "role": "Closing entry.",
+      "notes": {
+        "81C36A": "If entered, evaluate closing flags.",
+        "81C36C": "Latch entry.",
+        "81C370": "Initialize selector 4."
+      },
+      "count": 6
+    },
+    {
+      "at": "81C375",
+      "m": 8,
+      "x": 8,
+      "role": "Closing completion precedes the debris test.",
+      "notes": {
+        "81C377": "Test the debris marker only while bit 7 is clear.",
+        "81C379": "Select hidden state without touching +$20.",
+        "81C37B": "Reset the entry latch. The next hidden entry removes the body."
+      },
+      "count": 5
+    },
+    {
+      "at": "81C37E",
+      "m": 8,
+      "x": 8,
+      "role": "Closing marker requests fragments with no additional vertical displacement.",
+      "notes": {
+        "81C380": "A clear mask $02 skips the request.",
+        "81C382": "Clear the low adjustment byte.",
+        "81C385": "Clear the high adjustment byte.",
+        "81C388": "The same effect allocator runs as during opening, now with zero adjustment.",
+        "81C38B": "Advance with the physical body still installed."
+      },
+      "count": 7
+    },
+    {
+      "at": "81C390",
+      "m": 8,
+      "x": 8,
+      "role": "Lifecycle offset four releases the actor.",
+      "notes": {
+        "81C390": "Clear the optional marker through +$0C and clear the slot words at +$00, +$02 and +$0E in the shared routine.",
+        "81C394": "Return to the outer attribute merge. This return is independent of the widened index registers."
+      },
+      "count": 2
+    },
+    {
+      "at": "81C395",
+      "m": 8,
+      "x": 8,
+      "role": "Request a projectile record. The pool helper always returns M8/X16.",
+      "notes": {
+        "81C395": "Search the eight-record projectile pool. Z reports a free record, not a count."
+      },
+      "count": 1
+    },
+    {
+      "at": "81C399",
+      "m": 8,
+      "x": 16,
+      "role": "Populate the Iworm only after allocation succeeds.",
+      "notes": {
+        "81C399": "On exhaustion skip every child write and return.",
+        "81C39B": "Increment the zero status byte at the allocated base.",
+        "81C3A0": "Store projectile ID 5. The $80:D4FD dispatch uses $80:F79D, whose word leads to $80:F80D and $81:ABFC.",
+        "81C3A5": "Copy the parent byte at +$18.",
+        "81C3AC": "Copy integer X only. No store to the child fraction at +$04.",
+        "81C3B5": "Store integer Y minus six. The fraction at +$07 is untouched.",
+        "81C3B8": "Transfer the parent's direct-page base into the word accumulator.",
+        "81C3B9": "Store the parent slot address in child +$3A.",
+        "81C3BE": "Both paths restore or retain byte accumulator width. X and Y remain 16-bit."
+      },
+      "count": 18
+    },
+    {
+      "at": "81C3C1",
+      "m": 8,
+      "x": 8,
+      "role": "Begin debris requests in descending table order.",
+      "notes": {
+        "81C3C1": "Select word indexes regardless of incoming index width.",
+        "81C3C3": "Start at byte offset eight in two four-byte-stride tables."
+      },
+      "count": 2
+    },
+    {
+      "at": "81C3C6",
+      "m": 8,
+      "x": 16,
+      "role": "Request one fragment at a time. Stop immediately on exhaustion, retaining any earlier successes.",
+      "notes": {
+        "81C3C6": "The search uses X for the slot and preserves Y as the table offset.",
+        "81C3CA": "Nonzero skips all remaining fragments.",
+        "81C3CC": "Mark the selected effect slot occupied.",
+        "81C3D1": "Effect ID is one, distinct from the projectile ID used by the Iworm.",
+        "81C3D6": "Inherit the parent +$18 byte.",
+        "81C3D9": "Set word accumulator and clear carry for the first addition.",
+        "81C3DD": "Add the signed X offset from $86:C5EF + Y under the ordinary data-bank convention.",
+        "81C3E0": "Store fragment integer X.",
+        "81C3E6": "Add the paired signed Y offset.",
+        "81C3EA": "Subtract eight on opening and zero on closing or defeat.",
+        "81C3ED": "Store fragment integer Y.",
+        "81C3F0": "The second table has the same stride. Read the first raw motion word.",
+        "81C3F3": "Copy into fragment +$1A.",
+        "81C3F6": "Read the second raw motion word.",
+        "81C3F9": "Copy into fragment +$1C.",
+        "81C402": "Four decrements produce offsets 8, 4 and 0. The following $FFFC is negative and exits.",
+        "81C404": "Return M8 with wide indexes on either exhaustion or normal completion."
+      },
+      "count": 29
+    },
+    {
+      "at": "81C407",
+      "m": 8,
+      "x": 8,
+      "role": "Temporarily replace the current body pointer, including a possible null pointer.",
+      "notes": {
+        "81C409": "Read both bytes of the physical descriptor.",
+        "81C40B": "Preserve the pointer on the stack.",
+        "81C40C": "Use the wider proximity descriptor at $86:C5E7 under DBR $86.",
+        "81C40F": "Substitute only for this overlap call.",
+        "81C411": "Set X to the player record base.",
+        "81C414": "Carry from the shared rectangle test determines the result.",
+        "81C418": "Carry clear selects no overlap.",
+        "81C41A": "Use one for overlap.",
+        "81C41D": "Restore the physical pointer on both outcomes."
+      },
+      "count": 10
+    },
+    {
+      "at": "81C41F",
+      "m": 8,
+      "x": 16,
+      "role": "Return the overlap Boolean through A and its zero flag.",
+      "notes": {
+        "81C41F": "Select zero on a miss.",
+        "81C422": "Pop the saved pointer, not the player address.",
+        "81C423": "Restore it even when it was zero.",
+        "81C425": "Narrow X and Y before returning.",
+        "81C427": "Transfer the Boolean to A, setting the flags used by both callers."
+      },
+      "count": 6
+    },
+    {
+      "at": "80D546",
+      "m": 8,
+      "x": 8,
+      "role": "The common actor dispatcher is entered with byte indexes by the $80:D500 slot walker.",
+      "notes": {
+        "80D54A": "Snapshot integer X.",
+        "80D54E": "Snapshot integer Y.",
+        "80D554": "Clear bit 7 of the visibility byte.",
+        "80D556": "Read the actor ID.",
+        "80D558": "Double it for the two-byte table.",
+        "80D55A": "For $06, $F8F3 plus twelve gives $F8FF in the program bank."
+      },
+      "count": 12
+    },
+    {
+      "at": "82806E",
+      "m": 8,
+      "x": 8,
+      "role": "Padded retirement bounds use unsigned comparisons after a 64-pixel bias on each axis.",
+      "notes": {
+        "828073": "Subtract foreground left from integer actor X.",
+        "828082": "Use the foreground top for the analogous Y test.",
+        "828089": "Biased Y must be below 352, keeping -64 through 287.",
+        "82807D": "An unsigned biased X at least 384 exits with carry set. The ordinary retained interval is -64 through 319.",
+        "82808C": "The width change preserves carry."
+      },
+      "count": 16
+    },
+    {
+      "at": "8282D3",
+      "m": 8,
+      "x": 16,
+      "role": "Small effect allocator for debris. This entry point accepts byte accumulator and word indexes.",
+      "notes": {
+        "8282D5": "Start at $1928.",
+        "8282D8": "Test a whole word, so both status and phase must be zero.",
+        "8282DB": "Use the shared success return, leaving X at this record.",
+        "8282DF": "Advance by 32 bytes.",
+        "8282E6": "The exclusive bound $1D08 gives 31 candidates ending at $1CE8.",
+        "8282EA": "Return A = 1, Z clear on failure."
+      },
+      "count": 13
+    },
+    {
+      "at": "82833B",
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success return shared by both pools.",
+      "notes": {
+        "82833B": "SEP #$22 selects a byte accumulator and explicitly sets Z. Index registers remain wide."
+      },
+      "count": 2
+    },
+    {
+      "at": "828358",
+      "m": 8,
+      "x": 8,
+      "role": "Projectile allocator for Iworm.",
+      "notes": {
+        "828360": "A zero word uses the shared success return.",
+        "828364": "Each candidate is 64 bytes apart.",
+        "82835A": "Start at $1428.",
+        "82835D": "Read the full status and phase word.",
+        "82836B": "Stop before $1628. The last of eight records starts at $15E8.",
+        "82836F": "A = 1 and Z clear bypass all child writes on failure."
+      },
+      "count": 13
+    },
+    {
+      "at": "80D500",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary common-actor pass visits fifteen records starting at $0E68.",
+      "notes": {
+        "80D505": "Install the actor address in D.",
+        "80D506": "Set byte accumulator and index widths before every status check.",
+        "80D50A": "Skip an inactive record.",
+        "80D50C": "Call the current ID dispatcher with a byte index.",
+        "80D50F": "Widen A and clear carry. The index width after an actor call is immaterial to the remaining word arithmetic.",
+        "80D512": "Advance by $40 bytes.",
+        "80D518": "Loop until $1228, the exclusive end."
+      },
+      "count": 14
+    }
+  ],
+  "fields": [
+    {
+      "base": "Planty slot at D",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Nonzero status admits an actor to the ordinary pass. Each common actor slot is 64 bytes.",
+      "refs": [
+        "80D508",
+        "80D50A",
+        "80D512"
+      ]
+    },
+    {
+      "base": "Planty slot at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle offset in bytes. Values 0, 2 and 4 select initialization, active update and release.",
+      "refs": [
+        "81C241",
+        "81C255",
+        "81C28B",
+        "81C2AF"
+      ]
+    },
+    {
+      "base": "Planty slot at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Behavior offset in bytes. Values 0, 2, 4 and 6 select hidden, opening, production and closing.",
+      "refs": [
+        "81C28E",
+        "81C2ED",
+        "81C305",
+        "81C35F",
+        "81C379"
+      ]
+    },
+    {
+      "base": "Planty slot at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Entry latch. Each transition clears it so the next dispatch initializes its state and returns before continuation work.",
+      "refs": [
+        "81C2D5",
+        "81C2EF",
+        "81C307",
+        "81C331",
+        "81C361",
+        "81C37B"
+      ]
+    },
+    {
+      "base": "Planty slot at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X, tested against the player and copied to the child. Previous integer X is stored at +$22.",
+      "refs": [
+        "80D548",
+        "80D54A",
+        "81C26E",
+        "81C341",
+        "81C3AA"
+      ]
+    },
+    {
+      "base": "Planty slot at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Previous integer Y is stored at +$24.",
+      "refs": [
+        "80D54C",
+        "80D54E",
+        "81C3AF",
+        "81C3E3"
+      ]
+    },
+    {
+      "base": "Planty slot at D",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Common actor ID. The dispatcher doubles the value, so $06 indexes $80:F8FF.",
+      "refs": [
+        "80D556",
+        "80D558",
+        "80D55A"
+      ]
+    },
+    {
+      "base": "Planty slot at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Visibility and interaction byte. Bit 7 is cleared on dispatch and the visibility helper refreshes the value before shared contacts.",
+      "refs": [
+        "80D554",
+        "81C293"
+      ]
+    },
+    {
+      "base": "Planty slot at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flags. Mask $80 is the completion test, $02 selects the emergence or closing marker, and $01 requests a child in production.",
+      "refs": [
+        "81C2FF",
+        "81C30A",
+        "81C34B",
+        "81C34D",
+        "81C354",
+        "81C375",
+        "81C37E"
+      ]
+    },
+    {
+      "base": "Planty slot at D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Live attribute byte. The wrapper keeps its low six bits and merges the direction latch.",
+      "refs": [
+        "81C246",
+        "81C24C",
+        "81C29B",
+        "81C2A5"
+      ]
+    },
+    {
+      "base": "Planty slot at D",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Visibility queue selector initialized to four, consumed by the shared visibility routine.",
+      "refs": [
+        "81C263",
+        "81C276"
+      ]
+    },
+    {
+      "base": "Planty slot at D",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Parent byte copied as-is to the same offset in both the projectile and debris records.",
+      "refs": [
+        "81C3A3",
+        "81C3A5",
+        "81C3D4",
+        "81C3D6"
+      ]
+    },
+    {
+      "base": "Planty slot at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Current data-bank-relative body pointer. Hidden entry installs zero and opening mask $02 installs $C5E3. The temporary proximity pointer is restored after testing.",
+      "refs": [
+        "81C2D7",
+        "81C2D9",
+        "81C313",
+        "81C409",
+        "81C40F",
+        "81C423"
+      ]
+    },
+    {
+      "base": "Planty slot at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage initialized to 3 even before body activation.",
+      "refs": [
+        "81C25F"
+      ]
+    },
+    {
+      "base": "Planty slot at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health initialized to 2. Mask $7F determines survival on the nonzero interaction branch.",
+      "refs": [
+        "81C25B",
+        "81C2A7",
+        "81C2A9"
+      ]
+    },
+    {
+      "base": "Planty slot at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Shot gate. Hidden entry increments the byte and a positive proximity check clears it.",
+      "refs": [
+        "81C2DB",
+        "81C2E9",
+        "81C29D"
+      ]
+    },
+    {
+      "base": "Planty slot at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Direction latch. Zero for player X below Planty X, otherwise $40. Initial direction and production use the same comparison.",
+      "refs": [
+        "81C274",
+        "81C347",
+        "81C24A"
+      ]
+    },
+    {
+      "base": "Projectile slot $1428 + 64i, i = 0..7",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The allocator requires both status and phase zero. On success the producer increments only status.",
+      "refs": [
+        "82835D",
+        "81C39B"
+      ]
+    },
+    {
+      "base": "Projectile slot at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Child integer X, copied directly.",
+      "refs": [
+        "81C3AC"
+      ]
+    },
+    {
+      "base": "Projectile slot at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Child integer Y, parent Y minus six pixels.",
+      "refs": [
+        "81C3B2",
+        "81C3B5"
+      ]
+    },
+    {
+      "base": "Projectile slot at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile selector $05, distinct from parent common actor selector $06.",
+      "refs": [
+        "81C3A0"
+      ]
+    },
+    {
+      "base": "Projectile slot at X",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Parent direct-page address taken from D, without any separate generation field stored by this producer.",
+      "refs": [
+        "81C3B8",
+        "81C3B9"
+      ]
+    },
+    {
+      "base": "Effect slot $1928 + 32i, i = 0..30",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Free requires a zero status and phase word. A successful request increments only the low byte.",
+      "refs": [
+        "8282D8",
+        "81C3CC"
+      ]
+    },
+    {
+      "base": "Effect slot at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect selector one for all three fragments.",
+      "refs": [
+        "81C3D1"
+      ]
+    },
+    {
+      "base": "Effect slot at X",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Two raw motion words copied without integration from the paired table. Both are initialized on every successful allocation.",
+      "refs": [
+        "81C3F3",
+        "81C3F9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Absolute scratch word holding the upward fragment displacement. This is distinct from the slot status at direct-page +$00.",
+      "refs": [
+        "81C2BB",
+        "81C2BE",
+        "81C31F",
+        "81C322",
+        "81C382",
+        "81C385",
+        "81C3EA"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$C5E3",
+      "size": 4,
+      "meaning": "Body descriptor has signed center (-1,-5) and unsigned radii (6,12) before mirroring.",
+      "refs": [
+        "81C310",
+        "81C313"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$C5E7",
+      "size": 4,
+      "meaning": "Proximity descriptor has center (0,-31) and radii (59,44) in pixels.",
+      "refs": [
+        "81C40C",
+        "81C40F"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$C5EF",
+      "size": 12,
+      "meaning": "Three signed X,Y word pairs at four-byte stride. Allocation order Y = 8, 4, 0 gives (8,-4), (4,0), (-8,-3) pixels before subtracting the caller adjustment.",
+      "refs": [
+        "81C3C3",
+        "81C3DD",
+        "81C3E6",
+        "81C402"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$C5FB",
+      "size": 12,
+      "meaning": "Three motion-word pairs at four-byte stride. In allocation order the raw signed values are (16,128), (8,64), (-32,96). No conversion to per-frame velocity is assumed.",
+      "refs": [
+        "81C3F0",
+        "81C3F6",
+        "81C402"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Ordinary common actor dispatch."
+    },
+    {
+      "at": "80F8FF",
+      "width": 2,
+      "bank": "80",
+      "target": "80F9E5",
+      "use": "80D55A",
+      "meaning": "Common actor $06 word at $F8F3 + 2 times 6 in program bank $80."
+    },
+    {
+      "at": "80F9E6",
+      "width": 3,
+      "bank": "81",
+      "target": "81C241",
+      "use": "80F9E5",
+      "meaning": "Planty long-call target."
+    },
+    {
+      "at": "81C24F",
+      "width": 2,
+      "bank": "81",
+      "target": "81C255",
+      "use": "81C243",
+      "meaning": "Lifecycle offset zero initializes Planty."
+    },
+    {
+      "at": "81C251",
+      "width": 2,
+      "bank": "81",
+      "target": "81C283",
+      "use": "81C243",
+      "meaning": "Lifecycle offset two updates Planty."
+    },
+    {
+      "at": "81C253",
+      "width": 2,
+      "bank": "81",
+      "target": "81C390",
+      "use": "81C243",
+      "meaning": "Lifecycle offset four releases the slot."
+    },
+    {
+      "at": "81C256",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "81C255",
+      "meaning": "Shared initialization selects lifecycle 2."
+    },
+    {
+      "at": "81C284",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "81C283",
+      "meaning": "Offscreen test before behavior."
+    },
+    {
+      "at": "81C2C9",
+      "width": 2,
+      "bank": "81",
+      "target": "81C2D1",
+      "use": "81C290",
+      "meaning": "Behavior offset zero hides and checks proximity."
+    },
+    {
+      "at": "81C2CB",
+      "width": 2,
+      "bank": "81",
+      "target": "81C2F2",
+      "use": "81C290",
+      "meaning": "Behavior offset two opens."
+    },
+    {
+      "at": "81C2CD",
+      "width": 2,
+      "bank": "81",
+      "target": "81C32D",
+      "use": "81C290",
+      "meaning": "Behavior offset four produces Iworm."
+    },
+    {
+      "at": "81C2CF",
+      "width": 2,
+      "bank": "81",
+      "target": "81C368",
+      "use": "81C290",
+      "meaning": "Behavior offset six closes."
+    },
+    {
+      "at": "81C294",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "81C293",
+      "meaning": "Shared visibility update after behavior."
+    },
+    {
+      "at": "81C29E",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "81C29D",
+      "meaning": "Player projectile interaction."
+    },
+    {
+      "at": "81C2C2",
+      "width": 2,
+      "bank": "81",
+      "target": "81C3C1",
+      "use": "81C2C1",
+      "meaning": "Tail jump for defeat debris."
+    },
+    {
+      "at": "81C2C5",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "81C2C4",
+      "meaning": "Shared player interaction."
+    },
+    {
+      "at": "81C2E5",
+      "width": 2,
+      "bank": "81",
+      "target": "81C407",
+      "use": "81C2E4",
+      "meaning": "Opening proximity check."
+    },
+    {
+      "at": "81C326",
+      "width": 2,
+      "bank": "81",
+      "target": "81C3C1",
+      "use": "81C325",
+      "meaning": "Opening debris with upward adjustment."
+    },
+    {
+      "at": "81C352",
+      "width": 2,
+      "bank": "81",
+      "target": "81C395",
+      "use": "81C351",
+      "meaning": "Production marker calls the child request."
+    },
+    {
+      "at": "81C359",
+      "width": 2,
+      "bank": "81",
+      "target": "81C407",
+      "use": "81C358",
+      "meaning": "Production exit proximity check."
+    },
+    {
+      "at": "81C389",
+      "width": 2,
+      "bank": "81",
+      "target": "81C3C1",
+      "use": "81C388",
+      "meaning": "Closing debris without upward adjustment."
+    },
+    {
+      "at": "81C391",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "81C390",
+      "meaning": "Common retirement."
+    },
+    {
+      "at": "81C396",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "81C395",
+      "meaning": "Eight-slot projectile allocator."
+    },
+    {
+      "at": "81C3C7",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "81C3C6",
+      "meaning": "Separate 31-slot debris allocator."
+    },
+    {
+      "at": "81C415",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "81C414",
+      "meaning": "Overlap helper with player record at $0BA8."
+    }
+  ],
+  "gaps": [
+    "This static review establishes a controller and its allocation requests. It does not establish live admission at a given placement, complete scene timing, child motion or the outcome of every collision. The managed regression observes the child at creation. The original controller and tests were not executed here.",
+    "The $86 data bank assumption follows the reset sequence at $80:801B..801E. Layout and debris data were checked in that bank, independently of the $81 program-bank dispatch. No live DBR sample was taken at the table reads.",
+    "The child initializer does not write either position fraction here. A difference from managed Origin is possible for fractional coordinates, but the existing contents of the allocated slot and actual fractional positions were not measured. Native allocator exhaustion is distinct from the managed global capacity test.",
+    "The opening, closing and defeat paths all request debris in the native controller. The reviewed Planty.cs opening and closing branches have no corresponding debris requests. Effects supplied by other engine components and any rendered result are outside this review."
+  ]
+}

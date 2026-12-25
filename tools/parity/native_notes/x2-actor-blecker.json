@@ -1,0 +1,1177 @@
+{
+  "id": "x2-actor-blecker",
+  "game": "X2",
+  "title": "Blecker side contact and delayed projectile targeting",
+  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. Stage 05 has eight type 3 ID $37 records, all parameter zero. The stage pointer at $29:D3DB selects $29:E59E. Native indices 10, 13, 19, 23, 27, 28, 103 and 104 match $29:E5E9, E601, E62E, E64C, E66B, E673, E8A4 and E8AC and the packaged original_object rows. The suspended platform first resolves ordinary contact, then probes a wider box to publish wall-kick side flags. That second probe can succeed without the first. The player update and the eight-slot projectile pass both precede the body under the normal scheduler. Shot allocation records integer muzzle position without computing direction. The next admitted shot initialization reads the then-current player position. It does not integrate position or consult the parent. Static evidence only. The retained contact gate matters on a reused shot slot. Given a prior $00:DB67 clear and no external writes, its first moving visit skips contact before it can set +$0E through submission.",
+  "sources": [
+    "docs/enemies/native/review/X2-Blecker.md",
+    "docs/enemies/native/review/X2-BleckerSpotlight.md",
+    "docs/parity/native-code/x2/x2-wall-contact.md",
+    "docs/levels/native-spatial-triggers.md",
+    "XSharp.LevelSandbox/Assets/Levels/X2/05.xlevel",
+    "XSharp.Enemies.X2/Enemies/Functional/Blecker.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/BleckerSpotlight.cs",
+    "XSharp.Enemies.X2/Assets/Enemies/Blecker.json",
+    "XSharp.Enemies.X2/Roster.cs",
+    "XSharp.Enemies.X2/Module.cs",
+    "XSharp.Enemies.Common/ContentEnemy.cs",
+    "XSharpShared/Engine/Enemies/Native/NativeAim32.cs",
+    "XSharp.Tests/X2BleckerReviewTests.cs",
+    "XSharp.Tests/X2BleckerSpotlightTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00CE9F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Player and transient contact ordering.",
+      "notes": {
+        "00CE9F": "This part of the ordinary loop runs in byte mode.",
+        "00CEA2": "A nonzero gate skips the player call but still reaches the clear.",
+        "00CEA4": "The player can consume contacts from the previous actor pass.",
+        "00CEA8": "Clear $0A04 before later platforms write new bits."
+      }
+    },
+    {
+      "at": "00CECA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Normal projectile pass.",
+      "notes": {
+        "00CECD": "With $1F26 zero take the normal pass at $CED4. Otherwise a restricted scan runs."
+      }
+    },
+    {
+      "at": "00CED4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the shot pool before enemies.",
+      "notes": {
+        "00CED4": "$D15A scans $1318 up to but excluding $1518 in $40-byte steps. SEP #$30 at $D160 precedes slot control."
+      }
+    },
+    {
+      "at": "00CEE4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose ordinary or restricted enemy updates.",
+      "notes": {
+        "00CEE7": "With $1F27 zero reach the ordinary enemy scan."
+      }
+    },
+    {
+      "at": "00CEEE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary enemy pass.",
+      "notes": {
+        "00CEEE": "$D1C1 scans $0D18 to $10D7 in $40-byte slots. Each slot is entered with byte widths. The shot pass has already run."
+      }
+    },
+    {
+      "at": "00D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Body event dispatch.",
+      "notes": {
+        "00D215": "Snapshot integer X for possible platform carry.",
+        "00D219": "Snapshot integer Y.",
+        "00D21F": "Clear the high bit of +$0E.",
+        "00D225": "Double the event ID for the word table. ID $37 uses offset $6E."
+      }
+    },
+    {
+      "at": "00FD6D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body veneer.",
+      "notes": {
+        "00FD6D": "Call the body with D at the enemy slot and byte registers.",
+        "00FD71": "Return to the pool. The long retirement path can return with X16, which does not affect RTS."
+      }
+    },
+    {
+      "at": "03A64B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body state selection.",
+      "notes": {
+        "03A64D": "The direct-page state is already a byte offset into four words."
+      }
+    },
+    {
+      "at": "03A658",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the body and defer platform work to the next dispatch.",
+      "notes": {
+        "03A658": "Generic setup assigns receiver row 3 and reads the ID pair at DB:$A3B9 for $37. With DB=$06 the sheet index is $53.",
+        "03A65E": "Save the initial attribute byte.",
+        "03A662": "Initialize HP to decimal 18.",
+        "03A666": "Store contact damage two.",
+        "03A66A": "Draw list selector four.",
+        "03A66E": "Clear the reload tier.",
+        "03A675": "Install $D022 for ordinary suspended contact and falling terrain probes.",
+        "03A67B": "Initialize script zero. The shared script helper restores status.",
+        "03A681": "Select active state.",
+        "03A683": "Begin at suspended phase zero."
+      }
+    },
+    {
+      "at": "03A686",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Active update and post-action receiver gates.",
+      "notes": {
+        "03A686": "Unsigned camera checks accept X offsets -64 through 319 and Y offsets -64 through 287 in ordinary coordinates.",
+        "03A68A": "Outside the resident range, select state six before platform or alarm work.",
+        "03A68E": "Merge saved attribute bits.",
+        "03A692": "Dispatch the current phase through three words.",
+        "03A695": "Reread the phase after its handler. This matters when release sets phase two.",
+        "03A697": "Only a still-suspended phase bypasses both receiver passes.",
+        "03A699": "Check player contact, including on the launch visit.",
+        "03A69D": "Check candidate player weapons.",
+        "03A6A1": "A zero result retains the normal draw path.",
+        "03A6A3": "A negative result takes the break path.",
+        "03A6A7": "For a positive result clear attribute bits $0E.",
+        "03A6A9": "Tail-call the shared visibility and submission helper."
+      }
+    },
+    {
+      "at": "03A6AD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule removal on range failure.",
+      "notes": {
+        "03A6AF": "Choose $06 and jump to the common state store. Actual slot disposal occurs on a later dispatch."
+      }
+    },
+    {
+      "at": "03A6B1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Break and schedule cleanup.",
+      "notes": {
+        "03A6B1": "Invoke the common break-effect helper.",
+        "03A6B7": "Use category four for the shared drop selector.",
+        "03A6BD": "Store state $04 after a break or $06 after range failure."
+      }
+    },
+    {
+      "at": "03A7A0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Destroyed state.",
+      "notes": {
+        "03A7A0": "Enter cleanup after the marker-release logic. The source marker stays consumed."
+      }
+    },
+    {
+      "at": "03A7A4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Outside the resident range.",
+      "notes": {
+        "03A7A4": "Clear the nonzero +$0C stream marker in bank $7E before shared slot cleanup, permitting re-admission."
+      }
+    },
+    {
+      "at": "03A6C6",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve support and the independent side probe before sampling the alarm.",
+      "notes": {
+        "03A6C8": "Nonzero substate jumps directly to launch, even if the alarm has since cleared.",
+        "03A6CA": "Advance the suspended script.",
+        "03A6D0": "Seed body +$2C with $80 before platform resolution.",
+        "03A6D2": "Resolve player contact against the ordinary 16-by-16 half extents first.",
+        "03A6D6": "Probe the player again using wider half extents, even if the first helper returned early.",
+        "03A6DD": "Only low seven body flag bits admit the carry helper.",
+        "03A6DF": "Add body integer deltas since the pre-dispatch snapshot to player position.",
+        "03A6E3": "Read the room byte set by the spotlight after both contact operations.",
+        "03A6E6": "Zero remains suspended.",
+        "03A6E8": "Latch release by incrementing the substate. The outer phase is still zero for this update."
+      }
+    },
+    {
+      "at": "03A6EB",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the launch without displacement.",
+      "notes": {
+        "03A6ED": "Zero horizontal velocity.",
+        "03A6F2": "Set upward velocity to 512 subpixels per update.",
+        "03A6F6": "Zero the horizontal decrement.",
+        "03A6FA": "Vertical decrement is 64 subpixels per update.",
+        "03A6FE": "Phase two now enables the outer receiver checks.",
+        "03A700": "Start with movement substate zero."
+      }
+    },
+    {
+      "at": "03A703",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Move until bottom contact.",
+      "notes": {
+        "03A705": "Nonzero substate runs only the opening script.",
+        "03A707": "Subtract acceleration before moving. The first upward step is 448 subpixels.",
+        "03A70B": "Resolve terrain and refresh contact bits.",
+        "03A713": "Without bit four return to the outer receiver passes.",
+        "03A717": "Issue the impact request before changing the receiver.",
+        "03A720": "Install the offset $D02C receiver before this update checks the player and weapons.",
+        "03A726": "Start script one.",
+        "03A72A": "Enter the opening substate."
+      }
+    },
+    {
+      "at": "03A72D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Change from opening to firing.",
+      "notes": {
+        "03A72D": "Advance the opening script before reading the marker.",
+        "03A733": "Wait while bit seven is clear.",
+        "03A737": "Immediately initialize script two on the marker.",
+        "03A73D": "Phase four selects firing next visit.",
+        "03A73F": "Reload is pending."
+      }
+    },
+    {
+      "at": "03A742",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Increase the cadence before latching a reload.",
+      "notes": {
+        "03A745": "Alarm clear leaves the tier unchanged.",
+        "03A74B": "Equality with three caps normally initialized tiers.",
+        "03A74E": "Raise the tier even on a countdown visit.",
+        "03A752": "An active reload keeps its stored duration.",
+        "03A756": "Read unsigned byte table $06:D040 indexed by tier zero to three.",
+        "03A759": "Latch 60, 50, 40 or 30.",
+        "03A75D": "Set substate two and return without decrement or animation advance."
+      }
+    },
+    {
+      "at": "03A760",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "On expiry request a shot before testing capacity.",
+      "notes": {
+        "03A760": "Advance the firing script only on countdown visits.",
+        "03A766": "Nonzero timer returns immediately.",
+        "03A76A": "The request precedes allocation and therefore also occurs when the pool is full.",
+        "03A76E": "Allocator returns A8, X16. A free record has Z set."
+      }
+    },
+    {
+      "at": "03A772",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Construct a projectile record without a parent reference.",
+      "notes": {
+        "03A772": "Allocation failure skips every record write but still resets the reload substate.",
+        "03A774": "Activate the record at X.",
+        "03A779": "Write shot class $1B.",
+        "03A77E": "Copy the parent field +$18.",
+        "03A783": "Copy the sheet selector.",
+        "03A788": "Copy the current attributes.",
+        "03A78F": "Write only integer X. No assignment to child +$04 is made here.",
+        "03A798": "Write integer Y minus 20. Child +$07, direction and any owner pointer are not written."
+      }
+    },
+    {
+      "at": "03A79B",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Return to the reload state on either outcome.",
+      "notes": {
+        "03A79B": "Success arrives with A16 and X16. Failure arrives with A8 and X16. Both resume with byte registers.",
+        "03A79D": "Clear the substate, so the next visit latches a fresh delay.",
+        "03A79F": "Active nonzero countdown also returns here directly."
+      }
+    },
+    {
+      "at": "03A82C",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Temporarily widen the suspended side detector.",
+      "notes": {
+        "03A82C": "Widen X and Y, retaining byte A.",
+        "03A830": "Save the original descriptor word on the stack.",
+        "03A834": "Use $D036 with zero center offsets and half extents 24 by 16. This adds eight pixels per horizontal side.",
+        "03A836": "Select the player slot.",
+        "03A839": "Compare adjusted centers, with inclusive extent tests. The helper restores X16 and returns byte A.",
+        "03A83D": "A miss goes straight to descriptor restoration and leaves player flags alone.",
+        "03A841": "Set player +$2C bit seven, preserving other contacts.",
+        "03A846": "Initially set bit six as well.",
+        "03A849": "LDY reads a signed word from absolute scratch $0000. The overlap helper returns positive depth if the receiver center is left of the player center, negative otherwise.",
+        "03A84C": "A nonnegative overlap keeps $40. The inclusive plus-one depth rule also makes exact edge touches nonzero.",
+        "03A850": "If the receiver is aligned with or right of the player, clear $40. Equal centers take this branch.",
+        "03A854": "Restore the saved descriptor on both outcomes.",
+        "03A856": "Return with byte indices."
+      }
+    },
+    {
+      "at": "08CC7F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary support test with player eligibility gates.",
+      "notes": {
+        "08CC7F": "Save caller status.",
+        "08CC87": "Bit six of $0CD8 skips this first test.",
+        "08CC8C": "Nonzero $0A3C also skips it.",
+        "08CC93": "Require a nonzero low seven bits of player +$27.",
+        "08CC98": "Test the ordinary descriptor currently at +$20 against the player.",
+        "08CC9C": "Carry set enters the solver. A miss restores the caller status here.",
+        "08CC9E": "These early returns still reach the separate Blecker probe in the caller."
+      }
+    },
+    {
+      "at": "08CC9F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary contact early return.",
+      "notes": {
+        "08CC9F": "The sender regains byte registers."
+      }
+    },
+    {
+      "at": "08CCA0",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Choose a shallow vertical overlap or a horizontal correction.",
+      "notes": {
+        "08CCA6": "Form player integer X minus previous X and retain it in scratch.",
+        "08CCB2": "An unsigned vertical depth below eight uses the vertical path. The comparison is against a literal, not the horizontal depth.",
+        "08CCB4": "Default to player side bit $02.",
+        "08CCBD": "Use horizontal depth directly below eight, otherwise replace with seven.",
+        "08CCC2": "Subtract one. Ordinary side correction therefore ranges from zero through six pixels.",
+        "08CCC6": "A positive signed depth moves the player right.",
+        "08CCC8": "The other side uses bit $01 and negates the correction.",
+        "08CCD3": "Write corrected player integer X before Blecker performs the wider test.",
+        "08CCD7": "Merge the selected low side bit into player contacts.",
+        "08CCDA": "Return through the status restore."
+      }
+    },
+    {
+      "at": "08CCDC",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the top surface.",
+      "notes": {
+        "08CCE2": "Nonnegative signed vertical depth takes the underside branch.",
+        "08CCE7": "Set bit zero of the body contact word. This enables the later carry call.",
+        "08CCE9": "Set up player floor bit $04.",
+        "08CCF2": "Clamp depth to three before subtracting one.",
+        "08CCF7": "Upward correction magnitude ranges from zero through two pixels.",
+        "08CCFC": "Apply the negated result."
+      }
+    },
+    {
+      "at": "08CCFE",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Underside path with the Blecker body flag set.",
+      "notes": {
+        "08CD02": "The suspended handler seeded +$2C with $80. This bypasses the alternate crushing check and jumps to $CD14."
+      }
+    },
+    {
+      "at": "08CD14",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Apply the vertical correction and restore status.",
+      "notes": {
+        "08CD1C": "The underside adds at most three pixels, with X still $0008.",
+        "08CD21": "Both top and underside join here with word A.",
+        "08CD25": "Write player integer Y.",
+        "08CD29": "Set the floor or ceiling bit while preserving the other player flags.",
+        "08CD2C": "All completed corrections restore the entry status."
+      }
+    },
+    {
+      "at": "08CD2D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the suspended body.",
+      "notes": {
+        "08CD2D": "The call at $03:A6D2 resumes in byte mode."
+      }
+    },
+    {
+      "at": "08CD2E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Carry a supported player by the integer body delta.",
+      "notes": {
+        "08CD34": "Subtract the pre-dispatch body X snapshot.",
+        "08CD3A": "Add the delta to player X.",
+        "08CD40": "Use the same operation on Y.",
+        "08CD46": "Stationary suspension contributes no displacement here. Launch bypasses the support path.",
+        "08CD4B": "Restore saved P."
+      }
+    },
+    {
+      "at": "08CD4C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Carry return.",
+      "notes": {
+        "08CD4C": "Resume before the room alarm read."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Eight-slot shot allocation.",
+      "notes": {
+        "00DB1C": "Search using word A and X.",
+        "00DB21": "Both activation and initialization bytes must be zero.",
+        "00DB24": "A free word retains X and reaches the Z-set success exit.",
+        "00DB28": "Advance by $40 bytes.",
+        "00DB2F": "Stop before $1518, eight records after $1318.",
+        "00DB33": "Exhaustion returns A8 equal to one and leaves X16."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation.",
+      "notes": {
+        "00DAFF": "Set the zero flag and byte accumulator bit without narrowing X."
+      }
+    },
+    {
+      "at": "00D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Shot class dispatch.",
+      "notes": {
+        "00D1AE": "Save previous X.",
+        "00D1B2": "Save previous Y.",
+        "00D1B8": "Clear bit seven of the submission state.",
+        "00D1BE": "Class $1B indexes the bank-local directory by $36 after doubling."
+      }
+    },
+    {
+      "at": "00FB1F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shot veneer.",
+      "notes": {
+        "00FB1F": "Long-call the dedicated handler with D pointing at the projectile."
+      }
+    },
+    {
+      "at": "03A7A8",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the shot at its own first visit.",
+      "notes": {
+        "03A7AA": "Nonzero initialization byte skips targeting permanently.",
+        "03A7AE": "Set draw list selector four.",
+        "03A7B2": "Seed the lifetime at decimal 45.",
+        "03A7B8": "Set attribute bits $30.",
+        "03A7BA": "Read the player at this dispatch. $08:DD6A reads muzzle +$05/+$08 and player $09DD/$09E0 and restores P.",
+        "03A7C0": "Multiply the 0 to 31 heading by four for two adjacent words.",
+        "03A7C3": "Load signed horizontal component at $06:F324 + 4*heading.",
+        "03A7C6": "Scale the component with signed floor rounding.",
+        "03A7C9": "Store horizontal speed.",
+        "03A7CB": "Second word is upward-positive vertical speed.",
+        "03A7D1": "Store the scaled vertical component.",
+        "03A7D6": "Select the centered six-pixel radii at $06:D03B.",
+        "03A7DC": "Assign contact damage two.",
+        "03A7DE": "Initialize +$27 to two.",
+        "03A7E0": "Clear local +$30 and receiver row +$28.",
+        "03A7E6": "Start script three, with no position update.",
+        "03A7EA": "Mark initialized.",
+        "03A7EC": "Return immediately. The blink path also uses this RTL."
+      }
+    },
+    {
+      "at": "03A817",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Signed component scaling.",
+      "notes": {
+        "03A817": "Save the original word.",
+        "03A81D": "Retain its sign bit separately.",
+        "03A824": "Restore that sign after logical shift. The result is floor(component / 2).",
+        "03A828": "Add the original word. Positive 99 becomes 148 and negative 99 becomes -149."
+      }
+    },
+    {
+      "at": "03A7ED",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Advance, collide and optionally suppress submission.",
+      "notes": {
+        "03A7F1": "The ordinary camera-range failure immediately retires the shot.",
+        "03A7F3": "Decrement before movement.",
+        "03A7F5": "Zero retires before any motion. An uninterrupted shot has 44 moving visits after the separate initialization.",
+        "03A7F7": "Advance script three.",
+        "03A7FB": "Integrate the stored signed pair without gravity.",
+        "03A7FF": "The player contact pass precedes blinking. No owner lookup occurs.",
+        "03A807": "With at least 20 remaining, always attempt normal submission.",
+        "03A80D": "For one through 19 remaining, even global counter values return via $A7EC.",
+        "03A80F": "Odd values and the earlier lifetime use the normal submission path."
+      }
+    },
+    {
+      "at": "03A813",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Shot disposal.",
+      "notes": {
+        "03A813": "Reset the slot directly. No change to the firing actor is requested."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile cleanup leaves fractional coordinate bytes alone.",
+      "notes": {
+        "00DB69": "Clear activation and initialization together.",
+        "00DB6B": "Clear offsets two and three. Offsets four and seven are outside these stores.",
+        "00DB6D": "Clear +$0E and +$0F.",
+        "00DB6F": "Clear +$2C and +$2D."
+      }
+    },
+    {
+      "at": "08D752",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Player contact depends on the retained submission byte.",
+      "notes": {
+        "08D756": "A zero +$27 exits this contact path. The shot has initialized it to two.",
+        "08D75A": "A zero +$0E also skips contact. A slot cleared by $00:DB67 starts with this value until a successful submission sets it."
+      }
+    },
+    {
+      "at": "08D795",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Return without a player overlap test.",
+      "notes": {
+        "08D795": "Restore byte indices for the no-contact return."
+      }
+    },
+    {
+      "at": "08D7D0",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Zero-HP early return from the contact pass.",
+      "notes": {
+        "08D7D0": "Normalize both widths for the no-contact return."
+      }
+    },
+    {
+      "at": "00D859",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "A normal submission attempt checks a smaller window than the residency guard.",
+      "notes": {
+        "00D868": "X outside the unsigned biased range of 320 pixels takes the clear path.",
+        "00D877": "A passing Y check branches to $D87E. In ordinary coordinates the two accepted intervals are -32..287 and -16..239.",
+        "00D87B": "Clear the byte that a future contact pass reads."
+      }
+    },
+    {
+      "at": "00D87E",
+      "m": 16,
+      "x": 8,
+      "count": 3,
+      "role": "Latch the visibility result for the current and next pass.",
+      "notes": {
+        "00D882": "Store $81. The next normal class dispatch clears bit seven, leaving bit zero available before any new visibility test."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy direct page $0D18 to $10D7, stride $40",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset into $03:A650. Zero initializes, two updates, four removes after break and six releases the placement before removal.",
+      "refs": [
+        "03A64B",
+        "03A681",
+        "03A6BD"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 to $10D7, stride $40",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active phase. Zero suspended or launching, two falling or opening and four firing. Reread after the phase routine for receiver admission.",
+      "refs": [
+        "03A683",
+        "03A690",
+        "03A695",
+        "03A6FE",
+        "03A73D"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 to $10D7, stride $40",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Phase-local state. A nonzero byte means release pending during suspension, opening during fall and countdown in the firing loop.",
+      "refs": [
+        "03A6C6",
+        "03A6E8",
+        "03A700",
+        "03A703",
+        "03A72A",
+        "03A73F",
+        "03A750",
+        "03A75D",
+        "03A79D"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 to $10D7, stride $40",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Stream marker pointer in bank $7E, conditionally cleared by the distance exit. The destroyed route bypasses marker release.",
+      "refs": [
+        "03A7A0",
+        "03A7A4"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 to $10D7, stride $40",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward-positive 8.8 speed. Launch writes $0200 and the first downward acceleration subtracts $0040 before movement.",
+      "refs": [
+        "03A6F2",
+        "03A707"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 to $10D7, stride $40",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Data-bank descriptor pointer. $D022 is centered with radii 16,16. Impact changes to $D02C, center offset (0,2) and radii 15,14. The suspended side test temporarily installs $D036 with radii 24,16.",
+      "refs": [
+        "03A675",
+        "03A720",
+        "03A834",
+        "03A854"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 to $10D7, stride $40",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Two consecutive little-endian previous positions, integer X and Y, consumed only on the support carry route here.",
+      "refs": [
+        "00D215",
+        "00D219",
+        "08CD34",
+        "08CD40"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 to $10D7, stride $40",
+      "offset": "+$26",
+      "size": 2,
+      "meaning": "Separate byte fields. Contact damage at +$26 starts at two. Health at +$27 starts at decimal 18.",
+      "refs": [
+        "03A662",
+        "03A666"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 to $10D7, stride $40",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Platform flags, distinct from player +$2C. Bit seven suppresses the alternate underside path. Top support sets the low bit to admit carry.",
+      "refs": [
+        "03A6D0",
+        "03A6D9",
+        "08CCE7",
+        "08CD00"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 to $10D7, stride $40",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Initial attribute byte merged into +$11 on each active in-range dispatch. The child uses the same offset for a different purpose.",
+      "refs": [
+        "03A65E",
+        "03A68C",
+        "03A68E"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 to $10D7, stride $40",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Firing tier from zero to three, raised on each firing visit with a nonzero shared alarm, including the latch visit.",
+      "refs": [
+        "03A66E",
+        "03A747",
+        "03A74E",
+        "03A754"
+      ]
+    },
+    {
+      "base": "Enemy direct page $0D18 to $10D7, stride $40",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Remaining firing countdown, decremented only on visits after the reload latch.",
+      "refs": [
+        "03A759",
+        "03A764"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A04",
+      "size": 1,
+      "meaning": "Player +$2C contact flags. The ordinary solver ORs side, floor or ceiling bits. The wider probe sets $80 and resolves $40 by the relative side. The player falling and active kick paths at $08:98EE and $08:9B35 can consume these high bits on a fresh Jump before the loop clears the byte.",
+      "refs": [
+        "00CEA4",
+        "00CEA8",
+        "08CCD7",
+        "08CD29",
+        "03A841",
+        "03A846",
+        "03A850"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "On a successful overlap this is signed horizontal depth, including one at the exact edge. Its sign determines the $40 flag. The component scaler separately reuses this word as scratch.",
+      "refs": [
+        "03A849",
+        "08CCC3",
+        "03A817",
+        "03A828"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Shared room alarm from the spotlight. Any nonzero value latches release or advances firing cadence. No direct test during fall or opening.",
+      "refs": [
+        "03A6E3",
+        "03A742"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$D040",
+      "size": 4,
+      "meaning": "Four consecutive unsigned byte reload delays. The active path initializes or increments the index before the read.",
+      "refs": [
+        "03A749",
+        "03A754",
+        "03A756"
+      ]
+    },
+    {
+      "base": "ROM data bank $06",
+      "offset": "$F324",
+      "size": 128,
+      "meaning": "32 four-byte records. Each is a little-endian signed X and upward Y word. The index is four times the direction. The consumer adds an arithmetic half to each word.",
+      "refs": [
+        "03A7BE",
+        "03A7BF",
+        "03A7C3",
+        "03A7CB",
+        "03A828"
+      ]
+    },
+    {
+      "base": "Projectile direct page $1318 to $1517, stride $40",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Two bytes required to be zero for allocation. Activation occupies the low byte. The high byte selects first initialization versus subsequent movement.",
+      "refs": [
+        "00DB21",
+        "03A774",
+        "03A7A8",
+        "03A7EA",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Projectile direct page $1318 to $1517, stride $40",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X word from the body. The muzzle write does not set the fractional byte at +$04.",
+      "refs": [
+        "03A78F"
+      ]
+    },
+    {
+      "base": "Projectile direct page $1318 to $1517, stride $40",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y word from the body minus 20. The fractional byte at +$07 is outside the store.",
+      "refs": [
+        "03A795",
+        "03A798"
+      ]
+    },
+    {
+      "base": "Projectile direct page $1318 to $1517, stride $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Class $1B selects offset $36 in the $00:FA37 table. No direct link to the parent is installed by this allocation path.",
+      "refs": [
+        "03A779",
+        "00D1BA"
+      ]
+    },
+    {
+      "base": "Projectile direct page $1318 to $1517, stride $40",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed horizontal and upward vertical velocity words in subpixels per update, computed once on the first projectile dispatch.",
+      "refs": [
+        "03A7C9",
+        "03A7D1",
+        "03A7FB"
+      ]
+    },
+    {
+      "base": "Projectile direct page $1318 to $1517, stride $40",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "$D03B selects centered contact radii of six in both axes.",
+      "refs": [
+        "03A7D6"
+      ]
+    },
+    {
+      "base": "Projectile direct page $1318 to $1517, stride $40",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Lifetime begins at $2D. Decrement to zero terminates before movement. Only remaining values below $14 use the display parity gate.",
+      "refs": [
+        "03A7B2",
+        "03A7F3",
+        "03A7F5",
+        "03A805",
+        "03A80D"
+      ]
+    },
+    {
+      "base": "Projectile direct page $1318 to $1517, stride $40",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "A slot cleared by the dedicated shot cleanup has zero here. The contact helper tests this byte before the draw attempt. Normal submission inside its window writes $81. The next class dispatch clears only bit seven. A parity skip can leave the low bit set, so a suppressed draw does not by itself suppress contact.",
+      "refs": [
+        "00DB6D",
+        "00D1B8",
+        "08D75A",
+        "00D87B",
+        "00D882",
+        "03A80D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00CED5",
+      "width": 2,
+      "bank": "00",
+      "target": "00D15A",
+      "use": "00CED4",
+      "meaning": "Normal eight-slot shot update."
+    },
+    {
+      "at": "00CEEF",
+      "width": 2,
+      "bank": "00",
+      "target": "00D1C1",
+      "use": "00CEEE",
+      "meaning": "Normal fifteen-slot enemy update."
+    },
+    {
+      "at": "00FBFC",
+      "width": 2,
+      "bank": "00",
+      "target": "00FD6D",
+      "use": "00D225",
+      "meaning": "ID $37 dispatch word in bank $00 at $FB8E + $6E."
+    },
+    {
+      "at": "00FD6E",
+      "width": 3,
+      "target": "03A64B",
+      "use": "00FD6D",
+      "meaning": "Long call from the type 3 ID $37 veneer."
+    },
+    {
+      "at": "03A650",
+      "width": 2,
+      "bank": "03",
+      "target": "03A658",
+      "use": "03A64D",
+      "meaning": "Initialize for the corresponding even state."
+    },
+    {
+      "at": "03A652",
+      "width": 2,
+      "bank": "03",
+      "target": "03A686",
+      "use": "03A64D",
+      "meaning": "Update for the corresponding even state."
+    },
+    {
+      "at": "03A654",
+      "width": 2,
+      "bank": "03",
+      "target": "03A7A0",
+      "use": "03A64D",
+      "meaning": "Destroyed cleanup for the corresponding even state."
+    },
+    {
+      "at": "03A656",
+      "width": 2,
+      "bank": "03",
+      "target": "03A7A4",
+      "use": "03A64D",
+      "meaning": "Distance cleanup for the corresponding even state."
+    },
+    {
+      "at": "03A659",
+      "width": 3,
+      "target": "00DA22",
+      "use": "03A658",
+      "meaning": "Shared event setup before Blecker overrides its receiver and HP."
+    },
+    {
+      "at": "03A687",
+      "width": 3,
+      "target": "00D813",
+      "use": "03A686",
+      "meaning": "Resident range check, wider than the display check."
+    },
+    {
+      "at": "03A69A",
+      "width": 3,
+      "target": "08D752",
+      "use": "03A699",
+      "meaning": "Shared player contact pass."
+    },
+    {
+      "at": "03A69E",
+      "width": 3,
+      "target": "08D79A",
+      "use": "03A69D",
+      "meaning": "Shared weapon receiver pass."
+    },
+    {
+      "at": "03A6C0",
+      "width": 2,
+      "bank": "03",
+      "target": "03A6C6",
+      "use": "03A692",
+      "meaning": "Suspended platform or launch. The raw phase is a byte offset."
+    },
+    {
+      "at": "03A6C2",
+      "width": 2,
+      "bank": "03",
+      "target": "03A703",
+      "use": "03A692",
+      "meaning": "Falling or opening. The raw phase is a byte offset."
+    },
+    {
+      "at": "03A6C4",
+      "width": 2,
+      "bank": "03",
+      "target": "03A742",
+      "use": "03A692",
+      "meaning": "Reload and fire. The raw phase is a byte offset."
+    },
+    {
+      "at": "03A7A1",
+      "width": 3,
+      "target": "00DB5C",
+      "use": "03A7A0",
+      "meaning": "Destroy without releasing the placement latch."
+    },
+    {
+      "at": "03A7A5",
+      "width": 3,
+      "target": "00DB4B",
+      "use": "03A7A4",
+      "meaning": "Release placement ownership on distance removal."
+    },
+    {
+      "at": "03A6D3",
+      "width": 3,
+      "target": "08CC7F",
+      "use": "03A6D2",
+      "meaning": "Ordinary platform contact and player correction."
+    },
+    {
+      "at": "03A6D7",
+      "width": 2,
+      "bank": "03",
+      "target": "03A82C",
+      "use": "03A6D6",
+      "meaning": "Blecker-only side probe after platform correction."
+    },
+    {
+      "at": "03A6E0",
+      "width": 3,
+      "target": "08CD2E",
+      "use": "03A6DF",
+      "meaning": "Conditional carry by the body position delta."
+    },
+    {
+      "at": "03A708",
+      "width": 3,
+      "target": "00D98D",
+      "use": "03A707",
+      "meaning": "Subtract vertical acceleration and integrate position."
+    },
+    {
+      "at": "03A70C",
+      "width": 3,
+      "target": "08CD5E",
+      "use": "03A70B",
+      "meaning": "Terrain pass with the pre-impact descriptor."
+    },
+    {
+      "at": "03A76F",
+      "width": 3,
+      "target": "00DB1C",
+      "use": "03A76E",
+      "meaning": "First-free word search across the eight projectile records."
+    },
+    {
+      "at": "03A83A",
+      "width": 3,
+      "target": "08D865",
+      "use": "03A839",
+      "meaning": "Temporary centered 24 by 16 half-extent test against the player after any ordinary pushout."
+    },
+    {
+      "at": "00FA6D",
+      "width": 2,
+      "bank": "00",
+      "target": "00FB1F",
+      "use": "00D1BE",
+      "meaning": "Shot word at $FA37 + $36 selects its own veneer."
+    },
+    {
+      "at": "00FB20",
+      "width": 3,
+      "target": "03A7A8",
+      "use": "00FB1F",
+      "meaning": "Shot $1B enters independently of the actor."
+    },
+    {
+      "at": "03A7BB",
+      "width": 3,
+      "target": "08DD6A",
+      "use": "03A7BA",
+      "meaning": "The shot reads player coordinates during its own first dispatch."
+    },
+    {
+      "at": "03A7C7",
+      "width": 2,
+      "bank": "03",
+      "target": "03A817",
+      "use": "03A7C6",
+      "meaning": "Word scaling for horizontal speed."
+    },
+    {
+      "at": "03A7CF",
+      "width": 2,
+      "bank": "03",
+      "target": "03A817",
+      "use": "03A7CE",
+      "meaning": "Word scaling for upward-positive vertical speed."
+    },
+    {
+      "at": "03A814",
+      "width": 3,
+      "target": "00DB67",
+      "use": "03A813",
+      "meaning": "The shot has independent cleanup on range failure or countdown expiry."
+    },
+    {
+      "at": "03A800",
+      "width": 3,
+      "use": "03A7FF",
+      "target": "08D752",
+      "meaning": "Player contact precedes the current visibility decision."
+    },
+    {
+      "at": "03A810",
+      "width": 3,
+      "use": "03A80F",
+      "target": "00D859",
+      "meaning": "Attempt submission unless suppressed by the late parity check."
+    }
+  ],
+  "gaps": [
+    "Blecker.Fire calculates LaunchVelocity from the target passed at firing time. The ROM reads the player at the first shot dispatch, after the next ordinary player update. A static example with a fixed muzzle and target eight pixels above it gives heading 0 at one pixel right, then heading 1 at two pixels right. That changes the signed horizontal step from 0 to 148 subpixels. No moving-target capture was run.",
+    "The ROM uses a dedicated eight-slot shot pool and clears only selected slot words. Blecker.Fire tests the global entity count against MAX_ENTITIES minus eight and supplies PixelOrigin. The ROM stores only integer coordinates on allocation. Residual slot fractions in a particular scene were not measured.",
+    "The C# adapter delegates solid collision and terrain movement to the engine. Its suspended branch does not explicitly perform the separate 24-pixel side probe. Generic player collision may supply related behavior. Verify the band between the ordinary and wider bounds, both sides at exact contact, and a fresh Jump on the next player update.",
+    "The alarm source may change during the shared enemy scan. The static dispatch order does not establish live slot occupancy, visual timing, terrain pushout or damage parity. No game, graphics or audio was run.",
+    "A static comparison checked all 38 host damage constants against $06:F4C8, the 64 scaled X/Y components against $06:F324, and all 40 reachable octant cells against $06:B04F. Shared hit policy and the first eligible contact on a reused slot still require runtime comparison."
+  ]
+}

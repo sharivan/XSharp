@@ -1,0 +1,2437 @@
+{
+  "id": "x2-actor-beetron",
+  "game": "X2",
+  "title": "Beetron linked encounter and terrain exits",
+  "summary": "X2 USA, SHA-1 637079014421563283cded6aeaa0604597b2e33c. Stage 04 has two $22 placements. Beetron allocates two type 1 companions, then waits for a horizontal player contact with $33. A rightward charge reaching terrain $33 releases both companions and selects one of three six-cell foreground changes by Y. An ordinary collision instead reverses the full speed and waits for two animation events. Expiry enters a separate 180-update departure with a different marker release. These encounter routes extend beyond the standalone managed controller.",
+  "sources": [
+    "docs/enemies/native/review/X2-Beetron.md",
+    "docs/enemies/native/beetron-terrain-impact-source.json",
+    "docs/enemies/common-enemy-roster.md",
+    "EnemyExtractor/Data/catalog.json",
+    "XSharp.Enemies.X2/Enemies/Functional/Beetron.cs",
+    "XSharp.Tests/X2BeetronReviewTests.cs",
+    "XSharp.Tests/BeetronControlTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/04.xlevel",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "docs/enemies/native/conversion-progress.json",
+    "docs/parity/native-code/x2/x2-sea-canthller.md"
+  ],
+  "blocks": [
+    {
+      "at": "00FD08",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 ID $22 veneer in bank $00, mirrored at $80:FD08.",
+      "notes": {
+        "00FD08": "Enter the bank-$07 handler with the slot in D.",
+        "00FD0C": "Return from the long call to the slot pass."
+      }
+    },
+    {
+      "at": "07D0B6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Top level dispatch. Three word pointers in program bank $07 use raw even state bytes.",
+      "notes": {
+        "07D0B6": "Read slot +$01, not the placement parameter.",
+        "07D0B8": "Dispatch offsets $00, $02 or $04. No local range check precedes the table."
+      }
+    },
+    {
+      "at": "07D0C1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Setup action table.",
+      "notes": {
+        "07D0C1": "Read an even offset in +$02.",
+        "07D0C3": "Tail-dispatch the three stages of setup."
+      }
+    },
+    {
+      "at": "07D0CC",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a placed type 3 record and retain its original integer position.",
+      "notes": {
+        "07D0CC": "Use the shared type 3 setup before overriding local fields.",
+        "07D0D4": "Set orientation bit $40.",
+        "07D0D6": "Keep the resulting flags for reuse during active processing.",
+        "07D0DA": "Select animation zero.",
+        "07D0E0": "Set +$12 to two.",
+        "07D0E4": "Write $30 into +$27.",
+        "07D0E8": "Write $04 into +$26.",
+        "07D0EC": "Set +$28 to two.",
+        "07D0EE": "Clear the linked-slot allocation index.",
+        "07D0F0": "Widen A for shape and position words.",
+        "07D0F5": "Install the $C928 descriptor offset.",
+        "07D0FD": "Save the original Y minus 320 pixels in +$3C.",
+        "07D101": "Save integer spawn X in shared $1F5E.",
+        "07D106": "Save integer spawn Y in shared $1F60.",
+        "07D109": "Restore byte A.",
+        "07D10B": "Return to primary state zero after the shared initializer.",
+        "07D10F": "Schedule the first allocation attempt at action $02."
+      }
+    },
+    {
+      "at": "07D112",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Small-slot admission. The call returns with M8/X16.",
+      "notes": {
+        "07D114": "Use a word index for the returned slot address.",
+        "07D116": "Ask the type 1 pool for its first free record.",
+        "07D11A": "Z set reaches initialization. Failure leaves +$34 and all existing links untouched.",
+        "07D11C": "Restore X8 on failure.",
+        "07D11E": "Retry on a later dispatch. No fallback timer is started."
+      }
+    },
+    {
+      "at": "07D170",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Player-side activation predicate after both links have been allocated.",
+      "notes": {
+        "07D170": "Read player +$2B at $09D8 + $2B.",
+        "07D175": "Wait unless at least one horizontal contact bit is set.",
+        "07D177": "Read player +$2D independently of the parent terrain result.",
+        "07D17C": "Only exact value $33 with horizontal contact admits the encounter.",
+        "07D17E": "Remain in setup with both links present."
+      }
+    },
+    {
+      "at": "07D17F",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Release the encounter from above the camera.",
+      "notes": {
+        "07D17F": "Select A16 for coordinates and velocities.",
+        "07D181": "Read camera Y.",
+        "07D188": "Set the integer parent Y to camera Y minus 32 pixels. The original X remains unchanged.",
+        "07D18A": "Clear VX.",
+        "07D18C": "Clear VY.",
+        "07D18E": "Return to byte acceleration fields.",
+        "07D192": "Use a magnitude of eight subpixels per update squared for vertical tracking.",
+        "07D194": "No horizontal acceleration yet.",
+        "07D198": "Set the initial vertical control byte to one.",
+        "07D19A": "Clear phase flags.",
+        "07D19C": "Select word indexes for the linked records.",
+        "07D1A2": "Write one at the first linked record plus three.",
+        "07D1A7": "Apply the same byte to the second record.",
+        "07D1AA": "Restore X8.",
+        "07D1AC": "Synchronize integer positions in the two linked slots.",
+        "07D1B1": "Set primary state $02.",
+        "07D1B3": "Clear the action.",
+        "07D1B5": "Clear the substate."
+      }
+    },
+    {
+      "at": "07D1B8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the active bounds check.",
+      "notes": {
+        "07D1BC": "Actions at or above $06 use shared spawn bounds.",
+        "07D1BE": "Earlier actions use the camera-relative window.",
+        "07D1C1": "Both tests return their rejection in carry."
+      }
+    },
+    {
+      "at": "07D1C3",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Active control order, including the special terrain action.",
+      "notes": {
+        "07D1C3": "Compare against the saved spawn words instead of camera coordinates.",
+        "07D1C6": "An out-of-window result skips action dispatch.",
+        "07D1CA": "Reapply the saved flag bits.",
+        "07D1CC": "Prepare the interaction descriptor and test the player.",
+        "07D1CF": "Read action $00, $02, $04 or $06.",
+        "07D1D1": "Call a word selected by a byte displacement into the four-entry table.",
+        "07D1D4": "Process the resulting player-contact flags after the action returns.",
+        "07D1D7": "Run the descriptor-dependent interaction checks.",
+        "07D1DA": "Zero continues to the common update tail.",
+        "07D1DC": "A negative result takes a primary state change.",
+        "07D1E0": "Clear bits $0E on the remaining nonzero path.",
+        "07D1E2": "Run the ordinary object update helper.",
+        "07D1E6": "Advance animation.",
+        "07D1EA": "Tail-call the shared presentation helper."
+      }
+    },
+    {
+      "at": "07D670",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Action $06 bounds check uses absolute differences in integer pixels.",
+      "notes": {
+        "07D670": "Widen A for both differences.",
+        "07D676": "Subtract current X from the shared saved spawn X.",
+        "07D678": "Keep a nonnegative result, otherwise negate the word.",
+        "07D681": "An unsigned magnitude of at least $0300 (768) rejects immediately.",
+        "07D687": "Subtract current Y from the saved spawn Y.",
+        "07D689": "Form the absolute Y difference by the same rule.",
+        "07D68F": "The inner range is strictly below 768 on both axes.",
+        "07D692": "Return byte A with carry preserved."
+      }
+    },
+    {
+      "at": "07D695",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary action bounds check in integer pixels, using 16-bit wraparound and unsigned compares.",
+      "notes": {
+        "07D69A": "Subtract camera X.",
+        "07D69E": "Bias by 64 before comparison.",
+        "07D6A4": "Keep relative X from -64 through 319. A miss returns carry set.",
+        "07D6A9": "Subtract camera Y.",
+        "07D6AD": "Bias by 512.",
+        "07D6B0": "Keep relative Y from -512 through 767.",
+        "07D6B3": "Restore byte A and keep the final carry."
+      }
+    },
+    {
+      "at": "07D5E0",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Copy coordinates to linked slots in reverse order. Both A and indexes widen after saving flags.",
+      "notes": {
+        "07D5E3": "Use word offsets two then zero.",
+        "07D5E6": "Load +$38 on the first iteration and +$36 on the second.",
+        "07D5E8": "Skip a null link, including the pair cleared on a $33 impact.",
+        "07D5EC": "Copy the parent integer X without the fractional byte.",
+        "07D5F1": "Copy the parent integer Y.",
+        "07D5F6": "Two decrements produce the next pointer offset.",
+        "07D5F8": "Restore the incoming widths."
+      }
+    },
+    {
+      "at": "07D5F9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after restoring flags.",
+      "notes": {
+        "07D5F9": "M8/X8 for the ordinary call and the charge tail shown here."
+      }
+    },
+    {
+      "at": "00D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 3 loop. The player-independent object records are $40 bytes apart.",
+      "notes": {
+        "00D1C1": "Use A16 to form the direct page.",
+        "00D1C6": "Install one slot from the $0D18 pool as D.",
+        "00D1C7": "Force A8/X8 at each iteration.",
+        "00D1CB": "Skip a zero occupancy byte.",
+        "00D1CD": "Dispatch the active record.",
+        "00D1D3": "A nonzero $1F27 leaves the ordinary loop.",
+        "00D1D8": "Add $40 to the current slot address.",
+        "00D1DE": "Loop below $10D8, covering fifteen records.",
+        "00D1E0": "Restore byte widths on normal completion."
+      }
+    },
+    {
+      "at": "00D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot and dispatch.",
+      "notes": {
+        "00D215": "Keep previous integer X at +$22.",
+        "00D219": "Keep previous integer Y at +$24.",
+        "00D21B": "Return to byte A.",
+        "00D21F": "Clear bit seven in +$0E.",
+        "00D221": "Read the actor ID.",
+        "00D223": "Double the ID to obtain the word displacement.",
+        "00D225": "The $22 selector uses byte offset $44 in the program-bank directory at $FB8E."
+      }
+    },
+    {
+      "at": "07D11F",
+      "count": 35,
+      "m": 8,
+      "x": 16,
+      "role": "Populate the new type 1 record. M8/X16 at allocation success.",
+      "notes": {
+        "07D123": "Activate one returned small record.",
+        "07D128": "Both linked records have type 1 ID $10.",
+        "07D12E": "Use the count before incrementing, producing parameters $11 and $12.",
+        "07D130": "Store the initial parameter in the linked slot.",
+        "07D137": "Copy parent flags after masking with $F1.",
+        "07D13C": "Copy the parent byte at +$18.",
+        "07D13F": "Initialize the linked record state to zero.",
+        "07D144": "Seed its action with $0C.",
+        "07D147": "Leave the child substate at zero during setup.",
+        "07D14A": "Widen A while keeping word indexes.",
+        "07D14F": "Mask the doubled count. The adjacent +$35 does not participate in the final displacement.",
+        "07D153": "Write a 16-bit slot address to parent +$36 or +$38.",
+        "07D157": "Copy the integer parent X.",
+        "07D15C": "Copy the integer parent Y.",
+        "07D15F": "Restore both byte widths.",
+        "07D164": "Increment the count only after success.",
+        "07D168": "Two successful allocations complete this setup stage.",
+        "07D16A": "The first success returns before attempting the other slot."
+      }
+    },
+    {
+      "at": "07D16B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish link creation.",
+      "notes": {
+        "07D16D": "Wait at action $04 for player contact on a later update."
+      }
+    },
+    {
+      "at": "07D1EE",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Negative interaction result requests the timed departure.",
+      "notes": {
+        "07D1F2": "Only an interrupted attack rewrites the first linked parameter.",
+        "07D1FA": "Send $0B to link one before changing state.",
+        "07D1FF": "Initialize the later burst-selection byte to zero.",
+        "07D205": "Action $06 skips the increment.",
+        "07D207": "Other actions set +$3B to one.",
+        "07D209": "Choose action zero under the next primary state.",
+        "07D20B": "Join the primary state writer."
+      }
+    },
+    {
+      "at": "07D20D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Bounds rejection and common departure writer.",
+      "notes": {
+        "07D20F": "Out-of-bounds selects action $04 for direct retirement, bypassing the timed path.",
+        "07D213": "Both incoming branches request primary state $04."
+      }
+    },
+    {
+      "at": "07D21E",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Action $00 prioritizes contact over target alignment.",
+      "notes": {
+        "07D222": "Ignore bit 7 in the interaction byte.",
+        "07D224": "Without low-seven-bit contact proceed to the position test.",
+        "07D226": "Clear VY low.",
+        "07D228": "Clear VY high.",
+        "07D22C": "Initialize the vertical selector to $FF.",
+        "07D230": "Use action $02 instead of the normal alignment gate."
+      }
+    },
+    {
+      "at": "07D233",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Integer target selection. Compare in word mode and retain the sign of player X minus actor X.",
+      "notes": {
+        "07D235": "Preserve the old vertical selector.",
+        "07D237": "Use A16 for whole-pixel comparisons.",
+        "07D23F": "Negative X difference keeps the actor tracking vertically.",
+        "07D247": "Negate the Y difference only when it is negative.",
+        "07D250": "Absolute differences of eight or more continue tracking.",
+        "07D252": "Alignment within seven pixels clears VY.",
+        "07D258": "Schedule the attack at action $04.",
+        "07D25A": "Start from substate zero."
+      }
+    },
+    {
+      "at": "07D25D",
+      "count": 20,
+      "m": 16,
+      "x": 8,
+      "role": "Track vertically until the target gate opens.",
+      "notes": {
+        "07D25D": "Restore byte A from the taken comparison branches.",
+        "07D25F": "Default to selector zero.",
+        "07D26A": "Equal or greater player Y keeps zero, otherwise use one.",
+        "07D26E": "Run the direction-dependent acceleration and terrain helper.",
+        "07D277": "Only a changed selector updates the linked parameter.",
+        "07D27C": "Convert zero or one into $0C or $0D.",
+        "07D280": "Write to the second linked slot.",
+        "07D285": "Resynchronize the linked positions."
+      }
+    },
+    {
+      "at": "07D288",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate vertical action entered from interaction.",
+      "notes": {
+        "07D28A": "Save the preceding vertical selector.",
+        "07D28E": "Select climb or adjustment by byte offsets zero and two.",
+        "07D293": "Set the collision selector.",
+        "07D295": "Run the sweep before checking either vertical contact.",
+        "07D29D": "No ceiling or floor contact keeps the current velocity.",
+        "07D29F": "Clear the low byte of VY.",
+        "07D2A1": "Clear the high byte of VY.",
+        "07D2A7": "An unchanged selector skips the linked parameter update.",
+        "07D2B0": "Publish $0C or $0D in the second linked record.",
+        "07D2B3": "Use X8 after either path.",
+        "07D2B9": "Losing low-seven-bit contact restores ordinary alignment.",
+        "07D2BB": "While contact persists, synchronize both linked positions."
+      }
+    },
+    {
+      "at": "07D2BE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Leave alternate vertical control.",
+      "notes": {
+        "07D2BE": "Return to action $00.",
+        "07D2C0": "Reset its substate."
+      }
+    },
+    {
+      "at": "07D2C7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate climb gate.",
+      "notes": {
+        "07D2C9": "Choose selector one.",
+        "07D2CF": "Compare current integer Y to the stored spawn-relative target.",
+        "07D2D3": "Equal or greater Y advances the climb.",
+        "07D2D7": "Crossing above the reference changes substate without a movement call here."
+      }
+    },
+    {
+      "at": "07D2DA",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Climb step and post-step cap.",
+      "notes": {
+        "07D2DA": "Apply positive native Y acceleration then integrate.",
+        "07D2E2": "Negative VY skips the upward cap.",
+        "07D2E9": "At or below $0180 retain VY.",
+        "07D2EB": "Cap stored upward velocity at 384 subpixels per update.",
+        "07D2ED": "Restore A8."
+      }
+    },
+    {
+      "at": "07D2F0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Adjust the sign of vertical acceleration around the stored target.",
+      "notes": {
+        "07D2F2": "Start with selector zero.",
+        "07D2F6": "Compare integer Y again.",
+        "07D2FC": "A smaller coordinate keeps zero.",
+        "07D2FE": "An equal or greater coordinate selects one.",
+        "07D302": "Nonzero takes the positive native Y acceleration path.",
+        "07D304": "Subtract vertical acceleration before movement.",
+        "07D308": "Join the shared return."
+      }
+    },
+    {
+      "at": "07D30A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Other side of vertical adjustment.",
+      "notes": {
+        "07D30A": "Add vertical acceleration before movement."
+      }
+    },
+    {
+      "at": "07D321",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Request the attack animation and coordinate the linked state change.",
+      "notes": {
+        "07D323": "Use word indexes for slot access.",
+        "07D327": "Request selector $03.",
+        "07D32D": "Set local phase bit $02.",
+        "07D333": "First linked record gets parameter $09.",
+        "07D33A": "Second linked record gets parameter $0F.",
+        "07D33D": "Restore byte indexes.",
+        "07D341": "Advance to the animation wait at offset $02."
+      }
+    },
+    {
+      "at": "07D434",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Advance from the first recovery gate.",
+      "notes": {
+        "07D436": "Clear phase bit $01.",
+        "07D43A": "Select animation $04.",
+        "07D444": "Set the second linked parameter to $10.",
+        "07D44B": "Set the first linked parameter to $0B.",
+        "07D452": "Wait in substate $08."
+      }
+    },
+    {
+      "at": "07D455",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Second recovery gate.",
+      "notes": {
+        "07D457": "A second animation sign flag must arrive before tracking resumes."
+      }
+    },
+    {
+      "at": "07D45A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Restore alignment only after both recovery waits.",
+      "notes": {
+        "07D45C": "Clear phase bit $02.",
+        "07D460": "Request the base animation.",
+        "07D464": "Remove horizontal acceleration.",
+        "07D468": "Restore vertical acceleration eight.",
+        "07D46C": "Clear VX.",
+        "07D46E": "Clear VY.",
+        "07D474": "Seed vertical selector $FF.",
+        "07D476": "Set action zero.",
+        "07D478": "Set substate zero."
+      }
+    },
+    {
+      "at": "07D30F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Charge action uses a five-entry bank-$07 subtable.",
+      "notes": {
+        "07D30F": "Load the raw substate offset. Expected values are $00, $02, $04, $06 and $08.",
+        "07D311": "Call the selected word target and return to the shared link update.",
+        "07D314": "Copy the parent position to each remaining companion after the substate returns."
+      }
+    },
+    {
+      "at": "07D344",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Animation gate before takeoff.",
+      "notes": {
+        "07D346": "Bit 7 of +$0F advances to the charge initializer. There is no local twelve-update countdown here.",
+        "07D348": "Return until the animation signal arrives."
+      }
+    },
+    {
+      "at": "07D349",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the moving phase after the animation event.",
+      "notes": {
+        "07D34B": "Set bit zero of the local flag byte.",
+        "07D34F": "Select animation $05.",
+        "07D353": "Use X16 for the second linked slot.",
+        "07D359": "Write parameter $0E into the second linked record.",
+        "07D35C": "Select A16 while still addressing the linked record with X16.",
+        "07D35E": "Return indexes to byte width while retaining A16 for the velocity reset."
+      }
+    },
+    {
+      "at": "07D360",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "A16 from the preceding REP. Two word stores reset both velocities.",
+      "notes": {
+        "07D360": "Zero both bytes of VX.",
+        "07D362": "Zero both bytes of VY.",
+        "07D364": "Return A to eight bits.",
+        "07D368": "Load the charge timer with decimal 120.",
+        "07D36A": "Disable vertical acceleration.",
+        "07D36E": "Horizontal acceleration is $18, decimal 24 subpixels per update squared.",
+        "07D372": "Select the moving substate for a later update."
+      }
+    },
+    {
+      "at": "07D375",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Timeout precedes the movement call.",
+      "notes": {
+        "07D375": "Predecrement. At most 119 uninterrupted updates reach motion.",
+        "07D377": "A nonzero result enters movement.",
+        "07D37B": "Expiry switches the primary state to $04.",
+        "07D37D": "Reset the action.",
+        "07D37F": "Reset the substate without a movement or velocity write in this branch."
+      }
+    },
+    {
+      "at": "07D382",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate and move first. Only the unobstructed path caps the stored horizontal speed.",
+      "notes": {
+        "07D382": "Integrate the acceleration and both position coordinates.",
+        "07D388": "Set the direction byte for the horizontal sweep.",
+        "07D38A": "Perform the right-side terrain test after movement.",
+        "07D392": "A right contact bypasses the speed cap and takes the impact path.",
+        "07D394": "Use a word for the velocity comparison.",
+        "07D39B": "Unsigned speed at or below $0400 needs no cap.",
+        "07D39D": "Cap the stored word after displacement.",
+        "07D39F": "Restore M8."
+      }
+    },
+    {
+      "at": "07D3A2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Common impact actions precede the material-specific split.",
+      "notes": {
+        "07D3A4": "Call the common request service once for this impact.",
+        "07D3AA": "Pass $3C to the encounter effect service.",
+        "07D3B0": "Select animation $06.",
+        "07D3B4": "Read the terrain result byte for this sweep.",
+        "07D3B8": "Only exact value $33 removes the linked pair here. Other results continue into reversal."
+      }
+    },
+    {
+      "at": "07D3BA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary impact reverses the entire incoming word and starts three independent slot attempts.",
+      "notes": {
+        "07D3C2": "Store the two-complement negation of the post-integration speed, before any clear-path cap.",
+        "07D3C6": "Use X16 for slot addresses.",
+        "07D3CA": "Set three attempts, independent of successes.",
+        "07D3CC": "Request a type 1 slot. Return M8/X16, with Z set on success.",
+        "07D3D0": "On failure consume the attempt without undoing earlier allocations."
+      }
+    },
+    {
+      "at": "07D3D2",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Successful impact allocation. A8/X16 on entry.",
+      "notes": {
+        "07D3D2": "Activate the returned record.",
+        "07D3D7": "Give it ID $2B.",
+        "07D3DC": "Preserve parent bits 7 through 4 and bit zero.",
+        "07D3DE": "Copy the masked flags.",
+        "07D3E3": "Write parameter $CC.",
+        "07D3E6": "Switch to word A for positions.",
+        "07D3EB": "Add $34, decimal 52, to the integer parent X.",
+        "07D3EE": "Place the new object 52 pixels to the right.",
+        "07D3F3": "Copy the parent integer Y. Neither fraction is assigned in this branch."
+      }
+    },
+    {
+      "at": "07D3F6",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Merge the successful A16 and failed A8 paths. SEP forces M8 in both cases.",
+      "notes": {
+        "07D3F6": "Restore byte A after the successful word copies.",
+        "07D3F8": "Count one attempt in both cases.",
+        "07D3FA": "Try again while the remaining count is nonzero.",
+        "07D3FC": "Restore byte indexes.",
+        "07D400": "Select rebound regardless of available type 1 slots."
+      }
+    },
+    {
+      "at": "07D403",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Special terrain $33 bypasses reversal, the three optional allocations and the ordinary rebound.",
+      "notes": {
+        "07D403": "Use A16/X16 for the paired teardown.",
+        "07D405": "Read the first linked slot address. There is no local null check here.",
+        "07D407": "Clear the first two bytes of the first link.",
+        "07D40A": "Clear the next two bytes of the first link.",
+        "07D40D": "Load the second slot address.",
+        "07D40F": "Clear its first two bytes.",
+        "07D412": "Clear its second word.",
+        "07D415": "Zero the first pointer in the parent.",
+        "07D417": "Zero the second pointer in the parent.",
+        "07D419": "Return to M8/X8.",
+        "07D41D": "Clear parent flag bits $0E.",
+        "07D421": "Request action $06 within the active primary state.",
+        "07D423": "Start that action at substate zero."
+      }
+    },
+    {
+      "at": "07D426",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary rebound tests the old velocity sign before integrating.",
+      "notes": {
+        "07D428": "A nonnegative high byte leaves motion and checks the animation gate.",
+        "07D42A": "Apply the still-positive horizontal acceleration. A final step can cross zero."
+      }
+    },
+    {
+      "at": "07D42F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "First post-impact animation gate.",
+      "notes": {
+        "07D431": "Wait for +$0F bit 7 even when reverse motion has ended.",
+        "07D433": "Return without a local velocity update."
+      }
+    },
+    {
+      "at": "07D47B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Special impact action. It executes after the previous charge step selected action $06, provided bounds and intervening checks still permit it.",
+      "notes": {
+        "07D47D": "Select animation $07.",
+        "07D483": "Set bit $04 for the changed body descriptor.",
+        "07D487": "Clear attack flag $02.",
+        "07D489": "Attempt the seven-row burst before selecting the stage change.",
+        "07D48C": "Widen A for unsigned integer Y.",
+        "07D493": "At or above $0580 in unsigned numerical order, continue to the next threshold.",
+        "07D495": "Y below 1408 selects zero.",
+        "07D498": "Join the common selector store."
+      }
+    },
+    {
+      "at": "07D49A",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Second Y cutoff with A16 inherited from the first compare.",
+      "notes": {
+        "07D49D": "Y values at least $0680 branch to selector two.",
+        "07D49F": "Y from 1408 through 1663 selects one.",
+        "07D4A2": "Join the common selector store."
+      }
+    },
+    {
+      "at": "07D4A4",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Apply the stage command and obtain the origin for the second effect series.",
+      "notes": {
+        "07D4A4": "Y at least 1664 selects two.",
+        "07D4A7": "Select byte A for all three incoming cases.",
+        "07D4A9": "Save the selector in the earlier tracking byte.",
+        "07D4AB": "Issue the stage-dependent update before attempting more allocations.",
+        "07D4AF": "Use 16-bit A and indexes for the coordinate table.",
+        "07D4B5": "The two shifts and mask give offsets 0, 4 and 8. Adjacent +$3B is masked out.",
+        "07D4B9": "DBR=$06 gives X origins 1784, 1784 and 392.",
+        "07D4BC": "Save the selected X in absolute scratch.",
+        "07D4BF": "Read the paired Y at offset two, respectively 1288, 1544 and 2728.",
+        "07D4C2": "This scratch Y advances only after successful allocations.",
+        "07D4C5": "Restore M8 while keeping X16.",
+        "07D4C9": "Set decimal 16 attempts."
+      }
+    },
+    {
+      "at": "07D4CB",
+      "count": 28,
+      "m": 8,
+      "x": 16,
+      "role": "One stage-effect attempt. The success path advances random state and the vertical placement cursor.",
+      "notes": {
+        "07D4CB": "Request a type 1 slot.",
+        "07D4CF": "On failure skip the random call, stores and Y increment.",
+        "07D4D1": "Activate a returned slot.",
+        "07D4D6": "Use ID $2B again.",
+        "07D4DD": "Inherit masked parent flags.",
+        "07D4E2": "Select parameter $CC.",
+        "07D4E5": "Use A16 for random and coordinate words.",
+        "07D4E7": "Advance the common random state. Its saved status restores M16/X16.",
+        "07D4EE": "Use the low four bits of $09D6.",
+        "07D4F2": "Subtract eight, giving an offset of -8 through +7.",
+        "07D4F9": "Store the selected base X plus jitter.",
+        "07D4FF": "Place at the current scratch Y.",
+        "07D506": "Advance scratch Y by four pixels for the next successful placement.",
+        "07D509": "Clear the child link word.",
+        "07D50C": "Clear the two child action bytes.",
+        "07D50F": "Return to A8 for the remaining state byte.",
+        "07D511": "Clear the child primary state."
+      }
+    },
+    {
+      "at": "07D514",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Complete the special series even when every allocation fails.",
+      "notes": {
+        "07D514": "Consume each attempt regardless of success.",
+        "07D516": "Repeat until the original 16 attempts are exhausted.",
+        "07D518": "Restore byte indexes.",
+        "07D51A": "Call the encounter effect helper at the original actor position.",
+        "07D520": "Switch the primary state to $04.",
+        "07D522": "Use its direct retirement action $04.",
+        "07D524": "Reset the substate before returning to the active common tail. A later negative interaction result can still override the action."
+      }
+    },
+    {
+      "at": "07D717",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Shared seven-row burst requested on special impact and conditionally near timed retirement.",
+      "notes": {
+        "07D717": "Save incoming widths.",
+        "07D71A": "Use word indexes with byte A.",
+        "07D71E": "Seed six. The loop tests nonnegative after decrement, so seven attempts run.",
+        "07D720": "Start with byte displacement zero.",
+        "07D723": "Request a type 1 effect slot.",
+        "07D727": "On pool exhaustion skip the record but still advance the table cursor."
+      }
+    },
+    {
+      "at": "07D729",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Populate one successful burst slot. Indexed data reads use DBR=$06.",
+      "notes": {
+        "07D729": "Activate the returned slot.",
+        "07D72E": "Use type 1 ID $2B.",
+        "07D735": "Copy parent bits selected by $F1.",
+        "07D738": "Read the parameter at row byte zero.",
+        "07D73B": "Store the parameter in the effect slot.",
+        "07D73E": "Switch to A16 for the unaligned displacement words.",
+        "07D743": "Add signed row displacement X to parent integer X.",
+        "07D746": "Write the effect X.",
+        "07D74C": "Add signed row displacement Y to parent integer Y.",
+        "07D74F": "Write the effect Y.",
+        "07D752": "Clear the link word."
+      }
+    },
+    {
+      "at": "07D755",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Burst loop join. Success enters M16 and failure M8. SEP establishes a common byte accumulator.",
+      "notes": {
+        "07D755": "Use byte A for the counter.",
+        "07D757": "Five INY instructions advance to the next packed record regardless of allocation success.",
+        "07D75C": "Decrement once for the current table row.",
+        "07D75E": "Repeat while the result has bit seven clear, visiting offsets $00 through $1E in steps of five.",
+        "07D760": "Restore the caller flags."
+      }
+    },
+    {
+      "at": "07D761",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after restoring the status.",
+      "notes": {
+        "07D761": "The two ordinary callers shown here use M8/X8."
+      }
+    },
+    {
+      "at": "07D527",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary state $04 separates timed departure from direct removal.",
+      "notes": {
+        "07D527": "Read action $00, $02 or $04.",
+        "07D529": "Use the program-bank word table to jump to the selected handler."
+      }
+    },
+    {
+      "at": "07D532",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Timed departure initializes on its own update.",
+      "notes": {
+        "07D534": "Start a 180-update timer. No decrement occurs during this initialization.",
+        "07D536": "Use word stores and indexes for link cleanup.",
+        "07D53A": "Skip child teardown if the second link is already zero.",
+        "07D53C": "Clear the occupancy and primary state of the second record.",
+        "07D53F": "Clear both action bytes.",
+        "07D542": "Remove the second pointer.",
+        "07D544": "This is still a word store. It also zeros +$3A.",
+        "07D549": "Use shape offset $C93C.",
+        "07D54B": "Restore byte widths.",
+        "07D54F": "Set downward acceleration to 32 subpixels per update squared.",
+        "07D551": "Clear horizontal acceleration. The incoming horizontal velocity itself survives here.",
+        "07D555": "Select the timed update."
+      }
+    },
+    {
+      "at": "07D558",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Timed motion and effect request before decrement.",
+      "notes": {
+        "07D558": "Integrate gravity and both positions using current velocities.",
+        "07D55E": "Select terrain checking.",
+        "07D560": "Resolve the terrain sweep.",
+        "07D564": "Synchronize the first link if still present.",
+        "07D567": "Use A16 for the velocity cap and contact masks.",
+        "07D56B": "Nonnegative native VY needs no falling cap.",
+        "07D570": "Retain negative VY down to $FA00, which is -1536 subpixels per update.",
+        "07D575": "Cap stored falling speed after motion.",
+        "07D57C": "Vertical bit $04 clears VY.",
+        "07D57E": "Clear both VY bytes on floor contact.",
+        "07D583": "Either horizontal contact clears VX.",
+        "07D585": "Clear both VX bytes.",
+        "07D58A": "Set the first signed effect argument to -8.",
+        "07D590": "Set the second argument to -2.",
+        "07D596": "Store 28.",
+        "07D59C": "Store 12.",
+        "07D5A2": "Store seven.",
+        "07D5A5": "Pass the five scratch words to the shared effect service.",
+        "07D5A9": "Restore byte A for the counter.",
+        "07D5AB": "Decrement only after integrating this update.",
+        "07D5AD": "The 180th such call takes the timed exit."
+      }
+    },
+    {
+      "at": "07D5AF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "First linked record follows the frame parity during timed departure.",
+      "notes": {
+        "07D5AF": "Widen X to access the stored first link.",
+        "07D5B1": "Read the first link without checking for zero here.",
+        "07D5B3": "Reset its substate on every nonterminal update.",
+        "07D5BB": "An even $09CC returns directly.",
+        "07D5BD": "On an odd byte set the linked substate to one.",
+        "07D5C0": "Call the presentation tail only on that odd path."
+      }
+    },
+    {
+      "at": "07D5C4",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Even-update return.",
+      "notes": {
+        "07D5C4": "Return with X still wide. The next slot pass resets widths."
+      }
+    },
+    {
+      "at": "07D5C5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Timed removal leaves the source status untouched.",
+      "notes": {
+        "07D5C5": "Release both nonzero companion pointers. This branch bypasses the REP at $D5AF.",
+        "07D5CA": "A zero +$3B suppresses the optional seven-row burst.",
+        "07D5CC": "Otherwise call the packed burst helper.",
+        "07D5D1": "Call the shared encounter helper with A zero.",
+        "07D5D5": "Release through $00:DB5C without the linked event-status clear."
+      }
+    },
+    {
+      "at": "07D5D9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Direct removal permits later camera re-admission.",
+      "notes": {
+        "07D5D9": "Release any remaining linked records.",
+        "07D5DC": "Use the link-aware release, clearing the WRAM source status if linked."
+      }
+    },
+    {
+      "at": "07D6FE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional linked cleanup shared by both retirement routes.",
+      "notes": {
+        "07D6FE": "Save status before widening both registers.",
+        "07D703": "Skip a missing first record.",
+        "07D705": "Clear the first record occupancy and primary state.",
+        "07D708": "Clear its two action bytes.",
+        "07D70D": "Skip a missing second record.",
+        "07D70F": "Clear its occupancy and primary state.",
+        "07D712": "Clear its two action bytes. This routine leaves the parent pointer words as they were.",
+        "07D715": "Restore caller widths."
+      }
+    },
+    {
+      "at": "07D716",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the selected retirement path.",
+      "notes": {
+        "07D716": "Return with caller M8/X8."
+      }
+    },
+    {
+      "at": "00D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 update path for the companion and impact actors.",
+      "notes": {
+        "00D00A": "Select the small actor pool.",
+        "00D00D": "Install the current record in D.",
+        "00D00E": "Restore M8/X8 before examining the record.",
+        "00D012": "Skip inactive byte zero.",
+        "00D016": "Clear bit seven at +$0E.",
+        "00D01A": "Double the actor ID.",
+        "00D01C": "Dispatch through the type 1 table, separate from the parent type 3 table.",
+        "00D022": "Advance in 32-byte increments.",
+        "00D028": "Stop before $1D18 after at most forty slots.",
+        "00D02A": "Restore byte widths."
+      }
+    },
+    {
+      "at": "00F72B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 ID $10 veneer.",
+      "notes": {
+        "00F72B": "Enter the companion handler, distinct from a type 3 $10 placement."
+      }
+    },
+    {
+      "at": "00F7AE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 ID $2B veneer.",
+      "notes": {
+        "00F7AE": "Dispatch the transient records allocated by the Beetron paths."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Type 1 slot allocation from a link or burst request. M8/X16 on the reviewed calls.",
+      "notes": {
+        "00DA97": "Widen both registers for scanning.",
+        "00DA99": "First small-effect slot at $1818.",
+        "00DA9C": "Require a zero leading word.",
+        "00DA9F": "Return success with the free record address in X.",
+        "00DAA3": "Advance a 32-byte slot.",
+        "00DAAA": "Stop before exclusive end $1D18.",
+        "00DAAC": "Keep X16 for return.",
+        "00DAAE": "A nonzero value clears Z to signal failure."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocator success.",
+      "notes": {
+        "00DAFF": "Set M and Z simultaneously, preserving the X16 address."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Direct release enters here to clear the linked camera status.",
+      "notes": {
+        "00DB4D": "Use a word index to address the status.",
+        "00DB4F": "Read the event link, if any.",
+        "00DB51": "Skip the status write for a null link.",
+        "00DB57": "Use bank $7E for the linked byte.",
+        "00DB58": "Clear the event status so a later admission is possible.",
+        "00DB5B": "Restore the original data bank."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Common release. Shown with X16 from $DB4B. The timed call can enter with X8, which does not alter the direct-page stores.",
+      "notes": {
+        "00DB5C": "Select word stores for the slot cleanup.",
+        "00DB5E": "Clear the occupancy and primary state.",
+        "00DB60": "Clear action and substate.",
+        "00DB62": "Clear the +$0E word.",
+        "00DB64": "Return A to byte width."
+      }
+    },
+    {
+      "at": "07D5FA",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Player interaction before dispatch.",
+      "notes": {
+        "07D5FA": "Preserve flags across the descriptor change.",
+        "07D600": "Select the $C932 descriptor.",
+        "07D606": "Seed +$2C with only bit seven set.",
+        "07D608": "Check player interaction.",
+        "07D60C": "Restore the descriptor selected by local bit $04.",
+        "07D60F": "Restore caller status."
+      }
+    },
+    {
+      "at": "07D610",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after PLP.",
+      "notes": {
+        "07D610": "Return with caller M8/X8."
+      }
+    },
+    {
+      "at": "07D611",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Post-action interaction pass.",
+      "notes": {
+        "07D618": "Ignore bit seven and skip the pass if no low bits are present.",
+        "07D61A": "Process the recorded contact.",
+        "07D623": "Unless player contact bit $08 is set, skip the second operation.",
+        "07D625": "Invoke the additional player contact helper.",
+        "07D629": "Restore status."
+      }
+    },
+    {
+      "at": "07D62A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after PLP.",
+      "notes": {
+        "07D62A": "Resume the interaction tail with M8/X8."
+      }
+    },
+    {
+      "at": "07D62B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Tracking with selector nonzero. Positive VY is upward.",
+      "notes": {
+        "07D62B": "Save caller status.",
+        "07D630": "Zero selects the alternate acceleration sign.",
+        "07D632": "Integrate before the speed limit.",
+        "07D63A": "Leave negative VY alone on this path.",
+        "07D641": "No change through positive $0300.",
+        "07D643": "Cap positive stored velocity to 768 subpixels per update.",
+        "07D645": "Join the common terrain sweep."
+      }
+    },
+    {
+      "at": "07D647",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Tracking with selector zero and the shared terrain test.",
+      "notes": {
+        "07D647": "Subtract the acceleration magnitude from VY and integrate.",
+        "07D64F": "A nonnegative VY needs no negative cap.",
+        "07D656": "If unsigned $FD00 is below the negative velocity word, its magnitude is already small enough.",
+        "07D658": "Cap negative stored velocity to -768 subpixels per update.",
+        "07D65A": "Use byte fields for contact processing.",
+        "07D65E": "Set the collision selector.",
+        "07D660": "Test the updated position.",
+        "07D668": "Neither vertical bit set keeps the stored velocity.",
+        "07D66A": "Clear VY low for either contact.",
+        "07D66C": "Clear VY high.",
+        "07D66E": "Restore the caller status."
+      }
+    },
+    {
+      "at": "07D66F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after PLP.",
+      "notes": {
+        "07D66F": "Return to the tracking action with M8/X8."
+      }
+    },
+    {
+      "at": "07D6B6",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Multiple interaction descriptors selected by phase.",
+      "notes": {
+        "07D6BA": "Skip the additional attack probe unless flag $02 is set.",
+        "07D6BC": "Temporarily select response byte zero.",
+        "07D6C3": "Install $C950 for the first probe.",
+        "07D6C7": "Call the shared hit routine.",
+        "07D6CD": "Set response byte three after that call.",
+        "07D6D4": "Install $C946 for the common probe.",
+        "07D6D8": "Check for a hit.",
+        "07D6DC": "Return immediately on nonzero, preserving its flags for the caller.",
+        "07D6E0": "Otherwise select the body descriptor.",
+        "07D6E3": "The body check supplies the final flags."
+      }
+    },
+    {
+      "at": "07D6E8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the base body descriptor.",
+      "notes": {
+        "07D6E8": "Save widths.",
+        "07D6ED": "Only low-byte mask $04 participates in this word test.",
+        "07D6F0": "Bit set selects the changed body.",
+        "07D6F5": "Otherwise use $C928."
+      }
+    },
+    {
+      "at": "07D6F7",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Changed body or common store. A16 from REP at $D6E9.",
+      "notes": {
+        "07D6F7": "Select $C93C after the special transition.",
+        "07D6FA": "Store the selected descriptor offset.",
+        "07D6FC": "Restore status."
+      }
+    },
+    {
+      "at": "07D6FD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after PLP.",
+      "notes": {
+        "07D6FD": "Both local callers supply M8/X8."
+      }
+    },
+    {
+      "at": "08CB42",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Shared random update as called from a successful special effect allocation.",
+      "notes": {
+        "08CB42": "Save entry status with A16/X16.",
+        "08CB4A": "Build three times the original random word modulo 65536.",
+        "08CB4D": "Swap the two bytes.",
+        "08CB50": "Store the high byte of the product in the high state byte.",
+        "08CB54": "Add that byte to the prior low state byte with carry cleared.",
+        "08CB57": "Store the new low byte.",
+        "08CB5A": "Restore M16/X16 for the caller."
+      }
+    },
+    {
+      "at": "08CB5B",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return after PLP.",
+      "notes": {
+        "08CB5B": "Return to the low-nibble placement calculation."
+      }
+    },
+    {
+      "at": "2AA800",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Stage-change entry taken by the $33 impact, with no caller coordinate displacement.",
+      "notes": {
+        "2AA800": "Save parent status.",
+        "2AA801": "Select byte registers.",
+        "2AA803": "Clear X displacement low.",
+        "2AA806": "Clear X displacement high.",
+        "2AA809": "Clear Y displacement low.",
+        "2AA80C": "Clear Y displacement high.",
+        "2AA80F": "Join the common selector calculation."
+      }
+    },
+    {
+      "at": "2AA814",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the stage-relative directory and then an absolute recipe word. The two lookup levels have different bases.",
+      "notes": {
+        "2AA817": "The two XBA operations zero-extend the byte selector.",
+        "2AA819": "Keep twice the selector in Y.",
+        "2AA81A": "Save the current actor direct page.",
+        "2AA81F": "Set DBR to $04.",
+        "2AA823": "Use direct page zero for the stage-change scratch fields.",
+        "2AA824": "Widen A and indexes and clear carry.",
+        "2AA82C": "Double the masked stage byte. Stage 04 gives eight with carry clear.",
+        "2AA82F": "Add the relative stage offset $007A at $04:DE2C to the doubled selector.",
+        "2AA833": "Read the chosen word from $04:DE9E, $04:DEA0 or $04:DEA2.",
+        "2AA836": "Keep the absolute offset of the selected bank-$04 record.",
+        "2AA83B": "Set the initial stage-change destination control word.",
+        "2AA841": "Copy the corresponding current control word.",
+        "2AA844": "Begin at layer bias zero.",
+        "2AA849": "Each of the three selected records starts with a nonzero word.",
+        "2AA84B": "Only an empty record jumps directly to the epilogue."
+      }
+    },
+    {
+      "at": "2AA84E",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Layer choice.",
+      "notes": {
+        "2AA84F": "Header bit zero is set on all three records. Branch with X still zero for foreground."
+      }
+    },
+    {
+      "at": "2AA860",
+      "count": 44,
+      "m": 16,
+      "x": 16,
+      "role": "Interpret the single vertical strip used by all three selectors.",
+      "notes": {
+        "2AA860": "Save zero layer bias.",
+        "2AA862": "Start at record offset one.",
+        "2AA867": "Reset the first-cell flag.",
+        "2AA86A": "Reset the per-strip count.",
+        "2AA870": "Default to the horizontal coordinate.",
+        "2AA873": "Read the control at offset one, then the terminator at offset eight on the next iteration.",
+        "2AA878": "Masked zero ends each of the three lists.",
+        "2AA87A": "Control $8D becomes $0D after the mask. Shift yields six cells and carry one.",
+        "2AA87B": "Carry set retains the vertical path.",
+        "2AA883": "Select Y at scratch offset two.",
+        "2AA888": "Store the six-cell count.",
+        "2AA88F": "Keep status bits seven and zero separately.",
+        "2AA898": "The X displacement is zero, so the record supplies the integer X directly.",
+        "2AA8A1": "Store the unshifted Y base.",
+        "2AA8A8": "Add the record-relative source displacement. Selector zero yields $04:E237, the other two yield $04:E243.",
+        "2AA8AA": "Store the calculated source offset for six consecutive words.",
+        "2AA8AE": "Save the next control position.",
+        "2AA8B1": "A nonzero bias would select the other layer. None of these records takes that branch.",
+        "2AA8B3": "Resolve the foreground coordinate into a map offset.",
+        "2AA8B7": "Continue at the common store."
+      }
+    },
+    {
+      "at": "2AA8BD",
+      "count": 22,
+      "m": 16,
+      "x": 16,
+      "role": "Foreground map write loop for the selected strip.",
+      "notes": {
+        "2AA8BD": "Restore the cursor to the record terminator.",
+        "2AA8C2": "Fetch one source word through the calculated pointer in bank $04.",
+        "2AA8C4": "Write the foreground map at $7E:2800 plus the calculated byte offset.",
+        "2AA8C8": "The per-cell helper runs after the WRAM update.",
+        "2AA8CD": "Two increments advance by one 16-bit element.",
+        "2AA8D0": "Load index two for these vertical strips.",
+        "2AA8D9": "Advance Y by 16 pixels.",
+        "2AA8DE": "Repeat until six cells have been submitted.",
+        "2AA8E3": "Skip the strip-end helper if the count remains zero.",
+        "2AA8E5": "Otherwise process the pending strip-end work.",
+        "2AA8E8": "Inspect the following control byte, zero at offset eight."
+      }
+    },
+    {
+      "at": "2AA8EB",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Map service epilogue.",
+      "notes": {
+        "2AA8EB": "Restore the inherited data bank before the $C97D lookups in bank $07 code.",
+        "2AA8EC": "Restore the parent direct page.",
+        "2AA8ED": "Restore incoming status."
+      }
+    },
+    {
+      "at": "2AA8EE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after PLP.",
+      "notes": {
+        "2AA8EE": "Return with the M8/X8 supplied by Beetron."
+      }
+    },
+    {
+      "at": "03EAC3",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 ID $10 consumes its initial parameter as a four-byte row selector.",
+      "notes": {
+        "03EAC5": "An initialized slot uses its action table.",
+        "03EAC7": "Mark the slot initialized.",
+        "03EACB": "Consume the initial $11 or $12 parameter immediately after loading it.",
+        "03EACF": "Two shifts give byte offsets $44 and $48 for the two Beetron links.",
+        "03EAD0": "Use the indexed metadata row.",
+        "03EAD6": "Set the shared byte to two.",
+        "03EADE": "Load the indexed runtime slot byte.",
+        "03EAE4": "An existing flag mask skips the default flag assignment.",
+        "03EAE8": "Preserve selected high flag bits.",
+        "03EAF0": "Apply the low nibble.",
+        "03EAF5": "Set +$12 from row byte three.",
+        "03EAFA": "Set +$16 from row byte one.",
+        "03EAFF": "Submit the initial selector from row byte two."
+      }
+    },
+    {
+      "at": "03EB03",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Initialized companion dispatch.",
+      "notes": {
+        "03EB03": "Read the action byte seeded by Beetron.",
+        "03EB05": "Offset $0C selects the parameter-controlled update."
+      }
+    },
+    {
+      "at": "03EB98",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "A nonzero new parameter requests a new animation for the companion.",
+      "notes": {
+        "03EB9A": "No new value goes to the ordinary advance.",
+        "03EB9C": "Discard the high bit.",
+        "03EB9E": "Submit the remaining seven bits.",
+        "03EBA2": "Clear the request byte after consumption.",
+        "03EBA4": "Skip ordinary advancement on the same update."
+      }
+    },
+    {
+      "at": "03EBA6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Companion display gate.",
+      "notes": {
+        "03EBA6": "Advance normally while no parameter is pending.",
+        "03EBAA": "Read the byte controlled by the parent at activation and during departure.",
+        "03EBAC": "A nonzero value reaches presentation.",
+        "03EBAE": "Remain allocated and return without presentation on zero."
+      }
+    },
+    {
+      "at": "03EBAF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Show the linked record.",
+      "notes": {
+        "03EBAF": "Tail-call presentation for a nonzero +$03."
+      }
+    },
+    {
+      "at": "08DAFD",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Common damage path leading to a negative result. A8/X16 in the hit handler.",
+      "notes": {
+        "08DAFF": "Use the low seven bits of +$27.",
+        "08DB02": "Subtract the indexed damage byte with carry set.",
+        "08DB05": "A negative result selects the zero-health branch.",
+        "08DB07": "So does an exact zero.",
+        "08DB09": "Otherwise keep the remaining value."
+      }
+    },
+    {
+      "at": "08DB28",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "One producer of the negative result at the Beetron interaction tail.",
+      "notes": {
+        "08DB28": "Clear remaining health.",
+        "08DB2C": "Publish $FF in the result scratch byte.",
+        "08DB31": "Set action byte one of the incoming projectile record to $06.",
+        "08DB36": "Set the high flag in the target health byte."
+      }
+    },
+    {
+      "at": "08DB54",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Preserve the result across the common hit helper.",
+      "notes": {
+        "08DB57": "Push the primary result from $0004.",
+        "08DB5B": "Push the secondary flag from $0005.",
+        "08DB5D": "Run the hit feedback helper with X saved.",
+        "08DB67": "Copy the first returned word to the projectile.",
+        "08DB6D": "Copy the next word.",
+        "08DB70": "Restore byte widths.",
+        "08DB73": "Only a nonzero secondary flag sets V here.",
+        "08DB77": "Pop the primary result last. A value of $FF sets N for the negative return path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Beetron direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Parent occupancy in a type 3 record. Fifteen slots at $0D18 through $1098 with a 64-byte stride.",
+      "refs": [
+        "00D1C9",
+        "00D1D8",
+        "00D1DB"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte displacement: zero for setup, two for active control, four for departure.",
+      "refs": [
+        "07D0B6",
+        "07D10B",
+        "07D1B1",
+        "07D213",
+        "07D37B"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte used by each primary table. Active $04 is the attack and $06 is the special terrain branch.",
+      "refs": [
+        "07D0C1",
+        "07D10F",
+        "07D16D",
+        "07D1CF",
+        "07D230",
+        "07D258",
+        "07D421"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even byte displacement in a nested action. Charge uses zero through eight in steps of two.",
+      "refs": [
+        "07D30F",
+        "07D341",
+        "07D372",
+        "07D400",
+        "07D452",
+        "07D478"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer actor X in pixels. Placement X is saved before the activation test. Parent copies omit the fractional byte.",
+      "refs": [
+        "07D0FF",
+        "07D155",
+        "07D23D",
+        "07D5EA",
+        "07D698"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer actor Y in pixels, increasing downward. Setup overwrites it with camera Y minus 32 after activation.",
+      "refs": [
+        "07D0F7",
+        "07D188",
+        "07D245",
+        "07D5EF",
+        "07D6A7"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 ID $22, doubled for the bank-local dispatch word.",
+      "refs": [
+        "00D221",
+        "00D223"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation status. Bit seven gates the start of charge and two separate recovery waits.",
+      "refs": [
+        "07D344",
+        "07D42F",
+        "07D455"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags ORed with $40 on entry. Mask $F1 passes selected bits to the children.",
+      "refs": [
+        "07D0D4",
+        "07D133",
+        "07D135",
+        "07D1CA",
+        "07D41D"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in subpixels per update. The ordinary collision negates it before any post-movement cap.",
+      "refs": [
+        "07D18A",
+        "07D360",
+        "07D39D",
+        "07D3BC",
+        "07D3C2",
+        "07D426"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical velocity in subpixels per update. Positive values move upward.",
+      "refs": [
+        "07D18C",
+        "07D252",
+        "07D2E0",
+        "07D2EB",
+        "07D362"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration magnitude. Eight during tracking and zero during charge.",
+      "refs": [
+        "07D192",
+        "07D36A",
+        "07D468"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration magnitude. $18 during charge and rebound.",
+      "refs": [
+        "07D194",
+        "07D36E",
+        "07D464"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Current interaction descriptor offset, initialized to $C928.",
+      "refs": [
+        "07D0F5"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain contact bits. Right $01 after the charge sweep selects the material test. Vertical bits $0C stop alternate tracking.",
+      "refs": [
+        "07D299",
+        "07D38E",
+        "07D390"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Interaction byte. Any low-seven-bit result redirects tracking to the alternate action.",
+      "refs": [
+        "07D220",
+        "07D222",
+        "07D2B5"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "Contact result. Equality with $33 selects the special exit after a right-side hit.",
+      "refs": [
+        "07D3B4",
+        "07D3B6"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Action timer. Charge begins at 120, and expiry is checked before displacement. Upon entering primary $04 action zero, the old charge timer becomes a 180-update movement timer.",
+      "refs": [
+        "07D368",
+        "07D375",
+        "07D534",
+        "07D5AB"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Setup allocation count reused as an effect attempt counter. A word read includes adjacent +$35 but the AND mask discards it. Burst countdown from six through zero, followed on special impact by an independent 16-attempt countdown.",
+      "refs": [
+        "07D0EE",
+        "07D14C",
+        "07D14F",
+        "07D164",
+        "07D3CA",
+        "07D3F8",
+        "07D71E",
+        "07D75C",
+        "07D4C9",
+        "07D514"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Saved orientation and flag byte reapplied before dispatch.",
+      "refs": [
+        "07D0D6",
+        "07D1C8"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Address of the first type 1 record. The parent stores it by indexed STX with Y=0.",
+      "refs": [
+        "07D153",
+        "07D1A0",
+        "07D32F",
+        "07D405",
+        "07D415",
+        "07D5E6"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Address of the second record, stored with Y=2 and synchronized first.",
+      "refs": [
+        "07D153",
+        "07D1A5",
+        "07D27E",
+        "07D336",
+        "07D40D",
+        "07D417",
+        "07D5E6"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Vertical direction selector in tracking, repurposed in the material-specific action.",
+      "refs": [
+        "07D198",
+        "07D25F",
+        "07D26C",
+        "07D2C9",
+        "07D2F2",
+        "07D474"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Prior direction used for link updates. The negative interaction route repurposes it as a later burst flag.",
+      "refs": [
+        "07D235",
+        "07D275",
+        "07D28A",
+        "07D1FF",
+        "07D207"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Original placement Y minus $0140, the reference for the alternate vertical action.",
+      "refs": [
+        "07D0FD",
+        "07D2CF",
+        "07D2F8"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Local flags. Bit $02 marks the attack, bit $01 is set when actual charge begins.",
+      "refs": [
+        "07D19A",
+        "07D32D",
+        "07D34B",
+        "07D436",
+        "07D45C"
+      ]
+    },
+    {
+      "base": "Linked type 1 record",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Companion parameter. Starts at $11 or $12 and changes independently of parent animation.",
+      "refs": [
+        "07D130",
+        "07D280",
+        "07D333",
+        "07D33A",
+        "07D359",
+        "07D444",
+        "07D44B"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A03",
+      "size": 1,
+      "meaning": "Player contact byte. At least one of bits zero and one is required for activation.",
+      "refs": [
+        "07D170",
+        "07D173"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A05",
+      "size": 1,
+      "meaning": "Player terrain byte. The activation condition requires $33, independently of the later Beetron terrain test.",
+      "refs": [
+        "07D177",
+        "07D17A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F5E",
+      "size": 4,
+      "meaning": "Shared original integer X and Y words. The special bounds helper checks both absolute differences against $0300.",
+      "refs": [
+        "07D101",
+        "07D106",
+        "07D672",
+        "07D683"
+      ]
+    },
+    {
+      "base": "ROM $04:DE24",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Stage 04 supplies a relative byte displacement of $007A. Add the selector times two and then add the directory base to locate an absolute pointer word.",
+      "refs": [
+        "2AA82F",
+        "2AA833"
+      ]
+    },
+    {
+      "base": "ROM $04:E1E6",
+      "offset": "+$00",
+      "size": 27,
+      "meaning": "Three consecutive nine-byte foreground records, each header $01, control $8D, two coordinate words, a relative source word and a zero terminator. The six target Y coordinates start at 1264, 1520 or 2704 with stride 16 and fixed X 1776, 1776 or 384.",
+      "refs": [
+        "2AA847",
+        "2AA873",
+        "2AA893",
+        "2AA89C",
+        "2AA8A5",
+        "2AA8D9"
+      ]
+    },
+    {
+      "base": "ROM $06:C95A",
+      "offset": "+$00",
+      "size": 35,
+      "meaning": "Seven packed five-byte burst rows. Each contains a parameter and two signed 16-bit pixel displacements. In order they are $C4 (-18,5), $C5 (9,-7), $C6 (0,8), $C7 (42,0), $C8 (48,0), $CB (-8,-24) and $CA (-16,-8).",
+      "refs": [
+        "07D738",
+        "07D743",
+        "07D74C",
+        "07D75B",
+        "07D75E"
+      ]
+    },
+    {
+      "base": "ROM $06:C97D",
+      "offset": "+$00",
+      "size": 12,
+      "meaning": "Three pairs of integer pixel words indexed by the same Y band as the map records. X and Y origins are (1784,1288), (1784,1544), (392,2728). Each pair equals its map start plus (8,24).",
+      "refs": [
+        "07D4B5",
+        "07D4B9",
+        "07D4BF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "Random state advanced once per successful column placement. Only its low nibble contributes to the X offset.",
+      "refs": [
+        "07D4EB",
+        "07D4EE",
+        "08CB45",
+        "08CB50",
+        "08CB57"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Offset of the marker status in WRAM bank $7E. The direct release path clears a nonzero link target. Timed release skips that write.",
+      "refs": [
+        "00DB4F",
+        "00DB58",
+        "07D5D5",
+        "07D5DC"
+      ]
+    },
+    {
+      "base": "Linked type 1 record",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "A visibility gate for action $0C. Setup leaves it clear, contact sets one, and timed departure alternates the first link according to $09CC.",
+      "refs": [
+        "07D147",
+        "07D1A2",
+        "07D1A7",
+        "07D5B3",
+        "07D5BD",
+        "03EBAA"
+      ]
+    },
+    {
+      "base": "Linked type 1 record",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Beetron assigns $0C before the companion runs. The separate companion dispatcher reads the raw offset on later visits.",
+      "refs": [
+        "07D144",
+        "03EB03"
+      ]
+    },
+    {
+      "base": "Beetron direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health and a high flag. Initialization sets $30. A zero or negative subtraction can produce the $FF return value consumed by the active tail.",
+      "refs": [
+        "07D0E4",
+        "08DAFF",
+        "08DB09",
+        "08DB28",
+        "08DB36"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "07D0BB",
+      "width": 2,
+      "bank": "07",
+      "target": "07D0C1",
+      "use": "07D0B8",
+      "meaning": "State $00 prepares the encounter and links."
+    },
+    {
+      "at": "07D0BD",
+      "width": 2,
+      "bank": "07",
+      "target": "07D1B8",
+      "use": "07D0B8",
+      "meaning": "State $02 runs active behavior."
+    },
+    {
+      "at": "07D0BF",
+      "width": 2,
+      "bank": "07",
+      "target": "07D527",
+      "use": "07D0B8",
+      "meaning": "State $04 handles departure, timeout and retirement routes."
+    },
+    {
+      "at": "07D0C6",
+      "width": 2,
+      "bank": "07",
+      "target": "07D0CC",
+      "use": "07D0C3",
+      "meaning": "Initialize the parent."
+    },
+    {
+      "at": "07D0C8",
+      "width": 2,
+      "bank": "07",
+      "target": "07D112",
+      "use": "07D0C3",
+      "meaning": "Allocate a single linked slot per successful visit."
+    },
+    {
+      "at": "07D0CA",
+      "width": 2,
+      "bank": "07",
+      "target": "07D170",
+      "use": "07D0C3",
+      "meaning": "Wait for the player contact predicate."
+    },
+    {
+      "at": "07D216",
+      "width": 2,
+      "bank": "07",
+      "target": "07D21E",
+      "use": "07D1D1",
+      "meaning": "Action $00, align or transition on contact."
+    },
+    {
+      "at": "07D218",
+      "width": 2,
+      "bank": "07",
+      "target": "07D288",
+      "use": "07D1D1",
+      "meaning": "Action $02, secondary vertical control."
+    },
+    {
+      "at": "07D21A",
+      "width": 2,
+      "bank": "07",
+      "target": "07D30F",
+      "use": "07D1D1",
+      "meaning": "Action $04, attack and ordinary rebound."
+    },
+    {
+      "at": "07D21C",
+      "width": 2,
+      "bank": "07",
+      "target": "07D47B",
+      "use": "07D1D1",
+      "meaning": "Action $06, special terrain aftermath."
+    },
+    {
+      "at": "00FBD2",
+      "width": 2,
+      "bank": "00",
+      "target": "00FD08",
+      "use": "00D225",
+      "meaning": "Type 3 ID $22. Bank $00 and bank $80 map the same word in this image."
+    },
+    {
+      "at": "07D2C3",
+      "width": 2,
+      "bank": "07",
+      "target": "07D2C7",
+      "use": "07D28E",
+      "meaning": "Initial ascent toward spawn Y minus 320."
+    },
+    {
+      "at": "07D2C5",
+      "width": 2,
+      "bank": "07",
+      "target": "07D2F0",
+      "use": "07D28E",
+      "meaning": "Vertical adjustment around the stored reference."
+    },
+    {
+      "at": "07D317",
+      "width": 2,
+      "bank": "07",
+      "target": "07D321",
+      "use": "07D311",
+      "meaning": "Initialize attack and linked actors."
+    },
+    {
+      "at": "07D319",
+      "width": 2,
+      "bank": "07",
+      "target": "07D344",
+      "use": "07D311",
+      "meaning": "Wait for the first animation completion."
+    },
+    {
+      "at": "07D31B",
+      "width": 2,
+      "bank": "07",
+      "target": "07D375",
+      "use": "07D311",
+      "meaning": "Run the charge countdown, movement and wall check."
+    },
+    {
+      "at": "07D31D",
+      "width": 2,
+      "bank": "07",
+      "target": "07D426",
+      "use": "07D311",
+      "meaning": "Reverse motion and wait for the impact animation."
+    },
+    {
+      "at": "07D31F",
+      "width": 2,
+      "bank": "07",
+      "target": "07D455",
+      "use": "07D311",
+      "meaning": "Await completion of the recovery animation."
+    },
+    {
+      "at": "00FD09",
+      "width": 3,
+      "bank": "07",
+      "target": "07D0B6",
+      "use": "00FD08",
+      "meaning": "Beetron actor entry."
+    },
+    {
+      "at": "07D0CD",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "07D0CC",
+      "meaning": "Common type 3 defaults."
+    },
+    {
+      "at": "07D117",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "07D116",
+      "meaning": "Attempt one linked allocation."
+    },
+    {
+      "at": "07D1AD",
+      "width": 2,
+      "bank": "07",
+      "target": "07D5E0",
+      "use": "07D1AC",
+      "meaning": "Synchronize companion positions."
+    },
+    {
+      "at": "07D1BF",
+      "width": 2,
+      "bank": "07",
+      "target": "07D695",
+      "use": "07D1BE",
+      "meaning": "Ordinary camera-relative bounds."
+    },
+    {
+      "at": "07D1C4",
+      "width": 2,
+      "bank": "07",
+      "target": "07D670",
+      "use": "07D1C3",
+      "meaning": "Alternate bounds from saved coordinates."
+    },
+    {
+      "at": "07D26F",
+      "width": 2,
+      "bank": "07",
+      "target": "07D62B",
+      "use": "07D26E",
+      "meaning": "Standard tracking integrator."
+    },
+    {
+      "at": "07D315",
+      "width": 2,
+      "bank": "07",
+      "target": "07D5E0",
+      "use": "07D314",
+      "meaning": "Synchronize any remaining links after the attack."
+    },
+    {
+      "at": "07D383",
+      "width": 3,
+      "bank": "00",
+      "target": "00D974",
+      "use": "07D382",
+      "meaning": "Charge integrator."
+    },
+    {
+      "at": "07D38B",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "07D38A",
+      "meaning": "Sweep before the velocity cap."
+    },
+    {
+      "at": "07D3CD",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "07D3CC",
+      "meaning": "Ordinary impact slot attempt."
+    },
+    {
+      "at": "07D42B",
+      "width": 3,
+      "bank": "00",
+      "target": "00D93A",
+      "use": "07D42A",
+      "meaning": "Integrate the rebound."
+    },
+    {
+      "at": "07D52C",
+      "width": 2,
+      "bank": "07",
+      "target": "07D532",
+      "use": "07D529",
+      "meaning": "Timed path initialization after charge expiry or a negative interaction."
+    },
+    {
+      "at": "07D52E",
+      "width": 2,
+      "bank": "07",
+      "target": "07D558",
+      "use": "07D529",
+      "meaning": "Timed motion and countdown."
+    },
+    {
+      "at": "07D530",
+      "width": 2,
+      "bank": "07",
+      "target": "07D5D9",
+      "use": "07D529",
+      "meaning": "Direct removal after a bounds rejection or special completion."
+    },
+    {
+      "at": "00F673",
+      "width": 2,
+      "bank": "00",
+      "target": "00F72B",
+      "use": "00D01C",
+      "meaning": "Type 1 ID $10 from the two persistent links."
+    },
+    {
+      "at": "00F6A9",
+      "width": 2,
+      "bank": "00",
+      "target": "00F7AE",
+      "use": "00D01C",
+      "meaning": "Type 1 ID $2B from the impact and departure attempts."
+    },
+    {
+      "at": "00F72C",
+      "width": 3,
+      "bank": "03",
+      "target": "03EAC3",
+      "use": "00F72B",
+      "meaning": "Persistent companion handler."
+    },
+    {
+      "at": "00F7AF",
+      "width": 3,
+      "bank": "01",
+      "target": "01F068",
+      "use": "00F7AE",
+      "meaning": "Impact record handler."
+    },
+    {
+      "at": "07D48A",
+      "width": 2,
+      "bank": "07",
+      "target": "07D717",
+      "use": "07D489",
+      "meaning": "Seven independent burst attempts."
+    },
+    {
+      "at": "07D4AC",
+      "width": 3,
+      "bank": "2A",
+      "target": "2AA800",
+      "use": "07D4AB",
+      "meaning": "Stage change from the unsigned Y band."
+    },
+    {
+      "at": "07D4CC",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "07D4CB",
+      "meaning": "Attempt the next column effect."
+    },
+    {
+      "at": "07D4E8",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "07D4E7",
+      "meaning": "Advance once per successful column effect."
+    },
+    {
+      "at": "07D51B",
+      "width": 3,
+      "bank": "08",
+      "target": "08E0F0",
+      "use": "07D51A",
+      "meaning": "Request encounter feedback after the column attempts."
+    },
+    {
+      "at": "07D559",
+      "width": 3,
+      "bank": "00",
+      "target": "00D919",
+      "use": "07D558",
+      "meaning": "Timed departure integrator."
+    },
+    {
+      "at": "07D565",
+      "width": 2,
+      "bank": "07",
+      "target": "07D5E0",
+      "use": "07D564",
+      "meaning": "Synchronize the remaining companion."
+    },
+    {
+      "at": "07D5A6",
+      "width": 3,
+      "bank": "08",
+      "target": "08E10B",
+      "use": "07D5A5",
+      "meaning": "Submit the periodic departure effect parameters."
+    },
+    {
+      "at": "07D5C6",
+      "width": 2,
+      "bank": "07",
+      "target": "07D6FE",
+      "use": "07D5C5",
+      "meaning": "Clean up timed departure links."
+    },
+    {
+      "at": "07D5CD",
+      "width": 2,
+      "bank": "07",
+      "target": "07D717",
+      "use": "07D5CC",
+      "meaning": "Optional burst at expiry."
+    },
+    {
+      "at": "07D5D6",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "07D5D5",
+      "meaning": "Timed release retains the source marker status."
+    },
+    {
+      "at": "07D5DA",
+      "width": 2,
+      "bank": "07",
+      "target": "07D6FE",
+      "use": "07D5D9",
+      "meaning": "Direct release of linked records."
+    },
+    {
+      "at": "07D5DD",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "07D5DC",
+      "meaning": "Release the event link on the direct removal path."
+    },
+    {
+      "at": "07D724",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "07D723",
+      "meaning": "Attempt each row of the packed burst."
+    },
+    {
+      "at": "04DE9E",
+      "width": 2,
+      "bank": "04",
+      "target": "04E1E6",
+      "use": "2AA833",
+      "meaning": "Selector zero. X 1776 and Y 1264."
+    },
+    {
+      "at": "04DEA0",
+      "width": 2,
+      "bank": "04",
+      "target": "04E1EF",
+      "use": "2AA833",
+      "meaning": "Selector one. X 1776 and Y 1520."
+    },
+    {
+      "at": "04DEA2",
+      "width": 2,
+      "bank": "04",
+      "target": "04E1F8",
+      "use": "2AA833",
+      "meaning": "Selector two. X 384 and Y 2704."
+    },
+    {
+      "at": "03EB14",
+      "width": 2,
+      "bank": "03",
+      "target": "03EB98",
+      "use": "03EB05",
+      "meaning": "Companion action $0C at table base $EB08 plus twelve bytes."
+    }
+  ],
+  "gaps": [
+    "The current stage 04 package has original_object entries for both $22 rows, index 2 at (280,2656) and index 45 at (1688,1536), both parameter zero. This is placement evidence. Actual runtime admission, slot competition and a live comparison were not measured.",
+    "Beetron.cs lines 45-63 and 105-130 start in Align with a 192-pixel player range, and lines 65-70 use a fixed twelve-update windup. The reviewed ROM starts with the linked allocation and contact gate, uses camera bounds and tests animation bit seven. No exact animation duration is inferred from that status test.",
+    "Beetron.cs lines 72-95 return to Align after a stationary 32-update timeout or when rebound X stops being negative. The native timeout selects primary $04 and the ordinary rebound waits for two animation events. The managed terrain path at lines 150-162 uses BlockedRight without testing for the $33 special branch. The retained tests cover ordinary charge and rebound rather than these full encounter branches.",
+    "The stage 04 scripts, table strides and destination coordinates are statically resolved. No rendered map, animation duration, slot occupancy history or live trajectory was tested. The first three coordinates and Y cutoffs describe alternatives selected by the current actor Y, not a fixed association between one placement and one row.",
+    "The seven packed attempts can consume at most seven type 1 slots before the 16 column attempts. When both stages execute without intervening allocation, successes depend on the free records. Failed column attempts advance neither the random state here nor the scratch Y. The standalone controller has no corresponding child allocation or explicit foreground mutation in its impact branch.",
+    "The negative branch after the interaction checks is described by its returned flags. External hit rules, presentation helpers, precise reachability of intermediate branches, and uses of the global position pair outside this actor remain unresolved.",
+    "Both original stage 04 rows are confirmed at $29:E29F and $29:E3E3. The linked records are type 1 ID $10, not two more $22 placements. Their explicit +$03 display gate and one-shot parameter processing are separate from the transient $2B effect behavior. Individual effect trajectories are outside this review."
+  ]
+}

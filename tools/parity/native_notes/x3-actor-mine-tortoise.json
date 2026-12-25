@@ -1,0 +1,1640 @@
+{
+  "id": "x3-actor-mine-tortoise",
+  "game": "X3",
+  "title": "Mine Tortoise return width and failed effect requests",
+  "summary": "X3 USA SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. The 15 native streams matched the packaged ID $1C enemies, 13 on stage 4 and eight on stage 11, all subtype zero. Bank $06 follows boot at $00:8038. This review corrects the earlier full-pool interpretation. At $07:CFC4 a failed vacancy scan branches to $CFE5, where PLP is followed by CLC. The success path reaches the same return. The set-carry sequence at $CFE8 is not selected. Consequently the upper probe submits its command and latches the splash attempt even if no effect exists. The next qualifying pass skips that probe. The wake path also spends its attempt before the scan and lacks a valid returned child pointer on failure. Separately, acquisition uses 16-bit operands but the later horizontal home check uses only low bytes. A separation of 256 pixels would pass that narrow test.",
+  "sources": [
+    "docs/enemies/native/review/X3-MineTortoise.md",
+    "XSharp.Enemies.X3/Enemies/Functional/MineTortoise.cs",
+    "XSharp/Engine/X3Water.cs",
+    "XSharp.Tests/X3WaterEffectTests.cs",
+    "XSharp.Tests/X3MineTortoiseReviewTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/04.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/11.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "00DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy dispatch with D at a live slot.",
+      "notes": {
+        "00DD10": "The regular loop at $00:DCC0 sets D from $0D18 in $40-byte steps below $10D8 and establishes byte indices at $DCC6.",
+        "00DD14": "Save the previous integer X.",
+        "00DD18": "Save the previous integer Y.",
+        "00DD1E": "Clear bit 7 before the dispatch.",
+        "00DD20": "Actor ID $1C becomes byte offset $38.",
+        "00DD24": "The word at $00:FA67 selects a local long-call veneer."
+      }
+    },
+    {
+      "at": "00FB93",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $1C entry.",
+      "notes": {
+        "00FB93": "Enter the primary phase dispatcher without changing D.",
+        "00FB97": "Return to the slot loop."
+      }
+    },
+    {
+      "at": "07CB66",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch on the phase byte.",
+      "notes": {
+        "07CB66": "Use the raw byte at +$01, with no extra doubling.",
+        "07CB68": "Six consecutive program-bank words. No local index check."
+      }
+    },
+    {
+      "at": "07CB77",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Seed both the physical body and its home.",
+      "notes": {
+        "07CB77": "Common initializer selects the five-byte descriptor at $06:E315 for ID $1C and returns in byte modes.",
+        "07CB7D": "Save the initial flags for later restoration.",
+        "07CB81": "Set the submission selector to 4.",
+        "07CB85": "Choose active phase $02.",
+        "07CB87": "Start in decision substate zero.",
+        "07CB8D": "Initial signed horizontal drag byte = -16.",
+        "07CB93": "Remember only integer X.",
+        "07CB97": "Remember only integer Y.",
+        "07CB9C": "Select the initial terrain descriptor at $06:C0D9."
+      }
+    },
+    {
+      "at": "02E15C",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Index the five-byte enemy records.",
+      "notes": {
+        "02E15E": "Clear the two bytes starting at +$30.",
+        "02E165": "Convert the masked actor ID to zero based.",
+        "02E16C": "Two shifts and one addition give five times (ID minus one).",
+        "02E172": "ID $1C supplies byte offset $87.",
+        "02E173": "Clear both velocity words and the two drag bytes.",
+        "02E179": "Switch to byte field stores, keeping word X.",
+        "02E17D": "Enter primary phase two.",
+        "02E182": "Descriptor byte 2 is 2 here.",
+        "02E187": "Descriptor byte 3 initializes HP to 9.",
+        "02E18C": "Descriptor byte 4 initializes receiver $03.",
+        "02E191": "Store selector $31 from byte zero.",
+        "02E19A": "Use the zero-extended second byte $30 for two WRAM lookups.",
+        "02E19F": "Store the first lookup result.",
+        "02E1A5": "Store the second result as the current flags.",
+        "02E1A9": "Both registers return to byte widths."
+      }
+    },
+    {
+      "at": "07CBA1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate phase six.",
+      "notes": {
+        "07CBA3": "Negative +$33 transfers immediately.",
+        "07CBA5": "Otherwise decrement +$30.",
+        "07CBA7": "A surviving count continues active processing.",
+        "07CBA9": "Transfer to the shared handler when negative or expired."
+      }
+    },
+    {
+      "at": "07CBAD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Phase eight.",
+      "notes": {
+        "07CBAF": "Restore primary phase two.",
+        "07CBB1": "Continue without clearing the substate."
+      }
+    },
+    {
+      "at": "07CBB3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Phase ten.",
+      "notes": {
+        "07CBB3": "Tail-call the alternate shared routine."
+      }
+    },
+    {
+      "at": "07CBB7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select active substate.",
+      "notes": {
+        "07CBBB": "Reapply saved bits 1 to 3.",
+        "07CBBD": "Read the raw even byte offset.",
+        "07CBBF": "Eight little-endian words in bank $07 select the active behavior."
+      }
+    },
+    {
+      "at": "07CBD2",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Wide acquisition windows.",
+      "notes": {
+        "07CBD2": "Use both 16-bit widths, including inside $CEC7.",
+        "07CBD7": "Full width $00C0 yields inclusive distances -96 through +96.",
+        "07CBDE": "Compare current X with home X.",
+        "07CBE1": "Return immediately takes priority when outside.",
+        "07CBE7": "Repeat for home Y.",
+        "07CBEA": "A miss again selects home.",
+        "07CBF1": "Compare against the player integer X.",
+        "07CBF4": "Out of range selects drift.",
+        "07CBFB": "Compare player Y only after X passed.",
+        "07CBFE": "Both in range select chase.",
+        "07CC04": "Store drift substate.",
+        "07CC08": "Start at 90.",
+        "07CC0C": "Select the drift script.",
+        "07CC10": "Consume the first drift tick now."
+      }
+    },
+    {
+      "at": "07CC12",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Begin a return requiring a turn.",
+      "notes": {
+        "07CC12": "Aim home.",
+        "07CC15": "Carry reports a facing mismatch.",
+        "07CC1A": "No mismatch takes the direct return path.",
+        "07CC1E": "Budget eight strokes.",
+        "07CC22": "Save return substate six for after the turn.",
+        "07CC24": "Enter the shared turn."
+      }
+    },
+    {
+      "at": "07CC26",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Begin a direct return.",
+      "notes": {
+        "07CC28": "Budget eight strokes.",
+        "07CC2C": "Select return.",
+        "07CC30": "Select motion script one.",
+        "07CC34": "Evaluate its first flags without advancing the script."
+      }
+    },
+    {
+      "at": "07CC37",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Choose chase direction.",
+      "notes": {
+        "07CC37": "Aim at the player.",
+        "07CC3A": "Test the saved direction against the heading.",
+        "07CC3F": "No turn needed.",
+        "07CC43": "Remember chase substate four.",
+        "07CC45": "Turn before moving."
+      }
+    },
+    {
+      "at": "07CC47",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Begin a direct chase.",
+      "notes": {
+        "07CC49": "Select chase.",
+        "07CC4D": "Start motion script one.",
+        "07CC51": "Skip the script advance on this entry."
+      }
+    },
+    {
+      "at": "07CC53",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Begin a turn.",
+      "notes": {
+        "07CC55": "Select turn.",
+        "07CC59": "Load script two.",
+        "07CC5D": "Evaluate the first turn flag immediately."
+      }
+    },
+    {
+      "at": "07CC60",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Sink and stagger three bubble attempts.",
+      "notes": {
+        "07CC60": "Reset both widths, also on direct entry from the decision.",
+        "07CC62": "Add one eighth pixel to Y.",
+        "07CC67": "After 90 decrements return to decision.",
+        "07CC6F": "82 remaining selects row zero on tick 8.",
+        "07CC74": "60 remaining selects row one on tick 30.",
+        "07CC79": "Only 30 remaining selects row two on tick 60.",
+        "07CC7E": "Multiply row by four for a pair of signed words.",
+        "07CC7F": "Clear the low subtype byte.",
+        "07CC82": "Attempt a bubble regardless of allocation outcome.",
+        "07CC85": "Join the swimmer tail."
+      }
+    },
+    {
+      "at": "07CC88",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish drift.",
+      "notes": {
+        "07CC8A": "Reconsider the target on the next pass.",
+        "07CC8C": "Continue to submission."
+      }
+    },
+    {
+      "at": "07CC8F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Chase stroke.",
+      "notes": {
+        "07CC8F": "Advance the script on continuing updates.",
+        "07CC93": "Normalize byte widths on both entries.",
+        "07CC97": "Negative flags finish the stroke.",
+        "07CC99": "Zero flags skip movement.",
+        "07CC9B": "Apply drag and integrate.",
+        "07CC9F": "Attempt a wake effect after motion.",
+        "07CCA2": "Join the swimmer tail."
+      }
+    },
+    {
+      "at": "07CCA4",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Finish chase.",
+      "notes": {
+        "07CCA6": "Select decision.",
+        "07CCA8": "Join the swimmer tail."
+      }
+    },
+    {
+      "at": "07CCAB",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Return stroke.",
+      "notes": {
+        "07CCAB": "Advance the motion script.",
+        "07CCAF": "Both widths become eight and stay eight through the next home test.",
+        "07CCB3": "Terminal flag selects the return budget check.",
+        "07CCB5": "Zero skips movement.",
+        "07CCB7": "Integrate displacement.",
+        "07CCBB": "Attempt the wake effect.",
+        "07CCBE": "Skip terminal processing."
+      }
+    },
+    {
+      "at": "07CCC0",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Low-byte return test and optional turn.",
+      "notes": {
+        "07CCC2": "Stop once the stroke budget is exhausted.",
+        "07CCC6": "Set the full width to 32.",
+        "07CCC9": "The high scratch byte is cleared, but the following loads and helper remain narrow.",
+        "07CCCC": "Only current integer X low is loaded.",
+        "07CCCE": "Only home X low enters X.",
+        "07CCD0": "$CEC7 executes with M8/X8 here. Home minus current plus 16 wraps at 256.",
+        "07CCD3": "Finish on unsigned result 0 through 32 inclusive, even across a multiple of 256. No Y comparison.",
+        "07CCD5": "Otherwise compute a fresh full-width heading home.",
+        "07CCD8": "Test whether that heading requires turning.",
+        "07CCDD": "Carry clear goes directly to submission.",
+        "07CCE1": "Save the current substate.",
+        "07CCE5": "Enter turn.",
+        "07CCE9": "Select turn script two.",
+        "07CCED": "Do not sink on this transition."
+      }
+    },
+    {
+      "at": "07CCEF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Stop or continue a return stroke.",
+      "notes": {
+        "07CCF1": "Clear active substate.",
+        "07CCF3": "Join swimmer processing."
+      }
+    },
+    {
+      "at": "07CCF5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Turn and sink.",
+      "notes": {
+        "07CCF5": "Advance the turn script.",
+        "07CCFD": "A terminal flag skips descent.",
+        "07CCFF": "Otherwise descend by one eighth pixel.",
+        "07CD02": "Submit."
+      }
+    },
+    {
+      "at": "07CD04",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the turn.",
+      "notes": {
+        "07CD08": "Toggle direction bit 6.",
+        "07CD0C": "Restore the requested stroke.",
+        "07CD10": "Select motion script one.",
+        "07CD14": "Fall through via a zero-distance branch."
+      }
+    },
+    {
+      "at": "07CD16",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Swimmer submission and lifetime.",
+      "notes": {
+        "07CD18": "Submit the current actor.",
+        "07CD1C": "Test the wider retention rectangle independently.",
+        "07CD20": "Outside increments substate to mark a no-effects removal.",
+        "07CD22": "Check both contacts in order.",
+        "07CD25": "No lethal result returns immediately.",
+        "07CD27": "Lethal swimmer damage checks upper clearance.",
+        "07CD2A": "Both probes clear allows a mine in the same slot.",
+        "07CD2C": "A blocked probe selects the lethal effects path.",
+        "07CD2E": "Set removal phase four."
+      }
+    },
+    {
+      "at": "07CD30",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a mine in place.",
+      "notes": {
+        "07CD32": "Replace current HP with 16.",
+        "07CD36": "Initialize the protection count to 30.",
+        "07CD3A": "Release is the next substate.",
+        "07CD3E": "Change receiver to $0E before the release update.",
+        "07CD42": "Select script three. The collision descriptor changes on the following release pass."
+      }
+    },
+    {
+      "at": "07CD47",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Mark swimmer removal.",
+      "notes": {
+        "07CD47": "An offscreen swimmer increments an even substate to a nonzero value.",
+        "07CD4B": "Phase four tests that value before submitting effects."
+      }
+    },
+    {
+      "at": "07CD4E",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Check the upper corners.",
+      "notes": {
+        "07CD4E": "Use +17 from the swimmer record in data bank $06.",
+        "07CD51": "Apply positive horizontal offset.",
+        "07CD59": "Negate the vertical extent for Y minus 17.",
+        "07CD5B": "Read the complete material byte.",
+        "07CD61": "Unsigned values at least $33 block release.",
+        "07CD68": "Mirror X to -17 without changing Y.",
+        "07CD6A": "Read the opposite corner.",
+        "07CD70": "Apply the same unsigned threshold.",
+        "07CD72": "Both clear."
+      }
+    },
+    {
+      "at": "07CD74",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Blocked clearance.",
+      "notes": {
+        "07CD74": "Set carry to select destructive removal."
+      }
+    },
+    {
+      "at": "07CD76",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Start the rising mine.",
+      "notes": {
+        "07CD78": "Advance substate by two in total.",
+        "07CD7A": "Reuse the wake counter as a zero splash latch.",
+        "07CD7C": "Request the shared explosion.",
+        "07CD82": "Make the additional command request.",
+        "07CD86": "No horizontal drag.",
+        "07CD8A": "Signed vertical drag -16 increases positive upward speed.",
+        "07CD91": "Select the second ten-byte collision record in bank $06.",
+        "07CD93": "Zero horizontal speed.",
+        "07CD95": "Zero vertical speed.",
+        "07CD97": "Join the protected tail without moving this pass."
+      }
+    },
+    {
+      "at": "07CD99",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Rise, test collision and then check water.",
+      "notes": {
+        "07CD99": "Advance the mine script.",
+        "07CD9D": "Apply the acceleration and integrate before the stored-speed limit.",
+        "07CDA1": "Resolve contact using the mine record.",
+        "07CDA7": "Any nonzero flag schedules destruction before either water probe.",
+        "07CDAD": "Keep only the low latch byte.",
+        "07CDB0": "An attempted splash skips later upper probes.",
+        "07CDB8": "Sample integer Y minus four.",
+        "07CDBC": "Carry set means still submerged.",
+        "07CDBE": "Attempt one splash. A full effect pool also latches the attempt.",
+        "07CDC7": "Independently sample integer Y plus four.",
+        "07CDCB": "Carry clear selects floating immediately.",
+        "07CDD2": "Keep stored upward speed if $0100 minus velocity has its sign clear.",
+        "07CDD4": "Otherwise cap the stored speed at one pixel per update.",
+        "07CDD6": "Continue to the mine tail."
+      }
+    },
+    {
+      "at": "07CDD8",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Switch to floating.",
+      "notes": {
+        "07CDDC": "Advance the substate from $0C to $0E.",
+        "07CDDE": "Clear phase +$3D independently of the splash latch.",
+        "07CDE2": "Choose script four.",
+        "07CDE6": "Join submission."
+      }
+    },
+    {
+      "at": "07CDE8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Terrain impact.",
+      "notes": {
+        "07CDE8": "Zero substate requests effects.",
+        "07CDEC": "Enter removal phase four."
+      }
+    },
+    {
+      "at": "07CDEF",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Floating motion.",
+      "notes": {
+        "07CDEF": "Increment the phase as a byte before sampling.",
+        "07CDF3": "The word load spans +$3D and +$3E.",
+        "07CDFA": "Only bits 5 and 6 of +$3D survive the shifts and mask.",
+        "07CDFE": "Convert the quarter index to a word offset.",
+        "07CDFF": "Four signed words at $06:C0ED give 0, -32, 0, +32 in upward-positive 8.8 units.",
+        "07CE02": "Store vertical speed.",
+        "07CE04": "Subtract the speed from Y with fractional carry.",
+        "07CE08": "Advance the floating script."
+      }
+    },
+    {
+      "at": "07CE0C",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Submit and count down protection.",
+      "notes": {
+        "07CE0C": "Byte A for every path. The float path enters with word indices, which this tail does not address directly.",
+        "07CE0E": "Submit without a separate wide retirement test.",
+        "07CE14": "Only a count already zero admits contacts.",
+        "07CE16": "The release update consumes the first count.",
+        "07CE18": "Skip contacts on the update that reaches zero."
+      }
+    },
+    {
+      "at": "07CE1A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Accept mine contacts.",
+      "notes": {
+        "07CE1A": "Use the same contact order as the swimmer.",
+        "07CE1D": "Carry set destroys the mine without a second transformation."
+      }
+    },
+    {
+      "at": "07CE20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Lethal mine hit.",
+      "notes": {
+        "07CE20": "Schedule effects.",
+        "07CE24": "Enter removal phase."
+      }
+    },
+    {
+      "at": "07CE27",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Aim home.",
+      "notes": {
+        "07CE28": "Use word sizes internally for both the first decision and a narrow return check.",
+        "07CE2C": "Supply the current integer X.",
+        "07CE31": "Supply the current integer Y.",
+        "07CE36": "Target the original integer X.",
+        "07CE3B": "Target the original integer Y.",
+        "07CE3E": "Compute a heading from the supplied coordinates.",
+        "07CE42": "Share velocity and wake setup."
+      }
+    },
+    {
+      "at": "07CE44",
+      "count": 16,
+      "m": 16,
+      "x": 16,
+      "role": "Aim at the player and decode velocity.",
+      "notes": {
+        "07CE47": "Use the player-target heading routine.",
+        "07CE4B": "Limit the heading to 0 through 31.",
+        "07CE51": "Multiply by four for signed X and Y velocity words.",
+        "07CE56": "Set horizontal speed from long bank $06.",
+        "07CE5C": "Set vertical speed.",
+        "07CE60": "BMI still sees the sign of the vertical word load. SEP changed only M.",
+        "07CE64": "Positive or zero vertical speed selects drag +12."
+      }
+    },
+    {
+      "at": "07CE66",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Complete stroke setup.",
+      "notes": {
+        "07CE66": "Negative vertical speed selects drag -12.",
+        "07CE68": "Store vertical drag.",
+        "07CE6C": "Allow two wake attempts.",
+        "07CE6F": "Save the heading byte.",
+        "07CE71": "Restore the byte or word caller widths."
+      }
+    },
+    {
+      "at": "07CE72",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the heading.",
+      "notes": {
+        "07CE72": "RTS is independent of restored width."
+      }
+    },
+    {
+      "at": "07CE73",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Compare heading and facing.",
+      "notes": {
+        "07CE74": "Byte arithmetic for either caller.",
+        "07CE76": "Clear the turn request.",
+        "07CE7E": "Headings below 16 take the positive horizontal branch.",
+        "07CE82": "Otherwise set drag -12.",
+        "07CE86": "Bit 6 clear already matches.",
+        "07CE88": "Request a turn for bit 6 set.",
+        "07CE8B": "Continue to near-vertical handling."
+      }
+    },
+    {
+      "at": "07CE8D",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the horizontal drag test.",
+      "notes": {
+        "07CE8F": "Set drag +12.",
+        "07CE93": "Bit 6 set already matches.",
+        "07CE95": "Otherwise request a turn.",
+        "07CE9E": "A low nibble of 0 or 1 clears drag.",
+        "07CEA2": "All remaining nibble values give 0 through 13 after subtracting two.",
+        "07CEA4": "Suppress horizontal drag near vertical.",
+        "07CEA9": "A mismatch returns carry set.",
+        "07CEAB": "Restore original status before setting the result."
+      }
+    },
+    {
+      "at": "07CEAC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Matching direction.",
+      "notes": {
+        "07CEAC": "Clear carry."
+      }
+    },
+    {
+      "at": "07CEAE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Restore status for mismatch.",
+      "notes": {
+        "07CEAE": "Restore the original widths."
+      }
+    },
+    {
+      "at": "07CEAF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Turn needed.",
+      "notes": {
+        "07CEAF": "Set carry."
+      }
+    },
+    {
+      "at": "07CEB1",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Sink during drift and turn.",
+      "notes": {
+        "07CEB7": "Add 32 subpixels.",
+        "07CEBA": "Store the fraction and low integer byte.",
+        "07CEBE": "Propagate carry.",
+        "07CEC3": "Store only the high integer byte."
+      }
+    },
+    {
+      "at": "07CEC6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after sinking.",
+      "notes": {
+        "07CEC6": "The saved mode is restored before RTS."
+      }
+    },
+    {
+      "at": "07CEC7",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Width-dependent centered range test.",
+      "notes": {
+        "07CEC7": "PHP saves status but never widens operands. Shown for $CBDE. At $CCD0 all loads, arithmetic and stores here instead use bytes.",
+        "07CEC8": "Save current coordinate at caller width.",
+        "07CECF": "Save half the requested span.",
+        "07CED4": "Target minus current wraps at the caller width.",
+        "07CED8": "Add half the span, again at caller width.",
+        "07CEDB": "Exclude sign-set results.",
+        "07CEE0": "Include the upper endpoint.",
+        "07CEE2": "Reject above the span.",
+        "07CEE4": "Restore status before setting the return carry."
+      }
+    },
+    {
+      "at": "07CEE5",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Inside range.",
+      "notes": {
+        "07CEE5": "Carry set means within the window."
+      }
+    },
+    {
+      "at": "07CEE7",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore outside range.",
+      "notes": {
+        "07CEE7": "Restore caller status."
+      }
+    },
+    {
+      "at": "07CEE8",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Outside range.",
+      "notes": {
+        "07CEE8": "Clear carry."
+      }
+    },
+    {
+      "at": "07CEEA",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Shared contact interpretation.",
+      "notes": {
+        "07CEEC": "Test player contact before weapons.",
+        "07CEF0": "Evaluate weapon contact. The callee establishes its own index width.",
+        "07CEF4": "Zero result is nonlethal.",
+        "07CEF6": "Overflow set also bypasses the lethal branch.",
+        "07CEF8": "Only the remaining negative result sets carry.",
+        "07CEFC": "Clear bits 1 to 3 on a positive ordinary result.",
+        "07CEFE": "Return nonlethal."
+      }
+    },
+    {
+      "at": "07CF00",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Lethal contact.",
+      "notes": {
+        "07CF00": "Return carry set."
+      }
+    },
+    {
+      "at": "07CF02",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Other contact.",
+      "notes": {
+        "07CF02": "Return carry clear."
+      }
+    },
+    {
+      "at": "07CF04",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Four consecutive debris attempts.",
+      "notes": {
+        "07CF09": "Copy the submission selector.",
+        "07CF0E": "Prepare the effect ID byte.",
+        "07CF13": "First selector five attempt.",
+        "07CF17": "Repeat without a local allocation check.",
+        "07CF1D": "First selector six attempt.",
+        "07CF21": "Repeat independently."
+      }
+    },
+    {
+      "at": "07CF26",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after debris.",
+      "notes": {
+        "07CF26": "The saved mode is restored."
+      }
+    },
+    {
+      "at": "07CF27",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Splash request and unconditional latch after the shared clear-carry return.",
+      "notes": {
+        "07CF28": "The rising caller has M16, so this clears a full word for subtype zero.",
+        "07CF2F": "Use the current integer X.",
+        "07CF38": "Round integer Y to a multiple of sixteen, ties upward numerically.",
+        "07CF3B": "Store the proposed splash Y.",
+        "07CF3E": "Attempt effect $0C through the splash entry.",
+        "07CF41": "Both observed exits of this allocation path clear carry, so neither takes the skip branch.",
+        "07CF46": "Submit the command even when the scan found no vacancy. The helper restores the saved M16 via PLP at $01:8046.",
+        "07CF4A": "Increment the word beginning at +$3C. The low latch becomes nonzero even when no effect was created.",
+        "07CF4C": "Restore word A for the lower water test."
+      }
+    },
+    {
+      "at": "07CF4D",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return to the lower water probe.",
+      "notes": {
+        "07CF4D": "No allocation result is propagated to the caller."
+      }
+    },
+    {
+      "at": "07CF4E",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Wake setup assumes a returned child address.",
+      "notes": {
+        "07CF53": "Skip with no remaining attempts.",
+        "07CF5A": "Only even clock values qualify.",
+        "07CF5C": "Spend one attempt before scanning for a free record.",
+        "07CF60": "Set bit 6 for inherited motion.",
+        "07CF63": "Use the third offset pair.",
+        "07CF65": "Build the position and enter the common allocation body.",
+        "07CF68": "The reviewed allocator clears carry on both exits. This branch does not protect the following writes after exhaustion.",
+        "07CF6C": "On success this is a child address. On failure it is still scratch, so no valid child association is established.",
+        "07CF74": "The intended child receives negated parent horizontal drag.",
+        "07CF79": "Vertical drag -16 accelerates upward.",
+        "07CF81": "Add a half turn and wrap the saved heading at 32.",
+        "07CF8A": "Use four bytes per vector.",
+        "07CF8E": "Write the opposite X velocity.",
+        "07CF94": "Write the opposite Y velocity.",
+        "07CF97": "Restore the calling mode."
+      }
+    },
+    {
+      "at": "07CF98",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wake return.",
+      "notes": {
+        "07CF98": "Resume the swimmer tail."
+      }
+    },
+    {
+      "at": "07CF99",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Bubble position and subtype.",
+      "notes": {
+        "07CF99": "Save byte caller mode before joining the splash allocator after its PHP.",
+        "07CF9C": "Read signed X at $06:C0F5 plus 0, 4 or 8.",
+        "07CF9F": "Mirror X when word BIT at $01:8CA7 sees actor +$11 bit 6 set.",
+        "07CFA6": "Write the proposed integer X.",
+        "07CFA9": "Read the adjacent signed Y word.",
+        "07CFAF": "Write the proposed integer Y.",
+        "07CFB5": "Combine bit 1 with the caller subtype.",
+        "07CFB8": "The low byte is $02 for drift or $42 for wake.",
+        "07CFBB": "Bypass the extra PHP at $CFBD."
+      }
+    },
+    {
+      "at": "07CFBD",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Shared allocation, splash entry.",
+      "notes": {
+        "07CFBD": "Save the incoming word A mode for a splash. Bubbles already saved status.",
+        "07CFBE": "Begin the shared scan with byte widths.",
+        "07CFC0": "The scanner returns M8/X16, Z set on vacancy or clear on exhaustion."
+      }
+    },
+    {
+      "at": "07CFC4",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate only on Z set, then restore mode on both paths.",
+      "notes": {
+        "07CFC4": "The encoded displacement is +$1F from $CFC6, reaching $CFE5 on exhaustion. The set-carry sequence at $CFE8 is not this branch target.",
+        "07CFC6": "Claim the vacant effect slot.",
+        "07CFCB": "Assign effect $0C.",
+        "07CFD1": "Store the low subtype byte.",
+        "07CFD9": "Copy only integer X, preserving the fraction.",
+        "07CFDF": "Copy only integer Y.",
+        "07CFE2": "Return the slot address in scratch on success only.",
+        "07CFE5": "PLP also receives the failure branch, which skipped every initialization store."
+      }
+    },
+    {
+      "at": "07CFE6",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Shared allocation return.",
+      "notes": {
+        "07CFE6": "Clear carry unconditionally after PLP. Shown for the splash caller. Bubble calls restore M8 instead."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Actual effect vacancy result.",
+      "notes": {
+        "02D859": "Scan with 16-bit A and indices.",
+        "02D85B": "Start at $1818.",
+        "02D85E": "Both status bytes must be zero.",
+        "02D861": "A vacancy transfers to SEP #$22.",
+        "02D865": "Advance by one $20-byte slot.",
+        "02D869": "Exclusive end $1D18 gives 40 records.",
+        "02D86C": "Continue below the end.",
+        "02D86E": "Restore byte A but keep word X.",
+        "02D870": "Exhaustion loads 1, clearing Z. The caller tests Z before restoring status."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Vacant effect slot.",
+      "notes": {
+        "02D8C1": "Set M and Z together. X still holds the word-sized candidate address."
+      }
+    },
+    {
+      "at": "07CFEB",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Lethal effects update.",
+      "notes": {
+        "07CFED": "Increment the removal substate again.",
+        "07CFF1": "Use the shared drop helper with selection two.",
+        "07CFF5": "Request the explosion before debris.",
+        "07CFFB": "Submit an additional command request."
+      }
+    },
+    {
+      "at": "07D000",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Removal phase.",
+      "notes": {
+        "07D002": "A nonzero substate bypasses all drop and debris work.",
+        "07D004": "Prevent another pass from repeating the sequence.",
+        "07D006": "Process drop and explosion.",
+        "07D009": "Make four debris attempts and retain the slot this pass."
+      }
+    },
+    {
+      "at": "07D00D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the actor.",
+      "notes": {
+        "07D00D": "Tail-call rearm and retirement after offscreen removal or the effects pass."
+      }
+    },
+    {
+      "at": "02DF16",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Water test for the rising body.",
+      "notes": {
+        "02DF19": "Save the word probe Y.",
+        "02DF1F": "Isolate stage ID.",
+        "02DF25": "Only stage four uses this first line.",
+        "02DF2A": "Use Y=960.",
+        "02DF2D": "Check the water enable bit."
+      }
+    },
+    {
+      "at": "02DF2F",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Second stage with this water test.",
+      "notes": {
+        "02DF32": "Other stage IDs return clear.",
+        "02DF34": "Use camera X, independent of the actor X.",
+        "02DF3A": "Unsigned camera X at least 4096 selects the second surface.",
+        "02DF3F": "Otherwise use Y=2096.",
+        "02DF42": "Continue to the enable check."
+      }
+    },
+    {
+      "at": "02DF44",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Later stage 11 surface.",
+      "notes": {
+        "02DF47": "Use Y=512.",
+        "02DF4A": "Check the water enable bit."
+      }
+    },
+    {
+      "at": "02DF4C",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "No stage match.",
+      "notes": {
+        "02DF4C": "Return dry without checking a map material."
+      }
+    },
+    {
+      "at": "02DF4E",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Require both the stage line and the enable bit.",
+      "notes": {
+        "02DF51": "Test bit zero of the word at $1F53.",
+        "02DF54": "Disabled water returns clear even below the nominal line.",
+        "02DF59": "Compare the probe Y against the chosen threshold.",
+        "02DF5C": "A negative 16-bit difference returns dry. Equality remains submerged in ordinary stage coordinates."
+      }
+    },
+    {
+      "at": "02DF5F",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Submerged.",
+      "notes": {
+        "02DF5F": "Return set carry after restoring status."
+      }
+    },
+    {
+      "at": "02DF61",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Dry status.",
+      "notes": {
+        "02DF61": "Restore caller flags first."
+      }
+    },
+    {
+      "at": "02DF62",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Dry.",
+      "notes": {
+        "02DF62": "Return clear carry."
+      }
+    },
+    {
+      "at": "01F677",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Effect-side water override for an allocated splash.",
+      "notes": {
+        "01F677": "Advance the effect script.",
+        "01F67F": "Subtype bit 1 routes bubbles to motion.",
+        "01F686": "A zero override preserves the original rounded Y.",
+        "01F688": "A nonzero word at $1F40 replaces the integer Y independently of the rising body test.",
+        "01F68E": "Nonterminal script flags continue to submission.",
+        "01F690": "Clear the local byte on terminal flags.",
+        "01F692": "Release the effect."
+      }
+    },
+    {
+      "at": "01F696",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Bubble motion and dry-material exception.",
+      "notes": {
+        "01F696": "Integrate motion.",
+        "01F69E": "An integer speed of two stops acceleration while preserving the fraction.",
+        "01F6A0": "Use the sign of two minus the high speed byte.",
+        "01F6A2": "Clamp excessive upward speed.",
+        "01F6A4": "Discard its fraction.",
+        "01F6A6": "Stop vertical acceleration.",
+        "01F6AE": "Only the range zero through fifteen clears horizontal motion.",
+        "01F6B0": "Clear the two speed bytes and drag.",
+        "01F6B6": "Read the material three pixels above the actor.",
+        "01F6BB": "Material $0D permits submission.",
+        "01F6BF": "Material $0E also permits submission.",
+        "01F6C6": "A zero override leaves Z set through SEP.",
+        "01F6C8": "Compare nonzero override against integer effect Y.",
+        "01F6CC": "Zero override or equality retires.",
+        "01F6CE": "On other materials an unsigned Y strictly greater than the nonzero override still reaches submission.",
+        "01F6D0": "Release the effect."
+      }
+    },
+    {
+      "at": "01F6D4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Effect submission.",
+      "notes": {
+        "01F6D4": "Submit the effect.",
+        "01F6DA": "Retire if the submission byte is zero."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy D, stride $40",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary even byte offset.",
+      "refs": [
+        "07CB66",
+        "07CB85",
+        "07CD4B"
+      ]
+    },
+    {
+      "base": "Enemy D, stride $40",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active substate or nonzero removal marker.",
+      "refs": [
+        "07CBBD",
+        "07CD3A",
+        "07CD47",
+        "07D000"
+      ]
+    },
+    {
+      "base": "Enemy D, stride $40",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Fraction at +$04.",
+      "refs": [
+        "07CB91",
+        "07CCCC",
+        "07CF2D"
+      ]
+    },
+    {
+      "base": "Enemy D, stride $40",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y. Fraction at +$07.",
+      "refs": [
+        "07CB95",
+        "07CDB2",
+        "07CDC1"
+      ]
+    },
+    {
+      "base": "Enemy D, stride $40",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy ID $1C.",
+      "refs": [
+        "00DD20",
+        "02E160"
+      ]
+    },
+    {
+      "base": "Enemy D, stride $40",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flags. Negative ends a stroke, zero holds motion.",
+      "refs": [
+        "07CC95",
+        "07CCB1",
+        "07CCFB"
+      ]
+    },
+    {
+      "base": "Enemy D, stride $40",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 controls facing.",
+      "refs": [
+        "07CD08",
+        "07CE84",
+        "07CE91"
+      ]
+    },
+    {
+      "base": "Enemy D, stride $40",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed 8.8 speed words X then Y, positive Y upward.",
+      "refs": [
+        "07CE56",
+        "07CE5C",
+        "07CDD4",
+        "07CE02"
+      ]
+    },
+    {
+      "base": "Enemy D, stride $40",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Signed drag bytes Y then X, subtracted from the speeds.",
+      "refs": [
+        "07CE68",
+        "07CE8F",
+        "07CD86",
+        "07CD8A"
+      ]
+    },
+    {
+      "base": "Enemy D, stride $40",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $06 collision pointer, $C0D9 then $C0E3. Records are ten bytes apart.",
+      "refs": [
+        "07CB9C",
+        "07CD91"
+      ]
+    },
+    {
+      "base": "Enemy D, stride $40",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial health 9, then 16 after successful clearance.",
+      "refs": [
+        "02E187",
+        "07CD32"
+      ]
+    },
+    {
+      "base": "Enemy D, stride $40",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver $03 then $0E.",
+      "refs": [
+        "02E18C",
+        "07CD3E"
+      ]
+    },
+    {
+      "base": "Enemy D, stride $40",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Drift countdown, return budget or release protection according to substate.",
+      "refs": [
+        "07CC08",
+        "07CC28",
+        "07CCC0",
+        "07CD36",
+        "07CE16"
+      ]
+    },
+    {
+      "base": "Enemy D, stride $40",
+      "offset": "+$36",
+      "size": 4,
+      "meaning": "Saved integer home X and Y. Only X low is rechecked at a return boundary.",
+      "refs": [
+        "07CB93",
+        "07CB97",
+        "07CCCE"
+      ]
+    },
+    {
+      "base": "Enemy D, stride $40",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Post-turn substate.",
+      "refs": [
+        "07CC22",
+        "07CC43",
+        "07CD0A"
+      ]
+    },
+    {
+      "base": "Enemy D, stride $40",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Heading from 0 through 31 for the opposite wake vector.",
+      "refs": [
+        "07CE6F",
+        "07CF7C"
+      ]
+    },
+    {
+      "base": "Enemy D, stride $40",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Wake attempt count reused as the splash latch. The word increment also spans +$3D.",
+      "refs": [
+        "07CE6C",
+        "07CF5C",
+        "07CD7A",
+        "07CDAB",
+        "07CF4A"
+      ]
+    },
+    {
+      "base": "Enemy D, stride $40",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Bob phase byte. Bits 5 and 6 select four signed table entries.",
+      "refs": [
+        "07CDDE",
+        "07CDEF",
+        "07CDFA"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Scratch subtype, replaced by the effect address only after a successful claim.",
+      "refs": [
+        "07CF28",
+        "07CF60",
+        "07CFB8",
+        "07CFE2",
+        "07CF6C"
+      ]
+    },
+    {
+      "base": "Effect pool",
+      "offset": "$1818",
+      "size": 32,
+      "meaning": "First of 40 records ending before $1D18. The allocator tests both leading bytes. ID at +$0A and subtype at +$0B.",
+      "refs": [
+        "02D85B",
+        "02D85E",
+        "02D869",
+        "07CFCB",
+        "07CFD1"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Water enable bit 0 for both body probes.",
+      "refs": [
+        "02DF4E"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F40",
+      "size": 2,
+      "meaning": "Optional absolute water line for the effects.",
+      "refs": [
+        "01F683",
+        "01F6C3"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C0F5",
+      "size": 12,
+      "meaning": "Three signed X/Y word pairs (10,13), (-16,9), (-3,13), before facing adjustment.",
+      "refs": [
+        "07CF9C",
+        "07CFA9"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$E18E",
+      "size": 128,
+      "meaning": "32 signed X/Y speed pairs at stride four.",
+      "refs": [
+        "07CE52",
+        "07CE58",
+        "07CF8B",
+        "07CF91"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FA67",
+      "width": 2,
+      "bank": "00",
+      "target": "00FB93",
+      "use": "00DD24",
+      "meaning": "ID $1C doubled into the program-bank word directory."
+    },
+    {
+      "at": "00FB94",
+      "width": 3,
+      "bank": "07",
+      "target": "07CB66",
+      "use": "00FB93",
+      "meaning": "Far actor entry."
+    },
+    {
+      "at": "07CB6B",
+      "width": 2,
+      "bank": "07",
+      "target": "07CB77",
+      "use": "07CB68",
+      "meaning": "Primary byte offset $00 selects initialization."
+    },
+    {
+      "at": "07CB6D",
+      "width": 2,
+      "bank": "07",
+      "target": "07CBB7",
+      "use": "07CB68",
+      "meaning": "Primary byte offset $02 selects active dispatch."
+    },
+    {
+      "at": "07CB6F",
+      "width": 2,
+      "bank": "07",
+      "target": "07D000",
+      "use": "07CB68",
+      "meaning": "Primary byte offset $04 selects removal."
+    },
+    {
+      "at": "07CB71",
+      "width": 2,
+      "bank": "07",
+      "target": "07CBA1",
+      "use": "07CB68",
+      "meaning": "Primary byte offset $06 selects alternate countdown."
+    },
+    {
+      "at": "07CB73",
+      "width": 2,
+      "bank": "07",
+      "target": "07CBAD",
+      "use": "07CB68",
+      "meaning": "Primary byte offset $08 selects resume."
+    },
+    {
+      "at": "07CB75",
+      "width": 2,
+      "bank": "07",
+      "target": "07CBB3",
+      "use": "07CB68",
+      "meaning": "Primary byte offset $0A selects shared alternate handler."
+    },
+    {
+      "at": "07CBC2",
+      "width": 2,
+      "bank": "07",
+      "target": "07CBD2",
+      "use": "07CBBF",
+      "meaning": "Active byte offset $00 selects decision."
+    },
+    {
+      "at": "07CBC4",
+      "width": 2,
+      "bank": "07",
+      "target": "07CC60",
+      "use": "07CBBF",
+      "meaning": "Active byte offset $02 selects drift."
+    },
+    {
+      "at": "07CBC6",
+      "width": 2,
+      "bank": "07",
+      "target": "07CC8F",
+      "use": "07CBBF",
+      "meaning": "Active byte offset $04 selects chase."
+    },
+    {
+      "at": "07CBC8",
+      "width": 2,
+      "bank": "07",
+      "target": "07CCAB",
+      "use": "07CBBF",
+      "meaning": "Active byte offset $06 selects return."
+    },
+    {
+      "at": "07CBCA",
+      "width": 2,
+      "bank": "07",
+      "target": "07CCF5",
+      "use": "07CBBF",
+      "meaning": "Active byte offset $08 selects turn."
+    },
+    {
+      "at": "07CBCC",
+      "width": 2,
+      "bank": "07",
+      "target": "07CD76",
+      "use": "07CBBF",
+      "meaning": "Active byte offset $0A selects release."
+    },
+    {
+      "at": "07CBCE",
+      "width": 2,
+      "bank": "07",
+      "target": "07CD99",
+      "use": "07CBBF",
+      "meaning": "Active byte offset $0C selects rise."
+    },
+    {
+      "at": "07CBD0",
+      "width": 2,
+      "bank": "07",
+      "target": "07CDEF",
+      "use": "07CBBF",
+      "meaning": "Active byte offset $0E selects float."
+    },
+    {
+      "at": "07CBDF",
+      "width": 2,
+      "bank": "07",
+      "target": "07CEC7",
+      "use": "07CBDE",
+      "meaning": "Word range test."
+    },
+    {
+      "at": "07CCD1",
+      "width": 2,
+      "bank": "07",
+      "target": "07CEC7",
+      "use": "07CCD0",
+      "meaning": "Byte range test."
+    },
+    {
+      "at": "07CDBF",
+      "width": 2,
+      "bank": "07",
+      "target": "07CF27",
+      "use": "07CDBE",
+      "meaning": "Upper probe requests a splash."
+    },
+    {
+      "at": "07CF3F",
+      "width": 2,
+      "bank": "07",
+      "target": "07CFBD",
+      "use": "07CF3E",
+      "meaning": "Splash entry saves word mode."
+    },
+    {
+      "at": "07CF66",
+      "width": 2,
+      "bank": "07",
+      "target": "07CF99",
+      "use": "07CF65",
+      "meaning": "Wake entry saves byte mode."
+    },
+    {
+      "at": "07CC83",
+      "width": 2,
+      "bank": "07",
+      "target": "07CF99",
+      "use": "07CC82",
+      "meaning": "Drift offsets."
+    },
+    {
+      "at": "07D007",
+      "width": 2,
+      "bank": "07",
+      "target": "07CFEB",
+      "use": "07D006",
+      "meaning": "Removal effects."
+    },
+    {
+      "at": "07D00A",
+      "width": 2,
+      "bank": "07",
+      "target": "07CF04",
+      "use": "07D009",
+      "meaning": "Debris batch."
+    },
+    {
+      "at": "07CB78",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "07CB77",
+      "meaning": "Initialize the descriptor."
+    },
+    {
+      "at": "07CFC1",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "07CFC0",
+      "meaning": "Scan the shared effect pool."
+    },
+    {
+      "at": "07CDB9",
+      "width": 3,
+      "bank": "02",
+      "target": "02DF16",
+      "use": "07CDB8",
+      "meaning": "Upper water probe."
+    },
+    {
+      "at": "07CDC8",
+      "width": 3,
+      "bank": "02",
+      "target": "02DF16",
+      "use": "07CDC7",
+      "meaning": "Lower water probe."
+    },
+    {
+      "at": "07D00E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "07D00D",
+      "meaning": "Retire and rearm."
+    }
+  ],
+  "gaps": [
+    "CheckWaterLine and X3MineTortoiseSplashWaitsForAFreeSlotThenRequestsOneCueBeforeFloat require a successful allocation before latching. The native carry flow differs. A live full-pool trace and any wider consequences of failed wake setup remain open.",
+    "Swim uses a 16-bit Within test. The byte alias requires a large separation whose reachability in an ordinary stroke is unproven.",
+    "The controller passes the game identity to Surface instead of the native water bit. CanSubmitBubble lacks the nonzero $1F40 exception. Actual water flag changes and alternate phase ownership, impact feedback and end-to-end timing remain unverified. Static analysis only."
+  ]
+}

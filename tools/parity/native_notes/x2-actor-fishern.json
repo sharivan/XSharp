@@ -1,0 +1,1914 @@
+{
+  "id": "x2-actor-fishern",
+  "game": "X2",
+  "title": "Fishern tracking overlap and timed child spawning",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Event $19 is both placed and created dynamically. In the event $5E attack, projectile $2C can convert to $19 when the low two random bits equal two, the player has nonzero masked HP and a body slot is free. It seeds +$31 with 378. A positive $1F72 spends this word after movement, while a negative byte selects death immediately at that check. Another distinction is the word INC at $04:945A. When the player is above, the direction byte $FF becomes zero and the adjacent low target Y byte increments modulo 256. The upper byte stays unchanged. The C# controller keeps the original row. A roll of zero with fish Y 100 and player Y 92 therefore ends native tracking at its first comparison against 93, while the managed comparison against 92 needs another visit. These are static code predictions, separate from runtime measurements.",
+  "sources": [
+    "docs/enemies/native/review/X2-Fishern.md",
+    "XSharp.Enemies.X2/Enemies/Functional/Fishern.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/FishernMotion.cs",
+    "XSharp.Tests/X2FishernReviewTests.cs",
+    "docs/bosses/X2.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-wheel-gator.md",
+    "XSharp.LevelSandbox/Assets/Levels/X2/03.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/10.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "00D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the active body slot.",
+      "notes": {
+        "00D213": "Read integer X through the body direct page.",
+        "00D215": "Snapshot X before the handler.",
+        "00D219": "Snapshot Y.",
+        "00D21B": "Restore byte A. The body loop at $00:D1C7 established byte indexes.",
+        "00D21F": "Clear the upper activity flag.",
+        "00D223": "Double the ID byte.",
+        "00D225": "Program-bank table $FB8E supplies separate entries for $19 and $5E."
+      }
+    },
+    {
+      "at": "00FCDB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Event $19 veneer.",
+      "notes": {
+        "00FCDB": "Call the Fishern controller in bank $04.",
+        "00FCDF": "Return to the pool. The retirement exit can leave indexes wide."
+      }
+    },
+    {
+      "at": "04915E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Body lifecycle.",
+      "notes": {
+        "04915E": "Phase is an even byte offset.",
+        "049160": "Call setup, active or death through the bank-$04 table.",
+        "049163": "Return to the stub. X8 shown for a retained slot. Retirement can leave X16."
+      }
+    },
+    {
+      "at": "04916A",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize and fall directly into the active visit.",
+      "notes": {
+        "04916A": "Shared setup clears velocity but preserves the word at +$31.",
+        "049172": "Store the integer home row.",
+        "049179": "A zero subtype bypasses the shift.",
+        "049180": "Skip subtraction if the signed difference has bit 15 set.",
+        "049186": "Otherwise shift X left 288 pixels before deciding facing.",
+        "04918E": "Preserve bits 1 to 3 from the loaded flags.",
+        "049192": "HP one.",
+        "049196": "Contact damage one.",
+        "04919A": "Select queue offset four.",
+        "04919E": "Zero the choice counter and obstacle latch.",
+        "0491A7": "Store the bank-$06 collision descriptor offset.",
+        "0491AC": "Set facing bit 6 first.",
+        "0491B3": "Keep it set for a negative post-shift X difference.",
+        "0491B8": "Otherwise clear it, including equality.",
+        "0491BE": "Seed 20 cruise visits.",
+        "0491C0": "Enter initial swim without an intervening return."
+      }
+    },
+    {
+      "at": "00DA22",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Shared setup preserves the producer timer.",
+      "notes": {
+        "00DA24": "Set outer phase two.",
+        "00DA2D": "Byte index equals twice ID minus two. For $19 the offset is $30.",
+        "00DA2F": "Load selector $29 from $06:A37D.",
+        "00DA34": "The adjacent lookup index is also $29.",
+        "00DA42": "Install the flag byte from the bank-$7F lookup.",
+        "00DA44": "This STZ is one byte only. It leaves +$31 and +$32 intact.",
+        "00DA46": "Widen only after clearing +$30.",
+        "00DA48": "Clear velocity and the next two words.",
+        "00DA4E": "Restore byte A."
+      }
+    },
+    {
+      "at": "0491C2",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Move, limit Y, test the special timer, then consider a choice.",
+      "notes": {
+        "0491C4": "Restore the saved mask.",
+        "0491C8": "Call the current movement mode first.",
+        "0491CB": "Apply the upper surface probe.",
+        "0491CE": "Apply the asymmetric home limits.",
+        "0491D4": "Zero bypasses the countdown completely.",
+        "0491D6": "Negative bypasses countdown, choice and shot reception and requests death.",
+        "0491D8": "Widen A for the countdown.",
+        "0491DA": "Decrement the full word even on turns. An initial zero wraps to $FFFF.",
+        "0491DC": "Narrow A without changing Z.",
+        "0491DE": "A transition to zero selects the same death path.",
+        "0491E4": "Skip choice while mode four remains active.",
+        "0491E8": "Only an exhausted cruise budget calls the chooser.",
+        "0491EA": "Select a stroke or a turn.",
+        "0491EF": "Reset to 20 even after the no-draw turn.",
+        "0491F1": "Test shot reception.",
+        "0491F5": "A zero result skips the damage branch.",
+        "0491F9": "Remove the restored flag bits.",
+        "0491FF": "Nonzero masked HP keeps the actor active.",
+        "049203": "Set outer phase four. The death routine runs on a subsequent dispatch if retained.",
+        "049205": "Contact service still runs after scheduling death.",
+        "049209": "Update the inner activity window.",
+        "04920D": "Test the larger retention rectangle.",
+        "049211": "Carry clear keeps the slot.",
+        "049213": "Release the slot and linked row on carry set. This helper leaves X16.",
+        "049217": "RTS is independent of the differing exit index widths."
+      }
+    },
+    {
+      "at": "04921E",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Swim integrates the previous velocity before the stroke routine.",
+      "notes": {
+        "049220": "Select continuing swim mode.",
+        "049224": "Initialize stroke setup offset.",
+        "049228": "Start selector zero.",
+        "04922C": "Ordinary swim entry. Integrate before choosing new velocity.",
+        "049230": "Resolve terrain.",
+        "049236": "Dispatch by stroke byte.",
+        "04923D": "Facing clear retains -64. Facing set negates it.",
+        "049246": "Query terrain at the far point.",
+        "04924C": "BPL tests the signed byte result of code minus $0E, accepting $0E through $8D.",
+        "049252": "Repeat with distance 16 if the far probe did not block.",
+        "04925B": "Query the near point.",
+        "049261": "Two clear probes rearm the latch.",
+        "049265": "A latched obstacle takes the second-contact path.",
+        "049269": "Request turn mode.",
+        "04926B": "Select its first phase.",
+        "04926D": "Zero the latch on clear or first contact."
+      }
+    },
+    {
+      "at": "049270",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Repeated obstacle.",
+      "notes": {
+        "049274": "Only tracking resets its setup byte here.",
+        "049278": "Preserve stroke two but rerun its velocity setup next time.",
+        "04927E": "Without a bit in $0C there is no corner turn.",
+        "049284": "A bit in $03 is required as well.",
+        "049288": "Both groups present select turn mode.",
+        "04928A": "Reset the turn phase."
+      }
+    },
+    {
+      "at": "049299",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch cruise.",
+      "notes": {
+        "04929B": "Offset zero initializes and two spends the existing budget."
+      }
+    },
+    {
+      "at": "0492A2",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Cruise rate and countdown.",
+      "notes": {
+        "0492A2": "Widen indexes while A stays a byte.",
+        "0492A9": "Use +512 for right or -512 for left.",
+        "0492AE": "Store horizontal velocity as a word.",
+        "0492B0": "Zero both vertical bytes.",
+        "0492B4": "Restore byte indexes.",
+        "0492B8": "Reset animation selector zero.",
+        "0492BE": "Mark initialization complete.",
+        "0492C0": "This is the cruise budget decrement. It runs on the setup visit too.",
+        "0492C2": "Advance the script."
+      }
+    },
+    {
+      "at": "0492C7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch tracking.",
+      "notes": {
+        "0492C9": "Offset two goes straight to the saved-row comparison."
+      }
+    },
+    {
+      "at": "0492D0",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Track the saved row with an exclusive eight-pixel window.",
+      "notes": {
+        "0492D0": "Initialize the selected velocity.",
+        "0492D5": "Select comparison on future visits.",
+        "0492DC": "Subtract the possibly modified word at +$37 from integer Y.",
+        "0492DE": "Negate a negative difference.",
+        "0492E4": "Mask off bits zero through two. Only magnitudes below eight give zero.",
+        "0492E9": "Stay in tracking if outside the window.",
+        "0492EB": "Reset stroke and setup without changing the last velocity.",
+        "0492EF": "Advance the script even on exit."
+      }
+    },
+    {
+      "at": "0492F4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch short approach.",
+      "notes": {
+        "0492F6": "Setup or shared timed continuation."
+      }
+    },
+    {
+      "at": "0492FD",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start short approach.",
+      "notes": {
+        "0492FD": "Install the selected velocity.",
+        "049302": "Seed six.",
+        "049306": "Set setup offset two before falling through the next dispatch, whose second entry also reaches $9359."
+      }
+    },
+    {
+      "at": "049308",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch coast or continue approach.",
+      "notes": {
+        "04930A": "The preceding approach setup enters here with X loaded from +$35 equal to two."
+      }
+    },
+    {
+      "at": "049311",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Start coast.",
+      "notes": {
+        "049313": "Set 14 and retain both previous velocity words.",
+        "049317": "Offset two routes the following table to the common decrement."
+      }
+    },
+    {
+      "at": "049319",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch short evasion or continue coast.",
+      "notes": {
+        "04931B": "Setup reverses the vertical sign. Continuation is common."
+      }
+    },
+    {
+      "at": "049322",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Start short evasion.",
+      "notes": {
+        "049322": "Load the normal directed stroke.",
+        "04932D": "Store its negated vertical word.",
+        "049333": "Seed six.",
+        "049337": "Set offset two before falling into the long evasion dispatcher."
+      }
+    },
+    {
+      "at": "049339",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch long evasion or continue short evasion.",
+      "notes": {
+        "04933B": "Offset two again selects the common countdown."
+      }
+    },
+    {
+      "at": "049342",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Start long evasion and share timed countdown.",
+      "notes": {
+        "049342": "Load normal directed velocity.",
+        "04934D": "Negate its vertical word.",
+        "049353": "Seed 14.",
+        "049357": "Mark setup complete.",
+        "049359": "Decrement immediately, including the setup visit of each timed stroke.",
+        "04935B": "A nonzero count keeps this stroke.",
+        "04935D": "Zero resets the stroke and setup offset.",
+        "049361": "Advance the script."
+      }
+    },
+    {
+      "at": "049366",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the four turn phases.",
+      "notes": {
+        "049368": "The stroke field now indexes turn phases zero through six."
+      }
+    },
+    {
+      "at": "049373",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Start a turn and brake on the same visit.",
+      "notes": {
+        "04937A": "Facing selects the initial sign.",
+        "04937F": "Seed horizontal speed of magnitude 512.",
+        "049381": "Clear both vertical bytes.",
+        "049387": "Increment the latch as a wrapping byte.",
+        "04938B": "Select the glide script.",
+        "049391": "Select braking.",
+        "049393": "Widen A and clear carry.",
+        "04939A": "A word BIT at +$10 reads facing through bit 6 of +$11.",
+        "04939C": "Left keeps the addition of 32. Right subtracts 64 from the intermediate value.",
+        "0493A2": "Store the adjusted velocity.",
+        "0493A6": "Keep braking until zero.",
+        "0493AA": "Start the pivot.",
+        "0493B0": "Set phase four.",
+        "0493B2": "Move with the new velocity, including on the zero step.",
+        "0493B6": "Resolve terrain.",
+        "0493BA": "Advance animation."
+      }
+    },
+    {
+      "at": "0493BF",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Stationary pivot.",
+      "notes": {
+        "0493C1": "Wait until +$0F bit 7 is set.",
+        "0493C7": "Toggle facing.",
+        "0493CB": "Restart glide.",
+        "0493D1": "Select acceleration.",
+        "0493D3": "Advance animation without integrating position."
+      }
+    },
+    {
+      "at": "0493D8",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate and return to swimming.",
+      "notes": {
+        "0493D8": "Clear carry and widen A.",
+        "0493E1": "Right keeps +32. Left adjusts to -32.",
+        "0493E7": "Store the new velocity.",
+        "0493EC": "Exact +512 ends the turn.",
+        "0493F1": "Continue until either signed limit is reached.",
+        "0493F7": "Return to swim mode.",
+        "0493F9": "Clear the stroke but leave +$35 unchanged.",
+        "0493FB": "Both paths narrow A here. Continuing acceleration arrives with A16 and the completed path with A8.",
+        "0493FD": "Integrate after accelerating.",
+        "049401": "Resolve terrain.",
+        "049405": "Advance the current script."
+      }
+    },
+    {
+      "at": "04940A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Death dispatch.",
+      "notes": {
+        "04940C": "Use drop row three.",
+        "049410": "Request the separate death effect.",
+        "049414": "Release the slot. X is wide on return."
+      }
+    },
+    {
+      "at": "049418",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Death return.",
+      "notes": {
+        "049418": "Return to lifecycle dispatch with indexes wide."
+      }
+    },
+    {
+      "at": "049419",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Third choice can bypass randomness.",
+      "notes": {
+        "049419": "Increment the byte choice counter.",
+        "04941F": "Counts other than three jump directly to the random draw.",
+        "049427": "Subtract body X from player X.",
+        "04942B": "Negate for right-facing using the word BIT result.",
+        "049436": "Negative normalized difference keeps the existing direction.",
+        "049438": "Otherwise reset the counter. Equality turns as well.",
+        "04943C": "Select turn mode without a random draw.",
+        "04943E": "Start at phase zero."
+      }
+    },
+    {
+      "at": "049441",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "The negative delta modifies two adjacent fields.",
+      "notes": {
+        "049441": "Reset the third-choice counter only on the fallthrough from the facing check.",
+        "049443": "Draw one byte.",
+        "049447": "Use the low nibble as an unscaled index.",
+        "04944C": "Write $FF into +$36 as a single byte.",
+        "04944E": "REP selects 16-bit memory operations through $9460.",
+        "049453": "Save player Y to +$37 and +$38.",
+        "049456": "Compute the original player-minus-body difference in A.",
+        "049458": "A nonnegative difference leaves both the sign byte and target intact.",
+        "04945A": "Word INC covers +$36 and +$37. The low $FF wraps and carries into the low target byte. No carry reaches +$38.",
+        "04945C": "Negate the original A difference, independent of the modified memory.",
+        "049460": "Compare its magnitude to 56 before narrowing.",
+        "049465": "Use the far row if the word subtraction gives N clear.",
+        "049467": "Otherwise use the near row in DBR $06.",
+        "04946A": "Join the selected-stroke store."
+      }
+    },
+    {
+      "at": "04946C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Publish the stroke.",
+      "notes": {
+        "04946C": "Read the second 16-byte table.",
+        "04946F": "Store its even byte offset.",
+        "049471": "Reset the setup phase."
+      }
+    },
+    {
+      "at": "049474",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Set the directed vector.",
+      "notes": {
+        "049474": "Only the index registers widen.",
+        "04947B": "Select +256 if facing right or -256 otherwise.",
+        "049480": "Store horizontal velocity.",
+        "049485": "Read +$36 as a byte. The word increment made this zero when the player was above.",
+        "049487": "Zero keeps +512, which moves up in native coordinates.",
+        "04948C": "Write vertical speed and restore byte indexes."
+      }
+    },
+    {
+      "at": "049491",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Upper probe.",
+      "notes": {
+        "049495": "Y offset -16 with zero X offset.",
+        "049497": "Query the terrain byte.",
+        "04949D": "Only $0E checks velocity.",
+        "0494A3": "Negative native velocity moves downward and survives.",
+        "0494A5": "Zero rising velocity.",
+        "0494A7": "The nonmatching path enters with byte A. Matching paths enter with word A."
+      }
+    },
+    {
+      "at": "0494AA",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Home limits.",
+      "notes": {
+        "0494B3": "Beyond home plus 72 clear vertical velocity.",
+        "0494BD": "A body below the upper bound in screen coordinates survives the second test. Equality at home minus 72 does not.",
+        "0494BF": "Clear velocity without snapping position."
+      }
+    },
+    {
+      "at": "00FE30",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Event $5E veneer.",
+      "notes": {
+        "00FE30": "Follow the dynamically allocated controller listed in docs/bosses/X2.md."
+      }
+    },
+    {
+      "at": "2AD0D4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Source of the special timing mode.",
+      "notes": {
+        "2AD0D6": "Dispatch by phase.",
+        "2AD0D9": "Call the common tail."
+      }
+    },
+    {
+      "at": "2AD0E3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Initial action selection.",
+      "notes": {
+        "2AD0E5": "Offset four reaches the positive gate write."
+      }
+    },
+    {
+      "at": "2AD11C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enable positive countdown mode.",
+      "notes": {
+        "2AD11E": "An unrelated request precedes the gate write.",
+        "2AD124": "Set $1F72 to one."
+      }
+    },
+    {
+      "at": "2AD1C1",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Active event $5E action.",
+      "notes": {
+        "2AD1C7": "Dispatch by +$02 before hit processing.",
+        "2AD1D6": "The damage path can change the gate to $FF."
+      }
+    },
+    {
+      "at": "2AD3A4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate two actions.",
+      "notes": {
+        "2AD3A8": "Increment +$12 but test the old value.",
+        "2AD3AC": "Even selects $0C. Odd selects $0A.",
+        "2AD3B0": "Store the action and reset its subphase."
+      }
+    },
+    {
+      "at": "2AD3B5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $0A.",
+      "notes": {
+        "2AD3B7": "Offset eight selects the paired projectile requests."
+      }
+    },
+    {
+      "at": "2AD429",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt two projectile allocations.",
+      "notes": {
+        "2AD429": "Prepare common coordinates.",
+        "2AD42E": "Use angle offset zero.",
+        "2AD433": "Use angle offset two independently.",
+        "2AD438": "Set 31 and advance the subphase even if allocation failed."
+      }
+    },
+    {
+      "at": "2ADBEA",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve a projectile.",
+      "notes": {
+        "2ADBEA": "The $1318 pool helper returns X16."
+      }
+    },
+    {
+      "at": "2ADBEE",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Write projectile $2C.",
+      "notes": {
+        "2ADBEE": "Full pool branches to the width-restoring exit.",
+        "2ADBF0": "Activate the new slot.",
+        "2ADBF5": "Set projectile ID $2C.",
+        "2ADBFD": "Copy prepared X.",
+        "2ADC03": "Copy prepared Y.",
+        "2ADC07": "Read an angle word at $06:DADA plus zero or two.",
+        "2ADC0F": "Save the angle modulo 512.",
+        "2ADC12": "Restore byte widths."
+      }
+    },
+    {
+      "at": "2ADC1B",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Allocation miss.",
+      "notes": {
+        "2ADC1B": "Restore byte indexes without writing a projectile."
+      }
+    },
+    {
+      "at": "2ADC56",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Capture receiver flags across the response.",
+      "notes": {
+        "2ADC59": "Skip while the global gate is set.",
+        "2ADC5F": "Run shot reception.",
+        "2ADC63": "Skip if no accepted result.",
+        "2ADC65": "Preserve the resulting N flag before the masked health classification.",
+        "2ADC77": "Compare health thresholds to form a response index.",
+        "2ADC93": "Submit the index to the response helper.",
+        "2ADCA2": "Restore the saved flags and byte widths."
+      }
+    },
+    {
+      "at": "2ADCA3",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Switch the timing mode after a negative result.",
+      "notes": {
+        "2ADCA3": "Nonnegative restored result bypasses the mode change.",
+        "2ADCA7": "Select lifecycle phase four.",
+        "2ADCAF": "Set the separate global byte.",
+        "2ADCB4": "$FF makes the next active Fishern timing check select death."
+      }
+    },
+    {
+      "at": "00D1BA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile ID dispatch.",
+      "notes": {
+        "00D1BC": "Double the projectile ID in byte mode.",
+        "00D1BE": "ID $2C selects the word at $00:FA8F."
+      }
+    },
+    {
+      "at": "00FB74",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $2C veneer.",
+      "notes": {
+        "00FB74": "Invoke the controller which may create a Fishern."
+      }
+    },
+    {
+      "at": "29CED2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile lifecycle.",
+      "notes": {
+        "29CED4": "Setup or active by offset zero or two."
+      }
+    },
+    {
+      "at": "29CEDC",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Seed projectile state.",
+      "notes": {
+        "29CEF0": "Set health to one.",
+        "29CEF4": "Set contact value four.",
+        "29CEFC": "Start the selected script.",
+        "29CF0A": "Store 50 as the first countdown.",
+        "29CF0C": "Advance lifecycle by two.",
+        "29CF10": "Clear action offset."
+      }
+    },
+    {
+      "at": "29CF13",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Active projectile.",
+      "notes": {
+        "29CF15": "Dispatch travel or conversion wait.",
+        "29CF18": "On normal return run the display service.",
+        "29CF1C": "Run contact checks."
+      }
+    },
+    {
+      "at": "29CF25",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Travel until a clamp or timer expiry.",
+      "notes": {
+        "29CF29": "Use the angle saved by the spawner.",
+        "29CF38": "Run movement.",
+        "29CF3C": "Clamp coordinates and check the change count.",
+        "29CF3F": "A clamp bypasses the 50-count decrement.",
+        "29CF43": "Continue until expiry otherwise.",
+        "29CF47": "Seed 15 visits before conversion.",
+        "29CF49": "Advance the action offset twice."
+      }
+    },
+    {
+      "at": "29CFA9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Lower X boundary.",
+      "notes": {
+        "29CFB2": "Only X strictly greater than $0E20 skips this bound.",
+        "29CFB4": "Equality also stores and counts a clamp.",
+        "29CFB7": "Continue at the Y check."
+      }
+    },
+    {
+      "at": "29CFB9",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Upper X and lower Y boundaries.",
+      "notes": {
+        "29CFBE": "Values through $0EE0 pass the upper check.",
+        "29CFC0": "Clamp larger X.",
+        "29CFC8": "Values above $0D20 skip the lower Y bound.",
+        "29CFCA": "Clamp Y and count equality too."
+      }
+    },
+    {
+      "at": "29CFCF",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Upper Y boundary and return.",
+      "notes": {
+        "29CFD4": "Values through $0DB8 pass.",
+        "29CFD6": "Clamp larger Y.",
+        "29CFDB": "Return the count in byte A. Zero means no bound matched."
+      }
+    },
+    {
+      "at": "29CF4E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Convert or retire on the fifteenth visit.",
+      "notes": {
+        "29CF50": "With time left branch to the local RTS.",
+        "29CF52": "Draw before testing player HP and pool availability.",
+        "29CF56": "Select one of four records.",
+        "29CF58": "Try the conversion.",
+        "29CF5B": "Four byte pulls discard both nested near-call return addresses.",
+        "29CF5F": "Tail-call slot retirement even if conversion failed."
+      }
+    },
+    {
+      "at": "29CF63",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the wait.",
+      "notes": {
+        "29CF63": "Return normally while the countdown remains nonzero."
+      }
+    },
+    {
+      "at": "29CF64",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Gate conversion by player health.",
+      "notes": {
+        "29CF64": "Save the selected row.",
+        "29CF6A": "Skip allocation if the low seven player HP bits are zero.",
+        "29CF6C": "Allocate a body from the $0D18 pool with word X returned."
+      }
+    },
+    {
+      "at": "29CF70",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Choose the new body and set its countdown.",
+      "notes": {
+        "29CF70": "Full pool skips every slot write.",
+        "29CF74": "Clear hidden accumulator high before restoring the byte draw.",
+        "29CF78": "Y equals four times the row number.",
+        "29CF79": "Activate the body slot.",
+        "29CF7C": "Row two at $06:E206 selects ID $19.",
+        "29CF87": "Compare low X bytes unsigned to choose a parameter. Both candidates are zero for $19.",
+        "29CF8D": "Store the subtype.",
+        "29CF94": "Copy the source integer X.",
+        "29CF99": "Copy the source integer Y.",
+        "29CF9F": "Seed +$31 as a word with $017A, or 378.",
+        "29CFA2": "Return to byte widths."
+      }
+    },
+    {
+      "at": "29CFA5",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Conversion failure return.",
+      "notes": {
+        "29CFA5": "Discard the saved draw. The zero-HP edge arrives with X8 and pool exhaustion with X16.",
+        "29CFA6": "Normalize both widths."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Free the former projectile.",
+      "notes": {
+        "00DB69": "Clear its header and action words.",
+        "00DB6D": "Clear flags.",
+        "00DB6F": "Clear the additional word at +$2C.",
+        "00DB71": "Return with byte A."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile allocation.",
+      "notes": {
+        "00DB1E": "Begin at $1318.",
+        "00DB24": "An empty word selects the success exit.",
+        "00DB28": "Stride $40.",
+        "00DB2F": "Eight slots before $1518.",
+        "00DB33": "Return one on exhaustion."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Body allocation.",
+      "notes": {
+        "00DAE7": "Begin at $0D18.",
+        "00DAED": "An empty word selects success.",
+        "00DAF1": "Stride $40.",
+        "00DAF8": "Fifteen slots before $10D8.",
+        "00DAFC": "Return one on exhaustion."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared allocation success.",
+      "notes": {
+        "00DAFF": "SEP sets Z and narrows A, keeping X16."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Inner activity window.",
+      "notes": {
+        "00D868": "Clear activity outside horizontal offsets -32 through 287.",
+        "00D877": "Vertical offsets -16 through 239 select the active path.",
+        "00D87B": "Otherwise clear +$0E."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Active queue selection.",
+      "notes": {
+        "00D882": "Set +$0E to $81.",
+        "00D888": "Negative queue selectors map to $0A.",
+        "00D88C": "The Fishern default of four selects $00:D8DA."
+      }
+    },
+    {
+      "at": "00D8DA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Queue offset four.",
+      "notes": {
+        "00D8DF": "At 32 entries skip the append.",
+        "00D8E5": "Use the current slot direct page as a pointer.",
+        "00D8E6": "Store a word in the array indexed by doubled count.",
+        "00D8EB": "Increment the byte count."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Outer retention window.",
+      "notes": {
+        "00D822": "Unsigned biased X rejects offsets outside -64 through 319.",
+        "00D82E": "Biased Y rejects offsets outside -64 through 287.",
+        "00D831": "Narrow A without changing the rejection carry."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Retire a linked slot.",
+      "notes": {
+        "00DB4F": "Read the actor row link with word X.",
+        "00DB51": "A zero link bypasses the row write.",
+        "00DB58": "Clear the status byte at $7E:X.",
+        "00DB5E": "Clear the header, mode and activity words.",
+        "00DB64": "Restore byte A but leave X wide."
+      }
+    },
+    {
+      "at": "08DFF5",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Drop choice for row three.",
+      "notes": {
+        "08DFF9": "X begins at 23 for A equal to three.",
+        "08DFFA": "Draw a byte.",
+        "08DFFE": "Preincrement to index 24 at the first test.",
+        "08E000": "Subtract successive byte weights at $06:B0AE onward.",
+        "08E003": "Continue while the subtraction has no borrow.",
+        "08E006": "Keep the selected column within the row.",
+        "08E00A": "Dispatch the first weight that caused a borrow."
+      }
+    },
+    {
+      "at": "08E035",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "No drop.",
+      "notes": {
+        "08E035": "Draws 0 through 219 return immediately."
+      }
+    },
+    {
+      "at": "08E01D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype zero.",
+      "notes": {
+        "08E01D": "Draws 244 through 255 select zero.",
+        "08E01F": "Join the allocation path."
+      }
+    },
+    {
+      "at": "08E021",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Subtype one and allocation.",
+      "notes": {
+        "08E021": "Draws 220 through 243 select one.",
+        "08E023": "Allocate after choosing the subtype."
+      }
+    },
+    {
+      "at": "08DFCB",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Optional item creation.",
+      "notes": {
+        "08DFCD": "Save the selected parameter.",
+        "08DFD0": "Request a type zero slot.",
+        "08DFD4": "Exhaustion bypasses the item writes.",
+        "08DFDB": "Set ID one.",
+        "08DFE1": "Copy the parameter.",
+        "08DFE8": "Copy integer X.",
+        "08DFED": "Copy integer Y.",
+        "08DFF2": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "00DA7D",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Item pool.",
+      "notes": {
+        "00DA7F": "First slot at $1518.",
+        "00DA85": "Zero header admits the request.",
+        "00DA89": "Stride $30.",
+        "00DA90": "Sixteen slots before $1818."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Fishern body slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle offset. Zero enters setup, two enters active movement and four requests death.",
+      "refs": [
+        "04915E",
+        "00DA24",
+        "049203"
+      ]
+    },
+    {
+      "base": "Fishern body slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Movement offset zero initializes swim, two continues and four dispatches a turn.",
+      "refs": [
+        "0491C6",
+        "049220",
+        "049269",
+        "0493F7"
+      ]
+    },
+    {
+      "base": "Fishern body slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even swim stroke offset 0 to 10, reused as a turn phase offset 0 to 6.",
+      "refs": [
+        "049234",
+        "049366",
+        "04946F"
+      ]
+    },
+    {
+      "base": "Fishern body slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Any nonzero parameter enables a conditional 288-pixel left shift. Both subtype values for the conversion row are zero.",
+      "refs": [
+        "049174",
+        "29CF8D"
+      ]
+    },
+    {
+      "base": "Fishern body slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional link to a bank-$7E event status byte. Retirement clears the byte when the link is nonzero.",
+      "refs": [
+        "00DB4F",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "Fishern body slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing is bit 6. A16 BIT at +$10 tests this same bit through V. Bits 1 through 3 are restored before movement.",
+      "refs": [
+        "04918A",
+        "0491C4",
+        "0493C7",
+        "049429"
+      ]
+    },
+    {
+      "base": "Fishern body slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel units. Cruise magnitude 512, directed stroke 256, turn increment 32.",
+      "refs": [
+        "0492AE",
+        "0493A2",
+        "0493E7",
+        "049480"
+      ]
+    },
+    {
+      "base": "Fishern body slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in 1/256 pixel units. The host uses positive Y downward.",
+      "refs": [
+        "04948C",
+        "0494A5",
+        "0494BF"
+      ]
+    },
+    {
+      "base": "Fishern body slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Near descriptor offset $C4FB under DBR $06. The first four bytes give zero offsets and half extents 13 and 9.",
+      "refs": [
+        "0491A7"
+      ]
+    },
+    {
+      "base": "Fishern body slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "A repeated obstacle requests a corner turn when both masks $0C and $03 have a set bit.",
+      "refs": [
+        "04927A",
+        "049280"
+      ]
+    },
+    {
+      "base": "Fishern body slot",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Countdown initialized to 378 by the conversion producer. Body setup does not initialize it. Positive mode decrements modulo 65536 and tests the result for zero.",
+      "refs": [
+        "29CF9F",
+        "00DA44",
+        "0491DA"
+      ]
+    },
+    {
+      "base": "Fishern body slot",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Saved mask $0E from the initial slot flags.",
+      "refs": [
+        "04918E",
+        "0491C2"
+      ]
+    },
+    {
+      "base": "Fishern body slot",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Cruise visits remaining until a decision, initially 20. The first cruise update spends one immediately.",
+      "refs": [
+        "0491BE",
+        "0492C0",
+        "0491E6",
+        "0491EF"
+      ]
+    },
+    {
+      "base": "Fishern body slot",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Byte offset zero enters a stroke and two selects its continuation. A latched obstacle can reset tracking setup.",
+      "refs": [
+        "049299",
+        "0492C7",
+        "049278",
+        "049471"
+      ]
+    },
+    {
+      "base": "Fishern body slot",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Direction flag, $FF initially and zero for an upward target after word INC. The increment writes through +$37.",
+      "refs": [
+        "04944C",
+        "04945A",
+        "049485"
+      ]
+    },
+    {
+      "base": "Fishern body slot",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Remembered integer Y. On the negative delta path only its low byte becomes (original low plus one) modulo 256. Tracking compares against this modified word.",
+      "refs": [
+        "049453",
+        "04945A",
+        "0492DC"
+      ]
+    },
+    {
+      "base": "Fishern body slot",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Remaining timed stroke calls. Values six or fourteen include the first visit.",
+      "refs": [
+        "049302",
+        "049313",
+        "049333",
+        "049355",
+        "049359"
+      ]
+    },
+    {
+      "base": "Fishern body slot",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Count choices to three, then check horizontal orientation before consuming another draw.",
+      "refs": [
+        "04919E",
+        "049419",
+        "049438",
+        "049441"
+      ]
+    },
+    {
+      "base": "Fishern body slot",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Wrapping obstacle latch incremented on turn setup and cleared by a clear path.",
+      "refs": [
+        "049263",
+        "04926D",
+        "049387"
+      ]
+    },
+    {
+      "base": "Fishern body slot",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Home row in pixels. Vertical speed is cleared at or above the upper limit and strictly below the lower limit.",
+      "refs": [
+        "049172",
+        "0494AC",
+        "0494B5"
+      ]
+    },
+    {
+      "base": "Low memory",
+      "offset": "$1F72",
+      "size": 1,
+      "meaning": "Zero leaves the slot timer untouched. Positive spends it. Negative selects death after motion. Event $5E writes one and $FF on the two reviewed paths.",
+      "refs": [
+        "2AD124",
+        "2ADCB4",
+        "0491D1"
+      ]
+    },
+    {
+      "base": "Projectile $2C slot",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Initial 50-count travel period ends early on clamping. Conversion wait then uses 15 calls.",
+      "refs": [
+        "29CF0A",
+        "29CF41",
+        "29CF47",
+        "29CF4E"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$E1FE",
+      "size": 16,
+      "meaning": "Four records with stride four selected by random low two bits. Byte zero gives body ID $09, $3F, $19 or $58. Bytes one and two are alternate subtypes. Offset three is unused here. The $19 record starts at $E206.",
+      "refs": [
+        "29CF78",
+        "29CF7C",
+        "29CF8A"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$C505",
+      "size": 16,
+      "meaning": "Near roll counts for stroke offsets 2, 4, 6, 8 and 10 are 2, 4, 3, 4 and 3.",
+      "refs": [
+        "049447",
+        "049467"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$C515",
+      "size": 16,
+      "meaning": "Far roll counts for offsets 2, 4 and 6 are 4, 6 and 6.",
+      "refs": [
+        "049447",
+        "04946C"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$B0AE",
+      "size": 8,
+      "meaning": "Death row three. Weights 220, 0, 0, 24, 12, 0, 0, 0 exhaust the byte domain. Subtypes one and zero require a successful item allocation.",
+      "refs": [
+        "04940C",
+        "08E000"
+      ]
+    },
+    {
+      "base": "Event stream bank $29",
+      "offset": "$DE2C and $F85A",
+      "size": 7,
+      "meaning": "First $19 records in stages $03 and $0A. Four subtype-zero placements in $03 and eight placements in $0A. Three pairs in $0A have matching coordinates with subtype one preceding zero, at X 494, 628 and 776. Each placement is seven bytes.",
+      "refs": [
+        "00D221",
+        "049174"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "049164",
+      "target": "04916A",
+      "use": "049160",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $00. Initialize and fall directly into the active visit."
+    },
+    {
+      "at": "049166",
+      "target": "0491C2",
+      "use": "049160",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $02. Move, limit Y, test the special timer, then consider a choice."
+    },
+    {
+      "at": "049168",
+      "target": "04940A",
+      "use": "049160",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $04. Death dispatch."
+    },
+    {
+      "at": "049218",
+      "target": "04921E",
+      "use": "0491C8",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $00. Swim integrates the previous velocity before the stroke routine."
+    },
+    {
+      "at": "04921A",
+      "target": "04922C",
+      "use": "0491C8",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $02. Continue at a shared instruction in this routine."
+    },
+    {
+      "at": "04921C",
+      "target": "049366",
+      "use": "0491C8",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $04. Dispatch the four turn phases."
+    },
+    {
+      "at": "04928D",
+      "target": "049299",
+      "use": "049236",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $00. Dispatch cruise."
+    },
+    {
+      "at": "04928F",
+      "target": "0492C7",
+      "use": "049236",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $02. Dispatch tracking."
+    },
+    {
+      "at": "049291",
+      "target": "0492F4",
+      "use": "049236",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $04. Dispatch short approach."
+    },
+    {
+      "at": "049293",
+      "target": "049308",
+      "use": "049236",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $06. Dispatch coast or continue approach."
+    },
+    {
+      "at": "049295",
+      "target": "049319",
+      "use": "049236",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $08. Dispatch short evasion or continue coast."
+    },
+    {
+      "at": "049297",
+      "target": "049339",
+      "use": "049236",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $0A. Dispatch long evasion or continue short evasion."
+    },
+    {
+      "at": "04936B",
+      "target": "049373",
+      "use": "049368",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $00. Start a turn and brake on the same visit."
+    },
+    {
+      "at": "04936D",
+      "target": "049393",
+      "use": "049368",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $02. Continue at a shared instruction in this routine."
+    },
+    {
+      "at": "04936F",
+      "target": "0493BF",
+      "use": "049368",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $04. Stationary pivot."
+    },
+    {
+      "at": "049371",
+      "target": "0493D8",
+      "use": "049368",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $06. Accelerate and return to swimming."
+    },
+    {
+      "at": "29CED8",
+      "target": "29CEDC",
+      "use": "29CED4",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Byte offset $00. Seed projectile state."
+    },
+    {
+      "at": "29CEDA",
+      "target": "29CF13",
+      "use": "29CED4",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Byte offset $02. Active projectile."
+    },
+    {
+      "at": "29CF21",
+      "target": "29CF25",
+      "use": "29CF15",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Byte offset $00. Travel until a clamp or timer expiry."
+    },
+    {
+      "at": "29CF23",
+      "target": "29CF4E",
+      "use": "29CF15",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Byte offset $02. Convert or retire on the fifteenth visit."
+    },
+    {
+      "at": "04929E",
+      "target": "0492A2",
+      "use": "04929B",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $00. Cruise rate and countdown."
+    },
+    {
+      "at": "0492A0",
+      "target": "0492C0",
+      "use": "04929B",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $02. Continue at a shared instruction in this routine."
+    },
+    {
+      "at": "0492CC",
+      "target": "0492D0",
+      "use": "0492C9",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $00. Track the saved row with an exclusive eight-pixel window."
+    },
+    {
+      "at": "0492CE",
+      "target": "0492D7",
+      "use": "0492C9",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $02. Continue at a shared instruction in this routine."
+    },
+    {
+      "at": "0492F9",
+      "target": "0492FD",
+      "use": "0492F6",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $00. Start short approach."
+    },
+    {
+      "at": "0492FB",
+      "target": "049359",
+      "use": "0492F6",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $02. Continue at a shared instruction in this routine."
+    },
+    {
+      "at": "04930D",
+      "target": "049311",
+      "use": "04930A",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $00. Start coast."
+    },
+    {
+      "at": "04930F",
+      "target": "049359",
+      "use": "04930A",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $02. Continue at a shared instruction in this routine."
+    },
+    {
+      "at": "04931E",
+      "target": "049322",
+      "use": "04931B",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $00. Start short evasion."
+    },
+    {
+      "at": "049320",
+      "target": "049359",
+      "use": "04931B",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $02. Continue at a shared instruction in this routine."
+    },
+    {
+      "at": "04933E",
+      "target": "049342",
+      "use": "04933B",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $00. Start long evasion and share timed countdown."
+    },
+    {
+      "at": "049340",
+      "target": "049359",
+      "use": "04933B",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Byte offset $02. Continue at a shared instruction in this routine."
+    },
+    {
+      "at": "00FBC0",
+      "target": "00FCDB",
+      "use": "00D225",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Body ID $19."
+    },
+    {
+      "at": "00FC4A",
+      "target": "00FE30",
+      "use": "00D225",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Body ID $5E."
+    },
+    {
+      "at": "00FA8F",
+      "target": "00FB74",
+      "use": "00D1BE",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Projectile ID $2C."
+    },
+    {
+      "at": "2AD0DD",
+      "target": "2AD0E3",
+      "use": "2AD0D6",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Setup phase."
+    },
+    {
+      "at": "2AD0DF",
+      "target": "2AD1C1",
+      "use": "2AD0D6",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Active phase."
+    },
+    {
+      "at": "2AD0EC",
+      "target": "2AD11C",
+      "use": "2AD0E5",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Setup offset four."
+    },
+    {
+      "at": "2AD1E5",
+      "target": "2AD3A4",
+      "use": "2AD1C7",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Action offset eight."
+    },
+    {
+      "at": "2AD1E7",
+      "target": "2AD3B5",
+      "use": "2AD1C7",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Action offset ten."
+    },
+    {
+      "at": "2AD3C2",
+      "target": "2AD429",
+      "use": "2AD3B7",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Subphase offset eight."
+    },
+    {
+      "at": "00D893",
+      "target": "00D8DA",
+      "use": "00D88C",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Queue selector four."
+    },
+    {
+      "at": "08E00D",
+      "target": "08E035",
+      "use": "08E00A",
+      "bank": "08",
+      "width": 2,
+      "meaning": "No drop."
+    },
+    {
+      "at": "08E013",
+      "target": "08E021",
+      "use": "08E00A",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Item subtype one."
+    },
+    {
+      "at": "08E015",
+      "target": "08E01D",
+      "use": "08E00A",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Item subtype zero."
+    },
+    {
+      "at": "00FCDC",
+      "target": "04915E",
+      "use": "00FCDB",
+      "bank": "04",
+      "width": 3,
+      "meaning": "Body lifecycle."
+    },
+    {
+      "at": "04916B",
+      "target": "00DA22",
+      "use": "04916A",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Shared setup preserves the producer timer."
+    },
+    {
+      "at": "0491CC",
+      "target": "049491",
+      "use": "0491CB",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Upper probe."
+    },
+    {
+      "at": "0491CF",
+      "target": "0494AA",
+      "use": "0491CE",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Home limits."
+    },
+    {
+      "at": "0491EB",
+      "target": "049419",
+      "use": "0491EA",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Third choice can bypass randomness."
+    },
+    {
+      "at": "04920A",
+      "target": "00D859",
+      "use": "049209",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Inner activity window."
+    },
+    {
+      "at": "04920E",
+      "target": "00D813",
+      "use": "04920D",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Outer retention window."
+    },
+    {
+      "at": "049214",
+      "target": "00DB4B",
+      "use": "049213",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Retire a linked slot."
+    },
+    {
+      "at": "0492D1",
+      "target": "049474",
+      "use": "0492D0",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Set the directed vector."
+    },
+    {
+      "at": "0492FE",
+      "target": "049474",
+      "use": "0492FD",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Set the directed vector."
+    },
+    {
+      "at": "049323",
+      "target": "049474",
+      "use": "049322",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Set the directed vector."
+    },
+    {
+      "at": "049343",
+      "target": "049474",
+      "use": "049342",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Set the directed vector."
+    },
+    {
+      "at": "04940D",
+      "target": "08DFF5",
+      "use": "04940C",
+      "bank": "08",
+      "width": 3,
+      "meaning": "Drop choice for row three."
+    },
+    {
+      "at": "049415",
+      "target": "00DB4B",
+      "use": "049414",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Retire a linked slot."
+    },
+    {
+      "at": "00FE31",
+      "target": "2AD0D4",
+      "use": "00FE30",
+      "bank": "2A",
+      "width": 3,
+      "meaning": "Source of the special timing mode."
+    },
+    {
+      "at": "2AD1D7",
+      "target": "2ADC56",
+      "use": "2AD1D6",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Capture receiver flags across the response."
+    },
+    {
+      "at": "2AD42F",
+      "target": "2ADBEA",
+      "use": "2AD42E",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Reserve a projectile."
+    },
+    {
+      "at": "2AD434",
+      "target": "2ADBEA",
+      "use": "2AD433",
+      "bank": "2A",
+      "width": 2,
+      "meaning": "Reserve a projectile."
+    },
+    {
+      "at": "2ADBEB",
+      "target": "00DB1C",
+      "use": "2ADBEA",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Projectile allocation."
+    },
+    {
+      "at": "00FB75",
+      "target": "29CED2",
+      "use": "00FB74",
+      "bank": "29",
+      "width": 3,
+      "meaning": "Projectile lifecycle."
+    },
+    {
+      "at": "29CF19",
+      "target": "00D859",
+      "use": "29CF18",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Inner activity window."
+    },
+    {
+      "at": "29CF3D",
+      "target": "29CFA9",
+      "use": "29CF3C",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Lower X boundary."
+    },
+    {
+      "at": "29CF59",
+      "target": "29CF64",
+      "use": "29CF58",
+      "bank": "29",
+      "width": 2,
+      "meaning": "Gate conversion by player health."
+    },
+    {
+      "at": "29CF60",
+      "target": "00DB67",
+      "use": "29CF5F",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Free the former projectile."
+    },
+    {
+      "at": "29CF6D",
+      "target": "00DAE5",
+      "use": "29CF6C",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Body allocation."
+    },
+    {
+      "at": "08E024",
+      "target": "08DFCB",
+      "use": "08E023",
+      "bank": "08",
+      "width": 2,
+      "meaning": "Optional item creation."
+    },
+    {
+      "at": "08DFD1",
+      "target": "00DA7D",
+      "use": "08DFD0",
+      "bank": "00",
+      "width": 3,
+      "meaning": "Item pool."
+    }
+  ],
+  "gaps": [
+    "No execution trace or emulator was used. The $5E attack path can attempt the conversion. The exact scheduling, successful allocations, collision responses, state of recycled slots and duration of $1F72 in a fight are unmeasured. No retained parent pointer was identified in the conversion writes.",
+    "FishernMotion.Choose saves the unchanged target Y. Its tests cover the positive 7 and 8 boundary. Compare offsets -7, -8 and -9 with a zero roll, no terrain and in-range home Y. For -8 the next visit after first tracking should spend cruise budget 20 to 19 natively versus 20 in the managed code. Also check target Y $02FF above fish Y $0307. The word increment leaves target $0200. The measured absolute delta for table selection is still eight.",
+    "The two reviewed Fishern C# files contain no equivalent of the +$31 countdown or the $1F72 gate. The broader host, dynamic producer coverage, detailed death effects and shot damage resolution were not executed. The default placement list does not establish which actors are admitted on a particular camera path."
+  ]
+}

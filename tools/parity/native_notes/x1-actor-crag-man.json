@@ -1,0 +1,1471 @@
+{
+  "id": "x1-actor-crag-man",
+  "game": "X1",
+  "title": "Crag Man landing debris, rock handoff and fragment speeds",
+  "summary": "X1 USA 1.0, header revision $00, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Enemy $34 has five stage 02 placements matching ROM records $85887D, $858885, $858895, $85889D and $8588A5. The first landing attempts three preset and five randomized effects. The fatal path attempts four preset and eight randomized effects after the common destruction and drop calls. These type 1 children clear their +$0C word. The falling rock uses a separate projectile pool and a direct receiver link. Each successful randomized body effect consumes three draws after allocation. Thrown-rock breakup instead spends two draws before each of four attempts. The latter uses the full returned accumulator for velocity, which differs from the committed seed used by CragManRock.BreakIntoFragments.",
+  "sources": [
+    "docs/enemies/native/review/X1-CragMan.md",
+    "docs/enemies/native/crag-man-terrain-landing-source.json",
+    "XSharp.Enemies.X1/Enemies/Functional/CragMan.cs",
+    "XSharp/Engine/RNG.cs",
+    "XSharp.Tests/CragManArrivalTests.cs",
+    "XSharp.Tests/X1CragManReviewTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/02.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the enemy directory and width contract.",
+      "notes": {
+        "80D54A": "Save integer X before the actor runs.",
+        "80D54E": "Save integer Y.",
+        "80D550": "Use byte A with the short indexes selected by the enemy scanner.",
+        "80D554": "Clear the old high view bit.",
+        "80D558": "Double enemy ID $34 to obtain $68.",
+        "80D55A": "Program bank $80 supplies the word at $F8F3 plus $68."
+      }
+    },
+    {
+      "at": "80FACB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter Crag Man.",
+      "notes": {
+        "80FACB": "Call the body with a 64-byte enemy slot as direct page."
+      }
+    },
+    {
+      "at": "83D85C",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the body and handle lethal contact.",
+      "notes": {
+        "83D85E": "Merge the saved presentation flags before dispatch.",
+        "83D862": "Use +$01 directly as an even offset into eight bank-$83 words.",
+        "83D865": "Test body contact after the phase routine.",
+        "83D869": "Check incoming hits.",
+        "83D86D": "Zero bypasses hit reactions.",
+        "83D86F": "A positive result takes the surviving-hit branch. A negative result enters destruction.",
+        "83D871": "Run the common destruction service first.",
+        "83D877": "Request the common drop decision with argument one.",
+        "83D87D": "First preset count is three.",
+        "83D87F": "Base three selects rows 5, 4 and 3.",
+        "83D881": "Attempt the first preset batch.",
+        "83D886": "Attempt one more preset child.",
+        "83D88A": "Use row four again.",
+        "83D890": "Flip bit $40 before repeating it.",
+        "83D892": "Attempt the mirrored row even if the preceding batch ran out of slots.",
+        "83D897": "Set the random batch count to eight.",
+        "83D899": "Try the random children after both preset calls.",
+        "83D89C": "Release the body and its optional link."
+      }
+    },
+    {
+      "at": "83D8A0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Handle nonlethal contact and camera retirement.",
+      "notes": {
+        "83D8A2": "Clear bits $0E on the nonfatal hit path.",
+        "83D8A4": "Run the camera-margin test.",
+        "83D8A8": "Outside the margin releases the body.",
+        "83D8AA": "Otherwise update visibility."
+      }
+    },
+    {
+      "at": "83D8AE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Offscreen exit.",
+      "notes": {
+        "83D8AE": "Release without executing the fatal effect batches."
+      }
+    },
+    {
+      "at": "83D8C2",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the waiting body.",
+      "notes": {
+        "83D8C2": "Common enemy initialization selects phase $02.",
+        "83D8C6": "Clear the initial response byte.",
+        "83D8CC": "Remember bits $0E from +$11.",
+        "83D8D0": "Use the temporary $7F health value.",
+        "83D8D4": "Set contact damage two.",
+        "83D8D8": "Select initial sequence zero.",
+        "83D8E1": "Set the initial collision record offset to $D024."
+      }
+    },
+    {
+      "at": "83D8E6",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Trigger on strict integer horizontal proximity.",
+      "notes": {
+        "83D8E6": "Select word A for integer X subtraction.",
+        "83D8EE": "Negate the difference only when subtraction borrows.",
+        "83D8F9": "A gap of 80 or greater stays in waiting.",
+        "83D8FD": "Set phase $04. Movement starts on the next visit.",
+        "83D8FF": "Clear the batch counter.",
+        "83D903": "Set vertical acceleration to 64 subpixels.",
+        "83D907": "Set the falling marker.",
+        "83D90B": "Refresh the temporary health byte even when still waiting."
+      }
+    },
+    {
+      "at": "83D90E",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "First landing and two separate effect batches.",
+      "notes": {
+        "83D90E": "Advance with vertical acceleration.",
+        "83D912": "Resolve terrain before inspecting contact.",
+        "83D91A": "No floor bit means no impact this update.",
+        "83D91E": "Select sequence six.",
+        "83D924": "Enter phase six.",
+        "83D928": "Submit the impact event before rebounding.",
+        "83D936": "Store the negated velocity word shifted right twice, truncating the quarter-speed rebound.",
+        "83D93A": "Start at preset base zero.",
+        "83D93E": "Request three rows, in order 2, 1, 0.",
+        "83D940": "Create deterministic effects before any random batch.",
+        "83D945": "Request five more.",
+        "83D947": "Only successful random allocations spend RNG here.",
+        "83D94C": "Keep the temporary health value."
+      }
+    },
+    {
+      "at": "83D94F",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Require second contact and the first sequence end.",
+      "notes": {
+        "83D94F": "Advance the rebound sequence.",
+        "83D955": "After second contact skip the rebound integrator.",
+        "83D957": "Continue the rebound arc.",
+        "83D95B": "Resolve terrain.",
+        "83D963": "Until a second floor contact, skip the sequence-end transition.",
+        "83D965": "Latch second contact.",
+        "83D967": "Reset the support substate.",
+        "83D969": "Probe support on the same dispatch.",
+        "83D96E": "Require bit $80 in +$0F before leaving this phase.",
+        "83D972": "Select phase $08.",
+        "83D974": "Clear the latch for later use.",
+        "83D978": "Start sequence five.",
+        "83D981": "Switch the collision record to $D02E.",
+        "83D987": "Retain the temporary health value."
+      }
+    },
+    {
+      "at": "83D98A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a second sequence end before reloading.",
+      "notes": {
+        "83D98C": "Keep the temporary health value while unfolding.",
+        "83D98E": "Advance the sequence.",
+        "83D994": "A clear high bit leaves the reload timer uninitialized here.",
+        "83D998": "Set phase $0A.",
+        "83D99C": "Load the 30-update reload.",
+        "83D9A0": "Select sequence $10.",
+        "83D9A6": "Set HP to eight.",
+        "83D9AA": "Set the response byte to three.",
+        "83D9AC": "In either case run the support check."
+      }
+    },
+    {
+      "at": "83D9AF",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Gate a falling rock before checking projectile capacity.",
+      "notes": {
+        "83D9AF": "Track the player horizontally. Equal integer X faces right.",
+        "83D9B3": "Age the reload byte.",
+        "83D9B5": "Before expiry go straight to support.",
+        "83D9B7": "Advance RNG on expiry.",
+        "83D9BF": "Low nibble below ten skips allocation and reloads.",
+        "83D9C1": "Search the projectile pool. Both returns have short A and long indexes."
+      }
+    },
+    {
+      "at": "83D9C5",
+      "count": 27,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a receiver-linked rock.",
+      "notes": {
+        "83D9C5": "A full pool bypasses child writes.",
+        "83D9C7": "Activate the free record.",
+        "83D9CC": "Set projectile ID $17.",
+        "83D9CF": "Subtype zero falls toward the receiver.",
+        "83D9D4": "Copy body flags.",
+        "83D9D9": "Copy the presentation byte at +$18.",
+        "83D9DE": "Copy the selector at +$16.",
+        "83D9E4": "Store the body direct page as a 16-bit receiver link.",
+        "83D9E9": "Copy integer body X.",
+        "83D9F3": "Set integer Y to camera top plus eight.",
+        "83D9FA": "Select receive phase $0C.",
+        "83D9FE": "Start sequence seven.",
+        "83DA02": "Clear the body reply byte after publishing the child.",
+        "83DA04": "Restore byte indexes after either allocator outcome."
+      }
+    },
+    {
+      "at": "83DA06",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm before the catch or retry.",
+      "notes": {
+        "83DA08": "Load 30 on random rejection, pool failure and success. The receive and throw phases do not decrement this timer.",
+        "83DA0A": "Check support independently."
+      }
+    },
+    {
+      "at": "83DA0D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Receive a signed rock response.",
+      "notes": {
+        "83DA0D": "Track X while awaiting the rock.",
+        "83DA11": "Process support before reading the reply.",
+        "83DA16": "Zero waits.",
+        "83DA18": "A negative reply restores reload.",
+        "83DA1C": "A positive reply selects phase $0E.",
+        "83DA1E": "Advance the existing sequence once on acceptance."
+      }
+    },
+    {
+      "at": "83DA23",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Handle a lost rock.",
+      "notes": {
+        "83DA25": "Return to sequence $10.",
+        "83DA2B": "Resume phase $0A with the previously loaded timer."
+      }
+    },
+    {
+      "at": "83DA2E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the throw event before attempting allocation.",
+      "notes": {
+        "83DA2E": "Refresh facing even during the wind-up.",
+        "83DA32": "Process loss of support separately.",
+        "83DA35": "Advance the sequence first.",
+        "83DA3B": "A latched attempt goes directly to completion testing.",
+        "83DA41": "Until a low-nibble event occurs, return.",
+        "83DA43": "Latch the attempt before allocation. A full pool will not cause a retry.",
+        "83DA45": "Request a new projectile slot. Returns M8 X16."
+      }
+    },
+    {
+      "at": "83DA49",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Launch a separate aimed rock.",
+      "notes": {
+        "83DA49": "A full pool skips publication.",
+        "83DA4B": "Activate the slot.",
+        "83DA50": "Set projectile ID $17.",
+        "83DA53": "Also set subtype $17, selecting aimed initialization.",
+        "83DA58": "Copy +$18.",
+        "83DA5D": "Copy +$16.",
+        "83DA62": "Copy current flags.",
+        "83DA66": "The second shift puts original bit $40 into carry.",
+        "83DA6C": "Carry set keeps +22. Otherwise use -22.",
+        "83DA74": "Write integer X only.",
+        "83DA7D": "Write integer Y minus eight.",
+        "83DA80": "Restore both byte widths after either outcome."
+      }
+    },
+    {
+      "at": "83DA82",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Complete a throw only at sequence end.",
+      "notes": {
+        "83DA84": "Wait for the sign bit of the sequence flags.",
+        "83DA88": "Select sequence $10.",
+        "83DA8E": "Return to reload.",
+        "83DA90": "Clear the attempt latch."
+      }
+    },
+    {
+      "at": "83DB67",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Probe support while stationary.",
+      "notes": {
+        "83DB69": "Nonzero selects the unsupported update.",
+        "83DB6B": "Resolve terrain without applying gravity.",
+        "83DB73": "A floor bit returns immediately.",
+        "83DB75": "Arm unsupported motion.",
+        "83DB79": "Clear horizontal velocity.",
+        "83DB7B": "Clear vertical velocity.",
+        "83DB81": "Set vertical acceleration $40.",
+        "83DB85": "Set the falling marker. Integration starts later."
+      }
+    },
+    {
+      "at": "83DB88",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Continue falling without replaying the rebound.",
+      "notes": {
+        "83DB88": "Apply gravity.",
+        "83DB8C": "Resolve terrain.",
+        "83DB94": "Stay unsupported until the floor bit reappears.",
+        "83DB96": "Clear the support substate.",
+        "83DB98": "Clear the falling marker independently of attack phase."
+      }
+    },
+    {
+      "at": "83DA93",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve a preset debris slot.",
+      "notes": {
+        "83DA93": "First entry has byte indexes. The loop repeats with long indexes. The allocator forces both widths to 16 and returns M8 X16."
+      }
+    },
+    {
+      "at": "83DA97",
+      "count": 52,
+      "m": 8,
+      "x": 16,
+      "role": "Place predetermined debris rows in descending order.",
+      "notes": {
+        "83DA97": "Allocation failure ends this batch immediately.",
+        "83DA99": "Activate the effect.",
+        "83DA9E": "Select effect $2B.",
+        "83DAA3": "Copy current facing and flags.",
+        "83DAA6": "Clear horizontal acceleration.",
+        "83DAAB": "Set vertical acceleration to 64.",
+        "83DAB0": "With A short, exchange the loaded zero into hidden B to zero-extend the following index.",
+        "83DAB7": "Row equals +$3A plus remaining +$34 minus one. Observed callers use indices 0 through 5.",
+        "83DAB8": "Look up subtype by byte index.",
+        "83DABB": "Use the chosen subtype for effect initialization.",
+        "83DAC0": "Double the row index to address each signed word array.",
+        "83DAC4": "Shift parent +$11 bit $40 into carry.",
+        "83DACA": "When clear use the original X displacement. When set negate it.",
+        "83DAD3": "Write integer parent X plus the signed displacement.",
+        "83DADC": "Write parent Y plus the row Y displacement.",
+        "83DAE2": "With word A, shifting +$10 twice also selects bit $40 of +$11.",
+        "83DAE6": "Apply the same mirroring to horizontal velocity.",
+        "83DAEC": "Store signed 8.8 horizontal velocity.",
+        "83DAF2": "Store the upward velocity without mirroring.",
+        "83DAF5": "Zero the effect limit word. This child receives no body pointer.",
+        "83DAFA": "Spend one preset entry.",
+        "83DAFC": "Try the next smaller row while entries remain.",
+        "83DAFE": "Restore short A and indexes."
+      }
+    },
+    {
+      "at": "83DB01",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve a randomized debris slot before drawing.",
+      "notes": {
+        "83DB01": "The loop can reenter with long indexes. The same allocator returns M8 X16."
+      }
+    },
+    {
+      "at": "83DB05",
+      "count": 41,
+      "m": 8,
+      "x": 16,
+      "role": "Use exactly three RNG calls per successfully allocated random child.",
+      "notes": {
+        "83DB05": "A failed search stops the batch before drawing.",
+        "83DB07": "Activate the record.",
+        "83DB0C": "Select effect $2B.",
+        "83DB11": "Copy parent flags.",
+        "83DB14": "First draw returns the low byte of three times the previous seed in hidden B.",
+        "83DB1A": "The zero load and XBA expose that hidden byte, leaving a zero high byte.",
+        "83DB1E": "The low four bits select one of 16 subtype bytes.",
+        "83DB21": "Store subtype $18, $19 or $1A.",
+        "83DB26": "Second draw with word A supplies a magnitude index and sign.",
+        "83DB2A": "Keep bit zero in carry. AND and TAY preserve it.",
+        "83DB2F": "Index $86D06E by (draw >> 1) & $1E, even offsets 0 through 30.",
+        "83DB32": "A set original bit zero negates the horizontal magnitude.",
+        "83DB38": "Store signed horizontal speed.",
+        "83DB3B": "Third draw supplies vertical speed.",
+        "83DB43": "Read $86D08E at draw & $1E.",
+        "83DB46": "Store positive upward speed.",
+        "83DB4B": "Copy integer X with no displacement.",
+        "83DB50": "Copy integer Y.",
+        "83DB53": "Clear the optional limit word.",
+        "83DB58": "No horizontal acceleration.",
+        "83DB5D": "Vertical acceleration is $40.",
+        "83DB60": "Decrement the remaining count only on success.",
+        "83DB62": "Repeat until zero or capacity failure.",
+        "83DB64": "Restore byte widths."
+      }
+    },
+    {
+      "at": "849086",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Distinguish the returned RNG word from the committed seed.",
+      "notes": {
+        "849086": "Preserve the incoming status. The caller at $83DB14 enters M8 X16. Word callers also use this helper.",
+        "849091": "Move its low byte into B and its high byte into the visible low byte.",
+        "849094": "Commit the high byte of the product.",
+        "84908E": "Compute three times the old seed modulo 65536.",
+        "84909B": "Commit the low byte of old seed plus product high, modulo 256. B still contains product low.",
+        "84909E": "Restore the entry widths without changing the accumulator contents."
+      }
+    },
+    {
+      "at": "84909F",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return the RNG accumulator.",
+      "notes": {
+        "84909F": "Widths shown for the first randomized debris draw. PLP restores word A for callers that requested it."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find the first free effect record.",
+      "notes": {
+        "8282D3": "Normalize both widths to 16, including word entry from the fragment path.",
+        "8282DB": "A zero activity and phase word selects the shared success return.",
+        "8282DF": "Advance by 32 bytes.",
+        "8282E6": "Search 31 slots from $1928 through $1CE8.",
+        "8282EA": "Full pool returns nonzero with word indexes."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return an available slot.",
+      "notes": {
+        "82833B": "Set Z and short A while leaving the 16-bit address in X."
+      }
+    },
+    {
+      "at": "80D36B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the active effect selector.",
+      "notes": {
+        "80D36D": "Double the effect ID $2B.",
+        "80D36F": "Read $80F425 at offset $56 of the effect table."
+      }
+    },
+    {
+      "at": "80F522",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the shared debris controller.",
+      "notes": {
+        "80F522": "Type 1 selector $2B calls $83F945."
+      }
+    },
+    {
+      "at": "83F945",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the common effect from its supplied subtype.",
+      "notes": {
+        "83F947": "A nonzero phase enters the update loop.",
+        "83F949": "Mark the initialized record.",
+        "83F94F": "Only the seven low bits of the original subtype select a row.",
+        "83F954": "Multiply by four for the row stride.",
+        "83F962": "Save the runtime property for the selected row.",
+        "83F968": "Keep bits $70 only.",
+        "83F970": "Merge four runtime flag bits.",
+        "83F975": "Copy row byte three.",
+        "83F97A": "Copy row byte one.",
+        "83F97C": "Clear the local age.",
+        "83F980": "Word BIT at +$0A sees the sign bit of subtype +$0B.",
+        "83F982": "All observed Crag Man subtypes are below $80. They bypass the velocity randomization branch and retain supplied speeds."
+      }
+    },
+    {
+      "at": "83F9A3",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Replace the subtype with a parity bit for subsequent updates.",
+      "notes": {
+        "83F9A5": "Subtract the first effect slot address from the current direct page.",
+        "83F9AC": "Keep bit $20, alternating between consecutive 32-byte slots.",
+        "83F9AE": "Read the sequence selector using the earlier four-byte row offset.",
+        "83F9B1": "Transfer to initialization with short A and long indexes."
+      }
+    },
+    {
+      "at": "83F9B5",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Check optional rebound and retirement before integration.",
+      "notes": {
+        "83F9B9": "Crag Man clears +$0C, bypassing this optional Y limit.",
+        "83F9BD": "Otherwise clamp only after Y exceeds the limit.",
+        "83F9BF": "Snap to the limit.",
+        "83F9C1": "Consume it once.",
+        "83F9CA": "Reverse and halve the incoming vertical magnitude.",
+        "83F9CE": "Increment age.",
+        "83F9D0": "Check expanded camera bounds before motion.",
+        "83F9D4": "Inside proceeds to movement.",
+        "83F9D6": "Outside releases the effect."
+      }
+    },
+    {
+      "at": "83F9DA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate the visibility call by age and slot parity.",
+      "notes": {
+        "83F9DA": "Subtract the two acceleration bytes from their velocity words and integrate.",
+        "83F9DE": "Advance the presentation state.",
+        "83F9E4": "Put the low age bit in carry.",
+        "83F9E7": "Even-numbered slots use the complementary test.",
+        "83F9E9": "Odd-numbered slots skip visibility on odd ages.",
+        "83F9EB": "Otherwise call visibility."
+      }
+    },
+    {
+      "at": "83F9ED",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Even slots reach visibility on odd ages.",
+      "notes": {
+        "83F9ED": "Skip on an even age.",
+        "83F9EF": "Tail-call the shared visibility routine."
+      }
+    },
+    {
+      "at": "83F9F3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Skip only the visibility call.",
+      "notes": {
+        "83F9F3": "Movement and script advancement have already run."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find an enemy projectile slot.",
+      "notes": {
+        "828358": "Force word widths.",
+        "828360": "Select a free leading word via the shared success exit.",
+        "828364": "Advance by 64 bytes.",
+        "82836B": "There are eight slots at $1428 through $15E8.",
+        "82836F": "Failure returns nonzero with 16-bit indexes."
+      }
+    },
+    {
+      "at": "80D4F3",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Dispatch the projectile in its own pool.",
+      "notes": {
+        "80D4F3": "The position snapshot uses word A before the byte selector.",
+        "80D4F7": "Clear the old visibility bit.",
+        "80D4FB": "Double ID $17 for directory offset $2E.",
+        "80D4FD": "Read the veneer word at $80F7C1."
+      }
+    },
+    {
+      "at": "80F867",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter rock projectile $17.",
+      "notes": {
+        "80F867": "The falling and aimed variants share this program."
+      }
+    },
+    {
+      "at": "83A73E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the rock by phase.",
+      "notes": {
+        "83A740": "Use even offsets 0, 2 and 4 in the three-entry word table."
+      }
+    },
+    {
+      "at": "83A749",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the hit record and split falling from aimed motion.",
+      "notes": {
+        "83A74E": "Set the rock collision record.",
+        "83A754": "Initialize sequence $0C.",
+        "83A75A": "Set health two.",
+        "83A75C": "Set damage two.",
+        "83A75E": "Clear the response byte.",
+        "83A762": "Zero subtype enters the falling path.",
+        "83A766": "Aimed motion uses phase four.",
+        "83A768": "Choose an angle from the projectile and player positions at initialization.",
+        "83A76C": "Overwrite the original subtype with the resulting angle.",
+        "83A774": "Facing bit $40 clear chooses the left arc.",
+        "83A778": "Right-facing values below 13 continue to the minimum test.",
+        "83A77C": "Clamp larger values to twelve."
+      }
+    },
+    {
+      "at": "83A77E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Bound the right-facing minimum.",
+      "notes": {
+        "83A780": "Keep values of four or greater.",
+        "83A784": "Otherwise use four."
+      }
+    },
+    {
+      "at": "83A786",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Bound the left-facing maximum.",
+      "notes": {
+        "83A788": "Values below 29 continue.",
+        "83A78C": "Otherwise use 28."
+      }
+    },
+    {
+      "at": "83A78E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Bound the left-facing minimum.",
+      "notes": {
+        "83A790": "Keep values of at least 20, otherwise load 20."
+      }
+    },
+    {
+      "at": "83A794",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Set velocity from the clamped local angle.",
+      "notes": {
+        "83A796": "Use a four-byte stride for two word components.",
+        "83A79D": "Double the first signed component for horizontal motion.",
+        "83A7A3": "Double the second for upward motion.",
+        "83A7A7": "Update visibility without moving yet."
+      }
+    },
+    {
+      "at": "83A7AB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the falling variant.",
+      "notes": {
+        "83A7AD": "Select phase two.",
+        "83A7B1": "Clear vertical velocity.",
+        "83A7B3": "Clear horizontal velocity.",
+        "83A7B9": "Set acceleration 64.",
+        "83A7BB": "Transfer to visibility."
+      }
+    },
+    {
+      "at": "83A7BF",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Notify an active receiver on overlap.",
+      "notes": {
+        "83A7BF": "Apply falling acceleration and move.",
+        "83A7C3": "Check contact before testing the receiver.",
+        "83A7C9": "A detached rock skips future receiver tests.",
+        "83A7CD": "Load the receiver slot offset as a word.",
+        "83A7D2": "A zero receiver activity marks detachment. No actor ID check appears here.",
+        "83A7D4": "Test the two collision records.",
+        "83A7D8": "Without overlap continue to visibility.",
+        "83A7DC": "Signal +1 in receiver +$0B.",
+        "83A7DF": "Retire the projectile immediately."
+      }
+    },
+    {
+      "at": "83A7E3",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Latch detachment after receiver inactivity.",
+      "notes": {
+        "83A7E5": "A detached rock also suppresses the later loss notification."
+      }
+    },
+    {
+      "at": "83A7E7",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check remaining visibility.",
+      "notes": {
+        "83A7E7": "Restore byte indexes on all paths, including a failed overlap with long X.",
+        "83A7E9": "Refresh the visibility byte.",
+        "83A7EF": "Zero enters the loss path."
+      }
+    },
+    {
+      "at": "83A7F2",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Report a lost rock only while still linked.",
+      "notes": {
+        "83A7F4": "Skip notification after detachment.",
+        "83A7FC": "Write $80 to receiver +$0B, selecting the negative reply path.",
+        "83A7FF": "Release with either index width depending on linkage."
+      }
+    },
+    {
+      "at": "83A803",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish shattering from silent retirement.",
+      "notes": {
+        "83A803": "Integrate the constant aimed velocity.",
+        "83A807": "Test contact.",
+        "83A80B": "Nonzero shatters.",
+        "83A80D": "Check the camera margin.",
+        "83A811": "Outside the margin also shatters.",
+        "83A813": "Otherwise refresh visibility.",
+        "83A819": "Zero here releases via $83A858 without attempting fragments."
+      }
+    },
+    {
+      "at": "83A81C",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare four fragment roles in fixed order.",
+      "notes": {
+        "83A81C": "First horizontal sign is negative.",
+        "83A820": "First subtype $18.",
+        "83A824": "Set the high vertical bonus byte to three.",
+        "83A826": "The low byte is zero.",
+        "83A828": "Attempt one with $0300 bonus.",
+        "83A82D": "Second sign is positive.",
+        "83A831": "Second subtype $19.",
+        "83A835": "Restore the high bonus byte.",
+        "83A837": "Clear its low byte.",
+        "83A839": "Attempt two with $0300 bonus.",
+        "83A83C": "Third sign is negative.",
+        "83A840": "Third subtype $19.",
+        "83A842": "Clear the low bonus byte.",
+        "83A844": "Clear the high byte.",
+        "83A846": "Attempt three with no bonus.",
+        "83A84B": "Fourth sign is positive.",
+        "83A84F": "Fourth subtype $1A.",
+        "83A851": "Clear the low byte.",
+        "83A853": "Clear the high byte.",
+        "83A855": "Attempt four with no bonus.",
+        "83A858": "Release the projectile."
+      }
+    },
+    {
+      "at": "83A85C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Draw both speeds before each allocation.",
+      "notes": {
+        "83A85E": "Read the full returned accumulator, including B.",
+        "83A862": "The ten-bit mask includes two bits from hidden B.",
+        "83A869": "Store horizontal magnitude from $0100 to $04FF.",
+        "83A86B": "Second full-width RNG call.",
+        "83A86F": "The nine-bit vertical mask includes one bit from B.",
+        "83A875": "Add the supplied bonus and store the result over the bonus word.",
+        "83A877": "Only now search for an effect. All four attempts spend both draws even when full."
+      }
+    },
+    {
+      "at": "83A87B",
+      "count": 29,
+      "m": 8,
+      "x": 16,
+      "role": "Publish a fragment when capacity permits.",
+      "notes": {
+        "83A87B": "The allocator returns M8 X16. On failure return to the caller for its next attempt.",
+        "83A87D": "Activate the slot.",
+        "83A882": "Select the same effect $2B as body debris.",
+        "83A887": "Copy the per-attempt subtype.",
+        "83A88A": "Clear horizontal acceleration.",
+        "83A88F": "Set vertical acceleration $40.",
+        "83A896": "Set role flags plus $30.",
+        "83A89F": "A set sign selector preserves positive speed. Otherwise negate it.",
+        "83A8A5": "Set horizontal velocity.",
+        "83A8AA": "Set upward velocity.",
+        "83A8AF": "Copy integer X.",
+        "83A8B4": "Copy integer Y.",
+        "83A8B7": "Zero the optional limit.",
+        "83A8BA": "Restore byte A and indexes."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy $34, 64-byte direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even offsets from $00 through $0E select the eight phase words in bank $83.",
+      "refs": [
+        "83D860",
+        "83D862",
+        "83D8FD",
+        "83D924",
+        "83D972",
+        "83D998",
+        "83D9FA",
+        "83DA1C"
+      ]
+    },
+    {
+      "base": "Enemy $34, 64-byte direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Second-contact latch in phase six, cleared on entry to phase eight. In phase $0E it prevents repeated throws even if allocation fails.",
+      "refs": [
+        "83D953",
+        "83D965",
+        "83D974",
+        "83DA39",
+        "83DA43",
+        "83DA90"
+      ]
+    },
+    {
+      "base": "Enemy $34, 64-byte direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Support state. Zero probes for floor. A miss sets nonzero for integration on a later dispatch.",
+      "refs": [
+        "83D967",
+        "83DB67",
+        "83DB75",
+        "83DB96"
+      ]
+    },
+    {
+      "base": "Enemy $34, 64-byte direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Reply from the falling rock. Zero waits, positive one signals catch, negative $80 reports loss.",
+      "refs": [
+        "83DA02",
+        "83DA14",
+        "83DA18",
+        "83A7DC",
+        "83A7FC"
+      ]
+    },
+    {
+      "base": "Enemy $34, 64-byte direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Sequence flags. Bit $80 marks completion. A low-nibble event latches a throw.",
+      "refs": [
+        "83D96C",
+        "83D992",
+        "83DA3D",
+        "83DA82"
+      ]
+    },
+    {
+      "base": "Enemy $34, 64-byte direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit $40 selects the right launch offset and reverses preset debris X and horizontal speed. The fatal path toggles it between batches.",
+      "refs": [
+        "83D890",
+        "83DA60",
+        "83DA66",
+        "83DAC1",
+        "83DADF"
+      ]
+    },
+    {
+      "base": "Enemy $34, 64-byte direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed in 1/256 pixel per update with upward positive. The first landing negates and shifts twice.",
+      "refs": [
+        "83D92E",
+        "83D936",
+        "83DB7B"
+      ]
+    },
+    {
+      "base": "Enemy $34, 64-byte direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision record offset $D024 before the first sequence-end transition and $D02E afterward.",
+      "refs": [
+        "83D8E1",
+        "83D981"
+      ]
+    },
+    {
+      "base": "Enemy $34, 64-byte direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Temporary $7F health during entry. Replaced by eight on entering reload.",
+      "refs": [
+        "83D8D0",
+        "83D90B",
+        "83D94C",
+        "83D987",
+        "83D98C",
+        "83D9A6"
+      ]
+    },
+    {
+      "base": "Enemy $34, 64-byte direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Floor contact mask $04 drives both arrival contacts and independent support checks.",
+      "refs": [
+        "83D916",
+        "83D95F",
+        "83DB6F",
+        "83DB90"
+      ]
+    },
+    {
+      "base": "Enemy $34, 64-byte direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Batch counter. Presets spend it in descending order. Random creation attempts five on landing or eight on death.",
+      "refs": [
+        "83D87D",
+        "83D886",
+        "83D897",
+        "83D93E",
+        "83D945",
+        "83DAFA",
+        "83DB60"
+      ]
+    },
+    {
+      "base": "Enemy $34, 64-byte direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Eligible reload updates, rearmed to 30 after the RNG gate regardless of projectile capacity.",
+      "refs": [
+        "83D99C",
+        "83D9B3",
+        "83DA08"
+      ]
+    },
+    {
+      "base": "Enemy $34, 64-byte direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Preset starting row. Zero at landing, three and then four on death. The selected row is base plus remaining minus one.",
+      "refs": [
+        "83D87F",
+        "83D88A",
+        "83D93A",
+        "83DAB1",
+        "83DAB4"
+      ]
+    },
+    {
+      "base": "Projectile $17, 64-byte direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase offsets 0, 2 and 4 select initialization, falling and aimed movement.",
+      "refs": [
+        "83A73E",
+        "83A740",
+        "83A766",
+        "83A7AD"
+      ]
+    },
+    {
+      "base": "Projectile $17, 64-byte direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Nonzero suppresses checks and loss replies after detachment from an inactive receiver.",
+      "refs": [
+        "83A7C7",
+        "83A7E5",
+        "83A7F2"
+      ]
+    },
+    {
+      "base": "Projectile $17, 64-byte direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero initializes falling. A thrown rock starts at $17 then stores the computed raw aim angle before local clamping.",
+      "refs": [
+        "83D9CF",
+        "83DA53",
+        "83A760",
+        "83A76C"
+      ]
+    },
+    {
+      "base": "Projectile $17, 64-byte direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Receiver address written from TDC only on falling spawn. The update checks activity and collision before writing the reply.",
+      "refs": [
+        "83D9E3",
+        "83D9E4",
+        "83A7CD",
+        "83A7CF",
+        "83A7D4",
+        "83A7F8"
+      ]
+    },
+    {
+      "base": "Projectile $17, 64-byte direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Random horizontal fragment magnitude from ten bits plus $0100 before applying sign.",
+      "refs": [
+        "83A869",
+        "83A89D",
+        "83A8A5"
+      ]
+    },
+    {
+      "base": "Projectile $17, 64-byte direct page",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Initial upward bonus $0300 or zero, overwritten by the result of adding nine random bits.",
+      "refs": [
+        "83A824",
+        "83A826",
+        "83A844",
+        "83A873",
+        "83A875",
+        "83A8A8"
+      ]
+    },
+    {
+      "base": "Effect $2B, 32-byte direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype indexes a four-byte row. After initialization the slot address supplies a parity bit at this same offset.",
+      "refs": [
+        "83DABB",
+        "83DB21",
+        "83A887",
+        "83F94D",
+        "83F9AC",
+        "83F9E5"
+      ]
+    },
+    {
+      "base": "Effect $2B, 32-byte direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional Y limit, cleared by all three writers here. The normal body debris carries no receiver pointer.",
+      "refs": [
+        "83DAF5",
+        "83DB53",
+        "83A8B7",
+        "83F9B7",
+        "83F9B9"
+      ]
+    },
+    {
+      "base": "Effect $2B, 32-byte direct page",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Age counter. Its parity and slot parity select the alternating visibility calls.",
+      "refs": [
+        "83F97C",
+        "83F9CE",
+        "83F9E2",
+        "83F9E4"
+      ]
+    },
+    {
+      "base": "Effect $2B, 32-byte direct page",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed horizontal and vertical velocity words in 8.8 fixed point.",
+      "refs": [
+        "83DAEC",
+        "83DAF2",
+        "83DB38",
+        "83DB46",
+        "83A8A5",
+        "83A8AA"
+      ]
+    },
+    {
+      "base": "Effect $2B, 32-byte direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical acceleration $40 followed by horizontal acceleration zero.",
+      "refs": [
+        "83DAA6",
+        "83DAAB",
+        "83DB58",
+        "83DB5D",
+        "83A88A",
+        "83A88F"
+      ]
+    },
+    {
+      "base": "ROM with DBR $86",
+      "offset": "$D038",
+      "size": 48,
+      "meaning": "Four parallel six-word arrays for signed X, Y, VX and VY at $D038, $D044, $D050 and $D05C. Positions use pixels and velocities use subpixels per update. Valid emitted indices are zero through five.",
+      "refs": [
+        "83DAC7",
+        "83DAD6",
+        "83DAE3",
+        "83DAEF"
+      ]
+    },
+    {
+      "base": "ROM with DBR $86",
+      "offset": "$D068",
+      "size": 6,
+      "meaning": "Preset subtype lookup. Landing requests $17, $16, $15. Death requests $1D, $1C, $1B and the mirrored $1C.",
+      "refs": [
+        "83DAB8",
+        "83DABB"
+      ]
+    },
+    {
+      "base": "ROM with DBR $86",
+      "offset": "$D06E",
+      "size": 64,
+      "meaning": "Sixteen horizontal magnitudes then sixteen upward speeds at $D08E, using even byte offsets from zero through $1E.",
+      "refs": [
+        "83DB2F",
+        "83DB43"
+      ]
+    },
+    {
+      "base": "ROM with DBR $86",
+      "offset": "$D0AE",
+      "size": 16,
+      "meaning": "Random child subtype lookup indexed by the low nibble of hidden B after the first draw. Outputs are $18 through $1A.",
+      "refs": [
+        "83DB1A",
+        "83DB1B",
+        "83DB1E"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0BA6",
+      "size": 2,
+      "meaning": "Committed RNG seed. The returned accumulator high byte is the low byte of triple the old seed, independently of the committed high byte.",
+      "refs": [
+        "849089",
+        "84908E",
+        "849091",
+        "849094",
+        "84909B"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F95B",
+      "width": 2,
+      "bank": "80",
+      "target": "80FACB",
+      "use": "80D55A",
+      "meaning": "Enemy table $80F8F3 plus twice $34."
+    },
+    {
+      "at": "80FACC",
+      "width": 3,
+      "bank": "83",
+      "target": "83D85C",
+      "use": "80FACB",
+      "meaning": "Long call to the body controller."
+    },
+    {
+      "at": "83D8B2",
+      "width": 2,
+      "bank": "83",
+      "target": "83D8C2",
+      "use": "83D862",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "83D8B4",
+      "width": 2,
+      "bank": "83",
+      "target": "83D8E6",
+      "use": "83D862",
+      "meaning": "Wait within 80 pixels."
+    },
+    {
+      "at": "83D8B6",
+      "width": 2,
+      "bank": "83",
+      "target": "83D90E",
+      "use": "83D862",
+      "meaning": "Drop and rebound."
+    },
+    {
+      "at": "83D8B8",
+      "width": 2,
+      "bank": "83",
+      "target": "83D94F",
+      "use": "83D862",
+      "meaning": "Wait for second contact and sequence completion."
+    },
+    {
+      "at": "83D8BA",
+      "width": 2,
+      "bank": "83",
+      "target": "83D98A",
+      "use": "83D862",
+      "meaning": "Finish unfolding."
+    },
+    {
+      "at": "83D8BC",
+      "width": 2,
+      "bank": "83",
+      "target": "83D9AF",
+      "use": "83D862",
+      "meaning": "Reload."
+    },
+    {
+      "at": "83D8BE",
+      "width": 2,
+      "bank": "83",
+      "target": "83DA0D",
+      "use": "83D862",
+      "meaning": "Receive a reply."
+    },
+    {
+      "at": "83D8C0",
+      "width": 2,
+      "bank": "83",
+      "target": "83DA2E",
+      "use": "83D862",
+      "meaning": "Throw once."
+    },
+    {
+      "at": "80F7C1",
+      "width": 2,
+      "bank": "80",
+      "target": "80F867",
+      "use": "80D4FD",
+      "meaning": "Projectile table $80F793 plus twice $17."
+    },
+    {
+      "at": "80F868",
+      "width": 3,
+      "bank": "83",
+      "target": "83A73E",
+      "use": "80F867",
+      "meaning": "Long call to the rock."
+    },
+    {
+      "at": "83A743",
+      "width": 2,
+      "bank": "83",
+      "target": "83A749",
+      "use": "83A740",
+      "meaning": "Initialize the rock."
+    },
+    {
+      "at": "83A745",
+      "width": 2,
+      "bank": "83",
+      "target": "83A7BF",
+      "use": "83A740",
+      "meaning": "Falling and linked."
+    },
+    {
+      "at": "83A747",
+      "width": 2,
+      "bank": "83",
+      "target": "83A803",
+      "use": "83A740",
+      "meaning": "Aimed flight."
+    },
+    {
+      "at": "80F425",
+      "width": 2,
+      "bank": "80",
+      "target": "80F522",
+      "use": "80D36F",
+      "meaning": "Effect table $80F3CF plus twice $2B."
+    },
+    {
+      "at": "80F523",
+      "width": 3,
+      "bank": "83",
+      "target": "83F945",
+      "use": "80F522",
+      "meaning": "Long call to the shared debris controller."
+    },
+    {
+      "at": "83D882",
+      "width": 2,
+      "bank": "83",
+      "target": "83DA93",
+      "use": "83D881",
+      "meaning": "First fatal preset batch."
+    },
+    {
+      "at": "83D893",
+      "width": 2,
+      "bank": "83",
+      "target": "83DA93",
+      "use": "83D892",
+      "meaning": "Mirrored fatal preset."
+    },
+    {
+      "at": "83D89A",
+      "width": 2,
+      "bank": "83",
+      "target": "83DB01",
+      "use": "83D899",
+      "meaning": "Fatal random batch."
+    },
+    {
+      "at": "83D941",
+      "width": 2,
+      "bank": "83",
+      "target": "83DA93",
+      "use": "83D940",
+      "meaning": "Landing preset batch."
+    },
+    {
+      "at": "83D948",
+      "width": 2,
+      "bank": "83",
+      "target": "83DB01",
+      "use": "83D947",
+      "meaning": "Landing random batch."
+    },
+    {
+      "at": "83D96A",
+      "width": 2,
+      "bank": "83",
+      "target": "83DB67",
+      "use": "83D969",
+      "meaning": "Independent support check."
+    },
+    {
+      "at": "83A829",
+      "width": 2,
+      "bank": "83",
+      "target": "83A85C",
+      "use": "83A828",
+      "meaning": "First fragment attempt."
+    },
+    {
+      "at": "83D9C2",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "83D9C1",
+      "meaning": "Falling rock allocation."
+    },
+    {
+      "at": "83DA46",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "83DA45",
+      "meaning": "Thrown rock allocation."
+    },
+    {
+      "at": "83DA94",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "83DA93",
+      "meaning": "Preset debris allocation."
+    },
+    {
+      "at": "83DB02",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "83DB01",
+      "meaning": "Random debris allocation before drawing."
+    },
+    {
+      "at": "83DB15",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "83DB14",
+      "meaning": "First draw for the random subtype."
+    },
+    {
+      "at": "83A85F",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "83A85E",
+      "meaning": "First draw for the fragment speed."
+    },
+    {
+      "at": "83A878",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "83A877",
+      "meaning": "Projectile fragments allocate after both draws."
+    }
+  ],
+  "gaps": [
+    "Static review of the supplied ROM and source only. The five package records establish placement. No stage traversal, contact trace, effect-pool occupancy measurement, rendering check or test run was performed. Tables assume reset DBR $86, mirrored in $06. Shared terrain resolution, resource entries and exact script durations remain outside this review.",
+    "CragMan.DoPhysics calls BeginReload upon the second landing. The ROM also waits for the sign flag at +$0F in phases $06 and $08 before loading the 30-update counter. The class does not issue the two dedicated landing effect batches here. Its rock allocation uses the global entity count. Native requests search eight projectile slots and the auxiliary effects search 31 separate slots. Other host layers and live timing were not measured.",
+    "CragManRock.BreakIntoFragments masks RNG.NextValue(), the stored seed. The native word masks apply to the accumulator represented by RNG.NextAccumulatorValue(). For an illustrative input seed $0D37, the first draw stores $275E but returns $A55E. The first horizontal magnitude is therefore $025E natively and $045E in that host expression. This is arithmetic on a chosen seed, not a recorded hit."
+  ]
+}

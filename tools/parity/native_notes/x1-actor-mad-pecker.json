@@ -1,0 +1,933 @@
+{
+  "id": "x1-actor-mad-pecker",
+  "game": "X1",
+  "title": "Mad Pecker population scan, attack and retained child",
+  "summary": "Static X1 USA 1.0 analysis of enemy $1E, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The directory reaches $82:A7D4, before the older controller span. The parent runs its selected mode before checking weapon results and scheduling mode 8. Eligibility temporarily replaces its own ID with $1F, yet the shared scanner excludes the current direct page from the counted list. The limit is six other matching slots across the entire enemy pool. The separate allocation search runs after 18 attack updates and can fail even when the population test passed. Normal release rewrites only integer child X and clears the retained link. Destruction releases in place. The shared choice table gives five accepting retry indices and eleven rejecting ones. Rejection reloads and decrements in the same update, as in the corrected C# review.",
+  "sources": [
+    "docs/enemies/native/review/X1-MadPecker.md",
+    "docs/enemies/native/x1-direct-ai-source.json",
+    "docs/enemies/native/x1-direct-ai-ports.md",
+    "XSharp.Enemies.X1/Enemies/Functional/MadPecker.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/MadPeckerControl.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/MadPeckerData.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/Creeper.cs",
+    "XSharp.Tests/X1MadPeckerReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D550",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Index the enemy directory from an active slot.",
+      "notes": {
+        "80D550": "Narrow A. The caller at $80:D52B reaches here after SEP #$30 at $80:D523, so X is also narrow on that route.",
+        "80D554": "Clear bit 7 of the transient slot byte before dispatch.",
+        "80D556": "Read the enemy ID, $1E for this actor.",
+        "80D558": "Double to byte offset $3C into the directory of words.",
+        "80D55A": "Resolve in program bank $80. The entry at $80:F92F selects the Mad Pecker veneer."
+      }
+    },
+    {
+      "at": "80FA5D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the parent controller in bank $82.",
+      "notes": {
+        "80FA5D": "Long-call the controller with D on the current enemy.",
+        "80FA61": "Return to the enemy caller. RTS does not depend on the widths returned by the selected path."
+      }
+    },
+    {
+      "at": "82A7D4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Restore saved flags, run one state and check retirement.",
+      "notes": {
+        "82A7D4": "Load saved bits 1 through 3.",
+        "82A7D6": "Merge these bits with the current flags before the state call.",
+        "82A7D8": "Read the already-scaled byte offset.",
+        "82A7DA": "Call one of five program-bank words beginning at $82:A7FE.",
+        "82A7DD": "Test the active byte after the selected state returns. A camera removal can leave X wide, which does not affect this direct load.",
+        "82A7DF": "Continue to the common collision path only if still active.",
+        "82A7E1": "Return immediately following retirement."
+      }
+    },
+    {
+      "at": "82A7E2",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Process weapon and contact checks after state work.",
+      "notes": {
+        "82A7E2": "Invoke the shared weapon pass after the state, including after a possible normal release.",
+        "82A7E6": "Skip the hit response on a zero result.",
+        "82A7EA": "Clear flag bits 1 through 3 for this hit. The saved mask is merged at the next dispatch.",
+        "82A7EE": "Test only the low seven HP bits.",
+        "82A7F0": "A surviving actor keeps its selected mode.",
+        "82A7F4": "Schedule mode 8 for a later state dispatch. Destruction is not called inline here.",
+        "82A7F6": "Invoke the shared player contact check.",
+        "82A7FA": "Tail-call the common presentation and visibility service."
+      }
+    },
+    {
+      "at": "82A808",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the parent, clear its link and offset its integer origin.",
+      "notes": {
+        "82A808": "The common initializer sets mode 2, loads slot flags and clears both velocities.",
+        "82A810": "Remember bits $0E for the next common update.",
+        "82A814": "Set 6 HP.",
+        "82A818": "Set contact damage 2.",
+        "82A81C": "Set auxiliary byte +$12 to 4.",
+        "82A820": "Initialize selector 0.",
+        "82A829": "Store $CB46 in the two-byte slot reference at +$20.",
+        "82A82F": "Unsigned player X minus original parent X sets carry at equality or to the right.",
+        "82A831": "Clear the complete child slot address. STZ and SEP do not disturb the comparison carry.",
+        "82A838": "After two rotations the comparison carry is in bit 6 of the byte.",
+        "82A839": "OR this bit into the existing flags. A left-side comparison does not by itself clear a previously set bit.",
+        "82A83C": "After two shifts the original comparison bit has returned to carry.",
+        "82A842": "A player left of the original origin keeps the +14 offset.",
+        "82A844": "Equality or right of the origin selects -14.",
+        "82A84A": "Write only the parent integer X, leaving the fraction at +$04 intact."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve initial flags and mode using the common enemy setup.",
+      "notes": {
+        "82827F": "Install mode 2.",
+        "828283": "Initialize +$28 to 3.",
+        "828288": "Compute twice (ID minus one) as the byte offset of a two-byte entry.",
+        "82828A": "For ID $1E and DBR $86, read $2C from $86:A61E.",
+        "82828D": "Store that first entry byte at +$16.",
+        "82828F": "The second byte at $86:A61F is $2A and becomes the WRAM index.",
+        "828297": "Store the first WRAM lookup at +$18.",
+        "82829D": "Initialize flags using the byte at $7F:832A for this ID.",
+        "82829F": "Reset the auxiliary counter.",
+        "8282A3": "Clear both bytes of X velocity.",
+        "8282A5": "Clear both bytes of Y velocity.",
+        "8282A7": "Clear the next two-byte motion field.",
+        "8282A9": "Return in byte accumulator mode."
+      }
+    },
+    {
+      "at": "82A84F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Mode 2 checks eligibility and begins the first windup without a draw.",
+      "notes": {
+        "82A84F": "Advance animation once.",
+        "82A853": "Check facing, distance and population.",
+        "82A856": "Carry set skips attack setup but still checks the camera.",
+        "82A85A": "Start selector 1 before storing mode 4.",
+        "82A860": "Enter the attack.",
+        "82A862": "Clear its child-attempt substate.",
+        "82A866": "Load 18 attack updates. No decrement occurs here.",
+        "82A868": "Check the camera even if an attack was just armed.",
+        "82A86C": "Carry clear keeps the actor.",
+        "82A86E": "Retire outside the camera window. The service can leave X wide."
+      }
+    },
+    {
+      "at": "82A873",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Mode 4 waits for a single allocation attempt.",
+      "notes": {
+        "82A873": "Advance animation before checking the substate.",
+        "82A879": "Once the attempt succeeded, skip the timer and go straight to the release test.",
+        "82A87B": "Decrement the attack timer only before allocation.",
+        "82A87D": "Return while it remains nonzero. There is no local camera check in this mode.",
+        "82A87F": "Advance the substate to 1 before trying the pool.",
+        "82A881": "Find a slot with a zero initial word. Both exits return M8/X16, with success indicated by Z."
+      }
+    },
+    {
+      "at": "82A885",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "On exhaustion enter cooldown without a draw or release test.",
+      "notes": {
+        "82A885": "A set zero flag takes the successful allocation path with X still wide.",
+        "82A887": "Restore byte indices on failure.",
+        "82A88B": "Set mode 6.",
+        "82A88D": "Reset the attack substate to zero on failure.",
+        "82A891": "Store 60 without the immediate retry decrement.",
+        "82A893": "Exit before the animation flag test and the choice-table draw."
+      }
+    },
+    {
+      "at": "82A894",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize one child slot and retain its address.",
+      "notes": {
+        "82A894": "Activate the free slot by incrementing its low byte. Mode is still zero pending child initialization.",
+        "82A899": "Assign child ID $1F.",
+        "82A89C": "Only a successful allocation consumes the subtype draw.",
+        "82A8A3": "The XBA, zero load and XBA sequence clears the hidden high accumulator byte for a wide TAY.",
+        "82A8A4": "Mask the random byte to an index from 0 through 15.",
+        "82A8A7": "Read a byte at $86:CB4A plus Y under the X1 data-bank convention. Indices 0..4 return 0, 5..9 return 1 and 10..15 return 2.",
+        "82A8AA": "Store the subtype, retaining the wide child base in X.",
+        "82A8B1": "Copy the parent integer X only. The destination fraction remains untouched.",
+        "82A8BA": "Write parent integer Y minus 9 without copying the Y fraction.",
+        "82A8C3": "Write only the parent facing bit into the new slot flags.",
+        "82A8C6": "Keep the entire child slot address in parent +$31..+$32.",
+        "82A8C8": "Narrow both indices before testing the animation flag on this same update."
+      }
+    },
+    {
+      "at": "82A8CA",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Hold the child until any nonzero animation flag.",
+      "notes": {
+        "82A8CA": "Test the entire flag byte, not a timer or a single mask.",
+        "82A8CC": "A zero flag leaves the retained link in place.",
+        "82A8D0": "Isolate the facing bit.",
+        "82A8D4": "The preceding REP preserves zero. Branch for left-facing.",
+        "82A8D9": "Right-facing uses parent integer X plus 18.",
+        "82A8DC": "Join the normal release with A and X wide."
+      }
+    },
+    {
+      "at": "82A8DE",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Compute left-facing release position.",
+      "notes": {
+        "82A8DE": "Read the current parent integer X.",
+        "82A8E1": "Subtract 18 in word arithmetic."
+      }
+    },
+    {
+      "at": "82A8E4",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Release once and begin the full cooldown.",
+      "notes": {
+        "82A8E4": "Recover the child slot address. Normal release assumes the retained link is valid.",
+        "82A8E6": "Replace child integer X only. Child Y and both fraction bytes are untouched.",
+        "82A8E9": "Clear the two-byte parent link before changing the child mode.",
+        "82A8EF": "Write mode 4 to the child through the saved wide X register.",
+        "82A8F2": "Return to narrow indices.",
+        "82A8F6": "Load 60 updates. The successful path leaves the attack substate at 1.",
+        "82A8FA": "Set parent mode 6. The cooldown starts decrementing on the next dispatch.",
+        "82A8FC": "Also serves as the early return before the timer expires or while the release flag is zero."
+      }
+    },
+    {
+      "at": "82A8FD",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Mode 6 reloads, decrements and conditionally retries.",
+      "notes": {
+        "82A8FD": "Advance animation once for this update.",
+        "82A901": "Reuse the same eligibility helper as idle.",
+        "82A904": "An eligible parent skips the reload and decrements the existing count.",
+        "82A908": "Both ineligibility and a rejected random choice reload 60 here.",
+        "82A90A": "Immediately decrement a reload to 59.",
+        "82A90C": "A nonzero result goes straight to the camera check.",
+        "82A90E": "Only expiry consumes a retry draw.",
+        "82A912": "Use its low nibble.",
+        "82A915": "Read the same 16-byte table used for child subtype. Five indices accept another attack.",
+        "82A918": "Both nonzero outputs loop back to the reload, after the animation and eligibility calls. There is no second draw on this update.",
+        "82A91C": "Set a new 18-update attack timer.",
+        "82A920": "Set mode 4.",
+        "82A922": "Clear the attack substate for a fresh allocation.",
+        "82A926": "Start selector 1.",
+        "82A92A": "Check the camera on either retry result.",
+        "82A92E": "In range, return without clearing the slot.",
+        "82A930": "Out of range, call the slot cleanup service."
+      }
+    },
+    {
+      "at": "82A935",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Mode 8 releases a retained child without the normal reposition.",
+      "notes": {
+        "82A937": "Call the first shared destruction service with argument 1.",
+        "82A93B": "Run the second shared destruction service before testing the retained address.",
+        "82A941": "Load the complete child address with wide indices.",
+        "82A943": "If the link is zero, skip the child write.",
+        "82A947": "Release into child mode 4 without changing its X or Y. The parent link itself is not explicitly zeroed on this path.",
+        "82A94A": "Retire the parent slot.",
+        "82A94E": "Restore byte indices before returning."
+      }
+    },
+    {
+      "at": "82A951",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Check unsigned side, distance and the global number of other Creepers.",
+      "notes": {
+        "82A957": "Subtract the parent integer X from the current player X.",
+        "82A95C": "Two byte rotations place the word comparison carry into bit 6. Equal X counts as the right side.",
+        "82A95D": "XOR with the facing flags.",
+        "82A961": "A mismatch rejects without running the population scan.",
+        "82A969": "Recompute the word displacement after the byte test.",
+        "82A96B": "Player X at or above parent X already yields the absolute unsigned distance.",
+        "82A970": "After complementing the negative difference, increment for its two-complement magnitude.",
+        "82A976": "Reject 64 pixels and above. No Y comparison occurs.",
+        "82A97A": "Temporarily change this parent ID to $1F as the scan key.",
+        "82A97C": "Collect matching slot addresses, excluding the current D from the returned length.",
+        "82A982": "Restore parent ID $1E before returning the comparison.",
+        "82A984": "Y is a byte length. Six other matches produce $0C and set carry, while five produce $0A and clear it."
+      }
+    },
+    {
+      "at": "82A987",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return ineligible on facing or distance failure.",
+      "notes": {
+        "82A987": "Force carry set independently of the previous comparison."
+      }
+    },
+    {
+      "at": "84A1D0",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Count matching occupied slots while excluding the querying parent.",
+      "notes": {
+        "84A1D2": "Y starts as zero bytes of valid output.",
+        "84A1D5": "Scan from the first enemy slot.",
+        "84A1D8": "Read a full word, covering activation and mode.",
+        "84A1DB": "A zero initial word skips the candidate.",
+        "84A1E2": "Compare a single candidate ID byte with the current direct-page search key.",
+        "84A1E6": "Skip a different ID. REP has preserved the byte comparison flags.",
+        "84A1E9": "Store the candidate base as a two-byte list entry before the self check.",
+        "84A1ED": "Store D as a word at absolute scratch $002C.",
+        "84A1F3": "The parent now matches its temporary ID too. On matching D, skip both increments so this speculative list entry is outside the counted prefix.",
+        "84A1F5": "Increment Y twice for each other match, irrespective of which parent created it.",
+        "84A1F9": "Advance by 64 bytes.",
+        "84A1FD": "The exclusive end $1228 gives fifteen candidate slots, ending at $11E8.",
+        "84A200": "Repeat below the end.",
+        "84A202": "Narrow both indices. For a parent in this pool, at most fourteen other matches yield 28 valid bytes."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Use the same pool layout for the actual allocation.",
+      "notes": {
+        "828321": "Widen A and both indices.",
+        "828323": "Restart at the first enemy slot, independent of the earlier population check.",
+        "828329": "Only a completely zero activation and mode word is free.",
+        "82832D": "Move to the next 64-byte candidate.",
+        "828331": "Compare with the exclusive pool end.",
+        "828334": "Search ascending slot addresses through $11E8.",
+        "828338": "Return byte value 1 and Z clear on exhaustion, with X still wide."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report a free slot in X.",
+      "notes": {
+        "82833B": "Set M and Z. The caller reserves the slot itself."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the idle and cooldown camera window.",
+      "notes": {
+        "828073": "Subtract the camera left from integer X.",
+        "82807A": "Compare the word result after adding 64 with 384.",
+        "82807D": "Carry set rejects the horizontal position without checking Y.",
+        "828082": "Subtract the camera top from integer Y.",
+        "828089": "After adding 64, reject a word result of 352 or greater. For nearby coordinates the accepted relative rectangle is X -64 through 319 and Y -64 through 287.",
+        "82808C": "Restore byte A without changing comparison carry."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Clear the optional WRAM marker and retire the parent.",
+      "notes": {
+        "82838B": "Read the separate word at +$0C with wide X. It is not the retained child address.",
+        "82838D": "Zero skips the external clear.",
+        "828393": "Use bank $7E while clearing the associated byte.",
+        "828394": "Clear the pointed-to byte.",
+        "828397": "Restore the incoming data bank.",
+        "82839A": "Clear active and mode bytes together.",
+        "82839C": "Clear offsets 2 and 3.",
+        "82839E": "Clear offsets $0E and $0F. The retained address at +$31 is outside these three clears.",
+        "8283A0": "Restore byte A. Index registers remain wide."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Mad Pecker direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte. A zero after returning from a state prevents the common weapon and contact passes.",
+      "refs": [
+        "82A7DD",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Mad Pecker direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Mode byte, also the even byte offset into a five-word call table. Values 0, 2, 4, 6 and 8 select initialization, idle, attack, cooldown and destruction.",
+      "refs": [
+        "82A7D8",
+        "82827F",
+        "82A860",
+        "82A88B",
+        "82A8FA",
+        "82A920",
+        "82A7F4"
+      ]
+    },
+    {
+      "base": "Mad Pecker direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Attack substate. Zero waits for allocation, 1 waits for the release flag. Success and failure leave different substate bytes during cooldown.",
+      "refs": [
+        "82A862",
+        "82A877",
+        "82A87F",
+        "82A88D",
+        "82A922"
+      ]
+    },
+    {
+      "base": "Mad Pecker direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels, following fraction +$04. Used for the initial offset, range tests, child positioning and camera comparison.",
+      "refs": [
+        "82A82F",
+        "82A84A",
+        "82A8AF",
+        "82A8D6",
+        "82A8DE",
+        "82A957",
+        "82A969",
+        "828071"
+      ]
+    },
+    {
+      "base": "Mad Pecker direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels, preceding the child and camera offsets. It does not participate in attack eligibility.",
+      "refs": [
+        "82A8B4",
+        "828080"
+      ]
+    },
+    {
+      "base": "Mad Pecker direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Normally enemy ID $1E. Becomes $1F during the population call so that the shared query can search for Creepers.",
+      "refs": [
+        "80D556",
+        "82A97A",
+        "84A1E2",
+        "82A982"
+      ]
+    },
+    {
+      "base": "Mad Pecker direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional address of a WRAM bank $7E byte cleared on retirement. Its wider lifecycle is outside the analysis.",
+      "refs": [
+        "82838B",
+        "828394"
+      ]
+    },
+    {
+      "base": "Mad Pecker direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flag byte. Any nonzero value after successful allocation triggers the normal release path.",
+      "refs": [
+        "82A8CA",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Mad Pecker direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 supplies facing. Mask $0E is saved after common setup, restored before each state and cleared on a nonzero weapon result.",
+      "refs": [
+        "82829D",
+        "82A80C",
+        "82A839",
+        "82A7D6",
+        "82A7EA",
+        "82A8BF",
+        "82A8CE",
+        "82A95D"
+      ]
+    },
+    {
+      "base": "Mad Pecker direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Slot reference initialized to $CB46. Its consumer is outside the reviewed parent instructions.",
+      "refs": [
+        "82A829"
+      ]
+    },
+    {
+      "base": "Mad Pecker direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage initialized to 2.",
+      "refs": [
+        "82A818"
+      ]
+    },
+    {
+      "base": "Mad Pecker direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health initialized to 6. Only the low seven bits are used to schedule destruction after a hit.",
+      "refs": [
+        "82A814",
+        "82A7EC",
+        "82A7EE"
+      ]
+    },
+    {
+      "base": "Mad Pecker direct page",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Retained low-WRAM child base. Initially zero, written on a successful search and cleared by normal release. Destruction checks zero and uses the address without a second ID comparison.",
+      "refs": [
+        "82A831",
+        "82A8C6",
+        "82A8E4",
+        "82A8E9",
+        "82A941"
+      ]
+    },
+    {
+      "base": "Mad Pecker direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Timer in actor updates. The attack starts at 18. A fresh cooldown starts at 60 and a rejected draw ends at 59.",
+      "refs": [
+        "82A866",
+        "82A87B",
+        "82A891",
+        "82A8F6",
+        "82A908",
+        "82A90A",
+        "82A91C"
+      ]
+    },
+    {
+      "base": "Mad Pecker direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Saved mask of setup flag bits 1 through 3.",
+      "refs": [
+        "82A810",
+        "82A7D4"
+      ]
+    },
+    {
+      "base": "Candidate enemy slot at X",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Activation and mode pair. The pool tests both bytes together, then the parent increments only the first byte on success.",
+      "refs": [
+        "84A1D8",
+        "828326",
+        "82A894"
+      ]
+    },
+    {
+      "base": "Retained child slot at X",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "The parent writes 4 on release, with or without the normal horizontal reposition.",
+      "refs": [
+        "82A8EF",
+        "82A947"
+      ]
+    },
+    {
+      "base": "Retained child slot at X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Child integer X initialized from parent X and changed to parent X plus or minus 18 on normal release only.",
+      "refs": [
+        "82A8B1",
+        "82A8E6"
+      ]
+    },
+    {
+      "base": "Retained child slot at X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Child integer Y initialized to parent Y minus 9 and left untouched by both release branches.",
+      "refs": [
+        "82A8BA"
+      ]
+    },
+    {
+      "base": "Enemy slot at X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Child ID $1F for the new slot and for all peer matches counted by the global query.",
+      "refs": [
+        "82A899",
+        "84A1DF"
+      ]
+    },
+    {
+      "base": "Retained child slot at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Launch subtype 0, 1 or 2 from the low-nibble table, corresponding to the managed Fast, Medium or Slow cases.",
+      "refs": [
+        "82A8A7",
+        "82A8AA"
+      ]
+    },
+    {
+      "base": "Retained child slot at X",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Child receives the parent facing mask $40 only. The parent does not copy its other flags.",
+      "refs": [
+        "82A8C1",
+        "82A8C3"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Integer player X compared as an unsigned word.",
+      "refs": [
+        "82A82B",
+        "82A953",
+        "82A965"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0000 + Y",
+      "size": 2,
+      "meaning": "Slot-address list with two bytes per counted match. The temporary self entry can be overwritten. Only the prefix of length Y at return is valid.",
+      "refs": [
+        "84A1E9",
+        "84A1F3",
+        "84A1F5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$002C",
+      "size": 2,
+      "meaning": "Temporary current direct page address used to exclude the querying actor from the list length.",
+      "refs": [
+        "84A1ED",
+        "84A1F0"
+      ]
+    },
+    {
+      "base": "Data bank $86",
+      "offset": "$CB4A",
+      "size": 16,
+      "meaning": "Sixteen one-byte choices indexed by the low four bits of an RNG result. The same table supplies child subtypes and the zero versus nonzero retry decision.",
+      "refs": [
+        "82A8A4",
+        "82A8A7",
+        "82A912",
+        "82A915"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F92F",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA5D",
+      "use": "80D55A",
+      "meaning": "Object $1E directory word at $80:F8F3 plus $3C. The jump uses program bank $80."
+    },
+    {
+      "at": "82A7FE",
+      "width": 2,
+      "bank": "82",
+      "target": "82A808",
+      "use": "82A7DA",
+      "meaning": "Initialize at byte offset 0 in the five-word table in program bank $82."
+    },
+    {
+      "at": "82A800",
+      "width": 2,
+      "bank": "82",
+      "target": "82A84F",
+      "use": "82A7DA",
+      "meaning": "Idle at byte offset 2 in the five-word table in program bank $82."
+    },
+    {
+      "at": "82A802",
+      "width": 2,
+      "bank": "82",
+      "target": "82A873",
+      "use": "82A7DA",
+      "meaning": "Attack at byte offset 4 in the five-word table in program bank $82."
+    },
+    {
+      "at": "82A804",
+      "width": 2,
+      "bank": "82",
+      "target": "82A8FD",
+      "use": "82A7DA",
+      "meaning": "Cooldown at byte offset 6 in the five-word table in program bank $82."
+    },
+    {
+      "at": "82A806",
+      "width": 2,
+      "bank": "82",
+      "target": "82A935",
+      "use": "82A7DA",
+      "meaning": "Destruction at byte offset 8 in the five-word table in program bank $82."
+    },
+    {
+      "at": "80FA5E",
+      "width": 3,
+      "bank": "82",
+      "target": "82A7D4",
+      "use": "80FA5D",
+      "meaning": "Long-call the controller with D on the current enemy."
+    },
+    {
+      "at": "82A7E3",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "82A7E2",
+      "meaning": "Invoke the shared weapon pass after the state, including after a possible normal release."
+    },
+    {
+      "at": "82A7F7",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "82A7F6",
+      "meaning": "Invoke the shared player contact check."
+    },
+    {
+      "at": "82A7FB",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "82A7FA",
+      "meaning": "Tail-call the common presentation and visibility service."
+    },
+    {
+      "at": "82A809",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "82A808",
+      "meaning": "The common initializer sets mode 2, loads slot flags and clears both velocities."
+    },
+    {
+      "at": "82A821",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82A820",
+      "meaning": "Initialize selector 0."
+    },
+    {
+      "at": "82A850",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82A84F",
+      "meaning": "Advance animation once."
+    },
+    {
+      "at": "82A854",
+      "width": 2,
+      "bank": "82",
+      "target": "82A951",
+      "use": "82A853",
+      "meaning": "Check facing, distance and population."
+    },
+    {
+      "at": "82A85B",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82A85A",
+      "meaning": "Start selector 1 before storing mode 4."
+    },
+    {
+      "at": "82A869",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "82A868",
+      "meaning": "Check the camera even if an attack was just armed."
+    },
+    {
+      "at": "82A86F",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "82A86E",
+      "meaning": "Retire outside the camera window. The service can leave X wide."
+    },
+    {
+      "at": "82A874",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82A873",
+      "meaning": "Advance animation before checking the substate."
+    },
+    {
+      "at": "82A882",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "82A881",
+      "meaning": "Find a slot with a zero initial word. Both exits return M8/X16, with success indicated by Z."
+    },
+    {
+      "at": "82A89D",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82A89C",
+      "meaning": "Only a successful allocation consumes the subtype draw."
+    },
+    {
+      "at": "82A8FE",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "82A8FD",
+      "meaning": "Advance animation once for this update."
+    },
+    {
+      "at": "82A902",
+      "width": 2,
+      "bank": "82",
+      "target": "82A951",
+      "use": "82A901",
+      "meaning": "Reuse the same eligibility helper as idle."
+    },
+    {
+      "at": "82A90F",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "82A90E",
+      "meaning": "Only expiry consumes a retry draw."
+    },
+    {
+      "at": "82A927",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "82A926",
+      "meaning": "Start selector 1."
+    },
+    {
+      "at": "82A92B",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "82A92A",
+      "meaning": "Check the camera on either retry result."
+    },
+    {
+      "at": "82A931",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "82A930",
+      "meaning": "Out of range, call the slot cleanup service."
+    },
+    {
+      "at": "82A938",
+      "width": 3,
+      "bank": "84",
+      "target": "84A37F",
+      "use": "82A937",
+      "meaning": "Call the first shared destruction service with argument 1."
+    },
+    {
+      "at": "82A93C",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "82A93B",
+      "meaning": "Run the second shared destruction service before testing the retained address."
+    },
+    {
+      "at": "82A94B",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "82A94A",
+      "meaning": "Retire the parent slot."
+    },
+    {
+      "at": "82A97D",
+      "width": 3,
+      "bank": "84",
+      "target": "84A1D0",
+      "use": "82A97C",
+      "meaning": "Collect matching slot addresses, excluding the current D from the returned length."
+    }
+  ],
+  "gaps": [
+    "MadPecker.UpdateController uses the global entity count below MAX_ENTITIES minus 8 as its allocation input and counts alive or spawning Creepers that are not marked for removal. The ROM inspects activation and mode words in fifteen fixed slots. Equal behavior under competing allocations or pending destruction is not established.",
+    "The managed parent assigns a full vector on spawn and normal release. The ROM writes integer positions only on spawn and only integer X on normal release. Actual fractional differences depend on initial slot contents. OnBroke and OnDeath release through engine callbacks, while the native weapon path schedules mode 8 after state processing. Exact frame order remains untested.",
+    "The native initializer merges the comparison bit with flags from WRAM. XSharp explicitly chooses a direction. Equivalence for a player on the left depends on the initial bit 6 in $7F:832A. DBR $86 for the absolute tables follows the X1 source catalog. No runtime bank trace was taken.",
+    "This review covers the parent and its writes into the child slot. It does not establish all stage placements, resource activation, the subsequent child controller, combat services, culling order or rendered parity. No games, builds or test projects were run."
+  ]
+}

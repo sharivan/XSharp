@@ -1,0 +1,2730 @@
+{
+  "id": "x3-actor-hotareeca",
+  "game": "X3",
+  "title": "Hotareeca room gates, helper links and projectile receivers",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Stage 04 contains ID $42, sub-ID zero at (4480, 1408). Body setup waits for object set eight, requests set twelve, then waits for the load flag to clear. An optional effect $1E follows the parent by a linked pair of slot bases. Type $30 shots instead consult room globals. Ballistic initialization writes the HP word across the receiver byte, leaving row zero. Guided initialization leaves row two. The managed projectile requests row two for both. The normal bank-$00 passes select M8/X8 before dispatch. Local width changes below follow the decoded REP, SEP and status restores. Indexed descriptor and response reads assume the established X3 data bank $06.",
+  "sources": [
+    "docs/enemies/native/review/X3-Hotareeca.md",
+    "docs/enemies/native/projectile-source.json",
+    "XSharp.Enemies.X3/Enemies/Functional/Hotareeca.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HotareecaProjectile.cs",
+    "XSharp.Enemies.X3/X3EnemyDamage.cs",
+    "XSharp.Enemies.X3/X3EnemyDamageData.g.cs",
+    "XSharp.Tests/X3HotareecaReviewTests.cs",
+    "docs/parity/native-code/x3/x3-boss-door.md",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "docs/parity/native-code/x3/x3-ride-dock.md"
+  ],
+  "blocks": [
+    {
+      "at": "00DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Enter an active enemy with its slot as D.",
+      "notes": {
+        "00DCC2": "First enemy slot $0D18.",
+        "00DCC5": "Set D to the slot.",
+        "00DCC6": "Force byte registers.",
+        "00DCCA": "Skip an empty record.",
+        "00DCCC": "Dispatch the active enemy.",
+        "00DCD2": "A changed room gate takes an alternate continuation.",
+        "00DCD7": "Step by $40 bytes.",
+        "00DCDA": "Stop before $10D8, after fifteen possible records."
+      }
+    },
+    {
+      "at": "00DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select the enemy wrapper.",
+      "notes": {
+        "00DD14": "Save integer X.",
+        "00DD18": "Save integer Y.",
+        "00DD1E": "Clear the visibility bit.",
+        "00DD22": "Double the byte ID.",
+        "00DD24": "Index program-bank words at $FA2F."
+      }
+    },
+    {
+      "at": "00FC51",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter event $42.",
+      "notes": {
+        "00FC51": "Long call to Hotareeca with D at the enemy slot.",
+        "00FC55": "Return to the enemy pass."
+      }
+    },
+    {
+      "at": "3DF884",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of six body routines.",
+      "notes": {
+        "3DF884": "The routine is already a byte offset.",
+        "3DF886": "Offsets zero, two and four are entry, combat and defeat."
+      }
+    },
+    {
+      "at": "3DF895",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch four arrival steps.",
+      "notes": {
+        "3DF895": "Read the entry step.",
+        "3DF897": "Index words at $F89A with offsets zero through six."
+      }
+    },
+    {
+      "at": "3DF8A2",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Swap the object set and request loading.",
+      "notes": {
+        "3DF8A7": "Until $1F18 equals eight, return through $F8D5.",
+        "3DF8AB": "Set bit zero without disturbing other bits.",
+        "3DF8B0": "Enter load wait.",
+        "3DF8B2": "Request the player wait state. The actor does not branch on admission.",
+        "3DF8B9": "Save the current set in long RAM.",
+        "3DF8BF": "Request set $0C.",
+        "3DF8C2": "Clear all three room state bytes through $1F56.",
+        "3DF8CB": "Reset defeat progress, completion and hurt timer.",
+        "3DF8D1": "Tail-call the object-load scheduler."
+      }
+    },
+    {
+      "at": "3DF8D5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Keep waiting for the room.",
+      "notes": {
+        "3DF8D5": "The set mismatch makes no body change."
+      }
+    },
+    {
+      "at": "00B1DC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Start the object task.",
+      "notes": {
+        "00B1DC": "Call the local setup and return long."
+      }
+    },
+    {
+      "at": "00B1E0",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Publish a nonzero load gate.",
+      "notes": {
+        "00B1E0": "Save the byte indexes and caller context.",
+        "00B1EB": "Temporarily set D to zero.",
+        "00B1EC": "Task entry offset $B1FC.",
+        "00B1F1": "Store the byte $10 at $0040.",
+        "00B1F4": "Schedule the task.",
+        "00B1F7": "Restore actor direct page.",
+        "00B1F8": "Restore status."
+      }
+    },
+    {
+      "at": "00B1F9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the object task wrapper.",
+      "notes": {
+        "00B1F9": "Restore the two byte indexes."
+      }
+    },
+    {
+      "at": "04D1CA",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Request the ordinary player wait.",
+      "notes": {
+        "04D1CF": "Zero low-seven-bit HP bypasses both requests.",
+        "04D1D6": "Bit $10 selects the alternate path.",
+        "04D1DA": "Queue action $1E with request bit 7.",
+        "04D1DF": "Disable saved-substate restoration.",
+        "04D1E2": "Set the control byte to $80.",
+        "04D1E5": "Clear the player hurt byte."
+      }
+    },
+    {
+      "at": "04D1E9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request the alternate wait.",
+      "notes": {
+        "04D1EB": "Set bit $20 without replacing the pending action.",
+        "04D1EE": "The dead-player path also returns here."
+      }
+    },
+    {
+      "at": "04D1EF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Test wait release eligibility.",
+      "notes": {
+        "04D1F4": "Only current player action $1E proceeds.",
+        "04D1F6": "Other actions return immediately."
+      }
+    },
+    {
+      "at": "04D1F7",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Request exit from an ordinary wait.",
+      "notes": {
+        "04D1FC": "Bit $10 uses the alternate release instead.",
+        "04D200": "Queue action zero with its request bit.",
+        "04D205": "Clear bit 7.",
+        "04D208": "Clear the control byte.",
+        "04D20D": "Clear bit $20."
+      }
+    },
+    {
+      "at": "04D211",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request the alternate release.",
+      "notes": {
+        "04D213": "Set bit $40 in the separate flag byte."
+      }
+    },
+    {
+      "at": "3DF8D6",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Once loading ends, relocate and request one helper.",
+      "notes": {
+        "3DF8D9": "A nonzero load flag returns before actor setup.",
+        "3DF8DB": "Load the event descriptor and reset motion.",
+        "3DF8DF": "Widen A and clear carry.",
+        "3DF8E7": "Integer X becomes camera left plus 128.",
+        "3DF8F0": "Integer Y becomes camera top plus 256.",
+        "3DF8F5": "Native upward speed $0200 equals two pixels per call.",
+        "3DF8F7": "Zero horizontal speed.",
+        "3DF8FC": "Choose box record $C8D6.",
+        "3DF902": "Select the rise.",
+        "3DF904": "Mirror step four globally.",
+        "3DF907": "Undo the descriptor helper's routine-two assignment to remain in entry.",
+        "3DF90B": "Set the actor byte at +$12.",
+        "3DF90F": "Set the field-immunity flag.",
+        "3DF913": "Initialize both saved and current attributes to $39.",
+        "3DF919": "Save the receiver byte in room RAM.",
+        "3DF91C": "Attempt to allocate effect $1E once. Success restores X8. Failure can leave X16, with no following index operand here.",
+        "3DF921": "Select script zero even after a failed helper request."
+      }
+    },
+    {
+      "at": "3DF925",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Hold the setup step.",
+      "notes": {
+        "3DF925": "Return while the load flag remains set."
+      }
+    },
+    {
+      "at": "02E15C",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the five-byte descriptor for event $42.",
+      "notes": {
+        "02E15C": "Both registers become word-wide.",
+        "02E162": "Extract the ID byte.",
+        "02E165": "Subtract one.",
+        "02E16C": "Four times the index plus the saved index yields stride five.",
+        "02E172": "ID $42 selects offset $0145.",
+        "02E173": "Clear velocity and acceleration words.",
+        "02E17D": "Initially select routine two.",
+        "02E182": "Copy contact damage two.",
+        "02E187": "Copy 32 HP.",
+        "02E18C": "Copy receiver $1A.",
+        "02E191": "Copy assembly $23.",
+        "02E193": "Read lookup index $15.",
+        "02E19A": "Zero-extend the lookup index.",
+        "02E19F": "Copy the first work-RAM lookup byte.",
+        "02E1A5": "Copy the second, overwritten by this actor.",
+        "02E1A9": "Restore both byte widths."
+      }
+    },
+    {
+      "at": "3DF926",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Submit before applying upward displacement.",
+      "notes": {
+        "3DF926": "Submit the old position.",
+        "3DF92A": "Integrate only vertical speed.",
+        "3DF932": "Compare the entire integer Y to $0570.",
+        "3DF937": "Any unequal value keeps rising, including one already above the target.",
+        "3DF93E": "Store horizontal speed minus 192 subpixels.",
+        "3DF943": "Store upward speed 192 subpixels.",
+        "3DF949": "Choose the readiness delay.",
+        "3DF94B": "Mirror six globally.",
+        "3DF950": "Load 30.",
+        "3DF952": "Request wait release before the readiness delay."
+      }
+    },
+    {
+      "at": "3DF956",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Remain in the rise.",
+      "notes": {
+        "3DF956": "The actor has no crossing clamp on this path."
+      }
+    },
+    {
+      "at": "3DF957",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Enable combat on the thirty-first countdown call.",
+      "notes": {
+        "3DF957": "Normalize both widths.",
+        "3DF959": "Decrement the byte before checking its sign.",
+        "3DF95B": "Zero still waits and only submits.",
+        "3DF95F": "Set body routine two.",
+        "3DF961": "Publish combat to the room.",
+        "3DF964": "Reset movement and attack steps and their mirrors.",
+        "3DF96E": "Reset turn flag, hurt timer and pending hurt byte.",
+        "3DF976": "Clear the shared shot count.",
+        "3DF97A": "Clear the depth band while preserving $7F:CD91.",
+        "3DF980": "Set the first volley timer to thirty.",
+        "3DF984": "Set movement timer to 127.",
+        "3DF988": "Install the combat box offset $C8E0 using two writes.",
+        "3DF990": "Start script two.",
+        "3DF994": "Both waiting and activation end in submission."
+      }
+    },
+    {
+      "at": "3DF998",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Handle body offset six.",
+      "notes": {
+        "3DF99A": "Negative +$33 takes the shared status service.",
+        "3DF99E": "A nonzero decremented timer runs combat instead.",
+        "3DF9A0": "Tail-call the shared service."
+      }
+    },
+    {
+      "at": "3DF9A4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resume combat at offset eight.",
+      "notes": {
+        "3DF9A6": "Restore routine two.",
+        "3DF9A8": "Mirror that value.",
+        "3DF9AB": "Run the combat path immediately."
+      }
+    },
+    {
+      "at": "3DF9AD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Forward body offset ten.",
+      "notes": {
+        "3DF9AD": "Use the shared status routine."
+      }
+    },
+    {
+      "at": "3DF9B1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Process an in-progress turn.",
+      "notes": {
+        "3DF9B1": "Submit before moving.",
+        "3DF9B7": "A clear turn flag chooses regular movement.",
+        "3DF9B9": "Apply the bob offset while turning.",
+        "3DF9BC": "Check the turn marker.",
+        "3DF9BF": "Skip normal movement."
+      }
+    },
+    {
+      "at": "3DF9C1",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Update movement, volley, damage and player contact in order.",
+      "notes": {
+        "3DF9C1": "Apply swimming and terrain response.",
+        "3DF9C4": "Both turn and swimming paths decrement the movement timer.",
+        "3DF9C8": "Dispatch the volley before resolving a weapon hit.",
+        "3DF9CB": "Scan player weapons.",
+        "3DF9CF": "A negative result bypasses animation advancement and player contact.",
+        "3DF9D1": "Zero skips the new hurt increment.",
+        "3DF9D3": "Latch a surviving hit.",
+        "3DF9D7": "Skip hurt logic when the latch is clear.",
+        "3DF9D9": "Update the hurt timer.",
+        "3DF9DC": "Advance the script.",
+        "3DF9E0": "Offer contact last."
+      }
+    },
+    {
+      "at": "3DF9E4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Publish defeat before body removal.",
+      "notes": {
+        "3DF9E4": "Select directional hurt.",
+        "3DF9E9": "Enter routine four.",
+        "3DF9EB": "Publish four for both projectile variants.",
+        "3DF9EE": "Reset local movement and its room mirror.",
+        "3DF9F3": "Clear the volley state and its mirror."
+      }
+    },
+    {
+      "at": "3DFCB2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Request a small effect slot.",
+      "notes": {
+        "3DFCB2": "The allocator returns M8/X16 on both outcomes."
+      }
+    },
+    {
+      "at": "3DFCB6",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Link the helper to its parent.",
+      "notes": {
+        "3DFCB6": "A nonzero allocator result skips every slot and link write.",
+        "3DFCBA": "Activate the empty record.",
+        "3DFCBF": "Install effect $1E.",
+        "3DFCC4": "Copy the owner lookup byte.",
+        "3DFCCB": "Add two to the saved attributes.",
+        "3DFCD0": "Reuse the body assembly.",
+        "3DFCD5": "Write six to +$12.",
+        "3DFCDA": "Seed script seven at +$1E.",
+        "3DFCDF": "TDC supplies the full enemy base.",
+        "3DFCE0": "Store the owner pointer at helper +$1B.",
+        "3DFCE3": "Store the helper base back at body +$3E.",
+        "3DFCE5": "Restore byte widths on success.",
+        "3DFCE9": "Failure can arrive with X16. RTS is independent of that width."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search forty compact effect records.",
+      "notes": {
+        "02D85B": "First base $1818.",
+        "02D85E": "Test both header bytes for vacancy.",
+        "02D861": "Take the success exit with the free address in X.",
+        "02D865": "Advance by $20.",
+        "02D869": "Exclusive end $1D18.",
+        "02D86C": "Keep scanning below the limit.",
+        "02D870": "Exhaustion reports one with Z clear."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a compact slot.",
+      "notes": {
+        "02D8C1": "Force M8 and Z set while preserving wide X."
+      }
+    },
+    {
+      "at": "00DB07",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a compact effect slot.",
+      "notes": {
+        "00DB09": "Start at $1818.",
+        "00DB0C": "Install D.",
+        "00DB0D": "Force byte registers.",
+        "00DB11": "Skip inactive records.",
+        "00DB15": "Reset visibility bit 7.",
+        "00DB19": "Double the effect ID.",
+        "00DB1B": "ID $1E uses $F563.",
+        "00DB21": "Advance by $20.",
+        "00DB27": "Continue below $1D18."
+      }
+    },
+    {
+      "at": "00F640",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter effect $1E.",
+      "notes": {
+        "00F640": "Long call to the linked helper."
+      }
+    },
+    {
+      "at": "02F730",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Choose one of three helper routines.",
+      "notes": {
+        "02F730": "Use even lifecycle offset.",
+        "02F732": "Dispatch through three bank-$02 words."
+      }
+    },
+    {
+      "at": "02F73C",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Validate the owner and repurpose the script field as its pointer.",
+      "notes": {
+        "02F740": "Load owner from +$1B as a word.",
+        "02F745": "An inactive owner schedules retirement.",
+        "02F747": "Read only the low byte of owner +$3E.",
+        "02F74C": "A zero byte also retires the helper.",
+        "02F750": "Select active routine two.",
+        "02F752": "Clear the substep.",
+        "02F754": "Read the seeded script seven.",
+        "02F756": "Select the script before overwriting its seed.",
+        "02F75E": "Copy the owner pointer into +$1E and +$1F."
+      }
+    },
+    {
+      "at": "02F763",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Revalidate the link before updating the helper.",
+      "notes": {
+        "02F765": "Read the relocated parent pointer.",
+        "02F76A": "An inactive parent selects retirement.",
+        "02F76C": "The low byte is a gate, without a full pointer equality test.",
+        "02F771": "Zero indicates a cleared link.",
+        "02F773": "Submit before copying fresh parent coordinates.",
+        "02F777": "Advance the script.",
+        "02F77D": "Dispatch follow or free movement."
+      }
+    },
+    {
+      "at": "02F781",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule helper cleanup.",
+      "notes": {
+        "02F781": "Normalize either incoming index width.",
+        "02F785": "Select routine four for a later pass."
+      }
+    },
+    {
+      "at": "02F78C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the active parent unless the link byte equals one.",
+      "notes": {
+        "02F78E": "Reload the owner pointer.",
+        "02F793": "Discard the high byte of owner +$3E.",
+        "02F799": "One selects independent motion. No normal helper address has low byte one.",
+        "02F79E": "Copy parent integer X only.",
+        "02F7A3": "Copy parent integer Y only.",
+        "02F7AA": "Mirror the parent's current flags."
+      }
+    },
+    {
+      "at": "02F7AF",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Arm the separate motion path.",
+      "notes": {
+        "02F7B2": "Set upward velocity to three pixels per update.",
+        "02F7B4": "Clear horizontal velocity.",
+        "02F7BA": "Enter substep two. This requires a special owner byte."
+      }
+    },
+    {
+      "at": "02F7BD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Move independently if the sentinel was supplied.",
+      "notes": {
+        "02F7BD": "Apply both stored velocity words."
+      }
+    },
+    {
+      "at": "02F7C2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the helper.",
+      "notes": {
+        "02F7C2": "Clear the compact record through the shared service."
+      }
+    },
+    {
+      "at": "3DF9F9",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Advance and resolve terrain before changing the stored velocity.",
+      "notes": {
+        "3DF9FB": "Integrate both components.",
+        "3DF9FF": "Probe terrain at the moved position.",
+        "3DFA07": "No side contact reaches the depth logic.",
+        "3DFA11": "Negate signed horizontal velocity in sixteen bits.",
+        "3DFA15": "Mark a turn.",
+        "3DFA17": "A side hit skips this update's depth handler."
+      }
+    },
+    {
+      "at": "3DFA19",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Enter hover when the movement clock is negative.",
+      "notes": {
+        "3DFA19": "Load the shared depth band.",
+        "3DFA20": "A nonnegative clock uses the ordinary depth table.",
+        "3DFA22": "Clear all four velocity bytes.",
+        "3DFA2C": "Set sixty.",
+        "3DFA30": "Select hover immediately.",
+        "3DFA32": "Skip index scaling because hover loads its own index."
+      }
+    },
+    {
+      "at": "3DFA34",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch seven swim phases.",
+      "notes": {
+        "3DFA35": "Multiply the band by four to index four threshold bytes.",
+        "3DFA38": "Load the current phase as an even offset.",
+        "3DFA3A": "Dispatch the selected handler."
+      }
+    },
+    {
+      "at": "3DFA4C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Test the upper boundary of the current band.",
+      "notes": {
+        "3DFA4E": "Compare the first threshold against the low integer Y byte.",
+        "3DFA53": "A negative subtraction result selects braking.",
+        "3DFA57": "Otherwise select phase two, including equality.",
+        "3DFA61": "Negate signed vertical speed."
+      }
+    },
+    {
+      "at": "3DFA66",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Brake rising motion.",
+      "notes": {
+        "3DFA6D": "For normal speeds, values below 64 skip braking.",
+        "3DFA73": "Subtract sixteen subpixels from upward velocity."
+      }
+    },
+    {
+      "at": "3DFA78",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Compare against the first center threshold.",
+      "notes": {
+        "3DFA7A": "Use byte one of the current band.",
+        "3DFA7F": "A nonnegative result includes equality and keeps accelerating.",
+        "3DFA83": "Crossing downward selects phase four."
+      }
+    },
+    {
+      "at": "3DFA86",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate downward.",
+      "notes": {
+        "3DFA8D": "Skip if the difference from minus 192 is negative.",
+        "3DFA93": "Subtract sixteen, including at exactly minus 192."
+      }
+    },
+    {
+      "at": "3DFA98",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse at the lower edge.",
+      "notes": {
+        "3DFA9A": "Use threshold byte two.",
+        "3DFA9F": "Equality stays in the braking path.",
+        "3DFAA3": "Select phase six on crossing.",
+        "3DFAAD": "Negate the stored velocity."
+      }
+    },
+    {
+      "at": "3DFAB2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Brake descending motion.",
+      "notes": {
+        "3DFAB9": "For ordinary speeds skip when velocity is at least minus 64.",
+        "3DFABC": "Subtracting $FFF0 adds sixteen.",
+        "3DFABF": "Store the new speed."
+      }
+    },
+    {
+      "at": "3DFAC4",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Test the return to center.",
+      "notes": {
+        "3DFAC6": "Use the fourth threshold.",
+        "3DFACB": "Negative difference continues acceleration.",
+        "3DFACD": "Otherwise resume phase zero."
+      }
+    },
+    {
+      "at": "3DFAD0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate upward.",
+      "notes": {
+        "3DFAD7": "At least 192 skips the adjustment in the normal range.",
+        "3DFADD": "Store the speed plus sixteen."
+      }
+    },
+    {
+      "at": "3DFAE2",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Bob until the hold expires.",
+      "notes": {
+        "3DFAE4": "Apply the same offset function as during a turn.",
+        "3DFAE9": "A negative timer can finish the hold.",
+        "3DFAEB": "Positive timers return.",
+        "3DFAEF": "Reload 127.",
+        "3DFAF3": "Select phase $0A.",
+        "3DFAF9": "Double the band for a word table.",
+        "3DFAFD": "Select minus 192 for band zero and plus 192 for band one.",
+        "3DFB00": "Store the new vertical speed."
+      }
+    },
+    {
+      "at": "3DFB05",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Move from the upper band toward the lower one.",
+      "notes": {
+        "3DFB0B": "Nonzero band uses the other threshold.",
+        "3DFB11": "Test the sign of low Y minus $80.",
+        "3DFB13": "A nonnegative result stops the transition."
+      }
+    },
+    {
+      "at": "3DFB15",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Finish a depth transition.",
+      "notes": {
+        "3DFB19": "In the return direction only a negative low-Y difference from $70 reaches the stop.",
+        "3DFB1B": "Clear vertical velocity.",
+        "3DFB21": "Set the clock to one before the common decrement.",
+        "3DFB25": "Choose phase $0C."
+      }
+    },
+    {
+      "at": "3DFB28",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Switch bands and choose travel direction.",
+      "notes": {
+        "3DFB2E": "Positive time still waits.",
+        "3DFB36": "Toggle only bit zero of the band.",
+        "3DFB3C": "Reset the movement clock to 127.",
+        "3DFB3E": "Select normal swimming.",
+        "3DFB40": "Read the target heading.",
+        "3DFB48": "Headings at least sixteen choose negative speed.",
+        "3DFB4D": "Join with positive speed $00C0."
+      }
+    },
+    {
+      "at": "3DFB4F",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Finish the direction change.",
+      "notes": {
+        "3DFB4F": "Choose minus 192.",
+        "3DFB52": "Store horizontal speed.",
+        "3DFB57": "Set upward speed to 192.",
+        "3DFB5B": "Mark a turn."
+      }
+    },
+    {
+      "at": "3DFBF1",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "End a turn only on the exact script marker.",
+      "notes": {
+        "3DFBF7": "A flags byte unequal to one leaves the turn pending.",
+        "3DFBFF": "Negative velocity selects script two.",
+        "3DFC03": "Positive or zero velocity selects script one."
+      }
+    },
+    {
+      "at": "3DFC05",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Install the turn script.",
+      "notes": {
+        "3DFC05": "Use script two for the negative path.",
+        "3DFC07": "Select the requested script.",
+        "3DFC0B": "Clear the turn flag."
+      }
+    },
+    {
+      "at": "3DFC0E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Apply a byte-sized bob offset.",
+      "notes": {
+        "3DFC12": "Use only five timer bits.",
+        "3DFC15": "Index one of 32 signed byte offsets.",
+        "3DFC1B": "Only the low integer Y byte changes. Carry never propagates to the page."
+      }
+    },
+    {
+      "at": "3DFC1E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Select a directional hurt pose.",
+      "notes": {
+        "3DFC20": "Read integer aim.",
+        "3DFC26": "Headings sixteen and above choose selector six.",
+        "3DFC2A": "The lower half chooses selector five."
+      }
+    },
+    {
+      "at": "3DFC2C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the hurt selector.",
+      "notes": {
+        "3DFC2C": "Use six for the upper half.",
+        "3DFC2E": "Select the hurt script."
+      }
+    },
+    {
+      "at": "3DFC33",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Start a new hurt interval.",
+      "notes": {
+        "3DFC37": "An active countdown bypasses initialization.",
+        "3DFC39": "Choose the pose once.",
+        "3DFC3E": "Clear attribute mask $0E.",
+        "3DFC42": "Seed ten.",
+        "3DFC44": "Return without decrementing on admission."
+      }
+    },
+    {
+      "at": "3DFC46",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Restore combat after the hurt timer.",
+      "notes": {
+        "3DFC48": "Reapply saved attributes.",
+        "3DFC4A": "Count down.",
+        "3DFC4C": "Negative also exits hurt.",
+        "3DFC4E": "A positive remainder waits.",
+        "3DFC50": "Clear the latch.",
+        "3DFC54": "Restore the combat box pointer using two byte stores.",
+        "3DFC5A": "Clear the timer.",
+        "3DFC5E": "Halve the phase to index a seven-byte selector row.",
+        "3DFC66": "Negative horizontal velocity selects the second row.",
+        "3DFC68": "Read the first row.",
+        "3DFC6B": "Join script selection."
+      }
+    },
+    {
+      "at": "3DFC6D",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Complete hurt recovery.",
+      "notes": {
+        "3DFC6D": "Read the second selector row.",
+        "3DFC70": "Install the chosen swimming script."
+      }
+    },
+    {
+      "at": "3DFB62",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for all shots before winding up.",
+      "notes": {
+        "3DFB66": "A nonzero shared count freezes the timer.",
+        "3DFB6A": "Positive time keeps waiting.",
+        "3DFB6E": "Reload thirty for the first attempt.",
+        "3DFB70": "Reset the successful shot index.",
+        "3DFB74": "Toggle bit zero before the first shot. Placement sub-ID zero therefore chooses guided fire.",
+        "3DFB7A": "Select firing.",
+        "3DFB7C": "Mirror the attack step."
+      }
+    },
+    {
+      "at": "3DFB80",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Match the count before decrementing the next attempt timer.",
+      "notes": {
+        "3DFB84": "Two count bytes select six ballistic or three guided attempts.",
+        "3DFB89": "Unequal counts enter the timer path.",
+        "3DFB8B": "Equality resets the attack step and mirror.",
+        "3DFB92": "Reload thirty."
+      }
+    },
+    {
+      "at": "3DFB95",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt one shot every thirty updates.",
+      "notes": {
+        "3DFB97": "Nonzero skips allocation.",
+        "3DFB99": "Request a hostile projectile slot.",
+        "3DFB9E": "Reload the timer even after failure."
+      }
+    },
+    {
+      "at": "3DFC75",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the volley index only after successful allocation.",
+      "notes": {
+        "3DFC77": "Search the hostile pool with a wide index.",
+        "3DFC7B": "Failure skips all record writes and the index increment.",
+        "3DFC7D": "Activate the free record.",
+        "3DFC82": "Set ID $30.",
+        "3DFC87": "Copy the old shot index.",
+        "3DFC8A": "Advance the body index only now.",
+        "3DFC8E": "Copy the lookup byte.",
+        "3DFC93": "Copy the assembly.",
+        "3DFC99": "Store twice the mode as the variant offset.",
+        "3DFCA0": "Store attributes plus two.",
+        "3DFCA7": "Copy integer X without the fraction.",
+        "3DFCAC": "Copy integer Y without the fraction.",
+        "3DFCAF": "Normalize both widths on either path."
+      }
+    },
+    {
+      "at": "3DFBA1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the three defeat steps.",
+      "notes": {
+        "3DFBA1": "Use +$3A as an even offset.",
+        "3DFBA3": "Index the three bank-$3D words."
+      }
+    },
+    {
+      "at": "3DFBAC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Disconnect the helper before the shared defeat delay.",
+      "notes": {
+        "3DFBAC": "Clear both bytes of the parent's helper link.",
+        "3DFBB2": "Set the nonzero completion flag in +$0B.",
+        "3DFBB4": "Start the common delay and player hold.",
+        "3DFBBA": "Override the default sixty with thirty."
+      }
+    },
+    {
+      "at": "3DFBBD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Continue defeat processing.",
+      "notes": {
+        "3DFBBD": "Tail-call the shared delay handler."
+      }
+    },
+    {
+      "at": "02E0BA",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Start the shared defeat path.",
+      "notes": {
+        "02E0BA": "Force both byte widths.",
+        "02E0BC": "Clear three low RAM bytes.",
+        "02E0C5": "Clear the completion latch.",
+        "02E0C7": "Increment the step twice to two.",
+        "02E0CD": "Set the default delay to sixty.",
+        "02E0CF": "Reset two global bytes.",
+        "02E0D5": "Request a player wait again.",
+        "02E0DB": "Set $1F4F to $7F.",
+        "02E0E0": "Merge saved attributes.",
+        "02E0E2": "Submit and return to the caller."
+      }
+    },
+    {
+      "at": "02E0E6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Count down while submitting.",
+      "notes": {
+        "02E0E8": "Test zero before decrementing. Thirty decrements precede the first zero-entry call.",
+        "02E0EC": "Reuse the visibility tail."
+      }
+    },
+    {
+      "at": "02E0EE",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Poll the room sequence.",
+      "notes": {
+        "02E0EE": "Call the room state machine.",
+        "02E0F4": "Nonnegative +$34 keeps waiting.",
+        "02E0F6": "Increment twice to reach cleanup."
+      }
+    },
+    {
+      "at": "3FE1C9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch shared room progress.",
+      "notes": {
+        "3FE1CB": "Reassert $1F4F.",
+        "3FE1D0": "The final phase uses offset four."
+      }
+    },
+    {
+      "at": "3FE209",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the intermediate room phase.",
+      "notes": {
+        "3FE20B": "Offset four checks the final task signal."
+      }
+    },
+    {
+      "at": "3FE258",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Await the high-bit task signal.",
+      "notes": {
+        "3FE25B": "Nonnegative $0058 returns.",
+        "3FE25F": "Start a final sixty-count hold.",
+        "3FE263": "Select phase four.",
+        "3FE265": "Clear the substep."
+      }
+    },
+    {
+      "at": "3FE268",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Conditionally restore global flags before signaling completion.",
+      "notes": {
+        "3FE26A": "Wait for zero.",
+        "3FE271": "Zero player HP skips both global clears.",
+        "3FE275": "A zero +$0B also skips them.",
+        "3FE27C": "Stage $0B alone tests $0CC8.",
+        "3FE281": "Nonzero there skips the clears.",
+        "3FE283": "Clear $1F45.",
+        "3FE286": "Clear $1F4F.",
+        "3FE28B": "Publish $FF to +$34 regardless of those skip conditions."
+      }
+    },
+    {
+      "at": "3DFBC1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Complete Hotareeca-specific room cleanup.",
+      "notes": {
+        "3DFBC1": "Use the stage index for the shared request.",
+        "3DFBCB": "Reset the mode byte.",
+        "3DFBCD": "Widen indexes for the next service.",
+        "3DFBD9": "Narrow indexes again.",
+        "3DFBDD": "Clear bits zero and seven of $1F5F.",
+        "3DFBE0": "Clear $1F2C.",
+        "3DFBE5": "Request the row-one drop.",
+        "3DFBE9": "Attempt to release the player wait.",
+        "3DFBED": "Clear the body header."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find an empty hostile projectile record.",
+      "notes": {
+        "02D8DE": "Widen A and indexes.",
+        "02D8E0": "Start at $1318.",
+        "02D8E3": "Require a zero two-byte header.",
+        "02D8E6": "An empty header branches to initialization.",
+        "02D8EA": "Advance by $40 bytes.",
+        "02D8EE": "Stop before $1518 for eight available slots.",
+        "02D8F1": "Continue below the bound.",
+        "02D8F5": "Report nonzero on exhaustion."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Initialize the shared receiver default.",
+      "notes": {
+        "02D8F8": "Narrow A before writing a byte.",
+        "02D8FC": "Seed receiver three, subsequently replaced by the variant initializer.",
+        "02D8FF": "Force Z set and keep the full X address."
+      }
+    },
+    {
+      "at": "00DC59",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Process active hostile shots in slot order.",
+      "notes": {
+        "00DC5B": "Start at the allocator's first slot.",
+        "00DC5E": "Use that base as D.",
+        "00DC5F": "Restore byte widths before reading the header.",
+        "00DC63": "Skip an empty status.",
+        "00DC65": "Call the shot dispatcher.",
+        "00DC6B": "An active gate switches to another continuation.",
+        "00DC70": "Increment by $40.",
+        "00DC73": "Stop before $1518.",
+        "00DC76": "Install the next slot."
+      }
+    },
+    {
+      "at": "00DCA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a hostile ID through the program-bank table.",
+      "notes": {
+        "00DCAD": "Save the old integer X.",
+        "00DCB1": "Save the old integer Y.",
+        "00DCB7": "Reset the visibility bit.",
+        "00DCB9": "Read the shot ID.",
+        "00DCBB": "Double it for two-byte entries.",
+        "00DCBD": "ID $30 indexes $F8D8 plus $60."
+      }
+    },
+    {
+      "at": "00FA29",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter Hotareeca projectile $30.",
+      "notes": {
+        "00FA29": "Call the shot lifecycle in bank $3D.",
+        "00FA2D": "Return to the hostile loop."
+      }
+    },
+    {
+      "at": "3DFCEA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of six shot routines.",
+      "notes": {
+        "3DFCEA": "Load the even routine offset.",
+        "3DFCEC": "Index the program-bank words at $FCEF."
+      }
+    },
+    {
+      "at": "3DFCFB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Process the alternate timed state.",
+      "notes": {
+        "3DFCFD": "Negative +$33 enters the shared service.",
+        "3DFD01": "Nonzero timer resumes through the jump at $FD11.",
+        "3DFD03": "Transfer to the shared status handler."
+      }
+    },
+    {
+      "at": "3DFD07",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return to active shot processing.",
+      "notes": {
+        "3DFD09": "Restore routine two.",
+        "3DFD0B": "Continue through $FD11."
+      }
+    },
+    {
+      "at": "3DFD0D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Forward status offset ten.",
+      "notes": {
+        "3DFD0D": "Tail-call the common status routine."
+      }
+    },
+    {
+      "at": "3DFD11",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the active variant dispatcher.",
+      "notes": {
+        "3DFD11": "Resume the selected projectile variant."
+      }
+    },
+    {
+      "at": "3DFD14",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Register this shot on its own initialization pass.",
+      "notes": {
+        "3DFD14": "Read the shared count after allocation, not during the parent's attempt.",
+        "3DFD19": "Store the incremented count.",
+        "3DFD1D": "The copied offset is already twice the parent variant.",
+        "3DFD1F": "Zero selects ballistic and two guided."
+      }
+    },
+    {
+      "at": "3DFD26",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize ballistic motion and resolve overlapping word stores.",
+      "notes": {
+        "3DFD26": "Widen A before the integer origin adjustment.",
+        "3DFD2E": "Move the shot 56 pixels above the integer owner origin.",
+        "3DFD33": "Install box offset $F391.",
+        "3DFD38": "Set upward velocity to 512 subpixels.",
+        "3DFD3C": "Narrow A for the acceleration bytes.",
+        "3DFD40": "Use a $40 vertical decrement.",
+        "3DFD42": "Clear horizontal acceleration.",
+        "3DFD46": "Double the copied shot ordinal.",
+        "3DFD48": "Widen A again. It remains sixteen bits through the final jump.",
+        "3DFD4A": "Load one of six signed launch velocities.",
+        "3DFD4D": "Store horizontal velocity.",
+        "3DFD52": "Set routine two and clear substep zero with one word.",
+        "3DFD57": "Write $0002 across +$28 and +$29. The low byte is provisional.",
+        "3DFD59": "Clear +$30 and +$31.",
+        "3DFD5E": "Store $0001 at +$2F, also clearing +$30.",
+        "3DFD63": "Write $0003 to +$26 and +$27, temporarily zeroing HP.",
+        "3DFD68": "The final $0002 word at +$27 leaves HP two and overwrites receiver +$28 with zero.",
+        "3DFD6D": "Select script $0D. No SEP or receiver rewrite intervenes."
+      }
+    },
+    {
+      "at": "3DFD71",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize guided motion with byte-sized combat fields.",
+      "notes": {
+        "3DFD73": "Start heading zero.",
+        "3DFD77": "X is four times zero.",
+        "3DFD80": "Apply the same minus 56 Y displacement.",
+        "3DFD85": "Heading zero supplies initial horizontal speed zero.",
+        "3DFD8A": "The second word is upward speed $0200.",
+        "3DFD8F": "Use the same shot box.",
+        "3DFD91": "Narrow A before all timer and combat stores.",
+        "3DFD95": "Set steering time to sixty.",
+        "3DFD99": "Start the turn divider at two.",
+        "3DFD9D": "Set routine two with a byte store.",
+        "3DFDA1": "Set receiver two.",
+        "3DFDA3": "Clear the inhibitor.",
+        "3DFDA7": "Set +$2F to one.",
+        "3DFDAB": "Set contact damage two.",
+        "3DFDAF": "Write HP one as a byte, preserving receiver two.",
+        "3DFDB3": "Select script $0B."
+      }
+    },
+    {
+      "at": "3DFDB7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the active projectile variant.",
+      "notes": {
+        "3DFDB7": "Use the same variant offset as initialization.",
+        "3DFDB9": "Select one of two bank-$3D words."
+      }
+    },
+    {
+      "at": "3DFDC0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Test the shared defeat signal before ballistic movement.",
+      "notes": {
+        "3DFDC5": "Only room state four enters impact here.",
+        "3DFDC7": "Run the impact service.",
+        "3DFDCD": "Schedule release on a later pass.",
+        "3DFDCF": "Return without testing more contacts."
+      }
+    },
+    {
+      "at": "3DFDD0",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Retire a ballistic miss silently or handle its first accepted collision.",
+      "notes": {
+        "3DFDD0": "Accelerate and move before braking.",
+        "3DFDD4": "Apply the terminal-velocity test.",
+        "3DFDD7": "Resolve terrain.",
+        "3DFDDD": "Nonzero terrain bits run the impact service.",
+        "3DFDDF": "Submit only after motion and terrain checks.",
+        "3DFDE5": "Zero visibility branches past the impact call and only schedules release.",
+        "3DFDE7": "Test the first eligible weapon.",
+        "3DFDEB": "A lethal response preempts player contact.",
+        "3DFDED": "Check the player or mount.",
+        "3DFDF1": "Nonzero also enters impact.",
+        "3DFDF3": "Otherwise advance the script."
+      }
+    },
+    {
+      "at": "3DFDF7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Test the same global death signal for guided shots.",
+      "notes": {
+        "3DFDFC": "A room state other than four permits movement.",
+        "3DFDFE": "Run the shared impact service.",
+        "3DFE04": "Set routine four before returning."
+      }
+    },
+    {
+      "at": "3DFE07",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Continue through submission after a guided motion subroutine returns.",
+      "notes": {
+        "3DFE07": "Read the guided substep.",
+        "3DFE09": "Call steering or committed flight.",
+        "3DFE0C": "Submit after either subroutine, including the terrain-impact return. There is no visibility branch here.",
+        "3DFE10": "Test weapons.",
+        "3DFE14": "Negative response triggers impact.",
+        "3DFE16": "Check player contact.",
+        "3DFE1A": "Nonzero triggers impact.",
+        "3DFE1C": "Advance the script on the remaining path."
+      }
+    },
+    {
+      "at": "3DFE24",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Move before decrementing the signed steering timer.",
+      "notes": {
+        "3DFE26": "Use the stored velocity.",
+        "3DFE2A": "Decrement before testing the sign.",
+        "3DFE2C": "Nonnegative values still allow steering.",
+        "3DFE30": "A negative result selects committed flight for the next call."
+      }
+    },
+    {
+      "at": "3DFE33",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Reconsider aim every second steering call.",
+      "notes": {
+        "3DFE35": "Nonzero divider skips the adjustment.",
+        "3DFE39": "Reload two.",
+        "3DFE3B": "Obtain a heading toward the player.",
+        "3DFE41": "Unequal headings take one steering step.",
+        "3DFE43": "Exact alignment doubles the speed immediately after this movement.",
+        "3DFE46": "Clear the timer so the next decrement selects committed flight.",
+        "3DFE48": "Join the orientation update."
+      }
+    },
+    {
+      "at": "3DFE4A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Update the heading and select the new orientation.",
+      "notes": {
+        "3DFE4A": "Save desired heading.",
+        "3DFE4F": "Save the previous heading separately.",
+        "3DFE52": "Call the shared turn helper.",
+        "3DFE56": "Store its result.",
+        "3DFE58": "Restore normal-scale components.",
+        "3DFE5B": "Refresh facing and script after either steering result."
+      }
+    },
+    {
+      "at": "3DFE5F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve terrain during committed flight.",
+      "notes": {
+        "3DFE61": "Load doubled speed before moving.",
+        "3DFE64": "Apply velocity.",
+        "3DFE68": "Test terrain after motion.",
+        "3DFE6E": "No terrain flag returns directly.",
+        "3DFE70": "A collision triggers impact.",
+        "3DFE76": "Set routine four.",
+        "3DFE78": "RTS returns to $3D:FE0C even on impact."
+      }
+    },
+    {
+      "at": "3DFE79",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Decrement the room count on the cleanup pass.",
+      "notes": {
+        "3DFE79": "Read the shared count.",
+        "3DFE7E": "Store count minus one with no zero guard.",
+        "3DFE82": "Remove the hostile record."
+      }
+    },
+    {
+      "at": "3DFE86",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Set double velocity from heading.",
+      "notes": {
+        "3DFE88": "Scale the heading into the component table.",
+        "3DFE90": "Double the first signed word.",
+        "3DFE91": "Store X speed.",
+        "3DFE96": "Double the second signed word.",
+        "3DFE97": "Store upward speed."
+      }
+    },
+    {
+      "at": "3DFE9C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Set normal velocity from heading.",
+      "notes": {
+        "3DFE9E": "Resolve the same four-byte row.",
+        "3DFEA6": "Store X without shifting.",
+        "3DFEAB": "Store upward speed without shifting."
+      }
+    },
+    {
+      "at": "3DFEB0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Convert a heading to a byte offset.",
+      "notes": {
+        "3DFEB2": "Read the current heading.",
+        "3DFEB4": "Two shifts give a four-byte stride.",
+        "3DFEB6": "Transfer the low byte to X. No bounds check occurs here."
+      }
+    },
+    {
+      "at": "3DFEB8",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Apply orientation for the current heading pair.",
+      "notes": {
+        "3DFEBC": "Clear horizontal flip.",
+        "3DFEC0": "Clear vertical flip.",
+        "3DFEC4": "Discard the least significant heading bit.",
+        "3DFEC6": "Heading pair zero keeps both flags clear.",
+        "3DFECA": "Even headings from $18 through $1E also skip both flips.",
+        "3DFECE": "Values below $10 use the other orientation checks.",
+        "3DFED2": "Set vertical flip alone.",
+        "3DFED4": "Join the selector lookup."
+      }
+    },
+    {
+      "at": "3DFED6",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Choose both flips for the intermediate heading pairs.",
+      "notes": {
+        "3DFED8": "Below $0A selects only horizontal flip.",
+        "3DFEDC": "Set bit $40.",
+        "3DFEE0": "Add bit $80.",
+        "3DFEE2": "Join selector lookup."
+      }
+    },
+    {
+      "at": "3DFEE4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Fold the heading to one of eight selector bytes.",
+      "notes": {
+        "3DFEE6": "Set horizontal flip on the final branch.",
+        "3DFEE8": "Reload the heading on all paths.",
+        "3DFEEC": "Keep only the low nibble of the even heading.",
+        "3DFEEE": "Halve to index zero through seven.",
+        "3DFEF0": "Read the selector byte.",
+        "3DFEF3": "Install that selector."
+      }
+    },
+    {
+      "at": "3DFEF8",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Test the descending velocity after motion.",
+      "notes": {
+        "3DFEFC": "Compare the signed velocity word against $FEB0, or minus 336.",
+        "3DFF01": "The ordinary range at or above the threshold returns without changing acceleration.",
+        "3DFF03": "Below threshold clear vertical acceleration.",
+        "3DFF09": "A zero horizontal component needs no adjustment.",
+        "3DFF0B": "Negative speed needs a positive increment.",
+        "3DFF0D": "Positive speed takes minus sixteen.",
+        "3DFF10": "Join the addition."
+      }
+    },
+    {
+      "at": "3DFF12",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Apply horizontal braking.",
+      "notes": {
+        "3DFF12": "Negative speed takes plus sixteen.",
+        "3DFF16": "Add to the existing speed without a saturation step.",
+        "3DFF18": "Store the result for the next update.",
+        "3DFF1A": "Normalize A on the early and ordinary paths."
+      }
+    },
+    {
+      "at": "04CEDC",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Identify the receiver used after an accepted weapon overlap.",
+      "notes": {
+        "04CEDC": "Clear receiver scratch.",
+        "04CEDE": "Switch to word arithmetic.",
+        "04CEE0": "Remember the weapon base.",
+        "04CEE6": "Use the low byte of weapon ID as the column.",
+        "04CEE9": "Save the zero-extended column.",
+        "04CEEC": "Read the receiver word.",
+        "04CEEE": "Keep exactly +$28, including the high byte overwritten by ballistic HP initialization.",
+        "04CEF1": "Double the receiver for the relative word directory.",
+        "04CEF3": "Data bank $06 supplies offsets $0092 and $00B8 for rows zero and two.",
+        "04CEF7": "Add the weapon column to the relative offset.",
+        "04CEFB": "Narrow A to fetch a response byte.",
+        "04CF03": "Publish the selected column.",
+        "04CF08": "Seed the main result.",
+        "04CF0E": "Read the selected response from the same table base."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Routine byte offset. Entry zero, combat two, defeat four, special branches six through ten.",
+      "refs": [
+        "3DF884",
+        "3DF907",
+        "3DF95F",
+        "3DF9E9"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Entry step, then swim phase and later shared defeat phase. Each table takes even byte offsets.",
+      "refs": [
+        "3DF895",
+        "3DF8B0",
+        "3DF902",
+        "3DF949",
+        "3DFA38",
+        "3DF9EE"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Attack offset zero waits and two fires. Cleared on defeat.",
+      "refs": [
+        "3DF9C6",
+        "3DFB7A",
+        "3DFB8B",
+        "3DF9F3"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X starts at camera left plus 128.",
+      "refs": [
+        "3DF8E7",
+        "3DFCA5"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y starts at camera top plus 256. The arrival test uses both bytes, later band logic uses the low byte.",
+      "refs": [
+        "3DF8F0",
+        "3DF930",
+        "3DFA51",
+        "3DFC1B"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Sub-ID zero toggles to one before guided fire. Reused as the defeat flag.",
+      "refs": [
+        "3DFB72",
+        "3DFB76",
+        "3DFB82",
+        "3DFBB2",
+        "3DFBCB"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X velocity in 1/256 pixel units.",
+      "refs": [
+        "3DF8F7",
+        "3DF93E",
+        "3DFA11",
+        "3DFB52"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in 1/256 pixel units.",
+      "refs": [
+        "3DF8F5",
+        "3DF943",
+        "3DFA61",
+        "3DFB00"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Box offset in DBR $06. Both ten-byte records at $C8D6 and $C8E0 are identical.",
+      "refs": [
+        "3DF8FC",
+        "3DF988",
+        "3DF98C"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Completion byte. Negative advances defeat.",
+      "refs": [
+        "3DF8CD"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Current successful shot index. Failed allocation leaves it unchanged.",
+      "refs": [
+        "3DFB70",
+        "3DFB87",
+        "3DFC85",
+        "3DFC8A"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Hurt latch cleared after the timer expires.",
+      "refs": [
+        "3DF972",
+        "3DF9D3",
+        "3DFC50"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Byte delay shared by readiness, volley timing and defeat.",
+      "refs": [
+        "3DF950",
+        "3DF959",
+        "3DFB68",
+        "3DFB95",
+        "3DFBBA"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Defeat byte offset zero, two or four.",
+      "refs": [
+        "3DF8CB",
+        "3DFBA1"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Hurt timer seeded with ten.",
+      "refs": [
+        "3DFC35",
+        "3DFC42",
+        "3DFC4A"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Pending turn waits for marker one.",
+      "refs": [
+        "3DF9B5",
+        "3DFA15",
+        "3DFC0B"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Movement countdown. Its low five bits also select the bob delta.",
+      "refs": [
+        "3DF984",
+        "3DF9C4",
+        "3DFA1E",
+        "3DFC10"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Helper slot address. Legal bases $1818 + $20 times indices 0 through 39 have low bytes $18 through $F8 in steps of $20. Neither zero nor one occurs.",
+      "refs": [
+        "3DFCE3",
+        "3DFBAC",
+        "3DFBAE"
+      ]
+    },
+    {
+      "base": "Effect $1E direct page",
+      "offset": "+$1B",
+      "size": 2,
+      "meaning": "Original parent base written by TDC. Copied to +$1E after script selection.",
+      "refs": [
+        "3DFCE0",
+        "02F740",
+        "02F75C"
+      ]
+    },
+    {
+      "base": "Effect $1E direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Initially script seven in the low byte. Later a full parent pointer. The active path tests only parent status and the low link byte.",
+      "refs": [
+        "3DFCDA",
+        "02F754",
+        "02F75E",
+        "02F765",
+        "02F78E"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0040",
+      "size": 1,
+      "meaning": "Load gate set to $10 and polled for zero before body relocation.",
+      "refs": [
+        "00B1F1",
+        "3DF8D6"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F18",
+      "size": 1,
+      "meaning": "Object set selector. Entry requires eight and replaces it with twelve.",
+      "refs": [
+        "3DF8A2",
+        "3DF8B6",
+        "3DF8BF"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F54",
+      "size": 3,
+      "meaning": "Room routine, movement step and attack step mirrors. The first byte becomes four on defeat.",
+      "refs": [
+        "3DF8C2",
+        "3DF904",
+        "3DF961",
+        "3DFB7C",
+        "3DF9EB"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F5F",
+      "size": 1,
+      "meaning": "Entry sets bit zero. Final cleanup clears mask $81.",
+      "refs": [
+        "3DF8AB",
+        "3DFBDD"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0A7D",
+      "size": 1,
+      "meaning": "Wait flags. Bit $10 selects the alternate path, bit $20 signals alternate wait and bit $80 controls saved state restoration.",
+      "refs": [
+        "04D1D1",
+        "04D1DF",
+        "04D1EB",
+        "04D205",
+        "04D20D"
+      ]
+    },
+    {
+      "base": "Long RAM",
+      "offset": "$7F:CD91",
+      "size": 1,
+      "meaning": "Saved object set from the admission check.",
+      "refs": [
+        "3DF8B9"
+      ]
+    },
+    {
+      "base": "Long RAM",
+      "offset": "$7F:CD92",
+      "size": 1,
+      "meaning": "Band zero or one. Index four-byte threshold groups and two-byte speeds independently.",
+      "refs": [
+        "3DF97A",
+        "3DFA19",
+        "3DFAF5",
+        "3DFB36"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$E3D3",
+      "size": 5,
+      "meaning": "Descriptor at $E28E plus five times ($42 minus one). Assembly $23, lookup $15, damage two, HP 32 and receiver $1A.",
+      "refs": [
+        "02E17F",
+        "02E184",
+        "02E189",
+        "02E18E",
+        "02E193"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "$C8FE",
+      "size": 8,
+      "meaning": "Two threshold groups ($68,$70,$78,$70) and ($78,$80,$88,$80). Branches use the sign of an eight-bit subtraction.",
+      "refs": [
+        "3DFA4E",
+        "3DFA7A",
+        "3DFA9A",
+        "3DFAC6"
+      ]
+    },
+    {
+      "base": "Hostile shot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle offset. Initialization increments the shared live count, active dispatch handles contact and cleanup decrements the count.",
+      "refs": [
+        "3DFCEA",
+        "3DFD52",
+        "3DFD9D",
+        "3DFDCD",
+        "3DFE04",
+        "3DFE76"
+      ]
+    },
+    {
+      "base": "Hostile shot direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Guided substep zero steers, two flies at double speed.",
+      "refs": [
+        "3DFE07",
+        "3DFE30"
+      ]
+    },
+    {
+      "base": "Hostile shot direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Even variant offset set by doubling the body mode. Zero is ballistic and two is guided.",
+      "refs": [
+        "3DFC99",
+        "3DFD1D",
+        "3DFDB7"
+      ]
+    },
+    {
+      "base": "Hostile shot direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel per update. Ballistic drag affects the next displacement.",
+      "refs": [
+        "3DFD4D",
+        "3DFD85",
+        "3DFE91",
+        "3DFEA6",
+        "3DFF18"
+      ]
+    },
+    {
+      "base": "Hostile shot direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed native upward velocity. Guided and ballistic start at $0200.",
+      "refs": [
+        "3DFD38",
+        "3DFD8A",
+        "3DFE97",
+        "3DFEAB",
+        "3DFEFA"
+      ]
+    },
+    {
+      "base": "Hostile shot direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Ballistic gravity byte, set to 64 and cleared after passing minus 336.",
+      "refs": [
+        "3DFD40",
+        "3DFF03"
+      ]
+    },
+    {
+      "base": "Hostile shot direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Box offset $F391 in bank $06 with two five-pixel half-extents in each of the two five-byte records.",
+      "refs": [
+        "3DFD33",
+        "3DFD8F"
+      ]
+    },
+    {
+      "base": "Hostile shot direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage ends at three ballistic or two guided.",
+      "refs": [
+        "3DFD63",
+        "3DFDAB"
+      ]
+    },
+    {
+      "base": "Hostile shot direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP ends at two ballistic or one guided. The ballistic store is a word touching the receiver.",
+      "refs": [
+        "3DFD63",
+        "3DFD68",
+        "3DFDAF"
+      ]
+    },
+    {
+      "base": "Hostile shot direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Ballistic setup temporarily writes two, then zero via the upper HP byte. Guided setup leaves two.",
+      "refs": [
+        "3DFD57",
+        "3DFD68",
+        "3DFDA1",
+        "3DFDAF"
+      ]
+    },
+    {
+      "base": "Hostile shot direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Zero-based successful launch ordinal from the owner. Double it to index six ballistic speed words.",
+      "refs": [
+        "3DFC87",
+        "3DFD44",
+        "3DFD46"
+      ]
+    },
+    {
+      "base": "Hostile shot direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Steering lifetime. A negative predecrement result selects committed flight.",
+      "refs": [
+        "3DFD95",
+        "3DFE2A",
+        "3DFE46"
+      ]
+    },
+    {
+      "base": "Hostile shot direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Guided heading. Four times the heading gives the velocity offset.",
+      "refs": [
+        "3DFD73",
+        "3DFE3F",
+        "3DFE56",
+        "3DFEB2"
+      ]
+    },
+    {
+      "base": "Hostile shot direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Two-call steering divider.",
+      "refs": [
+        "3DFD99",
+        "3DFE33",
+        "3DFE39"
+      ]
+    },
+    {
+      "base": "Room shot counter",
+      "offset": "$7F:CD90",
+      "size": 1,
+      "meaning": "Zeroed at combat entry, incremented on child initialization and decremented at final removal. The pre-volley gate uses this shared byte. The managed owner uses its own list.",
+      "refs": [
+        "3DF976",
+        "3DFB62",
+        "3DFD19",
+        "3DFE7E"
+      ]
+    },
+    {
+      "base": "Hotareeca shot tables",
+      "offset": "$06:C8EA",
+      "size": 2,
+      "meaning": "Two count bytes, six for ballistic and three for guided.",
+      "refs": [
+        "3DFB84"
+      ]
+    },
+    {
+      "base": "Hotareeca shot tables",
+      "offset": "$06:F3B7",
+      "size": 12,
+      "meaning": "Six little-endian horizontal speed words, 512, 384, 256, minus 256, minus 384 and minus 512 subpixels per update.",
+      "refs": [
+        "3DFD4A"
+      ]
+    },
+    {
+      "base": "Damage response tables",
+      "offset": "$06:E4A5",
+      "size": 6,
+      "meaning": "First three two-byte relative row offsets. Receiver zero leads to $06:E537 and two to $06:E55D. In column $0E their raw responses are $80 and $02 respectively.",
+      "refs": [
+        "04CEF3",
+        "04CEF7",
+        "04CF0E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FAB3",
+      "width": 2,
+      "bank": "00",
+      "target": "00FC51",
+      "use": "00DD24",
+      "meaning": "Event $42 selects the Hotareeca wrapper."
+    },
+    {
+      "at": "00F563",
+      "width": 2,
+      "bank": "00",
+      "target": "00F640",
+      "use": "00DB1B",
+      "meaning": "Effect $1E selects the linked helper wrapper."
+    },
+    {
+      "at": "3DF889",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DF895",
+      "use": "3DF886",
+      "meaning": "Entry."
+    },
+    {
+      "at": "3DF88B",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DF9B1",
+      "use": "3DF886",
+      "meaning": "Combat."
+    },
+    {
+      "at": "3DF88D",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFBA1",
+      "use": "3DF886",
+      "meaning": "Defeat."
+    },
+    {
+      "at": "3DF88F",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DF998",
+      "use": "3DF886",
+      "meaning": "Timed status."
+    },
+    {
+      "at": "3DF891",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DF9A4",
+      "use": "3DF886",
+      "meaning": "Resume."
+    },
+    {
+      "at": "3DF893",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DF9AD",
+      "use": "3DF886",
+      "meaning": "Shared status."
+    },
+    {
+      "at": "3DF89A",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DF8A2",
+      "use": "3DF897",
+      "meaning": "Check set."
+    },
+    {
+      "at": "3DF89C",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DF8D6",
+      "use": "3DF897",
+      "meaning": "Wait for load."
+    },
+    {
+      "at": "3DF89E",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DF926",
+      "use": "3DF897",
+      "meaning": "Rise."
+    },
+    {
+      "at": "3DF8A0",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DF957",
+      "use": "3DF897",
+      "meaning": "Readiness."
+    },
+    {
+      "at": "3DFA3E",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFA4C",
+      "use": "3DFA3A",
+      "meaning": "Rise."
+    },
+    {
+      "at": "3DFA40",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFA78",
+      "use": "3DFA3A",
+      "meaning": "Start fall."
+    },
+    {
+      "at": "3DFA42",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFA98",
+      "use": "3DFA3A",
+      "meaning": "Fall."
+    },
+    {
+      "at": "3DFA44",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFAC4",
+      "use": "3DFA3A",
+      "meaning": "Start rise."
+    },
+    {
+      "at": "3DFA46",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFAE2",
+      "use": "3DFA3A",
+      "meaning": "Hover."
+    },
+    {
+      "at": "3DFA48",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFB05",
+      "use": "3DFA3A",
+      "meaning": "Change depth."
+    },
+    {
+      "at": "3DFA4A",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFB28",
+      "use": "3DFA3A",
+      "meaning": "Resume swimming."
+    },
+    {
+      "at": "3DFB5E",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFB62",
+      "use": "3DF9C8",
+      "meaning": "Volley wait."
+    },
+    {
+      "at": "3DFB60",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFB80",
+      "use": "3DF9C8",
+      "meaning": "Firing."
+    },
+    {
+      "at": "3DFBA6",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFBAC",
+      "use": "3DFBA3",
+      "meaning": "Start defeat."
+    },
+    {
+      "at": "3DFBA8",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFBBD",
+      "use": "3DFBA3",
+      "meaning": "Wait for completion."
+    },
+    {
+      "at": "3DFBAA",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFBC1",
+      "use": "3DFBA3",
+      "meaning": "Restore room."
+    },
+    {
+      "at": "02F736",
+      "width": 2,
+      "bank": "02",
+      "target": "02F73C",
+      "use": "02F732",
+      "meaning": "Initialize helper."
+    },
+    {
+      "at": "02F738",
+      "width": 2,
+      "bank": "02",
+      "target": "02F763",
+      "use": "02F732",
+      "meaning": "Validate owner and update."
+    },
+    {
+      "at": "02F73A",
+      "width": 2,
+      "bank": "02",
+      "target": "02F7C2",
+      "use": "02F732",
+      "meaning": "Release helper."
+    },
+    {
+      "at": "02F788",
+      "width": 2,
+      "bank": "02",
+      "target": "02F78C",
+      "use": "02F77D",
+      "meaning": "Follow attachment."
+    },
+    {
+      "at": "02F78A",
+      "width": 2,
+      "bank": "02",
+      "target": "02F7BD",
+      "use": "02F77D",
+      "meaning": "Independent motion."
+    },
+    {
+      "at": "3FE1D5",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE209",
+      "use": "3FE1D0",
+      "meaning": "Intermediate room state."
+    },
+    {
+      "at": "3FE1D7",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE268",
+      "use": "3FE1D0",
+      "meaning": "Final hold."
+    },
+    {
+      "at": "3FE212",
+      "width": 2,
+      "bank": "3F",
+      "target": "3FE258",
+      "use": "3FE20B",
+      "meaning": "Check task completion."
+    },
+    {
+      "at": "00DCCD",
+      "width": 2,
+      "target": "00DD10",
+      "use": "00DCCC",
+      "meaning": "Dispatch the active enemy.",
+      "bank": "00"
+    },
+    {
+      "at": "00FC52",
+      "width": 3,
+      "target": "3DF884",
+      "use": "00FC51",
+      "meaning": "Long call to Hotareeca with D at the enemy slot."
+    },
+    {
+      "at": "3DF8B3",
+      "width": 3,
+      "target": "04D1CA",
+      "use": "3DF8B2",
+      "meaning": "Request the player wait state. The actor does not branch on admission."
+    },
+    {
+      "at": "3DF8D2",
+      "width": 3,
+      "target": "00B1DC",
+      "use": "3DF8D1",
+      "meaning": "Tail-call the object-load scheduler."
+    },
+    {
+      "at": "3DF8DC",
+      "width": 3,
+      "target": "02E15C",
+      "use": "3DF8DB",
+      "meaning": "Load the event descriptor and reset motion."
+    },
+    {
+      "at": "3DF91D",
+      "width": 2,
+      "target": "3DFCB2",
+      "use": "3DF91C",
+      "meaning": "Attempt to allocate effect $1E once. Success restores X8. Failure can leave X16, with no following index operand here.",
+      "bank": "3D"
+    },
+    {
+      "at": "3DF92B",
+      "width": 3,
+      "target": "02D812",
+      "use": "3DF92A",
+      "meaning": "Integrate only vertical speed."
+    },
+    {
+      "at": "3DF953",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "3DF952",
+      "meaning": "Request wait release before the readiness delay."
+    },
+    {
+      "at": "3DFCB3",
+      "width": 3,
+      "target": "02D859",
+      "use": "3DFCB2",
+      "meaning": "The allocator returns M8/X16 on both outcomes."
+    },
+    {
+      "at": "00F641",
+      "width": 3,
+      "target": "02F730",
+      "use": "00F640",
+      "meaning": "Long call to the linked helper."
+    },
+    {
+      "at": "02F757",
+      "width": 3,
+      "target": "04B967",
+      "use": "02F756",
+      "meaning": "Select the script before overwriting its seed."
+    },
+    {
+      "at": "02F7C3",
+      "width": 3,
+      "target": "02D928",
+      "use": "02F7C2",
+      "meaning": "Clear the compact record through the shared service."
+    },
+    {
+      "at": "3DF9C2",
+      "width": 2,
+      "target": "3DF9F9",
+      "use": "3DF9C1",
+      "meaning": "Apply swimming and terrain response.",
+      "bank": "3D"
+    },
+    {
+      "at": "3DFB9A",
+      "width": 2,
+      "target": "3DFC75",
+      "use": "3DFB99",
+      "meaning": "Request a hostile projectile slot.",
+      "bank": "3D"
+    },
+    {
+      "at": "3DFC78",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "3DFC77",
+      "meaning": "Search the hostile pool with a wide index."
+    },
+    {
+      "at": "3DFBB5",
+      "width": 3,
+      "target": "02E0BA",
+      "use": "3DFBB4",
+      "meaning": "Start the common delay and player hold."
+    },
+    {
+      "at": "3DFBBE",
+      "width": 3,
+      "target": "02E0E6",
+      "use": "3DFBBD",
+      "meaning": "Tail-call the shared delay handler."
+    },
+    {
+      "at": "02E0EF",
+      "width": 3,
+      "target": "3FE1C9",
+      "use": "02E0EE",
+      "meaning": "Call the room state machine."
+    },
+    {
+      "at": "3DFBE6",
+      "width": 3,
+      "target": "04D5E5",
+      "use": "3DFBE5",
+      "meaning": "Request the row-one drop."
+    },
+    {
+      "at": "3DFBEA",
+      "width": 3,
+      "target": "04D1EF",
+      "use": "3DFBE9",
+      "meaning": "Attempt to release the player wait."
+    },
+    {
+      "at": "3DFBEE",
+      "width": 3,
+      "target": "02D928",
+      "use": "3DFBED",
+      "meaning": "Clear the body header."
+    },
+    {
+      "at": "00F938",
+      "width": 2,
+      "bank": "00",
+      "target": "00FA29",
+      "use": "00DCBD",
+      "meaning": "Hostile $30 selects its bank-$00 wrapper."
+    },
+    {
+      "at": "3DFCEF",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFD14",
+      "use": "3DFCEC",
+      "meaning": "Initialize projectile."
+    },
+    {
+      "at": "3DFCF1",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFDB7",
+      "use": "3DFCEC",
+      "meaning": "Run projectile."
+    },
+    {
+      "at": "3DFCF3",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFE79",
+      "use": "3DFCEC",
+      "meaning": "Release projectile."
+    },
+    {
+      "at": "3DFCF5",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFCFB",
+      "use": "3DFCEC",
+      "meaning": "Timed status."
+    },
+    {
+      "at": "3DFCF7",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFD07",
+      "use": "3DFCEC",
+      "meaning": "Resume."
+    },
+    {
+      "at": "3DFCF9",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFD0D",
+      "use": "3DFCEC",
+      "meaning": "Shared status."
+    },
+    {
+      "at": "3DFD22",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFD26",
+      "use": "3DFD1F",
+      "meaning": "Initialize ballistic."
+    },
+    {
+      "at": "3DFD24",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFD71",
+      "use": "3DFD1F",
+      "meaning": "Initialize guided."
+    },
+    {
+      "at": "3DFDBC",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFDC0",
+      "use": "3DFDB9",
+      "meaning": "Run ballistic."
+    },
+    {
+      "at": "3DFDBE",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFDF7",
+      "use": "3DFDB9",
+      "meaning": "Run guided."
+    },
+    {
+      "at": "3DFE20",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFE24",
+      "use": "3DFE09",
+      "meaning": "Steer."
+    },
+    {
+      "at": "3DFE22",
+      "width": 2,
+      "bank": "3D",
+      "target": "3DFE5F",
+      "use": "3DFE09",
+      "meaning": "Committed flight."
+    },
+    {
+      "at": "00DC66",
+      "width": 2,
+      "target": "00DCA9",
+      "use": "00DC65",
+      "meaning": "Call the shot dispatcher.",
+      "bank": "00"
+    },
+    {
+      "at": "00FA2A",
+      "width": 3,
+      "target": "3DFCEA",
+      "use": "00FA29",
+      "meaning": "Call the shot lifecycle in bank $3D."
+    },
+    {
+      "at": "3DFD6E",
+      "width": 3,
+      "target": "04B967",
+      "use": "3DFD6D",
+      "meaning": "Select script $0D. No SEP or receiver rewrite intervenes."
+    },
+    {
+      "at": "3DFDB4",
+      "width": 3,
+      "target": "04B967",
+      "use": "3DFDB3",
+      "meaning": "Select script $0B."
+    },
+    {
+      "at": "3DFDD1",
+      "width": 3,
+      "target": "02D6F8",
+      "use": "3DFDD0",
+      "meaning": "Accelerate and move before braking."
+    },
+    {
+      "at": "3DFDD5",
+      "width": 2,
+      "target": "3DFEF8",
+      "use": "3DFDD4",
+      "meaning": "Apply the terminal-velocity test.",
+      "bank": "3D"
+    },
+    {
+      "at": "3DFDE8",
+      "width": 3,
+      "target": "04CB74",
+      "use": "3DFDE7",
+      "meaning": "Test the first eligible weapon."
+    },
+    {
+      "at": "3DFE11",
+      "width": 3,
+      "target": "04CB74",
+      "use": "3DFE10",
+      "meaning": "Test weapons."
+    },
+    {
+      "at": "3DFE53",
+      "width": 3,
+      "target": "02E11F",
+      "use": "3DFE52",
+      "meaning": "Call the shared turn helper."
+    },
+    {
+      "at": "3DFE59",
+      "width": 2,
+      "target": "3DFE9C",
+      "use": "3DFE58",
+      "meaning": "Restore normal-scale components.",
+      "bank": "3D"
+    },
+    {
+      "at": "3DFE62",
+      "width": 2,
+      "target": "3DFE86",
+      "use": "3DFE61",
+      "meaning": "Load doubled speed before moving.",
+      "bank": "3D"
+    },
+    {
+      "at": "3DFE83",
+      "width": 3,
+      "target": "02D933",
+      "use": "3DFE82",
+      "meaning": "Remove the hostile record."
+    }
+  ],
+  "gaps": [
+    "The placement and table entries establish availability. Static decoding cannot establish exact room scheduling, contention, door playback or frame parity. No build or emulator ran.",
+    "EnterRoom in Hotareeca.cs gates only the packaged stage on ObjectTile eight. It uses a translated anchor with a crossing check. The native rise compares integer Y to $0570 for exact equality. The native load gate, wait requests and linked effect require host-level comparison.",
+    "The body saves $1F18 in $7F:CD91 before changing it. The reviewed cleanup contains no direct restore from that byte. External loading tasks and eventual room-state restoration remain unresolved.",
+    "The prior review says both shots retain receiver two. At the native selector handoff, ballistic +$28 is zero because the final HP store is a word. Guided +$28 is two. X3EnemyDamage.TryReceiver02 returns the row-two value for eligible managed attacks. The 38-column rows differ at 29 positions. Verify receiver state again at the actual hit and test special responses before changing gameplay.",
+    "After a guided terrain hit the native motion subroutine schedules retirement and returns to submission and contact checks. The managed terrain branch calls Impact without Submit. Later suppression by shared services or overlapping contact needs a live comparison."
+  ]
+}

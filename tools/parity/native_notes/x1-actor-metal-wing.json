@@ -1,0 +1,1702 @@
+{
+  "id": "x1-actor-metal-wing",
+  "game": "X1",
+  "title": "Metal Wing flight, cart admission and falling impact",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. A strict acceleration overshoot displaces the wing before limiting stored speed. Crucially, REP #$20 at $83:DC8D makes STZ $02 at $83:DC98 a two-byte store, clearing both +$02 and +$03. SEP #$20 follows at $83:DC9A. On the next eligible live dispatch cruise initialization runs again. Ordinary variants draw a new interval and advance once. A high-bit variant enters braking immediately without motion or a draw. All nine ROM placements and matching default stage $03 package records use parameter zero. The active body, falling cull and final impact have different placement-release paths. Selector two exposes its marker after twelve advances. In the existing handoff fixture the uncapped transition displaces $07BC, the following direct substate-four step displaces $07FC and stores $0680. That update also clears the substate. In the next update with the fixture's immediate parameter, cruise sets the timer to one, decrements it to zero and enters mode four. In the nine packaged zero-parameter cases, setup instead draws once and the newly loaded timer leaves 59 through 185 after decrement.",
+  "sources": [
+    "docs/enemies/native/review/X1-MetalWing.md",
+    "docs/enemies/native/x1-direct-ai-ports.md",
+    "docs/enemies/native/x1-direct-ai-source.json",
+    "XSharp.Enemies.X1/Enemies/Functional/MetalWingControl.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/MetalWing.cs",
+    "XSharp.Tests/X1MetalWingReviewTests.cs",
+    "XSharp.Enemies.X1/Roster.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/MetalWingData.cs",
+    "XSharp.Enemies.X1/Assets/Enemies/MetalWing.json",
+    "XSharp.LevelSandbox/Assets/Levels/X1/03.xlevel",
+    "XSharp.Objects.X1/MineCart.cs",
+    "XSharpShared/Engine/Players/X1/X1EnemyDamageData.g.cs",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "XSharp.Enemies.Common/ContentEnemy.cs",
+    "XSharp/Engine/Entities/Weapons/X1ShotgunIceWeapon.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Normal enemy traversal.",
+      "notes": {
+        "80D502": "First regular enemy base is $0E68.",
+        "80D505": "Select the slot as direct page.",
+        "80D506": "Use byte accumulator and indices for dispatch.",
+        "80D50A": "Skip an inactive low byte.",
+        "80D50C": "Ordinary dispatch snapshots integer position first.",
+        "80D512": "Each slot occupies $40 bytes.",
+        "80D518": "Before $1228 there are fifteen slots."
+      }
+    },
+    {
+      "at": "80D51D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted enemy traversal.",
+      "notes": {
+        "80D51F": "Use the same base as normal traversal.",
+        "80D527": "Zero active byte skips work.",
+        "80D529": "Positive active bytes bypass the type handler on the restricted pass.",
+        "80D52B": "Only negative active bytes enter the shared tail without copying integer position.",
+        "80D52E": "Continue at the next-slot calculation."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the regular enemy ID in program bank $80.",
+      "notes": {
+        "80D54A": "Save previous integer X.",
+        "80D54E": "Save previous integer Y.",
+        "80D550": "The restricted entry joins here.",
+        "80D554": "Clear the high presentation flag before type dispatch.",
+        "80D558": "Double the current ID in byte mode. $35 gives offset $6A.",
+        "80D55A": "Read the word at $80:F8F3 plus this offset. The bank-$80 stub returns to the originating slot loop."
+      }
+    },
+    {
+      "at": "80FAD0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Metal Wing trampoline.",
+      "notes": {
+        "80FAD0": "Enter the controller in bank $83 with D still pointing to the enemy slot.",
+        "80FAD4": "Return to the slot sweep."
+      }
+    },
+    {
+      "at": "83DB9B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Primary states use even byte offsets.",
+      "notes": {
+        "83DB9B": "Read the primary state with X8 from the enemy traversal.",
+        "83DB9D": "Jump through three words in the current program bank. The first handler starts immediately after the word at $DBA4."
+      }
+    },
+    {
+      "at": "83DBA6",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Validate slot pressure, the shared cart flag and player X in that order.",
+      "notes": {
+        "83DBA6": "Count occupied regular records with this ID, excluding the caller. Y is a byte length.",
+        "83DBAA": "Ten bytes represent five others.",
+        "83DBAC": "Unsigned Y at least ten rejects admission before setup.",
+        "83DBAE": "Read the shared player byte written by the cart.",
+        "83DBB3": "Bit $20 clear rejects admission. No deck geometry is recomputed here.",
+        "83DBB5": "The shared initializer selects primary state two and loads type information before the X test.",
+        "83DBBB": "Set the presentation selector to four.",
+        "83DBBD": "Clear the local byte at +$2F.",
+        "83DBC1": "Start with two health points.",
+        "83DBC5": "Select interaction row one.",
+        "83DBC9": "Contact damage starts at three.",
+        "83DBD0": "Compare integer player X against the wing's integer X as 16-bit words.",
+        "83DBD2": "Only unsigned player X strictly below the wing reaches accepted setup.",
+        "83DBD4": "All three failures use the placement-rearm entry. The first two enter with M8 and the last with M16. The long jump itself has the same width."
+      }
+    },
+    {
+      "at": "83DBD8",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Accepted initialization sets speed without flying this update.",
+      "notes": {
+        "83DBDB": "Store the hitbox reference $D0BE.",
+        "83DBE0": "Horizontal speed starts at $0480 in signed 8.8 units, 4.5 pixels per update.",
+        "83DBE2": "Zero vertical speed.",
+        "83DBE4": "The word store clears both the vertical and horizontal acceleration bytes.",
+        "83DBE6": "Narrow the accumulator for the sequence selector.",
+        "83DBEA": "Tail-call sequence setup with selector two. No flight step follows on this dispatch."
+      }
+    },
+    {
+      "at": "84A1D0",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "The admission count uses the leading word rather than the low active byte alone.",
+      "notes": {
+        "84A1D2": "Y starts at zero and counts bytes, two per other matching slot.",
+        "84A1D5": "Examine the same fifteen regular enemy records.",
+        "84A1DB": "Ignore a record only if its first word is zero.",
+        "84A1E2": "Compare type against the caller's +$0A. There is no filter for flight or destruction state.",
+        "84A1E6": "Skip mismatched types.",
+        "84A1E9": "Stage the matching address at absolute scratch $0000 plus Y.",
+        "84A1ED": "Store the current direct page for the self check.",
+        "84A1F3": "A self match leaves Y unchanged.",
+        "84A1F5": "Two increments count another matching word.",
+        "84A1F9": "Advance by $40 bytes.",
+        "84A200": "Stop at the exclusive bound $1228.",
+        "84A202": "Return to M8 and X8 before CPY."
+      }
+    },
+    {
+      "at": "83DBEE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The live camera test precedes movement.",
+      "notes": {
+        "83DBEE": "Compare the current integer position against the expanded camera rectangle.",
+        "83DBF2": "Carry clear reaches the live dispatch.",
+        "83DBF4": "Outside the rectangle, rearm a linked placement and clear the slot. The falling state uses a different entry."
+      }
+    },
+    {
+      "at": "83DBF8",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Move first, then handle the incoming attack result.",
+      "notes": {
+        "83DBF8": "Read the current attribute byte from a fixed long address.",
+        "83DBFE": "Replace +$11 with that byte OR $40 for rightward facing.",
+        "83DC00": "Read the flight mode as an even byte offset.",
+        "83DC02": "Dispatch cruise, acceleration or braking. Each mode returns before attack testing.",
+        "83DC05": "Check the interaction result after the movement step.",
+        "83DC09": "Zero skips the attribute mask and goes directly to the common contact call.",
+        "83DC0B": "Positive result clears attribute bits at $83:DC18.",
+        "83DC0D": "Negative result requests the first burst immediately.",
+        "83DC13": "Enter primary offset four without moving the falling body yet.",
+        "83DC15": "Clear only +$02. This leaves the previous +$03 intact, but the falling dispatcher never reads it.",
+        "83DC17": "The lethal path returns before the normal contact and presentation calls."
+      }
+    },
+    {
+      "at": "83DC18",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Common live contact and presentation.",
+      "notes": {
+        "83DC1A": "On a positive result clear bits $0E of +$11.",
+        "83DC1C": "Both zero and positive results reach the shared player contact check.",
+        "83DC20": "Tail-call the narrower presentation service."
+      }
+    },
+    {
+      "at": "83DC2A",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Cruise initialization and the exact timer-expiry path.",
+      "notes": {
+        "83DC2C": "Nonzero +$03 skips the random draw, timer load and sequence change.",
+        "83DC2E": "Set the cruise initialization latch.",
+        "83DC30": "Preload a one-count interval for the immediate branch.",
+        "83DC34": "Bit 7 of the parameter bypasses the random call. None of the nine reviewed stage placements sets it.",
+        "83DC36": "Draw exactly once on first normal entry.",
+        "83DC3A": "Retain bits 1 through 6 of the returned byte.",
+        "83DC3F": "The normal duration is even, 60 through 186 inclusive.",
+        "83DC43": "Select sequence zero.",
+        "83DC47": "Decrement before motion. After capped acceleration the zero setup byte causes a fresh timer load before this decrement.",
+        "83DC49": "Only a nonzero result moves and advances animation.",
+        "83DC4D": "Request braking through $83:86F1. Expiry skips movement and ordinary advancement."
+      }
+    },
+    {
+      "at": "83DC50",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary cruise movement.",
+      "notes": {
+        "83DC50": "Apply stored horizontal speed without changing it.",
+        "83DC54": "Advance the current sequence once."
+      }
+    },
+    {
+      "at": "83DC59",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Acceleration substate dispatch.",
+      "notes": {
+        "83DC59": "Read the byte offset from +$03.",
+        "83DC5B": "Three words precede the first handler. No local scaling or range check occurs."
+      }
+    },
+    {
+      "at": "83DC64",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Acceleration entry and the final uncapped step.",
+      "notes": {
+        "83DC66": "Select substate two and fall through into its test.",
+        "83DC6A": "Horizontal acceleration is $40 subpixels per update squared.",
+        "83DC6E": "Start sequence two.",
+        "83DC74": "A clear marker bit skips the sequence switch but still moves.",
+        "83DC78": "A set marker selects substate four for a later dispatch.",
+        "83DC7C": "Switch to sequence zero before this update's movement.",
+        "83DC80": "Add $40 and displace with the resulting speed. Even the marker transition has no limit check.",
+        "83DC84": "Advance once, including the newly selected sequence zero."
+      }
+    },
+    {
+      "at": "83DC89",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Only direct entry at substate four can cap stored speed.",
+      "notes": {
+        "83DC89": "Apply acceleration and displacement before the comparison.",
+        "83DC8D": "Set M16 before the immediate limit and keep it through both stores on the overshoot path.",
+        "83DC92": "Compare unsigned $0680 against the resulting horizontal velocity word.",
+        "83DC94": "Carry set includes equality. In that case acceleration continues.",
+        "83DC96": "On strict overshoot, replace the stored velocity with $0680 without undoing displacement.",
+        "83DC98": "M16 makes STZ $02 clear both the mode and the adjacent substate. The timer at +$33 is untouched.",
+        "83DC9A": "Only here does SEP restore M8. The preceding STZ covers both state bytes.",
+        "83DC9C": "Advance the sequence after the cap decision."
+      }
+    },
+    {
+      "at": "83DCA1",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Brake, then test the new X position and speed.",
+      "notes": {
+        "83DCA3": "A nonzero latch skips setup and still moves.",
+        "83DCA5": "Latch the braking phase.",
+        "83DCA9": "Set the horizontal decrement to four subpixels.",
+        "83DCAD": "Select sequence one.",
+        "83DCB1": "Subtract the horizontal decrement before displacing. The vertical acceleration byte is zero during flight.",
+        "83DCB5": "Set M16 and clear carry for a wrapping X minus 64.",
+        "83DCBF": "The unsigned camera comparison can force acceleration immediately after movement.",
+        "83DCC6": "If stored speed is at least $0200, including equality, remain in braking when the camera condition did not fire.",
+        "83DCCC": "Otherwise request acceleration without ticking the old sequence."
+      }
+    },
+    {
+      "at": "83DCCF",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Braking continues.",
+      "notes": {
+        "83DCD1": "Advance only when the braking mode survives both tests."
+      }
+    },
+    {
+      "at": "8386F1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Shared byte-mode transition used by cruise and braking.",
+      "notes": {
+        "8386F1": "Write the next mode using the byte accumulator supplied by both callers.",
+        "8386F3": "Clear its setup latch explicitly. The exhausted cruise timer is not reset here."
+      }
+    },
+    {
+      "at": "83DCD6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Falling cull bypasses the placement rearm.",
+      "notes": {
+        "83DCD6": "Use the same pre-motion bounds check as live flight.",
+        "83DCDA": "Carry clear permits the selected fall handler.",
+        "83DCDC": "Carry set goes directly to $82:8398. Even a queued impact can be discarded before its burst."
+      }
+    },
+    {
+      "at": "83DCE0",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the falling body and always return through presentation.",
+      "notes": {
+        "83DCE0": "Read the reused +$02 byte. No fall state dispatches through +$03.",
+        "83DCE2": "Three program-bank words select initialization, motion or final impact.",
+        "83DCE5": "Call presentation after every returned fall handler, even after impact has cleared the active word. The release helper can leave X16 on the impact path.",
+        "83DCE9": "Return to the enemy stub."
+      }
+    },
+    {
+      "at": "83DCF0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Falling setup immediately enters the motion path.",
+      "notes": {
+        "83DCF2": "Select the continuing fall state for later dispatches.",
+        "83DCF6": "Horizontal decrement becomes 16 subpixels per update squared.",
+        "83DCFA": "Subtract 16 from upward-positive vertical speed each update.",
+        "83DCFE": "Probe offset X is +16 pixels.",
+        "83DD02": "Probe offset Y is +16 pixels.",
+        "83DD06": "Set sequence three and fall through without waiting for a subsequent dispatch."
+      }
+    },
+    {
+      "at": "83DD0A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Sample smoke and terrain before moving, even on the impact update.",
+      "notes": {
+        "83DD0A": "Try the phase-gated smoke allocation first.",
+        "83DD0D": "Sample the map at the current integer center plus the fixed offsets.",
+        "83DD13": "Unsigned material values below $34 continue falling.",
+        "83DD17": "At or above $34 set fall offset four. The current dispatch still performs motion.",
+        "83DD19": "Apply acceleration and displace with the resulting velocities.",
+        "83DD22": "Compare unsigned $0200 against the horizontal speed word.",
+        "83DD24": "A larger stored speed skips the write.",
+        "83DD26": "At or below $0200 write the lower bound after displacement.",
+        "83DD2A": "Advance the sequence once, including the impact update."
+      }
+    },
+    {
+      "at": "83DD2F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Final impact and placement rearm.",
+      "notes": {
+        "83DD2F": "Request the second burst at the position reached by the last motion step.",
+        "83DD33": "Rearm the linked placement if it exists and clear the slot. This is a long call, allowing the enclosing handler to resume.",
+        "83DD37": "Return to $83:DCE5 with the slot already cleared."
+      }
+    },
+    {
+      "at": "83DD38",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Throttle smoke by global phase.",
+      "notes": {
+        "83DD38": "Read the global counter byte at $0B9C.",
+        "83DD3D": "Only low three bits zero attempt a reservation.",
+        "83DD3F": "Find a free $20-byte effect record. Returns M8 and X16."
+      }
+    },
+    {
+      "at": "83DD43",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Only a successful reservation consumes randomness.",
+      "notes": {
+        "83DD43": "No vacancy skips both the effect and the random draw.",
+        "83DD45": "Increment the free slot to active byte one.",
+        "83DD4A": "Install effect $09.",
+        "83DD4D": "Clear the variant, selecting the unpropelled path. There is no owner-pointer write in this branch.",
+        "83DD50": "Use a word result for the position math.",
+        "83DD52": "The generator preserves the caller's status and hence returns in M16 here.",
+        "83DD56": "Retain only the low four bits, giving an integer offset from zero through fifteen.",
+        "83DD5C": "Write the wing's pre-motion integer X plus that offset.",
+        "83DD61": "Copy pre-motion integer Y. Neither store changes an effect fraction byte.",
+        "83DD64": "Restore byte widths after either allocation outcome.",
+        "83DD66": "Off-phase calls bypass the allocator and return here with both widths already eight."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Placement-sensitive release entry.",
+      "notes": {
+        "828387": "Narrow A first, also handling the rejected 16-bit X-coordinate comparison.",
+        "82838B": "Read the placement link into a 16-bit index.",
+        "82838D": "A zero link jumps to slot cleanup.",
+        "828393": "Select WRAM bank $7E.",
+        "828394": "Clear the pointed claim byte, allowing later admission when a scanner revisits it.",
+        "828397": "Restore the data bank and continue with the shared cleanup."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Shared release clears three words only.",
+      "notes": {
+        "82839A": "Clear +$00 and +$01. The next allocation can reuse this slot.",
+        "82839C": "Clear +$02 and +$03 together.",
+        "82839E": "Clear +$0E and +$0F. The placement link at +$0C is outside this write.",
+        "8283A0": "Narrow A only. The rearm entry retains its 16-bit index setting."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Expanded pre-dispatch camera test.",
+      "notes": {
+        "828073": "Subtract camera X from integer position.",
+        "82807D": "Unsigned relative X plus 64 at least 384 returns with carry set.",
+        "828082": "Subtract camera Y after X passes.",
+        "828089": "Unsigned relative Y plus 64 at least 352 sets carry on this path.",
+        "82808C": "Narrow A without changing carry."
+      }
+    },
+    {
+      "at": "80DB90",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Locate the stage $03 event stream.",
+      "notes": {
+        "80DB90": "Narrow the accumulator and indices for stage selection.",
+        "80DB95": "Load data bank $85.",
+        "80DB99": "Two bytes per stage. Stage three indexes the directory at byte offset six.",
+        "80DB9D": "Read the bank-relative word at $85:82C8 for stage $03.",
+        "80DBA0": "Save the stream base for the column parser."
+      }
+    },
+    {
+      "at": "80DD87",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Transfer the native placement fields to a newly admitted record.",
+      "notes": {
+        "80DD87": "With DBR $85 and Y = 3, read the event ID from the current seven-byte header.",
+        "80DD8A": "Copy ID $35 to +$0A for the wing.",
+        "80DD90": "Copy the source parameter at offset four to +$0B. This is separate from packed X flags.",
+        "80DD96": "Write low X.",
+        "80DD9B": "Keep only the five position bits from the high X byte.",
+        "80DD9D": "Write the upper X bits without changing the fraction.",
+        "80DDA0": "The allocated slot begins with active byte one.",
+        "80DDA7": "Write the WRAM placement link at +$0C for possible later rearming."
+      }
+    },
+    {
+      "at": "80FA9E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the related cart writer through the same regular pool.",
+      "notes": {
+        "80FA9E": "The controller producing the rider bit is also a regular enemy-table entry.",
+        "80FAA2": "Return to the same ascending scan used by the wing."
+      }
+    },
+    {
+      "at": "8897BA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the cart's active branch.",
+      "notes": {
+        "8897BA": "Read the cart primary offset with both widths set to eight.",
+        "8897BC": "Offset two routes to the branch that updates the wing's admission flag."
+      }
+    },
+    {
+      "at": "8897F7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "A culled cart skips the reviewed rider-bit update.",
+      "notes": {
+        "8897F7": "The camera test occurs before the rider-bit write.",
+        "8897FB": "Only an in-range cart reaches this live path.",
+        "8897FD": "A rejected cart goes to the placement-rearm entry."
+      }
+    },
+    {
+      "at": "889801",
+      "count": 45,
+      "m": 8,
+      "x": 8,
+      "role": "Cart contact updates the admission flag in shared player memory.",
+      "notes": {
+        "889803": "Save the previous contact byte at +$38.",
+        "889807": "Initialize the current byte to $80 before the cart's movement work.",
+        "88980F": "Combine the saved flags for this update.",
+        "889811": "Process the cart's local movement preparation.",
+        "889814": "Run the shared cart service.",
+        "88981A": "Dispatch the cart's current mode.",
+        "88981D": "Resolve contact before changing the shared rider bit.",
+        "889823": "Clear bit $20 of absolute $0C26 unconditionally on this path.",
+        "88982A": "If current cart +$2C bit zero is clear, skip the later set.",
+        "889830": "A changed contact byte skips horizontal carry but still reaches the rider-bit set.",
+        "889834": "On equal contact bytes, store the cart speed for the player.",
+        "889840": "Add the cart's integer X delta to player X.",
+        "88984C": "Add the integer Y delta for either contact history.",
+        "889854": "A nonnegative flag skips the extra player-byte mask.",
+        "889858": "Set additional player flags on the negative branch.",
+        "88985D": "Set bit $20 for the wing's later admission test.",
+        "889864": "Copy the low sequence flag to the player byte."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Shared setup maps the wing's type to sequence and attribute indices.",
+      "notes": {
+        "82827F": "Set primary state to two before the later unsigned X comparison.",
+        "828283": "Default interaction row three is temporary. The wing overrides it at $83:DBC5.",
+        "828288": "Decrement type then double it. $35 therefore uses byte offset $68.",
+        "82828A": "With the standard $86 data bank, $86:A64C contains sequence set $57.",
+        "82828D": "Publish the set index in +$16.",
+        "82828F": "The following attribute index is $56, explaining the later fixed read at $7F:8356.",
+        "828297": "Initialize +$18 from the first indexed table.",
+        "82829D": "Initialize the flags from the second table.",
+        "82829F": "Clear the interaction gate.",
+        "8282A3": "Clear horizontal speed before the wing supplies $0480.",
+        "8282A5": "Clear vertical speed.",
+        "8282A7": "Clear both acceleration bytes.",
+        "8282A9": "Return in byte mode."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Sequence pointer arithmetic for set $57.",
+      "notes": {
+        "848F0B": "Save the requested sequence index for the second lookup.",
+        "848F10": "Use only the low byte of +$16.",
+        "848F18": "Form three times the set index.",
+        "848F1C": "Read the pointer's low word at $AF:A105 for $57.",
+        "848F20": "Use +$14 as the temporary low word.",
+        "848F24": "Read the bank at $AF:A107, yielding base $AF:C9D3.",
+        "848F29": "Install the selected bank for relative lookup.",
+        "848F32": "Double the sequence number, yielding byte offsets 0, 2, 4 or 6 for the wing.",
+        "848F34": "Resolve the relative word for this sequence.",
+        "848F36": "Add the low base. Selectors 0 through 3 point to $AF:C9DB, $AF:CA01, $AF:CA3C and $AF:CA53."
+      }
+    },
+    {
+      "at": "848F38",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Read sequence duration and control bits.",
+      "notes": {
+        "848F38": "Store the low word of the resulting record address. Initial selection reaches this point with X16, and advancement can enter with X8.",
+        "848F3A": "Narrow both widths.",
+        "848F3E": "Record byte zero becomes the countdown.",
+        "848F44": "Record byte one becomes the marker at +$0F tested during acceleration.",
+        "848F49": "Copy the remaining record byte.",
+        "848F4D": "Set high bit at +$17.",
+        "848F4F": "Restore the caller's data bank.",
+        "848F50": "Restore the original register widths before RTL."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from selection or advancement.",
+      "notes": {
+        "848F51": "The wing's sequence calls use M8 and X8."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Marker visibility follows the decrement and record change.",
+      "notes": {
+        "848EEE": "Decrement the current duration.",
+        "848EF0": "If nonzero keep the old marker.",
+        "848EF5": "Use data bank $AF for these record streams.",
+        "848EFA": "Step by three bytes on expiration.",
+        "848EFF": "If the prior marker is clear, load the next record directly. The first six records of selector two consume twelve advances before the high bit appears.",
+        "848F01": "For a marked record read a relative continuation.",
+        "848F05": "Rejoin the common record reader."
+      }
+    },
+    {
+      "at": "828174",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Braking and falling subtract two independent unsigned byte accelerations.",
+      "notes": {
+        "82817A": "Zero-extend the vertical acceleration.",
+        "82817D": "Subtract the previous vertical speed, then negate the word.",
+        "828183": "The stored result is old VY minus +$1E, modulo 65536.",
+        "828188": "Zero-extend the horizontal acceleration.",
+        "82818B": "Subtract the previous horizontal speed, then negate the word.",
+        "828191": "This gives old VX minus +$1F.",
+        "828193": "Integrate the two new speeds immediately."
+      }
+    },
+    {
+      "at": "828195",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Acceleration differs at the horizontal step.",
+      "notes": {
+        "82819E": "Apply the same vertical subtraction, with zero acceleration during live flight.",
+        "8281A4": "Store the vertical result.",
+        "8281A9": "Read +$1F as an unsigned magnitude.",
+        "8281AC": "Add the magnitude directly to VX.",
+        "8281AE": "Save VX before checking the limit in the caller.",
+        "8281B0": "Continue into the same position update."
+      }
+    },
+    {
+      "at": "82820B",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "The shared integrator writes position before the wing clamps velocity.",
+      "notes": {
+        "828211": "Update fractional X and its low integer byte by adding VX.",
+        "828219": "Sign-extend a negative horizontal velocity into the high byte.",
+        "82821E": "Commit the high X byte with carry.",
+        "828225": "Subtract the upward-positive VY.",
+        "828227": "Commit fractional Y and its low integer byte.",
+        "828230": "Apply sign extension for negative VY.",
+        "82823A": "Commit high Y after borrow.",
+        "82823C": "Restore the original status. Both wing callers entered with byte accumulator and indices."
+      }
+    },
+    {
+      "at": "82823D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Complete the movement call.",
+      "notes": {
+        "82823D": "Return after the position has changed."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Incoming attack scan reached from live Metal Wing.",
+      "notes": {
+        "849B49": "Keep only seven health bits before testing eligibility.",
+        "849B4B": "Zero remaining health selects the no-hit exit.",
+        "849B4F": "An active interaction gate also prevents the search.",
+        "849B53": "A zero +$0E bypasses the attack loop.",
+        "849B55": "Begin at the first attack record.",
+        "849B5D": "Skip inactive attacks.",
+        "849B62": "Skip attacks with nonzero +$30.",
+        "849B64": "Check collision with the candidate in X.",
+        "849B68": "Carry clear advances to the next candidate.",
+        "849B6A": "The first accepted collision reaches the row lookup."
+      }
+    },
+    {
+      "at": "849B6D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Attack record loop and zero return.",
+      "notes": {
+        "849B70": "Advance by $40 bytes.",
+        "849B77": "Eight records fit from $1228 to the exclusive bound $1428.",
+        "849B79": "Narrow both widths on the no-hit return.",
+        "849B7B": "Return A = 0, selecting the BEQ at $83:DC09."
+      }
+    },
+    {
+      "at": "849E10",
+      "count": 29,
+      "m": 8,
+      "x": 16,
+      "role": "Use Metal Wing's row one to index the attack column.",
+      "notes": {
+        "849E12": "Save the attacking slot base.",
+        "849E1B": "Scratch $0000 contains the low byte of attack +$0A, zero extended.",
+        "849E23": "Double the target's row selector. The wing's +$28 equals one.",
+        "849E25": "Under DBR $86 this reads relative offset $0046 at $86:EF39.",
+        "849E29": "Add the attack column to that offset, with no local bound check.",
+        "849E2F": "Clear the extra result byte.",
+        "849E35": "Store the attack index.",
+        "849E3A": "Default result is positive one.",
+        "849E40": "The effective row begins at $86:EF7D. All 30 checked entries have bit 7 clear.",
+        "849E43": "The reviewed columns therefore take the nonnegative branch.",
+        "849E4B": "The alternative calls through a special-case word table. No reviewed row-one entry selects it.",
+        "849E51": "Continue to the common result tail."
+      }
+    },
+    {
+      "at": "849E53",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Separate a zero row entry from a positive amount.",
+      "notes": {
+        "849E53": "A nonzero amount retains the initial positive result.",
+        "849E55": "A zero amount clears the result byte. The inspected row has zero at column $11.",
+        "849E5D": "Column $19 enters the additional service.",
+        "849E61": "Only $19 and $1A take that service before subtraction."
+      }
+    },
+    {
+      "at": "849E69",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Apply the unsigned attack amount to seven-bit health.",
+      "notes": {
+        "849E6E": "Subtract the row byte after SEC. With two starting HP and the verified entries, BMI also catches an underflow.",
+        "849E71": "A negative result reaches depletion.",
+        "849E73": "An exact zero also reaches depletion.",
+        "849E75": "Otherwise save remaining HP.",
+        "849E79": "Call the shared service before writing attacker state.",
+        "849E7F": "Set attack primary state eight.",
+        "849E82": "Clear attack mode.",
+        "849E85": "Clear attack substate.",
+        "849E8D": "Attack type $1D skips the following increment.",
+        "849E8F": "Increment the other attack's interaction gate.",
+        "849E92": "Join the common target flag path."
+      }
+    },
+    {
+      "at": "849E94",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Depletion supplies the negative result consumed by the wing.",
+      "notes": {
+        "849E94": "Zero the target's health byte.",
+        "849E98": "Store $FF as the negative attack result.",
+        "849E9D": "Write attack primary state six.",
+        "849EA2": "Set the target health byte's high flag even when the low health bits are zero.",
+        "849EA6": "Reset the direction byte.",
+        "849EAC": "Without horizontal attack speed compare the integer X words instead.",
+        "849EAE": "Positive velocity skips the flag write.",
+        "849EB2": "Set the direction bit on the negative path.",
+        "849EB5": "Join the common exit."
+      }
+    },
+    {
+      "at": "849EB7",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Zero-speed direction tie.",
+      "notes": {
+        "849EBA": "Compare attack X with the target's integer X.",
+        "849EBC": "A smaller unsigned X preserves the zero direction flag.",
+        "849EBE": "Equality and larger X reach the set-bit path."
+      }
+    },
+    {
+      "at": "849EC0",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Restore the signed result immediately before returning.",
+      "notes": {
+        "849EC3": "Push the result byte before effect processing.",
+        "849EC7": "Preserve the additional flag separately.",
+        "849EC9": "Request the shared hit effect.",
+        "849ED3": "Copy the first result word to the attack record.",
+        "849ED9": "Copy the second word.",
+        "849EDC": "Return to M8 and X8 before restoring the status bytes.",
+        "849EDF": "A zero extra flag bypasses the overflow-bit set.",
+        "849EE3": "The final PLA supplies zero, positive or negative flags for $83:DC09 and $83:DC0B."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Smoke uses a separate 31-slot first-free search.",
+      "notes": {
+        "8282D5": "First effect record is $1928.",
+        "8282DB": "The first zero leading word takes the shared success exit.",
+        "8282DF": "Effect slots use $20 bytes, half a regular enemy's stride.",
+        "8282E6": "Stop at the exclusive bound $1D08.",
+        "8282EA": "No slot returns A = 1 with Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful effect allocation.",
+      "notes": {
+        "82833B": "Set M and Z without narrowing X. The caller may now activate the record addressed by X."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Follow the wing's effect ID through its own type table.",
+      "notes": {
+        "80D35D": "Start at the pool used by the allocator.",
+        "80D360": "Each small effect becomes the active direct page.",
+        "80D361": "Restore M8 and X8 before inspecting the record.",
+        "80D365": "Inactive entries bypass dispatch.",
+        "80D369": "Clear the high presentation flag.",
+        "80D36D": "Double the type. The wing supplies nine, yielding byte offset $12.",
+        "80D36F": "Read the word at $80:F3E1 for the $09 effect."
+      }
+    },
+    {
+      "at": "80F484",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small effect $09 trampoline.",
+      "notes": {
+        "80F484": "The smoke uses a different table and controller from the parent.",
+        "80F488": "Return to the small-effect sweep."
+      }
+    },
+    {
+      "at": "81EFF1",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Only the stationary smoke path is selected by the wing.",
+      "notes": {
+        "81EFF3": "An already initialized record skips setup.",
+        "81EFF5": "Set its primary state to one.",
+        "81EFF7": "Clear +$18.",
+        "81F000": "Save flags derived from the global attribute bits.",
+        "81F004": "Select sequence set $17.",
+        "81F008": "Set the presentation selector to $FF.",
+        "81F00C": "Store $78 at +$1E.",
+        "81F012": "Use the low seven bits of the variant as a sequence number, zero here.",
+        "81F018": "The zero variant branches over the separate velocity setup."
+      }
+    },
+    {
+      "at": "81F03B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The stationary branch ticks its sequence and checks completion.",
+      "notes": {
+        "81F03B": "Advance on the initialization dispatch as well.",
+        "81F041": "Only a negative variant enters the moving path, which this wing does not supply.",
+        "81F045": "Before the last marker, present without changing position.",
+        "81F04B": "On the marked record with one count remaining, release the effect.",
+        "81F04D": "Otherwise continue presentation."
+      }
+    },
+    {
+      "at": "81F053",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Stationary effect expires.",
+      "notes": {
+        "81F053": "Clear the effect slot directly without a placement lookup."
+      }
+    },
+    {
+      "at": "81F057",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Present the stationary effect.",
+      "notes": {
+        "81F057": "Tail-call the shared presentation check."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "A surviving camera check and a presentation request have different bounds.",
+      "notes": {
+        "8280B4": "Following final impact X can still be 16-bit. No index-dependent operand precedes SEP #$30 on acceptance.",
+        "8280C3": "Reject unsigned relative X plus 32 at least 320.",
+        "8280D2": "An in-range relative Y plus 16 below 256 branches to acceptance.",
+        "8280D6": "Otherwise clear the presentation byte. This is separate from clearing the active word."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Accepted presentation after slot cleanup is still possible.",
+      "notes": {
+        "8280DD": "Write $81 at +$0E before dispatching by +$12. No active-byte test appears in this helper.",
+        "8280DF": "Force the index width back to eight bits.",
+        "8280E3": "A nonnegative presentation selector uses its own offset, four for an initialized Metal Wing.",
+        "8280E7": "The word at $82:80EE is selected by that offset."
+      }
+    },
+    {
+      "at": "828135",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Conditional queue insertion for selector four.",
+      "notes": {
+        "82813A": "If the existing byte count reaches 32, do not add another slot.",
+        "82813C": "Double the slot count for a two-byte list.",
+        "828141": "Queue the current direct-page base in the word array at $09E0.",
+        "828146": "Advance the count after writing the address."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Metal Wing direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset into three words at $83:DBA0. Zero handles admission, two handles flight and four handles destruction.",
+      "refs": [
+        "83DB9B",
+        "83DC13"
+      ]
+    },
+    {
+      "base": "Metal Wing direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Live mode uses 0 for cruise, 2 for acceleration and 4 for braking. Destruction reuses the byte for setup, falling and impact. The cap's word clear also resets +$03.",
+      "refs": [
+        "83DC00",
+        "8386F1",
+        "83DC98",
+        "83DC15",
+        "83DCE0",
+        "83DCF2",
+        "83DD17"
+      ]
+    },
+    {
+      "base": "Metal Wing direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Initialization latch in cruise and braking. Acceleration uses 0, 2 and 4 for a separate dispatch. The word store at $83:DC98 clears this byte along with the mode.",
+      "refs": [
+        "83DC2A",
+        "83DC59",
+        "83DC78",
+        "83DC98",
+        "83DCA1",
+        "8386F3"
+      ]
+    },
+    {
+      "base": "Metal Wing direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X word. Admission compares unsigned coordinates, braking uses the updated position and smoke uses the pre-motion position.",
+      "refs": [
+        "83DBD0",
+        "83DCB7",
+        "83DD5A"
+      ]
+    },
+    {
+      "base": "Metal Wing direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y word copied before falling motion for a successful smoke allocation.",
+      "refs": [
+        "83DD5F"
+      ]
+    },
+    {
+      "base": "Metal Wing direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID $35 selects the regular enemy stub and serves as the same-type scan key.",
+      "refs": [
+        "80D556",
+        "84A1E2"
+      ]
+    },
+    {
+      "base": "Metal Wing direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "The high bit selects a one-count cruise on setup, skipping the draw. The nine stage $03 records have a zero byte here.",
+      "refs": [
+        "83DC32",
+        "83DC34"
+      ]
+    },
+    {
+      "base": "Metal Wing direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional address of the five-byte placement in WRAM bank $7E. Some exits clear its claim byte before clearing this slot.",
+      "refs": [
+        "82838B",
+        "828394"
+      ]
+    },
+    {
+      "base": "Metal Wing direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "The sign bit of this sequence marker selects substate four, without a speed comparison on the changeover dispatch.",
+      "refs": [
+        "83DC72",
+        "83DC74"
+      ]
+    },
+    {
+      "base": "Metal Wing direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Rebuilt each live dispatch from $7F:8356 OR $40. A positive incoming result then clears bits $0E.",
+      "refs": [
+        "83DBF8",
+        "83DBFE",
+        "83DC1A"
+      ]
+    },
+    {
+      "base": "Metal Wing direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation selector initialized to four.",
+      "refs": [
+        "83DBBB"
+      ]
+    },
+    {
+      "base": "Metal Wing direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed. Its starting value is $0480, its acceleration cap $0680 and its falling floor $0200. Both stored limits follow displacement.",
+      "refs": [
+        "83DBE0",
+        "83DC92",
+        "83DC96",
+        "83DCC1",
+        "83DD22",
+        "83DD26"
+      ]
+    },
+    {
+      "base": "Metal Wing direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 vertical speed, initialized to zero. Vertical speed is positive upward in the original engine.",
+      "refs": [
+        "83DBE2",
+        "83DD19"
+      ]
+    },
+    {
+      "base": "Metal Wing direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned vertical decrement, zeroed by the initial word store and set to $10 during fall.",
+      "refs": [
+        "83DBE4",
+        "83DCFA"
+      ]
+    },
+    {
+      "base": "Metal Wing direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration magnitude. Braking subtracts four, acceleration adds 64 and falling subtracts 16 subpixels per update.",
+      "refs": [
+        "83DBE4",
+        "83DCA9",
+        "83DC6A",
+        "83DCF6"
+      ]
+    },
+    {
+      "base": "Metal Wing direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Two-byte hitbox reference $D0BE in the expected $86 data bank.",
+      "refs": [
+        "83DBDB"
+      ]
+    },
+    {
+      "base": "Metal Wing direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage three.",
+      "refs": [
+        "83DBC9"
+      ]
+    },
+    {
+      "base": "Metal Wing direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial health two.",
+      "refs": [
+        "83DBC1"
+      ]
+    },
+    {
+      "base": "Metal Wing direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Row index one replaces the common initializer's default before any live attack check.",
+      "refs": [
+        "83DBC5"
+      ]
+    },
+    {
+      "base": "Metal Wing direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed X and Y probe displacements of sixteen pixels each, used before moving the falling body.",
+      "refs": [
+        "83DCFE",
+        "83DD02",
+        "83DD0D"
+      ]
+    },
+    {
+      "base": "Metal Wing direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Cruise countdown. Entry assigns one or an even value from 60 to 186 and decrements in the same dispatch. A cap does not write it, but clears the latch that controls its next reload.",
+      "refs": [
+        "83DC3F",
+        "83DC47",
+        "83DC98"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0C26",
+      "size": 1,
+      "meaning": "Bit $20 is the cart contact condition sampled at admission.",
+      "refs": [
+        "83DBAE",
+        "83DBB1",
+        "889823",
+        "88985D"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$0B9C",
+      "size": 1,
+      "meaning": "Only global phase zero modulo eight may allocate a smoke effect.",
+      "refs": [
+        "83DD38",
+        "83DD3B"
+      ]
+    },
+    {
+      "base": "Regular enemy pool",
+      "offset": "$0E68",
+      "size": 960,
+      "meaning": "Fifteen $40-byte records below $1228, searched by the first word and ID. Y counts two bytes for every non-self match.",
+      "refs": [
+        "84A1D5",
+        "84A1D8",
+        "84A1F3",
+        "84A1F9",
+        "84A1FD"
+      ]
+    },
+    {
+      "base": "Stage $03 event stream",
+      "offset": "$85:8A0B",
+      "size": 1203,
+      "meaning": "110 occupied columns and 156 seven-byte records precede the repeated-column terminator. The nine type-three ID $35 records have zero-based indices 55, 58, 64, 68, 77, 79, 86, 93 and 104, all with source parameter zero.",
+      "refs": [
+        "80DB9D",
+        "80DD87",
+        "80DD90"
+      ]
+    },
+    {
+      "base": "Stage $03 first Metal Wing record",
+      "offset": "$85:8BB2",
+      "size": 7,
+      "meaning": "Index 55, integer position (2792,2416) and parameter zero. Its five-byte WRAM placement begins at $7E:FB15 using $FA02 + 55 times five.",
+      "refs": [
+        "80DD87",
+        "80DD90",
+        "80DD96",
+        "80DDA7"
+      ]
+    },
+    {
+      "base": "Cart direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Bit zero of the updated cart contact byte controls whether the shared flag is set after clearing. Equality with the prior contact byte separately gates horizontal carry.",
+      "refs": [
+        "889801",
+        "889807",
+        "889826",
+        "88982C"
+      ]
+    },
+    {
+      "base": "Metal Wing direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Remaining sequence updates. Selector two loads six unmarked two-update records, then the high marker. The next call to $83:DC72 changes the substate before the limit check can run.",
+      "refs": [
+        "848EEE",
+        "848F3E",
+        "83DC72"
+      ]
+    },
+    {
+      "base": "Metal Wing direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Sequence-set selector $57 at the stage's normal data-bank mapping.",
+      "refs": [
+        "82828D",
+        "848F0E"
+      ]
+    },
+    {
+      "base": "ROM data bank $86",
+      "offset": "$EF39",
+      "size": 2,
+      "meaning": "Row one offset $0046 relative to $EF37. The effective row at $EF7D matches the 30 bytes in X1EnemyDamageData.Common. The supported columns are a managed comparison range, not a native bounds check.",
+      "refs": [
+        "849E23",
+        "849E25",
+        "849E29",
+        "849E40"
+      ]
+    },
+    {
+      "base": "Absolute low RAM",
+      "offset": "$0004",
+      "size": 1,
+      "meaning": "Interaction result returned in A. Zero skips the hit mask, one takes the positive branch and $FF requests the first burst and the transition to falling.",
+      "refs": [
+        "849E3A",
+        "849E55",
+        "849E98",
+        "849EC0",
+        "849EE3"
+      ]
+    },
+    {
+      "base": "Small-effect direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "The wing explicitly clears the variant. This selects a stationary sequence without the optional moving branch or any follow-parent dereference in this path.",
+      "refs": [
+        "83DD4D",
+        "81F00E",
+        "81F018",
+        "81F03F"
+      ]
+    },
+    {
+      "base": "Presentation queue",
+      "offset": "$09E0",
+      "size": 64,
+      "meaning": "Up to 32 two-byte slot addresses, counted by $00EA. A post-impact queue insertion does not itself prove visible output.",
+      "refs": [
+        "828135",
+        "82813A",
+        "828141",
+        "828146"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F95D",
+      "width": 2,
+      "target": "80FAD0",
+      "use": "80D55A",
+      "meaning": "The table uses hexadecimal ID $35, decimal 53. At offset $6A the little-endian word points to the Metal Wing stub.",
+      "bank": "80"
+    },
+    {
+      "at": "80FAD1",
+      "width": 3,
+      "target": "83DB9B",
+      "use": "80FAD0",
+      "meaning": "Long call to the Metal Wing primary dispatcher."
+    },
+    {
+      "at": "83DBA0",
+      "width": 2,
+      "target": "83DBA6",
+      "use": "83DB9D",
+      "meaning": "Admission at primary byte offset $00.",
+      "bank": "83"
+    },
+    {
+      "at": "83DBA2",
+      "width": 2,
+      "target": "83DBEE",
+      "use": "83DB9D",
+      "meaning": "Live flight at primary byte offset $02.",
+      "bank": "83"
+    },
+    {
+      "at": "83DBA4",
+      "width": 2,
+      "target": "83DCD6",
+      "use": "83DB9D",
+      "meaning": "Falling body at primary byte offset $04.",
+      "bank": "83"
+    },
+    {
+      "at": "83DBA7",
+      "width": 3,
+      "target": "84A1D0",
+      "use": "83DBA6",
+      "meaning": "Search the fifteen regular enemy slots for this ID."
+    },
+    {
+      "at": "83DBB6",
+      "width": 3,
+      "target": "82827D",
+      "use": "83DBB5",
+      "meaning": "Install shared initialization data for unmodified type $35."
+    },
+    {
+      "at": "83DBD5",
+      "width": 3,
+      "target": "828387",
+      "use": "83DBD4",
+      "meaning": "Rejected admission can make the placement available again."
+    },
+    {
+      "at": "83DBEB",
+      "width": 3,
+      "target": "848F07",
+      "use": "83DBEA",
+      "meaning": "Set sequence two and return through the stub."
+    },
+    {
+      "at": "83DC24",
+      "width": 2,
+      "target": "83DC2A",
+      "use": "83DC02",
+      "meaning": "Cruise at flight byte offset $00.",
+      "bank": "83"
+    },
+    {
+      "at": "83DC26",
+      "width": 2,
+      "target": "83DC59",
+      "use": "83DC02",
+      "meaning": "Acceleration at flight byte offset $02.",
+      "bank": "83"
+    },
+    {
+      "at": "83DC28",
+      "width": 2,
+      "target": "83DCA1",
+      "use": "83DC02",
+      "meaning": "Braking at flight byte offset $04.",
+      "bank": "83"
+    },
+    {
+      "at": "83DC5E",
+      "width": 2,
+      "target": "83DC64",
+      "use": "83DC5B",
+      "meaning": "Initialize acceleration at offset $00.",
+      "bank": "83"
+    },
+    {
+      "at": "83DC60",
+      "width": 2,
+      "target": "83DC72",
+      "use": "83DC5B",
+      "meaning": "Wait for the sequence marker at offset $02.",
+      "bank": "83"
+    },
+    {
+      "at": "83DC62",
+      "width": 2,
+      "target": "83DC89",
+      "use": "83DC5B",
+      "meaning": "Apply the post-motion speed limit at offset $04.",
+      "bank": "83"
+    },
+    {
+      "at": "83DBEF",
+      "width": 3,
+      "target": "82806E",
+      "use": "83DBEE",
+      "meaning": "Wider pre-motion culling check."
+    },
+    {
+      "at": "83DBF5",
+      "width": 3,
+      "target": "828387",
+      "use": "83DBF4",
+      "meaning": "Live camera exit can rearm a placement."
+    },
+    {
+      "at": "83DC06",
+      "width": 3,
+      "target": "849B43",
+      "use": "83DC05",
+      "meaning": "Attack collision result tested with BEQ and BPL."
+    },
+    {
+      "at": "83DC0E",
+      "width": 3,
+      "target": "84A4AB",
+      "use": "83DC0D",
+      "meaning": "First burst request after a negative attack result."
+    },
+    {
+      "at": "83DC37",
+      "width": 3,
+      "target": "849086",
+      "use": "83DC36",
+      "meaning": "One generator call when parameter bit 7 is clear and the setup latch is zero."
+    },
+    {
+      "at": "83DC4E",
+      "width": 2,
+      "target": "8386F1",
+      "use": "83DC4D",
+      "meaning": "Switch to braking and clear the byte substate.",
+      "bank": "83"
+    },
+    {
+      "at": "83DCCD",
+      "width": 2,
+      "target": "8386F1",
+      "use": "83DCCC",
+      "meaning": "Switch to acceleration and clear the byte substate.",
+      "bank": "83"
+    },
+    {
+      "at": "83DC81",
+      "width": 3,
+      "target": "828195",
+      "use": "83DC80",
+      "meaning": "Uncapped acceleration and displacement."
+    },
+    {
+      "at": "83DC8A",
+      "width": 3,
+      "target": "828195",
+      "use": "83DC89",
+      "meaning": "Same displacement with a later cap test."
+    },
+    {
+      "at": "83DCB2",
+      "width": 3,
+      "target": "828174",
+      "use": "83DCB1",
+      "meaning": "Decrement stored velocities and move."
+    },
+    {
+      "at": "83DCEA",
+      "width": 2,
+      "target": "83DCF0",
+      "use": "83DCE2",
+      "meaning": "Initialize falling at fall offset $00.",
+      "bank": "83"
+    },
+    {
+      "at": "83DCEC",
+      "width": 2,
+      "target": "83DD0A",
+      "use": "83DCE2",
+      "meaning": "Continue falling at fall offset $02.",
+      "bank": "83"
+    },
+    {
+      "at": "83DCEE",
+      "width": 2,
+      "target": "83DD2F",
+      "use": "83DCE2",
+      "meaning": "Handle pending impact at fall offset $04.",
+      "bank": "83"
+    },
+    {
+      "at": "83DCD7",
+      "width": 3,
+      "target": "82806E",
+      "use": "83DCD6",
+      "meaning": "Cull before falling, including before an impact handler."
+    },
+    {
+      "at": "83DCDD",
+      "width": 3,
+      "target": "828398",
+      "use": "83DCDC",
+      "meaning": "Falling camera exit bypasses the placement write at $82:8394."
+    },
+    {
+      "at": "83DCE6",
+      "width": 3,
+      "target": "8280B4",
+      "use": "83DCE5",
+      "meaning": "Presentation service after each in-bounds fall handler."
+    },
+    {
+      "at": "83DD0B",
+      "width": 2,
+      "target": "83DD38",
+      "use": "83DD0A",
+      "meaning": "Periodic smoke request.",
+      "bank": "83"
+    },
+    {
+      "at": "83DD0E",
+      "width": 3,
+      "target": "8490A0",
+      "use": "83DD0D",
+      "meaning": "Point-probe collision code at the pre-motion position."
+    },
+    {
+      "at": "83DD1A",
+      "width": 3,
+      "target": "828174",
+      "use": "83DD19",
+      "meaning": "Subtract both acceleration bytes and integrate before applying a horizontal floor."
+    },
+    {
+      "at": "83DD30",
+      "width": 3,
+      "target": "84A4AB",
+      "use": "83DD2F",
+      "meaning": "Second burst when impact survives the next camera test."
+    },
+    {
+      "at": "83DD34",
+      "width": 3,
+      "target": "828387",
+      "use": "83DD33",
+      "meaning": "Final impact uses the placement-rearming entry."
+    },
+    {
+      "at": "83DD40",
+      "width": 3,
+      "target": "8282D3",
+      "use": "83DD3F",
+      "meaning": "First-free small-effect allocation."
+    },
+    {
+      "at": "83DD53",
+      "width": 3,
+      "target": "849086",
+      "use": "83DD52",
+      "meaning": "A successful smoke reservation consumes one random value."
+    },
+    {
+      "at": "8582C8",
+      "width": 2,
+      "target": "858A0B",
+      "use": "80DB9D",
+      "meaning": "Stage three stream starts at $85:8A0B. Parsing through the repeated column byte reaches $85:8EBE, the next directory entry's target.",
+      "bank": "85"
+    },
+    {
+      "at": "80F949",
+      "width": 2,
+      "target": "80FA9E",
+      "use": "80D55A",
+      "meaning": "Cart ID $2B uses byte offset $56 of the regular table. The wing's admission test consumes its shared flag.",
+      "bank": "80"
+    },
+    {
+      "at": "80FA9F",
+      "width": 3,
+      "target": "8897BA",
+      "use": "80FA9E",
+      "meaning": "Long target of the cart trampoline."
+    },
+    {
+      "at": "8897C1",
+      "width": 2,
+      "target": "8897F7",
+      "use": "8897BC",
+      "meaning": "Active cart offset two reads the second bank-$88 word at $97BF + 2.",
+      "bank": "88"
+    },
+    {
+      "at": "AFA105",
+      "width": 3,
+      "target": "AFC9D3",
+      "use": "848F1C",
+      "meaning": "The selector $57 consumes a three-byte entry in $AF:A000. The separate bank read at $84:8F24 completes the address."
+    },
+    {
+      "at": "83DC6F",
+      "width": 3,
+      "target": "848F07",
+      "use": "83DC6E",
+      "meaning": "Select acceleration sequence two."
+    },
+    {
+      "at": "83DC7D",
+      "width": 3,
+      "target": "848F07",
+      "use": "83DC7C",
+      "meaning": "Switch back to sequence zero when the negative marker is observed."
+    },
+    {
+      "at": "83DD07",
+      "width": 3,
+      "target": "848F07",
+      "use": "83DD06",
+      "meaning": "Falling setup selects sequence three."
+    },
+    {
+      "at": "80F3E1",
+      "width": 2,
+      "target": "80F484",
+      "use": "80D36F",
+      "meaning": "Word selected by effect type $09 at $80:F3CF plus $12.",
+      "bank": "80"
+    },
+    {
+      "at": "80F485",
+      "width": 3,
+      "target": "81EFF1",
+      "use": "80F484",
+      "meaning": "Long call to the shared effect controller used by the wing's variant-zero smoke."
+    },
+    {
+      "at": "8280EE",
+      "width": 2,
+      "target": "828135",
+      "use": "8280E7",
+      "meaning": "Selector four uses the third program-bank word after $82:80EA.",
+      "bank": "82"
+    }
+  ],
+  "gaps": [
+    "MetalWingControl.Step retains Substate 4 when the speed cap resets Mode. AccelerationHandoffMovesOnceMoreBeforeTheFirstSpeedLimitCheck expects that retained value and then a timer wrap to 255. The word clear contradicts both expectations. In that high-bit test case the next ROM dispatch should select braking with no movement. The ordinary stage parameters instead force another draw.",
+    "The prior direct-flight source receipt begins at $83:DBA3, inside the primary dispatch table, and ends at $83:DCD2, inside the sequence-advance operand. Its hash is valid as a byte span. It does not identify controller boundaries. The older prose also predates the admission and falling logic now in the functional adapter.",
+    "MetalWing.UpdateController can disable culling with KillOnOffscreen. The reviewed ROM branches test the camera unconditionally. Original placement rearming, actual slot order, effective actor lifetimes and burst visibility still require runtime evidence.",
+    "Static analysis only. No emulator, compiled tests or gameplay comparison. The package and control-flow checks establish available placements and instructions, without proving admission or the exact number of encounters.",
+    "The cart and wing share the same ascending slot sweep. Multiple cart writes can replace the sampled bit. MetalWing.OnPostSpawn instead checks whether any live solid cart meets a geometric deck test. Its predicate also lacks the NoClip, Static and CanBeCarriedWhenLanded checks in MineCart.HasRider. A specific slot order or observed discrepancy is unconfirmed.",
+    "A successful final impact releases the slot through JSL, then invokes the narrower presentation service with its former position and selector. This can enqueue the same slot address after the active word was cleared. Later consumption and possible reuse before drawing were not measured.",
+    "All 30 entries of the reviewed row match X1EnemyDamageData.Common. Enemy.GetWeaponDamage has a receiver-side gate that defaults to false and neither MetalWing nor ContentEnemy overrides it. Some weapon paths can supply damage themselves. The row comparison does not establish a discrepancy for every weapon or verify live attack collisions."
+  ]
+}

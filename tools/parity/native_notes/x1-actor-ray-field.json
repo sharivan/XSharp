@@ -1,0 +1,1290 @@
+{
+  "id": "x1-actor-ray-field",
+  "game": "X1",
+  "title": "Ray Field parent, beam and contact routing",
+  "summary": "The X1 USA 1.0 enemy directory selects ID $42 for the field and $43 for the allocated beam. The thirteen default stage streams contain thirteen type 3 parent rows and no child rows. Stage 7 has five, stage 9 four and stage 11 four. The beam collision helper accepts exact equality on both axes. A linked trip resets the parent. With bit 5 set it suppresses trap activation and attempts to spawn enemy $01 at (+48,-64) only if no other occupied enemy slot has that ID.",
+  "sources": [
+    "docs/enemies/native/review/X1-RayField.md",
+    "XSharp.Enemies.X1/Enemies/Functional/RayField.cs",
+    "XSharp.Tests/X1RayFieldReviewTests.cs",
+    "XSharp.Enemies.X1/Roster.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharpShared/Math/Fixed/Geometry/Box.cs",
+    "XSharpShared/Math/Fixed/Interval.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Traverse the normal enemy pool in ascending address order.",
+      "notes": {
+        "80D500": "The incoming widths do not affect decoding before REP sets word A and SEP sets both to byte mode.",
+        "80D505": "Start with slot $0E68 as direct page.",
+        "80D50A": "An empty status byte skips dispatch.",
+        "80D50C": "The test occurs per slot as the loop advances. A new child placed later in the pool can initialize in this same normal pass. A lower slot has already been visited.",
+        "80D50F": "Widen A and clear carry before stepping from the current direct page.",
+        "80D518": "Visit every $40-byte slot below $1228."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Save the current integer position for the ordinary update.",
+      "notes": {
+        "80D54A": "Copy X from +5 to +$22.",
+        "80D54E": "Copy Y from +8 to +$24.",
+        "80D550": "Return to byte A. The loop already selected byte indexes.",
+        "80D554": "Clear bit 7 at +$0E before the indexed jump."
+      }
+    },
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by the normal enemy ID.",
+      "notes": {
+        "80D556": "Read ID as a byte from the actor direct page.",
+        "80D558": "Double the ID to select a two-byte directory entry.",
+        "80D55A": "Jump within bank $80 through the indexed word."
+      }
+    },
+    {
+      "at": "80FB11",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the parent controller.",
+      "notes": {
+        "80FB11": "Keep the actor direct page and DB while switching program bank. RTS after the long call is width independent."
+      }
+    },
+    {
+      "at": "80FB16",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the beam controller.",
+      "notes": {
+        "80FB16": "Keep the actor direct page and DB while switching program bank. RTS after the long call is width independent."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Scan for the first free enemy slot.",
+      "notes": {
+        "828321": "Force word registers independently of the incoming widths.",
+        "828329": "A zero header word selects the current address.",
+        "828334": "Stop before $1228.",
+        "828338": "A failed search sets A to 1 and clears Z.",
+        "82832D": "Advance by one 64-byte record."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Report allocation success.",
+      "notes": {
+        "82833B": "Set M and Z while retaining 16-bit X. The caller initializes this free header."
+      }
+    },
+    {
+      "at": "849C0E",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Require a beam hitbox pointer.",
+      "notes": {
+        "849C0F": "Y reads the active strip pointer selected by the beam.",
+        "849C11": "Skip the carry-clear exit only for a nonzero pointer.",
+        "849C14": "Missing strip means no hit."
+      }
+    },
+    {
+      "at": "849C16",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Require a player hitbox pointer.",
+      "notes": {
+        "849C16": "X is the supplied player base $0BA8.",
+        "849C19": "A nonzero player descriptor permits the geometric test.",
+        "849C1C": "Missing player descriptor also returns carry clear."
+      }
+    },
+    {
+      "at": "849C1E",
+      "count": 72,
+      "m": 8,
+      "x": 16,
+      "role": "Test horizontal separation using inclusive integer extents.",
+      "notes": {
+        "849C24": "Save player integer X at absolute $0004.",
+        "849C2A": "Save player integer Y at $0006.",
+        "849C2F": "Save beam integer X at $000C.",
+        "849C34": "Save beam integer Y at $000E.",
+        "849C3C": "Save the player flags at $0008 for the X offset sign.",
+        "849C41": "Save beam flags at $0009.",
+        "849C47": "X now indexes the beam descriptor, Y the player descriptor.",
+        "849C4D": "Use direct page zero for collision scratch.",
+        "849C55": "Sum the two byte horizontal extents at descriptor +2. The following clear zero-extends their byte sum.",
+        "849C60": "Build the vertical extent sum from descriptor +3 in the same way.",
+        "849C64": "Select word A and clear carry for the upcoming horizontal offset addition.",
+        "849C6F": "Sign-extend the player X offset byte.",
+        "849C76": "The word BIT at $07 puts player flag bit 6 into V. If set, negate the signed X offset.",
+        "849C7C": "Keep this adjusted player offset at scratch +$0A.",
+        "849C89": "Sign-extend the beam X offset, zero for either field strip.",
+        "849C90": "Apply the matching bit 6 test to the beam flags.",
+        "849C96": "Add the beam X coordinate, then subtract player X and its adjusted offset.",
+        "849C9E": "Keep a nonnegative difference. A negative difference sets a direction marker and is negated.",
+        "849CA6": "Save absolute horizontal separation.",
+        "849CAB": "Carry is set when summed horizontal extents are at least this separation, including equality.",
+        "849CAD": "Increment the returned penetration without changing carry.",
+        "849CB2": "Choose the sign of the returned penetration from the saved direction.",
+        "849CBA": "The carry from $84:9CAB survives the sign conversion. A gap on X skips the vertical test."
+      }
+    },
+    {
+      "at": "849CBC",
+      "count": 34,
+      "m": 16,
+      "x": 16,
+      "role": "Use the same inclusive test on Y and return its carry.",
+      "notes": {
+        "849CC5": "Sign-extend the player vertical offset without the X facing adjustment.",
+        "849CCA": "Save it at scratch +$0A.",
+        "849CD7": "Sign-extend the beam vertical offset.",
+        "849CDD": "Add the beam Y coordinate and subtract player Y and its vertical offset.",
+        "849CE5": "If negative, mark the direction and take the absolute value.",
+        "849CED": "Save absolute vertical separation.",
+        "849CF2": "A separation equal to summed vertical extents succeeds. Subsequent instructions preserve carry.",
+        "849CF9": "Choose the sign of the reported penetration using the direction marker.",
+        "849CFF": "Store signed vertical penetration. The field controller branches on carry alone.",
+        "849D01": "A horizontal miss also joins here with carry clear. Restore byte A without changing carry."
+      }
+    },
+    {
+      "at": "849D03",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Return the contact result with original pointers.",
+      "notes": {
+        "849D03": "Restore the beam direct page and both word indexes. Carry still identifies overlap."
+      }
+    },
+    {
+      "at": "84A1D0",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Build a list of occupied enemy slots sharing the temporary ID.",
+      "notes": {
+        "84A1D2": "Clear Y as a word byte offset.",
+        "84A1D5": "Begin at enemy slot $0E68.",
+        "84A1DB": "Skip a zero first word.",
+        "84A1E2": "Compare candidate ID with the current beam ID, temporarily $01.",
+        "84A1E6": "Discard nonmatching slots. REP before this branch leaves Z intact.",
+        "84A1E9": "Write the candidate address to absolute scratch at offset Y, including a possible self-match.",
+        "84A1ED": "Keep the current direct-page base at $002C for self exclusion.",
+        "84A1F3": "Self does not advance the cursor, so it cannot suppress the special response.",
+        "84A1F5": "Two increments count a word per other matching slot.",
+        "84A1F9": "Advance $40 bytes.",
+        "84A200": "Repeat for the fifteen headers through $11E8."
+      }
+    },
+    {
+      "at": "84A202",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the match-list size in byte Y.",
+      "notes": {
+        "84A202": "SEP narrows A and both indexes. The count fits in a byte for this pool."
+      }
+    },
+    {
+      "at": "87B808",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Update the field before presentation and distance retirement.",
+      "notes": {
+        "87B808": "Phase is already an even byte offset.",
+        "87B80A": "Dispatch by the four bank $87 handler words.",
+        "87B80D": "Submit the parent after its state transition.",
+        "87B811": "Keep the marker within [scroll X - 64, scroll X + 320) and [scroll Y - 64, scroll Y + 288).",
+        "87B815": "Keep the parent on carry clear.",
+        "87B817": "Otherwise rearm its event and release the parent slot."
+      }
+    },
+    {
+      "at": "87B81B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Keep an in-range parent.",
+      "notes": {
+        "87B81B": "Return without modifying the linked placement."
+      }
+    },
+    {
+      "at": "87B824",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the field and choose the initial delay.",
+      "notes": {
+        "87B826": "Initialize the parent presentation selector directly.",
+        "87B82E": "Read the shared placement bytes for resource $67.",
+        "87B834": "Store the matching flags.",
+        "87B838": "Start in phase 2.",
+        "87B840": "Clear the alternation flag.",
+        "87B842": "Clear the one-shot long-charge request.",
+        "87B844": "Clear the neighboring trip flag.",
+        "87B84A": "Use bits 1 through 3 of the low nibble. Bit 0 drops out.",
+        "87B84C": "Keep the original pattern index.",
+        "87B84E": "Use the same value as the first candidate beam kind.",
+        "87B852": "Pattern 4 alone enables alternation.",
+        "87B856": "Mark alternating mode and seed kind 1. The toggle occurs before allocation, so the first attempted kind is 0.",
+        "87B85A": "Select the idle animation byte from DB=$86 using the pattern rather than the toggled kind.",
+        "87B85D": "Install the idle selection.",
+        "87B865": "Subtype bit 4 clear selects one update.",
+        "87B869": "A set bit selects twenty updates.",
+        "87B86B": "Return before any countdown decrement."
+      }
+    },
+    {
+      "at": "87B86E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the short delay.",
+      "notes": {
+        "87B870": "Wait one dispatch before entering the charge phase."
+      }
+    },
+    {
+      "at": "87B873",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the charge phase after the delay.",
+      "notes": {
+        "87B875": "While nonzero, advance the current animation only.",
+        "87B879": "Use the unchanged pattern to select from the charge table.",
+        "87B87C": "Install the charge selection.",
+        "87B882": "Advance to phase 4.",
+        "87B886": "A successful contact requested an extended cycle.",
+        "87B88A": "Standard charge takes 32 subsequent parent dispatches.",
+        "87B88C": "Skip animation advancement on this transition."
+      }
+    },
+    {
+      "at": "87B88F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a one-shot extended charge.",
+      "notes": {
+        "87B891": "Set the countdown to 60.",
+        "87B893": "Consume the flag before returning.",
+        "87B895": "No charge decrement on the transition update."
+      }
+    },
+    {
+      "at": "87B898",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the delay.",
+      "notes": {
+        "87B898": "Advance the animation while waiting."
+      }
+    },
+    {
+      "at": "87B89D",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the cooldown and attempt a beam spawn.",
+      "notes": {
+        "87B89F": "A remaining charge advances the animation and returns.",
+        "87B8A3": "Load 50 before trying to find a child slot.",
+        "87B8A7": "Enter cooldown even if the allocation fails.",
+        "87B8AD": "Pattern 2 alone writes 1 to +$02. No use of that byte was found in this controller.",
+        "87B8B5": "A nonalternating pattern keeps the initialized beam kind.",
+        "87B8BB": "Toggle kind 0 or 1 even if a full pool will prevent creation.",
+        "87B8BD": "Select the idle byte by original pattern.",
+        "87B8C0": "Install the idle selection.",
+        "87B8C4": "Try to allocate using the toggled kind.",
+        "87B8C7": "Do not decrement the cooldown on this dispatch."
+      }
+    },
+    {
+      "at": "87B8CA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue charging.",
+      "notes": {
+        "87B8CA": "Advance the animation while the charge countdown is nonzero."
+      }
+    },
+    {
+      "at": "87B8CF",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "End the cooldown and reapply the subtype delay.",
+      "notes": {
+        "87B8D1": "A nonzero countdown jumps directly to animation advancement.",
+        "87B8D5": "Return to phase 2.",
+        "87B8DB": "If bit 4 is clear, load one again.",
+        "87B8DF": "Otherwise wait twenty updates before the next charge.",
+        "87B8E1": "Unlike entry to charge and cooldown, this transition still advances the animation."
+      }
+    },
+    {
+      "at": "87B8E4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Finish a cooldown update.",
+      "notes": {
+        "87B8E6": "Reload the short delay.",
+        "87B8E8": "Advance animation on every cooldown dispatch."
+      }
+    },
+    {
+      "at": "87B8ED",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate and link the beam in the enemy pool.",
+      "notes": {
+        "87B8EF": "Search for the first free 64-byte enemy record.",
+        "87B8F3": "On failure restore byte indexes and return with no child.",
+        "87B8F7": "Write child ID $43.",
+        "87B8FA": "Activate the free header.",
+        "87B8FF": "Copy the entire subtype, including the bit 5 response selector.",
+        "87B904": "Copy the current beam kind independently of the subtype.",
+        "87B90B": "Copy integer X without copying the fractional byte.",
+        "87B910": "Copy integer Y.",
+        "87B914": "Save the parent direct-page base as a word in the child. No reciprocal child pointer is installed here.",
+        "87B919": "Restore byte indexes for either outcome."
+      }
+    },
+    {
+      "at": "87B91C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check beam completion before distance retirement.",
+      "notes": {
+        "87B91C": "Read the phase offset from the child slot.",
+        "87B91E": "Dispatch through three words in program bank $87. The beam has a different phase order from its parent.",
+        "87B923": "When the child was already released, bypass the distance check.",
+        "87B925": "Apply the same distance window to this beam, independently of parent retirement.",
+        "87B929": "Carry clear keeps the beam.",
+        "87B92B": "An outside beam is released without signaling a trip or rearming a placement."
+      }
+    },
+    {
+      "at": "87B92F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the beam veneer.",
+      "notes": {
+        "87B92F": "Return to the beam veneer after either survival or removal."
+      }
+    },
+    {
+      "at": "87B936",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the beam and choose its probe pointers.",
+      "notes": {
+        "87B936": "Initialize the newly allocated actor.",
+        "87B93C": "Write one to the local byte at +$27.",
+        "87B940": "Clear the completion byte checked by the wrapper.",
+        "87B944": "Set the local control byte to $06.",
+        "87B94A": "Kind 0 gets only the vertical probe.",
+        "87B94E": "Kind 1 gets only the horizontal probe.",
+        "87B953": "For all other kinds use vertical as the primary probe.",
+        "87B958": "Save a second horizontal pointer. Only kind 2 will test it in the active routine.",
+        "87B95A": "Continue with the shared initialization tail."
+      }
+    },
+    {
+      "at": "87B95D",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Install the single vertical strip.",
+      "notes": {
+        "87B960": "Store the $D20F pointer in the primary collision field.",
+        "87B962": "Join the initialization tail."
+      }
+    },
+    {
+      "at": "87B965",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Install the single horizontal strip.",
+      "notes": {
+        "87B968": "Store $D214 directly in the primary collision field."
+      }
+    },
+    {
+      "at": "87B96A",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Start the beam in its growth phase.",
+      "notes": {
+        "87B96A": "Narrow indexes before using the byte kind and calling the selector service.",
+        "87B96E": "Select a byte from the bank $86 table by kind.",
+        "87B971": "Apply the selected animation.",
+        "87B977": "Initialize the active lifetime to 50. Growth does not decrement it.",
+        "87B97B": "Phase 4 is growth.",
+        "87B97F": "Load eight growth updates."
+      }
+    },
+    {
+      "at": "87B982",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Expire before testing the player and probe kind 2 horizontally first.",
+      "notes": {
+        "87B984": "A zero result after decrement goes directly to completion. Starting from 50 leaves 49 potential probe updates.",
+        "87B98C": "Every kind except exactly 2 goes straight to the primary probe. Kind 3 keeps its vertical primary despite having a secondary pointer.",
+        "87B990": "Temporarily make the horizontal pointer primary.",
+        "87B995": "Test against the player slot at $0BA8.",
+        "87B999": "An unsuccessful horizontal test must restore the vertical pointer before probing again.",
+        "87B99B": "A successful horizontal test skips the vertical test and enters the shared hit path."
+      }
+    },
+    {
+      "at": "87B99E",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Test the primary strip.",
+      "notes": {
+        "87B9A1": "Restore the vertical probe after a kind 2 horizontal miss.",
+        "87B9A3": "Single-strip kinds enter here with their initialized primary pointer.",
+        "87B9A6": "Compare the active strip with the player.",
+        "87B9AA": "Carry clear retains the beam and advances presentation, subject to the wrapper distance test."
+      }
+    },
+    {
+      "at": "87B9AC",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Validate the linked parent and route a successful contact.",
+      "notes": {
+        "87B9AC": "Read the parent slot pointer from the beam.",
+        "87B9B3": "Require the actor ID at parent +$0A to be $42. A mismatch still removes the beam. No slot generation is compared here.",
+        "87B9B7": "Reset the parent to phase 2.",
+        "87B9BC": "Set its countdown to one.",
+        "87B9BF": "Request the extended charge.",
+        "87B9C4": "Set the neighboring parent flag before selecting either contact response.",
+        "87B9C9": "Mask subtype bit 5 of the beam.",
+        "87B9CB": "A clear bit follows the trap broadcast call.",
+        "87B9CF": "Temporarily replace the beam ID with $01 for the count helper.",
+        "87B9D1": "Collect other slots matching the temporary ID. The helper returns with byte indexes."
+      }
+    },
+    {
+      "at": "87B9D5",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Create an ID $01 enemy only when no other matching slot exists.",
+      "notes": {
+        "87B9D7": "Restore $43 before testing the count.",
+        "87B9D9": "The helper narrows both registers before returning. Y counts bytes, two for each other active ID $01.",
+        "87B9DC": "Y ranges from 0 to 28 for a linked beam. CMP #2 followed by BPL skips allocation if there is at least one other match.",
+        "87B9DE": "Try the special creation path."
+      }
+    },
+    {
+      "at": "87B9E1",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Join cleanup after the allocator returns.",
+      "notes": {
+        "87B9E1": "A successful allocation and a full pool both bypass the ordinary trap broadcast. The allocator leaves word indexes."
+      }
+    },
+    {
+      "at": "87B9E4",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Route ordinary contact to the trap broadcast.",
+      "notes": {
+        "87B9E4": "Call the trap activation loop only with bit 5 clear and a matching parent.",
+        "87B9E7": "All contact paths force byte indexes before release. The existing-ID shortcut can arrive with byte indexes already.",
+        "87B9E9": "Use the same completion path as lifetime expiration."
+      }
+    },
+    {
+      "at": "87B9EC",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Keep the beam active after a miss.",
+      "notes": {
+        "87B9EE": "Advance animation only when the active test misses.",
+        "87B9F2": "Submit the active beam for presentation.",
+        "87B9F6": "Return without setting the completion flag."
+      }
+    },
+    {
+      "at": "87B9F9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the beam after a hit or expiration.",
+      "notes": {
+        "87B9FB": "Mark the dispatch complete so the wrapper skips the distance check.",
+        "87B9FD": "Direct release clears words +0, +2, +$0E without touching the event link or completion byte."
+      }
+    },
+    {
+      "at": "87BA01",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the active phase.",
+      "notes": {
+        "87BA01": "The direct $82:8398 path leaves the byte indexes unchanged. It skips the index-widening setup of $82:8387."
+      }
+    },
+    {
+      "at": "87BA02",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Count eight growth updates before allowing probes.",
+      "notes": {
+        "87BA04": "While the countdown is nonzero, skip the transition.",
+        "87BA08": "Switch to phase 2 without calling the active test in this update.",
+        "87BA0C": "Reload +$3D to eight. The active routine uses a different byte.",
+        "87BA0E": "Advance animation even on the transition update.",
+        "87BA12": "Submit the presentation request."
+      }
+    },
+    {
+      "at": "87BA17",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Try to reserve an ordinary enemy slot.",
+      "notes": {
+        "87BA17": "The allocator returns X16 with the slot address and sets Z for success."
+      }
+    },
+    {
+      "at": "87BA1B",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Create an ID $01 enemy offset from the beam.",
+      "notes": {
+        "87BA1B": "An exhausted pool returns immediately. The beam is still removed.",
+        "87BA1F": "Set ID $01 without explicitly assigning a subtype here.",
+        "87BA22": "Increment the empty slot status to 1.",
+        "87BA2A": "Store a horizontal offset of 48 in absolute scratch.",
+        "87BA33": "Write the new integer X at beam X plus 48.",
+        "87BA3C": "Write the new integer Y at beam Y minus 64.",
+        "87BA41": "Store the child address in the beam at +$38, just before the caller retires that beam."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Parent ID $42 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offsets 0, 2, 4 and 6 select initialization, delay, charge and cooldown. Contact sends the parent back to phase 2.",
+      "refs": [
+        "87B808",
+        "87B838",
+        "87B882",
+        "87B8A7",
+        "87B8D5",
+        "87B9B7"
+      ]
+    },
+    {
+      "base": "Parent ID $42 direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Unsigned countdown. Delay is 1 or 20, charge is 32 or 60 and cooldown is 50. A linked hit forcibly sets 1.",
+      "refs": [
+        "87B869",
+        "87B870",
+        "87B873",
+        "87B88A",
+        "87B891",
+        "87B89D",
+        "87B8A3",
+        "87B8CF",
+        "87B9BC"
+      ]
+    },
+    {
+      "base": "Parent ID $42 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement flags. Bits 1 through 3 select the pattern, bit 4 extends the ordinary delay and bit 5 switches the child response. Bit 0 does not select a pattern.",
+      "refs": [
+        "87B846",
+        "87B848",
+        "87B84A",
+        "87B863",
+        "87B8D9",
+        "87B8FD"
+      ]
+    },
+    {
+      "base": "Parent ID $42 direct page",
+      "offset": "+$1A",
+      "size": 1,
+      "meaning": "One-shot extended charge request, consumed when entering charge after a trip.",
+      "refs": [
+        "87B842",
+        "87B884",
+        "87B893",
+        "87B9BF"
+      ]
+    },
+    {
+      "base": "Parent ID $42 direct page",
+      "offset": "+$1B",
+      "size": 1,
+      "meaning": "Adjacent trip byte, initialized to zero and set to one on a linked hit. No consumer established here.",
+      "refs": [
+        "87B844",
+        "87B9C4"
+      ]
+    },
+    {
+      "base": "Parent ID $42 direct page",
+      "offset": "+$1D",
+      "size": 1,
+      "meaning": "Current child kind, toggled between zero and one for pattern 4 before allocation.",
+      "refs": [
+        "87B84E",
+        "87B858",
+        "87B8BB",
+        "87B902"
+      ]
+    },
+    {
+      "base": "Parent ID $42 direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Stable pattern index used for the two selector tables at $86:D205 and $86:D20A.",
+      "refs": [
+        "87B84C",
+        "87B877",
+        "87B8A9"
+      ]
+    },
+    {
+      "base": "Parent ID $42 direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Nonzero only for the alternating pattern among the reviewed initialization paths.",
+      "refs": [
+        "87B840",
+        "87B856",
+        "87B8B3"
+      ]
+    },
+    {
+      "base": "Beam ID $43 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offsets 0 for initialization, 4 for growth and 2 for active contact.",
+      "refs": [
+        "87B91C",
+        "87B97B",
+        "87BA08"
+      ]
+    },
+    {
+      "base": "Beam ID $43 direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Normally ID $43. For bit 5 contact it temporarily becomes $01 and is restored before the count branch.",
+      "refs": [
+        "87B8F7",
+        "87B9CF",
+        "84A1E2",
+        "87B9D7"
+      ]
+    },
+    {
+      "base": "Beam ID $43 direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Whole subtype copied at creation. Bit 5 selects an ID $01 enemy instead of broadcasting to traps.",
+      "refs": [
+        "87B8FF",
+        "87B9C7",
+        "87B9C9"
+      ]
+    },
+    {
+      "base": "Beam ID $43 direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Active bank $86 collision descriptor. Kind 2 switches this pointer for the horizontal-first probe.",
+      "refs": [
+        "87B953",
+        "87B960",
+        "87B968",
+        "87B990",
+        "87B9A1",
+        "849C0F"
+      ]
+    },
+    {
+      "base": "Beam ID $43 direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Child kind copied from parent +$1D, independent of the original pattern flags.",
+      "refs": [
+        "87B904",
+        "87B948",
+        "87B96C",
+        "87B988"
+      ]
+    },
+    {
+      "base": "Beam ID $43 direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Lifetime loaded with 50. Its decrement precedes contact, so only the first 49 active updates can trigger.",
+      "refs": [
+        "87B977",
+        "87B982"
+      ]
+    },
+    {
+      "base": "Beam ID $43 direct page",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Raw parent slot address captured from D. A hit checks the current ID at that address, without an occupancy or generation check.",
+      "refs": [
+        "87B913",
+        "87B914",
+        "87B9AC",
+        "87B9AE"
+      ]
+    },
+    {
+      "base": "Beam ID $43 direct page",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "New ID $01 slot address on successful special allocation. No later use by this beam was identified.",
+      "refs": [
+        "87BA41"
+      ]
+    },
+    {
+      "base": "Beam ID $43 direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Set on expiration or contact to skip the wrapper lifetime test after release.",
+      "refs": [
+        "87B940",
+        "87B921",
+        "87B9FB"
+      ]
+    },
+    {
+      "base": "Beam ID $43 direct page",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Secondary horizontal descriptor pointer. Initialized for kind 2 and higher but read only for kind 2.",
+      "refs": [
+        "87B958",
+        "87B98E"
+      ]
+    },
+    {
+      "base": "Beam ID $43 direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Growth countdown loaded with eight, reloaded on entering the active state.",
+      "refs": [
+        "87B97F",
+        "87BA02",
+        "87BA0C"
+      ]
+    },
+    {
+      "base": "Bank $86 strip descriptors",
+      "offset": "$D20F and $D214",
+      "size": 4,
+      "meaning": "The tested bytes are signed center offsets X and Y, then unsigned X and Y extents. Vertical is (0,0,3,40), horizontal (0,0,40,3). The fifth byte is not read by this comparison.",
+      "refs": [
+        "87B950",
+        "87B955",
+        "849C4E",
+        "849C59",
+        "849C80",
+        "849CCE"
+      ]
+    },
+    {
+      "base": "Enemy pool",
+      "offset": "$0E68 + 64 * index",
+      "size": 2,
+      "meaning": "Fifteen header words, ending at slot $11E8. Zero is free. The matching-ID search also suppresses self by comparing each slot with D.",
+      "refs": [
+        "828323",
+        "828326",
+        "82832D",
+        "828331",
+        "84A1D8",
+        "84A1F0",
+        "84A1FD"
+      ]
+    },
+    {
+      "base": "Absolute low WRAM",
+      "offset": "$0000 + Y",
+      "size": 2,
+      "meaning": "Scratch slot-address list. Y advances by two only for another occupied matching ID. The special creation helper reuses $0000 as a 48-pixel offset.",
+      "refs": [
+        "84A1E9",
+        "84A1F3",
+        "84A1F5",
+        "87BA2A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Prepare and dispatch each occupied slot."
+    },
+    {
+      "at": "80F977",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB11",
+      "use": "80D55A",
+      "meaning": "ID $42 at $F8F3 plus twice its value resolves to the parent veneer."
+    },
+    {
+      "at": "80F979",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB16",
+      "use": "80D55A",
+      "meaning": "ID $43 at $F8F3 plus twice its value resolves to the beam veneer."
+    },
+    {
+      "at": "80FB12",
+      "width": 3,
+      "bank": "87",
+      "target": "87B808",
+      "use": "80FB11",
+      "meaning": "Enter the parent in bank $87."
+    },
+    {
+      "at": "80FB17",
+      "width": 3,
+      "bank": "87",
+      "target": "87B91C",
+      "use": "80FB16",
+      "meaning": "Enter the beam in bank $87."
+    },
+    {
+      "at": "87B80E",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87B80D",
+      "meaning": "Submit the parent for presentation."
+    },
+    {
+      "at": "87B812",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "87B811",
+      "meaning": "Test the parent lifetime window."
+    },
+    {
+      "at": "87B818",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "87B817",
+      "meaning": "Rearm the original event and release the parent."
+    },
+    {
+      "at": "87B81C",
+      "width": 2,
+      "bank": "87",
+      "target": "87B824",
+      "use": "87B80A",
+      "meaning": "Parent phase 0 initializes the field."
+    },
+    {
+      "at": "87B81E",
+      "width": 2,
+      "bank": "87",
+      "target": "87B873",
+      "use": "87B80A",
+      "meaning": "Parent phase 2 counts the delay."
+    },
+    {
+      "at": "87B820",
+      "width": 2,
+      "bank": "87",
+      "target": "87B89D",
+      "use": "87B80A",
+      "meaning": "Parent phase 4 counts charge and attempts beam allocation."
+    },
+    {
+      "at": "87B822",
+      "width": 2,
+      "bank": "87",
+      "target": "87B8CF",
+      "use": "87B80A",
+      "meaning": "Parent phase 6 counts the cooldown."
+    },
+    {
+      "at": "87B85E",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87B85D",
+      "meaning": "Initialize the parent presentation."
+    },
+    {
+      "at": "87B86C",
+      "width": 2,
+      "bank": "87",
+      "target": "87B872",
+      "use": "87B86B",
+      "meaning": "Return directly after choosing twenty updates."
+    },
+    {
+      "at": "87B87D",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87B87C",
+      "meaning": "Select the charging animation."
+    },
+    {
+      "at": "87B88D",
+      "width": 2,
+      "bank": "87",
+      "target": "87B89C",
+      "use": "87B88C",
+      "meaning": "Return with a full 32-count charge."
+    },
+    {
+      "at": "87B896",
+      "width": 2,
+      "bank": "87",
+      "target": "87B89C",
+      "use": "87B895",
+      "meaning": "Return with a full 60-count charge."
+    },
+    {
+      "at": "87B899",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87B898",
+      "meaning": "Advance an unchanged delay state."
+    },
+    {
+      "at": "87B8C1",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87B8C0",
+      "meaning": "Restore parent idle animation."
+    },
+    {
+      "at": "87B8C5",
+      "width": 2,
+      "bank": "87",
+      "target": "87B8ED",
+      "use": "87B8C4",
+      "meaning": "Spawn a beam if an enemy slot is available."
+    },
+    {
+      "at": "87B8C8",
+      "width": 2,
+      "bank": "87",
+      "target": "87B8CE",
+      "use": "87B8C7",
+      "meaning": "Return without advancing the new cooldown."
+    },
+    {
+      "at": "87B8CB",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87B8CA",
+      "meaning": "Advance an unchanged charging state."
+    },
+    {
+      "at": "87B8E2",
+      "width": 2,
+      "bank": "87",
+      "target": "87B8E8",
+      "use": "87B8E1",
+      "meaning": "Advance after reloading the long delay."
+    },
+    {
+      "at": "87B8E9",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87B8E8",
+      "meaning": "Advance parent animation in cooldown."
+    },
+    {
+      "at": "87B8F0",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "87B8EF",
+      "meaning": "Allocate the child in the same pool as ordinary enemies."
+    },
+    {
+      "at": "87B926",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "87B925",
+      "meaning": "Test the beam lifetime window."
+    },
+    {
+      "at": "87B92C",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "87B92B",
+      "meaning": "Remove an out-of-range beam."
+    },
+    {
+      "at": "87B930",
+      "width": 2,
+      "bank": "87",
+      "target": "87B936",
+      "use": "87B91E",
+      "meaning": "Beam phase 0 initializes the beam."
+    },
+    {
+      "at": "87B932",
+      "width": 2,
+      "bank": "87",
+      "target": "87B982",
+      "use": "87B91E",
+      "meaning": "Beam phase 2 checks lifetime and contact."
+    },
+    {
+      "at": "87B934",
+      "width": 2,
+      "bank": "87",
+      "target": "87BA02",
+      "use": "87B91E",
+      "meaning": "Beam phase 4 handles growth."
+    },
+    {
+      "at": "87B937",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "87B936",
+      "meaning": "Common initialization for a new beam."
+    },
+    {
+      "at": "87B95B",
+      "width": 2,
+      "bank": "87",
+      "target": "87B96A",
+      "use": "87B95A",
+      "meaning": "Continue after installing both pointers."
+    },
+    {
+      "at": "87B963",
+      "width": 2,
+      "bank": "87",
+      "target": "87B96A",
+      "use": "87B962",
+      "meaning": "Single vertical probe joins the shared tail."
+    },
+    {
+      "at": "87B972",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87B971",
+      "meaning": "Apply the kind-specific selection."
+    },
+    {
+      "at": "87B996",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "87B995",
+      "meaning": "Probe the horizontal strip first for kind 2."
+    },
+    {
+      "at": "87B99C",
+      "width": 2,
+      "bank": "87",
+      "target": "87B9AC",
+      "use": "87B99B",
+      "meaning": "Proceed with a single hit even if both strips overlap."
+    },
+    {
+      "at": "87B9A7",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "87B9A6",
+      "meaning": "Probe the primary strip against the player."
+    },
+    {
+      "at": "87B9D2",
+      "width": 3,
+      "bank": "84",
+      "target": "84A1D0",
+      "use": "87B9D1",
+      "meaning": "Count candidates after temporarily changing the beam ID."
+    },
+    {
+      "at": "87B9DF",
+      "width": 2,
+      "bank": "87",
+      "target": "87BA17",
+      "use": "87B9DE",
+      "meaning": "Attempt the bit-5 response."
+    },
+    {
+      "at": "87B9E2",
+      "width": 2,
+      "bank": "87",
+      "target": "87B9E7",
+      "use": "87B9E1",
+      "meaning": "Join beam cleanup after the special response."
+    },
+    {
+      "at": "87B9E5",
+      "width": 2,
+      "bank": "87",
+      "target": "87BA44",
+      "use": "87B9E4",
+      "meaning": "Notify the Ray Trap controller family after ordinary contact."
+    },
+    {
+      "at": "87B9EA",
+      "width": 2,
+      "bank": "87",
+      "target": "87B9F9",
+      "use": "87B9E9",
+      "meaning": "Release a triggered beam."
+    },
+    {
+      "at": "87B9EF",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87B9EE",
+      "meaning": "Advance the active beam animation."
+    },
+    {
+      "at": "87B9F3",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87B9F2",
+      "meaning": "Submit a surviving active beam."
+    },
+    {
+      "at": "87B9F7",
+      "width": 2,
+      "bank": "87",
+      "target": "87BA01",
+      "use": "87B9F6",
+      "meaning": "Skip the release on a miss."
+    },
+    {
+      "at": "87B9FE",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "87B9FD",
+      "meaning": "Release the child without rearming an event link."
+    },
+    {
+      "at": "87BA0F",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87BA0E",
+      "meaning": "Advance the growing beam animation."
+    },
+    {
+      "at": "87BA13",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87BA12",
+      "meaning": "Present the beam while it grows."
+    },
+    {
+      "at": "87BA18",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "87BA17",
+      "meaning": "Find a free record within the same fifteen enemy slots."
+    }
+  ],
+  "gaps": [
+    "Static X1 USA 1.0 LoROM review, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No gameplay, emulator, build or test execution. Stage presence alone does not prove allocation or activation.",
+    "The seven-byte streams reached from $85:82C2 contain parent parameter values $01, $08, $11 and $12 only. None sets bit 5 or selects cross or kind 3. Those branches are verified code paths without a matching placement in this scan. The identity and subsequent behavior of ID $01 were not traced.",
+    "RayField.Trip suppresses traps for the special flag but has no ID $01 creation. The managed beam allocator uses a global entity threshold. The ROM searches fifteen enemy slots. The parent ID check is weaker than the managed live entity reference. Effects of slot reuse have not been tested.",
+    "For equal integer centers and extents, native carry accepts an edge-only touch. RayFieldBeam.IntersectsBeam uses Box.IsOverlaping with left and top included and right and bottom excluded. The interval intersection therefore excludes edge-only contact. Exact player descriptor equivalence, live timing and the engine Alive and NoClip gates were not tested.",
+    "The two adjacent five-byte selector tables begin at $86:D205 and $86:D20A. The controller masks a three-bit index without rejecting values 5 to 7. XSharp rejects unsupported patterns. These values are absent from the surveyed streams."
+  ]
+}

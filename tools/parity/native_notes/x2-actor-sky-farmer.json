@@ -1,0 +1,1100 @@
+{
+  "id": "x2-actor-sky-farmer",
+  "game": "X2",
+  "title": "Sky Farmer rotor damage and falling body",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Type 3 ID $21 owns two links. Its mandatory rotor uses a type 1 visual slot. The optional WeatherSeed uses another type 3 slot. The carrier itself runs the weapon scan twice, saving body HP before borrowing the same descriptor and HP fields for the one-HP rotor. Any nonzero second result retires the rotor, releases the seed and schedules a falling body. The seven type 3 ID $21 placements in the thirteen package streams all occur in X2/02, at native indices 74, 76, 78, 79, 81, 83 and 85. Two have parameter zero and five have one. No standalone type 3 ID $24 placement was found. Static ROM review with DP at the current slot. Both ordinary dispatchers set M8/X8. Absolute ROM data use the bank $06 convention established at $00:8038..803B.",
+  "sources": [
+    "docs/enemies/native/review/X2-SkyFarmer.md",
+    "docs/enemies/native/review/X2-WeatherSeed.md",
+    "XSharp.Enemies.X2/Enemies/Functional/SkyFarmer.cs",
+    "XSharp.Tests/X2SkyFarmerReviewTests.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "EnemyExtractor/RomImage.cs",
+    "docs/levels/native-spatial-triggers.md",
+    "XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "00D221",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Index the type 3 table using the actor ID.",
+      "notes": {
+        "00D221": "Normal and restricted handlers reach this code with byte registers. The normal pass starts at $00:D1C1.",
+        "00D225": "$FB8E + 2 * $21 selects $FBD0. The LoROM $80 mirror maps the same bytes."
+      }
+    },
+    {
+      "at": "00FD03",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the Sky Farmer controller.",
+      "notes": {
+        "00FD03": "The veneer switches program banks for the actor-specific logic.",
+        "00FD07": "Return to the scheduler after the controller or a tail-called helper."
+      }
+    },
+    {
+      "at": "00D018",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the type 1 rotor independently of the body.",
+      "notes": {
+        "00D018": "The $00:D008 pass uses $20-byte records, selecting byte registers at $D00E.",
+        "00D01C": "$F653 + 2 * $1E gives $F68F."
+      }
+    },
+    {
+      "at": "00F76D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the independent rotor animation controller.",
+      "notes": {
+        "00F76D": "The child's DP is its own type 1 slot.",
+        "00F771": "Return to the type 1 pass."
+      }
+    },
+    {
+      "at": "02BCBD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the carrier by even byte offset.",
+      "notes": {
+        "02BCBD": "Read main state from the current type 3 slot.",
+        "02BCBF": "Four bank-$02 words cover initialization, active flight, retirement and falling."
+      }
+    },
+    {
+      "at": "02BCCA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Suppress the entire actor in weather mode two.",
+      "notes": {
+        "02BCCA": "Read the applied stage selector before common initialization.",
+        "02BCCF": "Only value $02 takes the early exit.",
+        "02BCD1": "Release the linked event and retire the slot without child requests."
+      }
+    },
+    {
+      "at": "02BCD5",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the body and require a free rotor slot.",
+      "notes": {
+        "02BCD5": "$00:DA22 sets +$01 to two and clears initial motion. ID $21 selects the two bytes at $06:A38D, both $2D.",
+        "02BCDB": "Keep the initial attribute mask.",
+        "02BCDF": "Initialize working HP to four.",
+        "02BCE1": "Keep a second copy for subsequent body scans.",
+        "02BCE5": "Set contact damage to two.",
+        "02BCE9": "Select weapon response row two.",
+        "02BCED": "Write four to the presentation field and then +$2F.",
+        "02BCF1": "Search forty $20-byte slots from $1818 to below $1D18. The first zero header word wins. The allocator leaves M8/X16."
+      }
+    },
+    {
+      "at": "02BCF5",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Use the rotor allocation result with a word slot index.",
+      "notes": {
+        "02BCF5": "Z set means a usable slot pointer in X.",
+        "02BCF7": "Failure skips the seed and the +$34 assignment. Branch to the common removal scheduler."
+      }
+    },
+    {
+      "at": "02BCFA",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Link the rotor, optionally create the seed and set the patrol countdown.",
+      "notes": {
+        "02BCFA": "Save the word pointer to the type 1 record.",
+        "02BCFE": "Assign the rotor ID $1E.",
+        "02BD01": "Activate the slot and copy presentation bytes. This helper does not copy coordinates.",
+        "02BD04": "Default to no seed.",
+        "02BD06": "Search the 15 type 3 records at $0D18..$10D7 in $40-byte strides. Both outcomes leave M8/X16."
+      }
+    },
+    {
+      "at": "02BD0A",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Check the optional seed allocation with word indexes and finish patrol setup.",
+      "notes": {
+        "02BD0A": "A full type 3 pool still allows the patrol.",
+        "02BD0C": "Save the optional seed slot address.",
+        "02BD0E": "Mark the seed present.",
+        "02BD12": "Assign type 3 ID $24.",
+        "02BD15": "Start the seed parameter at zero.",
+        "02BD1D": "Weather $03 retains zero. Other admitted weather values take the increment.",
+        "02BD1F": "Write parameter one.",
+        "02BD22": "Use the same activation helper as the rotor.",
+        "02BD28": "Store a word countdown of $012C, or 300 patrol updates.",
+        "02BD2A": "Return to byte indexes before resetting the two flight state bytes."
+      }
+    },
+    {
+      "at": "02BF4A",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Share the parent's presentation state with an allocated child.",
+      "notes": {
+        "02BF4A": "Set active by incrementing the low byte of the zero header.",
+        "02BF4F": "Copy +$18.",
+        "02BF54": "Copy the animation set at +$16.",
+        "02BF59": "Copy the attribute byte at +$11. X remains a word index."
+      }
+    },
+    {
+      "at": "02BD31",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the body first, publish child coordinates and then test the rotor.",
+      "notes": {
+        "02BD31": "$00:D813 compares integer camera-relative X and Y against half-open ranges [-64,320) and [-64,288).",
+        "02BD35": "Carry set queues state $04 without entering the seed check.",
+        "02BD39": "Restore bits saved at initialization.",
+        "02BD3B": "Discard an absent or wrong-ID seed link.",
+        "02BD40": "Install the low byte of the body descriptor.",
+        "02BD44": "Complete $C913. The $06 bank record has center offset (0,2) and radii (9,12).",
+        "02BD48": "Restore body HP over the rotor's temporary value.",
+        "02BD4C": "Dispatch patrol, release, ascent or pursuit before the two interaction calls.",
+        "02BD4F": "Process player contact on the body rectangle.",
+        "02BD53": "Scan weapons. $08:D7D0 and $08:DB70 restore byte registers for the rejection and response paths.",
+        "02BD57": "A zero result still proceeds to child tracking and the rotor test.",
+        "02BD59": "A negative body result exits through the destruction path first.",
+        "02BD5D": "A positive result clears attribute bits $0E.",
+        "02BD61": "Widen A and indexes without changing Z from the seed flag.",
+        "02BD63": "Without a live seed skip its coordinate writes.",
+        "02BD69": "Copy integer X, preserving the seed's fractional byte.",
+        "02BD6E": "Use only the low nibble of the animation flags as the offset index.",
+        "02BD72": "Read the word at $06:C922 + Y, then keep its low byte. The first five offsets are 16, 17, 21, 25 and 27.",
+        "02BD7B": "Add the unsigned offset to body Y and store the seed integer Y.",
+        "02BD7E": "Load the rotor pointer unconditionally.",
+        "02BD82": "Copy body integer X to the rotor.",
+        "02BD87": "Copy body integer Y without adding the hitbox offset.",
+        "02BD8A": "Restore both byte widths.",
+        "02BD8E": "Preserve the body HP/status byte before repurposing +$27.",
+        "02BD90": "Test the rotor in the carrier's own DP.",
+        "02BD93": "Even a rotor hit rejoins this presentation call before the falling phase begins."
+      }
+    },
+    {
+      "at": "02BD97",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Release the seed on a negative body response.",
+      "notes": {
+        "02BD97": "Set the live seed's release substate before the body effect.",
+        "02BD9A": "Request the common impact effect.",
+        "02BDA0": "Run the drop routine with selector two, then fall through to retirement scheduling."
+      }
+    },
+    {
+      "at": "02BDA4",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Queue retirement without clearing the actor yet.",
+      "notes": {
+        "02BDA4": "Normalize A and index widths. Rotor allocation failure arrives with X16. Camera rejection arrives with X8.",
+        "02BDA8": "Set the main state to $04 for the next visit."
+      }
+    },
+    {
+      "at": "02BEDC",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the rotor and then the body.",
+      "notes": {
+        "02BEDE": "Read the word at +$34 without an active or ID test.",
+        "02BEE2": "Schedule rotor phase $04.",
+        "02BEE5": "Clear the rotor's +$02 byte.",
+        "02BEEA": "The actor exits via $00:DB4B. This path does not walk the seed pointer."
+      }
+    },
+    {
+      "at": "02BFAB",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Release a seed that is still marked present.",
+      "notes": {
+        "02BFAD": "A cleared flag makes repeated releases harmless.",
+        "02BFB1": "Use the retained word pointer.",
+        "02BFB5": "Select child substate $02.",
+        "02BFB8": "Clear its inner state.",
+        "02BFBD": "Clear the parent's attachment flag, leaving the pointer word untouched."
+      }
+    },
+    {
+      "at": "02BFC0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Validate the optional link before flight.",
+      "notes": {
+        "02BFC2": "Skip the check if already detached.",
+        "02BFC6": "Load the seed pointer with word indexes.",
+        "02BFCB": "An inactive record loses the link.",
+        "02BFD2": "Only ID $24 passes the second check.",
+        "02BFD4": "Clear the attachment flag without allocating a replacement.",
+        "02BFD6": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "02BFD9",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Test a second rectangle on the carrier for rotor damage.",
+      "notes": {
+        "02BFDB": "Replace the low descriptor byte.",
+        "02BFDF": "The resulting $06:C91D rectangle has center offset (0,-20) and radii (16,4).",
+        "02BFE3": "Force working HP to one, leaving saved body HP at +$3F.",
+        "02BFE5": "Run the same weapon scan again. Its admission checks still observe this carrier's +$30 and +$0E.",
+        "02BFE9": "Only a zero result spares the rotor. There is no additional sign test here.",
+        "02BFEB": "Request an impact effect using the carrier position.",
+        "02BFF1": "Attempt another type 1 child with argument $58. Its allocation is optional.",
+        "02BFF7": "Reload the rotor pointer after the optional effect.",
+        "02BFFB": "Set the rotor's own phase to $04.",
+        "02BFFE": "Clear the rotor's +$02.",
+        "02C003": "Hand off a still-attached seed immediately.",
+        "02C008": "Select body phase $06. This differs from the ordinary body death route to $04.",
+        "02C00A": "Reset both local state bytes for the falling branch."
+      }
+    },
+    {
+      "at": "02C125",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt the auxiliary type 1 effect before scheduling rotor removal.",
+      "notes": {
+        "02C125": "Preserve the caller's $58 in scratch.",
+        "02C12A": "Prepare ID $2B.",
+        "02C12D": "Request a type 1 slot. The original rotor has not yet received its retirement command."
+      }
+    },
+    {
+      "at": "02C131",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Consume the auxiliary slot allocation with a word index and restore byte widths.",
+      "notes": {
+        "02C131": "Failure skips the random draw and all child stores, then returns to the rotor-removal path.",
+        "02C133": "Activate the new record.",
+        "02C139": "Write ID $2B.",
+        "02C13F": "Set the high bit on $58.",
+        "02C141": "Store parameter $D8.",
+        "02C144": "Read the shared random generator with the word slot index still in X.",
+        "02C14A": "XOR the selected random bit $40 with the parent's attribute byte.",
+        "02C14C": "Write the resulting child attribute.",
+        "02C151": "Clear the child link word.",
+        "02C156": "Copy parent integer X.",
+        "02C15B": "Copy parent integer Y.",
+        "02C15E": "Normalize both widths on success and exhaustion."
+      }
+    },
+    {
+      "at": "02BEEE",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize falling motion on the first visit after rotor loss.",
+      "notes": {
+        "02BEF0": "Nonzero +$02 skips the setup and performs the physics update.",
+        "02BEF4": "Cancel horizontal speed as a word.",
+        "02BEF9": "Write signed upward velocity $FE00, equivalent to two pixels per update downward.",
+        "02BEFE": "Restore the body descriptor at $06:C913.",
+        "02BF02": "Clear +$1F.",
+        "02BF06": "Set gravity to $40 subpixels per update squared.",
+        "02BF08": "Advance the one-time flag.",
+        "02BF0A": "Call the presentation helper without moving on this initialization visit."
+      }
+    },
+    {
+      "at": "02BF0E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Move the unpowered body until terrain supplies a floor bit.",
+      "notes": {
+        "02BF0E": "$00:D98D subtracts $40 before movement. The first free step uses $FDC0, or 2.25 pixels downward.",
+        "02BF12": "Resolve terrain with the restored body descriptor.",
+        "02BF18": "Test the floor bit only. Side flags alone leave the body falling.",
+        "02BF1A": "With no floor, return through presentation without revisiting the two weapon scans.",
+        "02BF1C": "Request the impact effect on landing.",
+        "02BF20": "Retire the body and release its linked event directly. No call to the body drop routine appears here."
+      }
+    },
+    {
+      "at": "02BF24",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the type 1 rotor by its independent phase.",
+      "notes": {
+        "02BF24": "Read +$01 from the $20-byte rotor record.",
+        "02BF26": "Three word entries cover setup, update and retirement."
+      }
+    },
+    {
+      "at": "02BF2F",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Start rotor animation.",
+      "notes": {
+        "02BF31": "Store four in rotor +$12.",
+        "02BF35": "Request selector two on the animation set copied by the carrier.",
+        "02BF3B": "Switch to phase $02."
+      }
+    },
+    {
+      "at": "02BF3E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Update the visible rotor.",
+      "notes": {
+        "02BF3E": "Advance its animation independently of the body.",
+        "02BF42": "Queue presentation. The rotor has no local weapon scan here."
+      }
+    },
+    {
+      "at": "02BF46",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the rotor locally.",
+      "notes": {
+        "02BF46": "Use local clear $00:DB5C, bypassing the placement-link handling at $00:DB4B."
+      }
+    },
+    {
+      "at": "02BDB3",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize patrol velocity on the first active visit.",
+      "notes": {
+        "02BDB5": "Later visits go straight to the word countdown.",
+        "02BDB7": "Obtain the 32-direction aim.",
+        "02BDC2": "Keep $0300 unless aim bit $10 selects $FD00.",
+        "02BDC7": "Store signed X speed of three pixels per update.",
+        "02BDCB": "Clear both Y velocity bytes and both acceleration bytes.",
+        "02BDD3": "Mark patrol initialized without decrementing the timer.",
+        "02BDD7": "Request animation zero."
+      }
+    },
+    {
+      "at": "02BDDC",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Expire before the horizontal step or drop test.",
+      "notes": {
+        "02BDDE": "Decrement the 16-bit remaining count.",
+        "02BDE0": "A nonzero count continues in word A.",
+        "02BDE6": "Zero selects ascent for a future update.",
+        "02BDE8": "Clear the nested phase without applying the final horizontal step."
+      }
+    },
+    {
+      "at": "02BDEB",
+      "count": 19,
+      "m": 16,
+      "x": 8,
+      "role": "Try a release before moving, then decide whether to reverse.",
+      "notes": {
+        "02BDED": "Byte X checks the seed flag while A is a word.",
+        "02BDEF": "A drop request changes state and animation without skipping this movement.",
+        "02BDF2": "Normalize A whether or not the release helper changed widths.",
+        "02BDF4": "Integrate X first.",
+        "02BDF8": "Advance the selected animation on the same visit.",
+        "02BDFC": "Test the weather-zone X limits.",
+        "02BDFF": "An out-of-range X bypasses the terrain solver and reverses unconditionally.",
+        "02BE01": "Inside the range use the terrain solver.",
+        "02BE09": "Ignore flags outside bits $01,$02,$04.",
+        "02BE0F": "Complement and increment the velocity word.",
+        "02BE13": "The reversed speed applies after this update's movement."
+      }
+    },
+    {
+      "at": "02C00F",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test the absolute patrol interval.",
+      "notes": {
+        "02C016": "Reject X below $0B88.",
+        "02C01B": "Reject X at least $12F0.",
+        "02C01F": "Clear carry only for X in [2952,4848)."
+      }
+    },
+    {
+      "at": "02C021",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Signal a patrol-limit reversal.",
+      "notes": {
+        "02C021": "Force M8 and set carry."
+      }
+    },
+    {
+      "at": "02BF5D",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Use the short release radius for parameter zero.",
+      "notes": {
+        "02BF5F": "Any nonzero parameter selects the facing-sensitive test.",
+        "02BF65": "Compute player minus body X in integer pixels.",
+        "02BF67": "Negate only a negative difference.",
+        "02BF70": "Unsigned absolute distance below nine requests release.",
+        "02BF72": "Otherwise return with A still wide."
+      }
+    },
+    {
+      "at": "02BF74",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Check the player's facing for an extended release.",
+      "notes": {
+        "02BF7B": "Retain player bit $40 in local scratch.",
+        "02BF82": "Subtract player X from actor X.",
+        "02BF85": "Equality qualifies in either direction.",
+        "02BF87": "A positive unsigned difference goes to the right-side test.",
+        "02BF8B": "A carrier left of the player needs the facing bit clear.",
+        "02BF91": "The negated magnitude joins the common comparison."
+      }
+    },
+    {
+      "at": "02BF93",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Use an inclusive 72-pixel radius and start the drop animation.",
+      "notes": {
+        "02BF95": "A carrier right of the player needs the facing bit set.",
+        "02BF9A": "Reject distances of $49 or more.",
+        "02BFA0": "Request selector one.",
+        "02BFA6": "Set flight phase $02.",
+        "02BFA8": "Reset the nested state.",
+        "02BFAA": "The caller normalizes A after this return, including the M16 rejection paths."
+      }
+    },
+    {
+      "at": "02BE18",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Process the release animation markers.",
+      "notes": {
+        "02BE18": "Advance first.",
+        "02BE1E": "Only a nonnegative marker reaches the release-bit test.",
+        "02BE22": "A negative marker selects pursuit.",
+        "02BE24": "Begin pursuit at its initial state."
+      }
+    },
+    {
+      "at": "02BE27",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Release before the tracking tail copies any new position.",
+      "notes": {
+        "02BE29": "No bit $40 means return with the attachment intact.",
+        "02BE2B": "Tail-call the seed handoff. The caller's later +$3A test will skip the coordinate copy."
+      }
+    },
+    {
+      "at": "02BE2E",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Start and continue the timed ascent.",
+      "notes": {
+        "02BE30": "Skip initialization on subsequent visits.",
+        "02BE37": "Load upward speed $0180.",
+        "02BE3D": "Select positive acceleration $18.",
+        "02BE3F": "Mark setup complete.",
+        "02BE41": "Accelerate and move on this same visit. No explicit seed release occurs."
+      }
+    },
+    {
+      "at": "02BE46",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the post-drop maneuver.",
+      "notes": {
+        "02BE46": "Use the nested phase at +$03.",
+        "02BE48": "Five word entries, from $00 to $08 by twos."
+      }
+    },
+    {
+      "at": "02BE55",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Latch an approach vector and the player's current height.",
+      "notes": {
+        "02BE55": "Compute a fresh direction once.",
+        "02BE59": "Replace the earlier facing scratch with the full angle.",
+        "02BE5D": "Multiply the angle by four for two signed velocity words.",
+        "02BE63": "Latch player integer Y for the entire approach.",
+        "02BE65": "Read horizontal velocity at $06:F324 + 4 * angle.",
+        "02BE6A": "Read the upward component two bytes later.",
+        "02BE71": "Clear both acceleration bytes.",
+        "02BE77": "Restart animation zero.",
+        "02BE7D": "Select the approach update without moving yet."
+      }
+    },
+    {
+      "at": "02BE80",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Approach the saved height or stop at a terrain contact.",
+      "notes": {
+        "02BE80": "Integrate velocity.",
+        "02BE84": "Advance animation before terrain resolution.",
+        "02BE88": "Resolve contacts.",
+        "02BE90": "Any of the low three flags begins the pause.",
+        "02BE97": "Subtract current Y from the previously captured target.",
+        "02BE99": "Take the magnitude of a negative difference.",
+        "02BEA4": "Distance at least 16 keeps the approach active.",
+        "02BEA8": "Store the 30-update countdown.",
+        "02BEAC": "Select the pause."
+      }
+    },
+    {
+      "at": "02BEAF",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Count down without a movement step.",
+      "notes": {
+        "02BEAF": "Decrement the byte counter.",
+        "02BEB1": "Return early until it reaches zero.",
+        "02BEB5": "Queue a separate velocity setup visit."
+      }
+    },
+    {
+      "at": "02BEB8",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the escape diagonal from the saved approach angle.",
+      "notes": {
+        "02BEBE": "A clear bit $10 keeps byte offset $10 for angle four.",
+        "02BEC0": "Otherwise use offset $70 for angle 28.",
+        "02BEC4": "Horizontal words are $0169 and $FE97 respectively.",
+        "02BEC8": "Doubling gives signed X speed +722 or -722 subpixels.",
+        "02BECA": "Both upward words are $0169.",
+        "02BECE": "Double to 722 upward subpixels.",
+        "02BED4": "Select escape without moving on this visit."
+      }
+    },
+    {
+      "at": "02BED7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat the escape movement.",
+      "notes": {
+        "02BED7": "Apply velocity, then return to the common body and rotor checks."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Carrier DP",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even main phase. $00 initializes, $02 flies, $04 retires and $06 falls.",
+      "refs": [
+        "02BCBD",
+        "02BDA8",
+        "02C008"
+      ]
+    },
+    {
+      "base": "Carrier DP",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Flight table byte offset or, in main phase $06, a zero versus nonzero falling initialization flag.",
+      "refs": [
+        "02BD4A",
+        "02BFA6",
+        "02C00A",
+        "02BEEE",
+        "02BF08"
+      ]
+    },
+    {
+      "base": "Carrier DP",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "First-visit latch in patrol and ascent. Even byte offset in pursuit.",
+      "refs": [
+        "02BDB3",
+        "02BDD3",
+        "02BE46",
+        "02BED4"
+      ]
+    },
+    {
+      "base": "Carrier DP",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Original placement parameter. Zero selects the short drop test and any nonzero value the facing-sensitive test.",
+      "refs": [
+        "02BF5D"
+      ]
+    },
+    {
+      "base": "Carrier DP",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation control byte. Bit 7 ends the drop, bit 6 releases the seed on the nonnegative path and the low nibble selects an anchor offset.",
+      "refs": [
+        "02BE1C",
+        "02BE27",
+        "02BD6C"
+      ]
+    },
+    {
+      "base": "Carrier DP",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed, negated after the patrol move. Set to zero on entry to the falling physics.",
+      "refs": [
+        "02BDC7",
+        "02BE13",
+        "02BEF4"
+      ]
+    },
+    {
+      "base": "Carrier DP",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 velocity with positive upward. The falling branch begins at -512 subpixels.",
+      "refs": [
+        "02BEF9",
+        "02BE37",
+        "02BE6D"
+      ]
+    },
+    {
+      "base": "Carrier DP",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration magnitude in subpixels per update squared. $40 is subtracted in the fall. $18 is added on ascent.",
+      "refs": [
+        "02BF06",
+        "02BE3D"
+      ]
+    },
+    {
+      "base": "Carrier DP",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor word in data bank $06. Alternates $C913 for the body and $C91D for the rotor. The rotor child never owns this scan.",
+      "refs": [
+        "02BD40",
+        "02BD44",
+        "02BFDB",
+        "02BFDF",
+        "02BEFE"
+      ]
+    },
+    {
+      "base": "Carrier DP",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Working HP/status. Reloaded from +$3F before body processing and overwritten with one for the rotor pass.",
+      "refs": [
+        "02BCDF",
+        "02BD48",
+        "02BD8C",
+        "02BFE3"
+      ]
+    },
+    {
+      "base": "Carrier DP",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon response row two, retained for the second scan.",
+      "refs": [
+        "02BCE9"
+      ]
+    },
+    {
+      "base": "Carrier DP",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain flags. Patrol and approach test $07. Falling checks floor bit $04 alone.",
+      "refs": [
+        "02BE05",
+        "02BE8C",
+        "02BF16"
+      ]
+    },
+    {
+      "base": "Carrier DP",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Required type 1 rotor address in the $1818..$1CF8 pool with $20-byte stride. Stored only on successful allocation.",
+      "refs": [
+        "02BCFA",
+        "02BD7E",
+        "02BFF7",
+        "02BEDE"
+      ]
+    },
+    {
+      "base": "Carrier DP",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Optional seed address in the $0D18..$1098 type 3 pool with $40-byte stride. A separate flag guards access.",
+      "refs": [
+        "02BD0C",
+        "02BD65",
+        "02BFB1",
+        "02BFC6"
+      ]
+    },
+    {
+      "base": "Carrier DP",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Patrol counter initialized to 300. Expiry preempts movement and the release test.",
+      "refs": [
+        "02BD28",
+        "02BDDE"
+      ]
+    },
+    {
+      "base": "Carrier DP",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Attachment flag, cleared on setup, loss or release and incremented on allocation.",
+      "refs": [
+        "02BD04",
+        "02BD0E",
+        "02BD5F",
+        "02BFBD",
+        "02BFD4"
+      ]
+    },
+    {
+      "base": "Carrier DP",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Player facing mask during the extended release check. Later reused for the full approach angle.",
+      "refs": [
+        "02BF7B",
+        "02BE59",
+        "02BEBA"
+      ]
+    },
+    {
+      "base": "Carrier DP",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Player integer Y sampled once before pursuit.",
+      "refs": [
+        "02BE63",
+        "02BE94"
+      ]
+    },
+    {
+      "base": "Carrier DP",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Approach pause count, decremented once per wait update.",
+      "refs": [
+        "02BEA8",
+        "02BEAF"
+      ]
+    },
+    {
+      "base": "Carrier DP",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Persistent body HP/status across rotor checks.",
+      "refs": [
+        "02BCE1",
+        "02BD46",
+        "02BD8E"
+      ]
+    },
+    {
+      "base": "Rotor type 1 slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Own phase byte. The parent writes $04 before either removal path. The rotor executes its own retirement.",
+      "refs": [
+        "02BF24",
+        "02BF3B",
+        "02BEE2",
+        "02BFFB"
+      ]
+    },
+    {
+      "base": "Seed type 3 slot",
+      "offset": "+$02",
+      "size": 2,
+      "meaning": "Two separate byte substates set to $02 and $00 on release.",
+      "refs": [
+        "02BFB5",
+        "02BFB8"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Stage-specific weather value used here. Two suppresses the parent. Three gives seed parameter zero. Other admitted values select parameter one.",
+      "refs": [
+        "02BCCA",
+        "02BD18"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FBD0",
+      "width": 2,
+      "bank": "00",
+      "target": "00FD03",
+      "use": "00D225",
+      "meaning": "Type 3 ID $21, word offset $42 in the bank-zero program table."
+    },
+    {
+      "at": "00FD04",
+      "width": 3,
+      "bank": "02",
+      "target": "02BCBD",
+      "use": "00FD03",
+      "meaning": "Long call from the body veneer."
+    },
+    {
+      "at": "00F68F",
+      "width": 2,
+      "bank": "00",
+      "target": "00F76D",
+      "use": "00D01C",
+      "meaning": "Type 1 ID $1E, word offset $3C in its separate table."
+    },
+    {
+      "at": "00F76E",
+      "width": 3,
+      "bank": "02",
+      "target": "02BF24",
+      "use": "00F76D",
+      "meaning": "Long call from the rotor veneer."
+    },
+    {
+      "at": "02BCC2",
+      "width": 2,
+      "bank": "02",
+      "target": "02BCCA",
+      "use": "02BCBF",
+      "meaning": "Main phase $00 checks weather and allocates child slots."
+    },
+    {
+      "at": "02BCC4",
+      "width": 2,
+      "bank": "02",
+      "target": "02BD31",
+      "use": "02BCBF",
+      "meaning": "Main phase $02 processes flight and interaction."
+    },
+    {
+      "at": "02BCC6",
+      "width": 2,
+      "bank": "02",
+      "target": "02BEDC",
+      "use": "02BCBF",
+      "meaning": "Main phase $04 retires the linked rotor and body."
+    },
+    {
+      "at": "02BCC8",
+      "width": 2,
+      "bank": "02",
+      "target": "02BEEE",
+      "use": "02BCBF",
+      "meaning": "Main phase $06 initializes and integrates the falling body."
+    },
+    {
+      "at": "02BDAB",
+      "width": 2,
+      "bank": "02",
+      "target": "02BDB3",
+      "use": "02BD4C",
+      "meaning": "Flight phase $00 begins or continues patrol."
+    },
+    {
+      "at": "02BDAD",
+      "width": 2,
+      "bank": "02",
+      "target": "02BE18",
+      "use": "02BD4C",
+      "meaning": "Flight phase $02 checks release markers."
+    },
+    {
+      "at": "02BDAF",
+      "width": 2,
+      "bank": "02",
+      "target": "02BE2E",
+      "use": "02BD4C",
+      "meaning": "Flight phase $04 accelerates upward after timeout."
+    },
+    {
+      "at": "02BDB1",
+      "width": 2,
+      "bank": "02",
+      "target": "02BE46",
+      "use": "02BD4C",
+      "meaning": "Flight phase $06 dispatches the post-drop sequence."
+    },
+    {
+      "at": "02BE4B",
+      "width": 2,
+      "bank": "02",
+      "target": "02BE55",
+      "use": "02BE48",
+      "meaning": "Pursuit phase $00 latches the aim."
+    },
+    {
+      "at": "02BE4D",
+      "width": 2,
+      "bank": "02",
+      "target": "02BE80",
+      "use": "02BE48",
+      "meaning": "Pursuit phase $02 approaches."
+    },
+    {
+      "at": "02BE4F",
+      "width": 2,
+      "bank": "02",
+      "target": "02BEAF",
+      "use": "02BE48",
+      "meaning": "Pursuit phase $04 waits."
+    },
+    {
+      "at": "02BE51",
+      "width": 2,
+      "bank": "02",
+      "target": "02BEB8",
+      "use": "02BE48",
+      "meaning": "Pursuit phase $06 chooses the diagonal."
+    },
+    {
+      "at": "02BE53",
+      "width": 2,
+      "bank": "02",
+      "target": "02BED7",
+      "use": "02BE48",
+      "meaning": "Pursuit phase $08 escapes."
+    },
+    {
+      "at": "02BF29",
+      "width": 2,
+      "bank": "02",
+      "target": "02BF2F",
+      "use": "02BF26",
+      "meaning": "Rotor phase $00 initializes the animation."
+    },
+    {
+      "at": "02BF2B",
+      "width": 2,
+      "bank": "02",
+      "target": "02BF3E",
+      "use": "02BF26",
+      "meaning": "Rotor phase $02 advances the animation."
+    },
+    {
+      "at": "02BF2D",
+      "width": 2,
+      "bank": "02",
+      "target": "02BF46",
+      "use": "02BF26",
+      "meaning": "Rotor phase $04 clears the visual slot."
+    },
+    {
+      "at": "02BCF2",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "02BCF1",
+      "meaning": "Required type 1 allocation for the rotor."
+    },
+    {
+      "at": "02BD07",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "02BD06",
+      "meaning": "Optional type 3 allocation for the capsule."
+    },
+    {
+      "at": "02BD91",
+      "width": 2,
+      "bank": "02",
+      "target": "02BFD9",
+      "use": "02BD90",
+      "meaning": "Carrier's second weapon test using the rotor rectangle."
+    },
+    {
+      "at": "02BFE6",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "02BFE5",
+      "meaning": "Same weapon scan as the body call at $02:BD53."
+    },
+    {
+      "at": "02BFF2",
+      "width": 3,
+      "bank": "02",
+      "target": "02C125",
+      "use": "02BFF1",
+      "meaning": "Auxiliary type 1 allocation after a rotor hit."
+    },
+    {
+      "at": "02C004",
+      "width": 2,
+      "bank": "02",
+      "target": "02BFAB",
+      "use": "02C003",
+      "meaning": "Hand off the capsule on rotor loss."
+    }
+  ],
+  "gaps": [
+    "SkyFarmer.cs provides the body hitbox, a single WeatherSeed reference and flight logic. It has no separate rotor receiver, rotor allocation or falling-body phase. Its OnSpawn attempts a seed directly. The native $1F53 == 2 gate and mandatory rotor allocation precede that attempt. The managed Rainy property alone cannot encode the suppressed third case.",
+    "At $02:BCF7 rotor exhaustion queues state $04 before +$34 is assigned here. That handler dereferences +$34 without a local validation. The prior contents and the reachability of a full type 1 pool at these placements remain unverified.",
+    "The native camera rejection goes straight to state $04 without a local seed release or deletion. Managed OnDeath explicitly kills the attached seed. A later native seed pass can independently retire it, so this is a local cleanup difference only.",
+    "No live run or test execution. Exact rendering, full weapon response rows, global slot reuse order and terrain parity remain unverified. The checks at $02:BFC0 establish active ID $24 only, not a generation match."
+  ]
+}

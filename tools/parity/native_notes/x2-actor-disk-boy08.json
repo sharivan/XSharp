@@ -1,0 +1,3117 @@
+{
+  "id": "x2-actor-disk-boy08",
+  "game": "X2",
+  "title": "Disk Boy 08, shield handoff and the remaining flight budget",
+  "summary": "X2 USA 637079014421563283cded6aeaa0604597b2e33c. All six bank $05 spans in the receipt match. In the thirteen streams addressed by $29:D3D1, type 3 ID $49 appears 18 times, all subtype zero. Stage $01 has six, $08 has seven and $0B has five. No direct type 3 $4A occurs. The first body at $29:D64E (720,896) agrees with the supplied capture. The linked child is created through $05:8E65. Body $49 publishes a one-byte disk flag shared by all its disks. The existing actors CSV records both $1318 and $1358 active on frame 17179. At 17182 owner $0DD8 has +$38 zero while $1358 is still active. At 17279 the same pattern leaves $1318 active. The chooser never consults the flag. DiskBoyProjectile.OnDeath also clears a single boolean, but uses an entity reference whereas $05:9088 accepts any current $49 at the saved address. The shield separately checks occupation, ID and mode. With no cull, let k be the movement update that first passes X. Both directions brake for 43 updates before clamping. Their displacement magnitude is (43*1024 - 24*946)/256 = 83.3125 pixels. The disk rises 7568 subpixels while braking and another 6600 during 30 vertical updates. Aiming occurs on k+73 if k<=27. At most max(0,27-k) moves use that vector, including the expiry move. The three captured transitions give k=20,13,13. Applying the direction lookup to the recorded positions at 17175, 17265 and 17362 reproduced both velocity words on all three updates. X2ActorDispatcher checks the native slot pools and also rejects a spawn when fewer than nine engine entity positions remain. DiskBoyControl releases the body on shield allocation failure while the original sets mode 4 and waits for another visit. Bank $06 data references use the ordinary startup DBR, and program-bank tables use low LoROM mirrors. This is a static review with retained fixture checks.",
+  "sources": [
+    "docs/enemies/native/review/X2-DiskBoy08.md",
+    "docs/enemies/native/disk-boy-source.json",
+    "docs/enemies/native/disk-boy-validation.md",
+    "docs/enemies/native/captures/disk-boy-actors.csv",
+    "XSharp.Tests/DiskBoyProjectileTests.cs",
+    "XSharp.Tests/X2DiskBoy08ReviewTests.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.Enemies.X2/X2ActorCulling.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/DiskBoy08.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/DiskBoyMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/DiskBoyControl.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/DiskBoyShield.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/DiskBoyShieldMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/DiskBoyProjectile.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/DiskBoyProjectileMotion.cs",
+    "XSharp.Tests/XSharp.Tests.csproj",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharpShared/Engine/Collision/CollisionData.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00CECA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select projectile pass.",
+      "notes": {
+        "00CECA": "Check the alternate-pass switch.",
+        "00CECF": "Nonzero executes alternate projectile processing."
+      }
+    },
+    {
+      "at": "00CED4",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Normal projectile pass precedes enemies.",
+      "notes": {
+        "00CED4": "Visit the projectile pool first.",
+        "00CEDC": "Alternate intermediate pass."
+      }
+    },
+    {
+      "at": "00CEE1",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select enemy pass.",
+      "notes": {
+        "00CEE1": "Normal intermediate pass.",
+        "00CEE9": "Alternate enemy pass."
+      }
+    },
+    {
+      "at": "00CEEE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Normal enemy pass.",
+      "notes": {
+        "00CEEE": "Later than projectiles, so a newly allocated disk normally initializes next update."
+      }
+    },
+    {
+      "at": "00D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Eight projectile slots.",
+      "notes": {
+        "00D15F": "D is the current slot address.",
+        "00D166": "Dispatch occupied slot.",
+        "00D171": "Stride $40 from $1318 to $14D8 inclusive."
+      }
+    },
+    {
+      "at": "00D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save pre-update position and select a projectile.",
+      "notes": {
+        "00D1B8": "Clear draw bit 7.",
+        "00D1BC": "Multiply ID $20 by two.",
+        "00D1BE": "Index the program-bank word table. Bank $00 denotes the low mirror of $80."
+      }
+    },
+    {
+      "at": "00D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Fifteen enemy slots.",
+      "notes": {
+        "00D1C6": "Begin at $0D18.",
+        "00D1CD": "Dispatch occupied slot.",
+        "00D1D8": "Same $40 stride, stop before $10D8."
+      }
+    },
+    {
+      "at": "00D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Save previous position and dispatch body or shield.",
+      "notes": {
+        "00D219": "Keep previous integer Y for movement checks.",
+        "00D223": "IDs $49 and $4A become $92 and $94.",
+        "00D225": "Word table pointed at local long-call stubs."
+      }
+    },
+    {
+      "at": "00FB38",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $20 stub.",
+      "notes": {
+        "00FB38": "Enter bank $05 with A8 and X8."
+      }
+    },
+    {
+      "at": "00FDC7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body $49 stub.",
+      "notes": {
+        "00FDC7": "Enter bank $05 with A8 and X8."
+      }
+    },
+    {
+      "at": "00FDCC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shield $4A stub.",
+      "notes": {
+        "00FDCC": "Enter bank $05 with A8 and X8."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Locate a free enemy slot.",
+      "notes": {
+        "00DAEA": "Test the entire occupancy and mode word.",
+        "00DAF5": "Fifteen positions.",
+        "00DAFC": "A=1 with Z clear on failure, X still wide."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Allocation success.",
+      "notes": {
+        "00DAFF": "SEP sets Z and narrows A while retaining X16."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Locate a free projectile slot.",
+      "notes": {
+        "00DB24": "Same shared success path.",
+        "00DB2C": "Eight positions.",
+        "00DB33": "Failure preserves X16."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Body placement release and shared slot cleanup.",
+      "notes": {
+        "00DB4F": "Read placement link.",
+        "00DB51": "Zero skips marker reset. Shield enters directly at $DB5C with X8.",
+        "00DB58": "Clear marker byte in WRAM bank $7E.",
+        "00DB5E": "Reset occupancy and lifecycle.",
+        "00DB60": "Reset action and step.",
+        "00DB62": "Reset draw and pose flags. Higher private bytes remain."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile slot cleanup.",
+      "notes": {
+        "00DB69": "Clear occupancy and mode.",
+        "00DB6F": "Also clear the word at +$2C. Do not clear the old parent pointer."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Outer camera test for body and disk.",
+      "notes": {
+        "00D81F": "Require unsigned (x-cameraX+64) below 384.",
+        "00D82E": "And unsigned (y-cameraY+64) below 352. Carry set means outside."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Narrow draw check.",
+      "notes": {
+        "00D865": "Horizontal range -32..287.",
+        "00D874": "Vertical range -16..239.",
+        "00D87B": "Outside clears draw byte without destroying actor.",
+        "00D859": "Normally X8. Shield overlap failure can enter with X16. Until the common SEP, the window test uses no indexes."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Draw list selection.",
+      "notes": {
+        "00D882": "Set $81 before checking list capacity.",
+        "00D884": "Normalize widths even after a missed shield overlap.",
+        "00D88C": "Select using even offset."
+      }
+    },
+    {
+      "at": "00D8B0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Actor draw list at $0740.",
+      "notes": {
+        "00D8B5": "Skip if 32 entries already exist.",
+        "00D8BC": "Queue the direct-page word at twice the prior count."
+      }
+    },
+    {
+      "at": "00D8C5",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Actor draw list at $0780.",
+      "notes": {
+        "00D8CA": "Skip if 32 entries already exist.",
+        "00D8D1": "Queue the direct-page word at twice the prior count."
+      }
+    },
+    {
+      "at": "00D8DA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Actor draw list at $07C0.",
+      "notes": {
+        "00D8DF": "Skip if 32 entries already exist.",
+        "00D8E6": "Queue the direct-page word at twice the prior count."
+      }
+    },
+    {
+      "at": "00D98D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Apply gravity before movement.",
+      "notes": {
+        "00D996": "Compute gravity minus upward velocity.",
+        "00D99C": "Negate to recover velocity minus gravity.",
+        "00D99E": "Continue at common motion with saved status."
+      }
+    },
+    {
+      "at": "00D9AF",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate signed 8.8 motion into two 24-bit positions.",
+      "notes": {
+        "00D9AF": "Save status for direct entry. Disk braking enters with A16.",
+        "00D9B4": "Add horizontal speed to low word.",
+        "00D9C1": "Add sign extension with carry.",
+        "00D9CA": "Subtract upward velocity from Y.",
+        "00D9DC": "Propagate the borrow through the high byte.",
+        "00D9E1": "Restore caller widths.",
+        "00D9B0": "Gravity joins here with A16. Direct entry may start with A8 or A16. Clear carry and use A16 in either case."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Movement exit.",
+      "notes": {
+        "00D9E2": "RTL with caller widths, including A16 at $05:90F9."
+      }
+    },
+    {
+      "at": "058C1F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body lifecycle dispatch.",
+      "notes": {
+        "058C1F": "Even byte offset, no scaling. The dispatch veneer supplies A8 and X8.",
+        "058C21": "Use a bank $05 word at $8C24+offset."
+      }
+    },
+    {
+      "at": "058C2C",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Configure body and request a second enemy slot.",
+      "notes": {
+        "058C2C": "Shared defaults clear motion.",
+        "058C32": "Keep an attribute mask for later TSB.",
+        "058C3A": "16 HP.",
+        "058C3E": "Contact damage 2.",
+        "058C42": "Response row 1.",
+        "058C46": "Draw list selector 2.",
+        "058C4F": "Word offset of body geometry in bank $06.",
+        "058C53": "Search enemy slots. Return with X16 and Z set on success."
+      }
+    },
+    {
+      "at": "058C57",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Only a free slot can become the shield.",
+      "notes": {
+        "058C57": "Failure goes to mode 4 without calling the child writer.",
+        "058C5B": "Activate enemy $4A with the current direct page as its owner."
+      }
+    },
+    {
+      "at": "058C5E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the two shield bytes and face the player once.",
+      "notes": {
+        "058C60": "Condition starts at 1.",
+        "058C62": "Shield update is enabled.",
+        "058C64": "No outstanding disk at initialization.",
+        "058C6A": "Choose initial pose.",
+        "058C6E": "Update body direction after the shield acquired its attribute copy.",
+        "058C76": "Enter the chooser on the next active visit."
+      }
+    },
+    {
+      "at": "058C79",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Active body, including same-update redispatch.",
+      "notes": {
+        "058C79": "Test the outer camera window.",
+        "058C7D": "Skip choices, contacts and drawing when outside.",
+        "058C81": "Restore saved mask bits before selecting an action.",
+        "058C85": "Indirect action call by even offset.",
+        "058C8A": "Repeat immediately while step is zero. This includes the end of wait and recovery.",
+        "058C8C": "Check player contact.",
+        "058C90": "Process weapon interaction.",
+        "058C96": "Negative result enters destruction.",
+        "058C9A": "Clear bits 1 through 3 on the positive path.",
+        "058C9C": "Submit through the narrow draw window."
+      }
+    },
+    {
+      "at": "058CA0",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Destruction, then shared pending retirement.",
+      "notes": {
+        "058CA0": "Death service.",
+        "058CA4": "Start at index 8.",
+        "058CA7": "Read nine one-byte subtypes backwards from $06:D5F8 to $06:D5F0.",
+        "058CAA": "Try one fragment per iteration.",
+        "058CB4": "Invoke secondary service with A=4.",
+        "058CB8": "Also reached on allocation failure with X16 or on culling with X8. Normalize both widths.",
+        "058CBC": "Queue mode 4 for the next dispatch."
+      }
+    },
+    {
+      "at": "058CC7",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Compute a band from a wrapped word delta and two context bytes.",
+      "notes": {
+        "058CCF": "Subtract body integer X from player integer X modulo 65536.",
+        "058CD3": "Negate a negative result in 16 bits.",
+        "058CDC": "Magnitude at least 128 leaves band zero.",
+        "058CE3": "Nonzero $1F1E selects band 1 even if $0A07 is nonzero.",
+        "058CEA": "Otherwise nonzero $0A07 selects 2.",
+        "058CEC": "Both zero gives band 3.",
+        "058CEE": "Force next action to execute in this invocation.",
+        "058CF2": "Double band for the word table."
+      }
+    },
+    {
+      "at": "058CFF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Far choice.",
+      "notes": {
+        "058CFF": "Always wait. No RNG call."
+      }
+    },
+    {
+      "at": "058D03",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Band 1.",
+      "notes": {
+        "058D03": "Draw one low nibble.",
+        "058D0D": "0..9 wait.",
+        "058D13": "10..11 throw, 12..15 hop."
+      }
+    },
+    {
+      "at": "058D19",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Band 2.",
+      "notes": {
+        "058D19": "Draw one low nibble.",
+        "058D23": "0..1 wait.",
+        "058D29": "2..5 throw, 6..15 hop."
+      }
+    },
+    {
+      "at": "058D2F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Band 3 and shared choice commit.",
+      "notes": {
+        "058D2F": "Draw one low nibble.",
+        "058D39": "0..11 throw, 12..15 hop.",
+        "058D3D": "Commit 2, 4 or 6. No test of the disk flag."
+      }
+    },
+    {
+      "at": "058D40",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Wait substates.",
+      "notes": {
+        "058D42": "Dispatch directly by step byte."
+      }
+    },
+    {
+      "at": "058D4F",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Start and consume one tick of waiting.",
+      "notes": {
+        "058D51": "Restore normal condition.",
+        "058D53": "Expose shield.",
+        "058D59": "Select pose 8.",
+        "058D5F": "Seed 60.",
+        "058D67": "A broken shield skips the decrement.",
+        "058D69": "Fallthrough on entry gives 59.",
+        "058D6F": "Zero timer restarts the chooser now.",
+        "058D65": "Check condition even on entry."
+      }
+    },
+    {
+      "at": "058D72",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Broken shield.",
+      "notes": {
+        "058D74": "Select pose 4.",
+        "058D7A": "Start step 4."
+      }
+    },
+    {
+      "at": "058D7D",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Acknowledge a returning shield.",
+      "notes": {
+        "058D7D": "Advance reaction pose.",
+        "058D83": "Even an unfinished pose reaches the condition check.",
+        "058D87": "Select pose 5 after reaction completion.",
+        "058D91": "Stay while condition zero.",
+        "058D95": "Any nonzero value starts pose 7.",
+        "058D9D": "Advance on the same invocation.",
+        "058DA3": "Completion requires bit 7.",
+        "058DA7": "Clear the handshake high bit by writing 1.",
+        "058DAB": "Return to choice."
+      }
+    },
+    {
+      "at": "058DAE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Throw substates.",
+      "notes": {
+        "058DB0": "Two word targets."
+      }
+    },
+    {
+      "at": "058DB7",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Throw entry.",
+      "notes": {
+        "058DB9": "Select pose 1.",
+        "058DBD": "Hide shield. Do not clear its condition."
+      }
+    },
+    {
+      "at": "058DC4",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Poll release flags.",
+      "notes": {
+        "058DC4": "Advance animation.",
+        "058DCA": "Zero means no event.",
+        "058DCC": "Positive flag attempts a release. Bit 7 instead restarts wait.",
+        "058DD2": "Wait runs before returning to caller."
+      }
+    },
+    {
+      "at": "058DD5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Release attempt.",
+      "notes": {
+        "058DD7": "Submit command $3B before checking capacity.",
+        "058DDB": "Check the projectile pool, returning A8 X16."
+      }
+    },
+    {
+      "at": "058DDF",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Allocate without checking prior outstanding status.",
+      "notes": {
+        "058DDF": "Failure goes straight to width restoration and preserves +$38.",
+        "058DE3": "Install projectile $20 and the owner link."
+      }
+    },
+    {
+      "at": "058DE6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Successful release and shared exit.",
+      "notes": {
+        "058DE8": "Write 1 even if a prior disk is active.",
+        "058DEA": "Failure arrives with X16. Both paths leave X8."
+      }
+    },
+    {
+      "at": "058DED",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Hop substates.",
+      "notes": {
+        "058DEF": "Jump by step without doubling."
+      }
+    },
+    {
+      "at": "058DFA",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Launch vertically.",
+      "notes": {
+        "058DFC": "Horizontal word zero.",
+        "058E01": "Initial upward speed $0507 in 1/256 pixel units.",
+        "058E09": "Reduce upward speed by $40 each movement.",
+        "058E0B": "Disable shield.",
+        "058E0F": "Select pose 3."
+      }
+    },
+    {
+      "at": "058E18",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Rise.",
+      "notes": {
+        "058E18": "Apply gravity and integrate.",
+        "058E1E": "First negative velocity switches step without testing the floor yet."
+      }
+    },
+    {
+      "at": "058E25",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Descent.",
+      "notes": {
+        "058E25": "Continue gravity.",
+        "058E29": "Resolve movement using the geometry record.",
+        "058E31": "Require contact bit 2 to land.",
+        "058E35": "Submit landing command.",
+        "058E3B": "Select recovery pose 2."
+      }
+    },
+    {
+      "at": "058E44",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery.",
+      "notes": {
+        "058E44": "Advance recovery.",
+        "058E4A": "Negative flag returns directly to wait."
+      }
+    },
+    {
+      "at": "058E53",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Body removal.",
+      "notes": {
+        "058E53": "Use placement-aware cleanup."
+      }
+    },
+    {
+      "at": "058E57",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate mode 6.",
+      "notes": {
+        "058E5D": "Select pose 4 without running choices.",
+        "058E61": "Send to draw service."
+      }
+    },
+    {
+      "at": "058E65",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Shared child writer with X16 slot address.",
+      "notes": {
+        "058E65": "Set child ID.",
+        "058E68": "Increment free occupancy byte to one.",
+        "058E77": "Copy attributes including direction.",
+        "058E7C": "Read direct page, the body slot address.",
+        "058E7D": "Store the whole owner word at child offsets $37 and $38. Position is deferred.",
+        "058E80": "Return A8 X8."
+      }
+    },
+    {
+      "at": "058E83",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Shield lifecycle.",
+      "notes": {
+        "058E85": "Bank $05 word dispatch."
+      }
+    },
+    {
+      "at": "058E8E",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Configure shield before it can follow the owner.",
+      "notes": {
+        "058E90": "Response row $0C.",
+        "058E96": "One HP.",
+        "058E9A": "Contact damage two.",
+        "058EA1": "Held geometry.",
+        "058EA5": "Clear both velocity words but leave position fractions alone.",
+        "058EAF": "Select pose 9.",
+        "058EB7": "Start attached."
+      }
+    },
+    {
+      "at": "058EBA",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Validate link before reading visibility.",
+      "notes": {
+        "058EBA": "Test owner existence, type and mode.",
+        "058EBD": "Invalid link queues removal.",
+        "058EC3": "Load owner enable through X16.",
+        "058EC8": "Zero suppresses both logic and draw.",
+        "058ECC": "Attached or returning.",
+        "058ECF": "Tail-call draw. The missed overlap path can leave X16."
+      }
+    },
+    {
+      "at": "058ED3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Invalid owner or hidden exit.",
+      "notes": {
+        "058ED5": "Only the invalid-owner path changes mode."
+      }
+    },
+    {
+      "at": "058EDC",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Only held shields check hits.",
+      "notes": {
+        "058EDC": "Copy owner pose coordinates.",
+        "058EDF": "Contact service.",
+        "058EE3": "Check weapon result.",
+        "058EE7": "Only negative breaks the shield.",
+        "058EEB": "Issue break command.",
+        "058EF3": "Write zero to body condition.",
+        "058EFC": "Return action starts next visible update."
+      }
+    },
+    {
+      "at": "058EFF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Return steps.",
+      "notes": {
+        "058F01": "Five word entries."
+      }
+    },
+    {
+      "at": "058F0E",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Launch shield beside body.",
+      "notes": {
+        "058F0E": "Refresh coordinates and direction.",
+        "058F18": "Direction bit selects +12 or -12.",
+        "058F25": "Initial upward speed $480.",
+        "058F2A": "Switch to return geometry.",
+        "058F30": "Gravity $18.",
+        "058F34": "Choose pose 6."
+      }
+    },
+    {
+      "at": "058F3D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Shield rise.",
+      "notes": {
+        "058F3D": "Advance pose.",
+        "058F41": "Apply gravity then move.",
+        "058F47": "Start testing overlap after speed becomes negative."
+      }
+    },
+    {
+      "at": "058F4E",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Shield descent and owner handshake.",
+      "notes": {
+        "058F4E": "Advance pose.",
+        "058F52": "Integrate before testing.",
+        "058F5A": "Check return geometry against body using X16. For these records allow inclusive center differences up to 16 horizontally and 24 vertically.",
+        "058F5E": "Miss returns with X16. Success reaches SEP after publishing.",
+        "058F63": "Restore held geometry.",
+        "058F69": "Write $80 to the owner, then stop vertical motion.",
+        "058F78": "Shared RTS also reached from the miss path with 16-bit indexes."
+      }
+    },
+    {
+      "at": "058F79",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Restore health and wait for the body to acknowledge.",
+      "notes": {
+        "058F7B": "Set pose 9.",
+        "058F81": "Restore 1 HP.",
+        "058F8E": "Negative owner condition selects pose-relative attachment.",
+        "058F96": "Once clear, restore ordinary following immediately."
+      }
+    },
+    {
+      "at": "058F99",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Pose-relative attachment while $80 is set.",
+      "notes": {
+        "058FA0": "Mask to seven bits and double for a word index.",
+        "058FAE": "Subtract the word at $06:D5F9+2*i. Values 16 and 8 for i=0,1. No explicit cap here."
+      }
+    },
+    {
+      "at": "058FB6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Remove shield.",
+      "notes": {
+        "058FB6": "Direct cleanup without placement reset."
+      }
+    },
+    {
+      "at": "058FBA",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Follow owner.",
+      "notes": {
+        "058FC1": "Copy integer X only.",
+        "058FC6": "Copy integer Y only.",
+        "058FD3": "Replace just bit 6 of attributes."
+      }
+    },
+    {
+      "at": "058FD8",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Reject missing, wrong-type, retiring or alternate-mode owners.",
+      "notes": {
+        "058FDF": "Require nonzero occupied byte.",
+        "058FE6": "Require ID $49.",
+        "058FED": "Reject mode 4.",
+        "058FF1": "Reject 6 as well. Other modes reach carry clear.",
+        "058FF5": "Carry set means invalid."
+      }
+    },
+    {
+      "at": "058FF7",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Accepted link.",
+      "notes": {
+        "058FF9": "Carry clear."
+      }
+    },
+    {
+      "at": "058FFB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Disk lifecycle.",
+      "notes": {
+        "058FFD": "Only create and active handlers."
+      }
+    },
+    {
+      "at": "059004",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Initial disk placement reads the owner position at initialization.",
+      "notes": {
+        "059008": "Two HP and two contact damage.",
+        "059013": "Disk geometry.",
+        "059015": "Read raw owner link with no validation here.",
+        "05901F": "Word BIT reads bit 6 of +$11. Right uses +36 and +1024, left -36 and -1024.",
+        "05902F": "Owner integer X plus launch offset.",
+        "059038": "Owner Y minus ten.",
+        "05903E": "Zero both fractions.",
+        "059046": "100 active updates.",
+        "05904A": "Select pose 10.",
+        "059050": "Draw list selector 4.",
+        "059058": "Initial draw skips lifetime decrement."
+      }
+    },
+    {
+      "at": "05905C",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Active disk order.",
+      "notes": {
+        "05905C": "Outer camera test before motion.",
+        "059060": "Cull directly to cleanup.",
+        "059062": "Advance pose.",
+        "059068": "Run one movement handler.",
+        "05906B": "Contact before expiry.",
+        "05906F": "All four phases spend the same lifetime.",
+        "059071": "Zero cleans up without drawing.",
+        "059077": "30 or more always request drawing.",
+        "05907D": "Below 30, even logic counters suppress draw.",
+        "05907F": "Still subject to narrow camera test."
+      }
+    },
+    {
+      "at": "059083",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Blink skip.",
+      "notes": {
+        "059083": "Remain active."
+      }
+    },
+    {
+      "at": "059084",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Cleanup on culling or timeout.",
+      "notes": {
+        "059088": "Only the parent type is read.",
+        "05908D": "No occupancy, mode, generation or sibling test.",
+        "05908F": "Clear owner flag even if a newer projectile exists.",
+        "059094": "Free immediately."
+      }
+    },
+    {
+      "at": "0590A0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Outward crossing.",
+      "notes": {
+        "0590A0": "Move at full velocity first.",
+        "0590A8": "Branch right on attribute bit 6.",
+        "0590AF": "Unsigned left pass requires X strictly below player X."
+      }
+    },
+    {
+      "at": "0590B3",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Right pass and brake setup.",
+      "notes": {
+        "0590B8": "Right pass includes equality.",
+        "0590BE": "Brake by 24 per update.",
+        "0590C2": "Gain 8 upward per update.",
+        "0590C8": "Restore A8 for either branch."
+      }
+    },
+    {
+      "at": "0590CB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Left brake.",
+      "notes": {
+        "0590CF": "Right goes to subtraction.",
+        "0590D7": "Left adds 24 to signed velocity."
+      }
+    },
+    {
+      "at": "0590DD",
+      "count": 13,
+      "m": 16,
+      "x": 8,
+      "role": "Right brake and shared rise.",
+      "notes": {
+        "0590E5": "Negate brake minus velocity to subtract 24.",
+        "0590F1": "Add 8 to upward velocity.",
+        "0590F5": "Integrate before clamping. The last step overshoots by 8 subpixels."
+      }
+    },
+    {
+      "at": "0590F9",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Left stop condition.",
+      "notes": {
+        "0590FD": "Right uses the other sign test.",
+        "059101": "Continue while negative."
+      }
+    },
+    {
+      "at": "059105",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Right stop and common clamp.",
+      "notes": {
+        "059107": "Continue while nonnegative.",
+        "05910B": "Set 30 updates of vertical motion.",
+        "05910F": "Erase horizontal speed only.",
+        "059115": "Enter action 4."
+      }
+    },
+    {
+      "at": "059118",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical motion continues during the nominal pause.",
+      "notes": {
+        "059118": "Subtract 8 then integrate.",
+        "05911E": "Do not aim until 30 movements have elapsed.",
+        "059120": "Sample a 32-way direction once.",
+        "059126": "Four bytes per heading, offset 0..124.",
+        "059129": "Read horizontal word at $06:F324+4*i.",
+        "05912F": "Vertical word follows. Both components are doubled.",
+        "05913D": "Flight movement starts on a later invocation if any lifetime remains."
+      }
+    },
+    {
+      "at": "059140",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Final flight.",
+      "notes": {
+        "059140": "Integrate the stored vector without reacquiring the target."
+      }
+    },
+    {
+      "at": "08CD5E",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Body descent collision entry.",
+      "notes": {
+        "08CD62": "Require geometry at +$20.",
+        "08CD6B": "Use page zero for scratch with the actor base in X.",
+        "08CD73": "Clear contact bits.",
+        "08CD75": "Resolve horizontal displacement first.",
+        "08CD78": "Process vertical displacement.",
+        "08CD7C": "Restore entry widths."
+      }
+    },
+    {
+      "at": "08CD7D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to hop.",
+      "notes": {
+        "08CD7D": "A8 and X8 restored on this path."
+      }
+    },
+    {
+      "at": "08CD85",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "No change in integer Y.",
+      "notes": {
+        "08CD85": "Check upward speed instead.",
+        "08CD8B": "Negative speed still reaches downward probes."
+      }
+    },
+    {
+      "at": "08CD8D",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Vertical movement direction.",
+      "notes": {
+        "08CD8F": "Compare with the saved pre-update Y.",
+        "08CD93": "A positive displacement enters downward probes."
+      }
+    },
+    {
+      "at": "08CDE2",
+      "count": 49,
+      "m": 16,
+      "x": 16,
+      "role": "Downward probes run center first, then left and right.",
+      "notes": {
+        "08CDE4": "Default additional depth four.",
+        "08CDEC": "Nonzero $1F2E selects six.",
+        "08CDF3": "Nonzero actor +$2F overrides either with zero.",
+        "08CDF9": "Mark the center with bit 7.",
+        "08CE04": "Body geometry uses 2+16=18 below origin before extra depth.",
+        "08CE12": "Test center X first.",
+        "08CE15": "Stop on acceptance.",
+        "08CE1B": "Clear center flag before side probes.",
+        "08CE2A": "Subtract 11 from center X.",
+        "08CE2F": "Test left.",
+        "08CE41": "Add 11 to center X.",
+        "08CE46": "Test right last."
+      }
+    },
+    {
+      "at": "08D14E",
+      "count": 45,
+      "m": 8,
+      "x": 16,
+      "role": "Temporary probe depth and tile-response dispatch.",
+      "notes": {
+        "08D153": "Keep depth without center bit.",
+        "08D158": "Temporarily add 4, 6 or 0 before reading terrain.",
+        "08D15A": "Read one collision descriptor.",
+        "08D161": "Lower six bits choose a word index after doubling.",
+        "08D16E": "Restore unextended foot offset.",
+        "08D176": "Clear contact bit 2.",
+        "08D18E": "Use $08:D1AA + 2*(descriptor & $3F).",
+        "08D191": "Zero means no hit.",
+        "08D199": "Set contact bit 2 for an accepted surface.",
+        "08D19B": "Run post-contact service.",
+        "08D19E": "Commit adjusted coordinates when enabled."
+      }
+    },
+    {
+      "at": "08D1A4",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Unaccepted probe.",
+      "notes": {
+        "08D1A6": "Run the same conditional coordinate helper."
+      }
+    },
+    {
+      "at": "08D22A",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Descriptor low bits zero.",
+      "notes": {
+        "08D22D": "Skip player writes when the global flag is clear.",
+        "08D23F": "Return zero regardless."
+      }
+    },
+    {
+      "at": "08D26A",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Descriptor low bits one.",
+      "notes": {
+        "08D26C": "A center probe uses a separate height comparison.",
+        "08D26E": "A side probe instead jumps to the alternate response."
+      }
+    },
+    {
+      "at": "08D271",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Center probe for response 1.",
+      "notes": {
+        "08D273": "Halve the local X coordinate.",
+        "08D279": "Subtract from 16.",
+        "08D27D": "Take the branch if the resulting height is below local Y.",
+        "08D27F": "Otherwise join the alternate response."
+      }
+    },
+    {
+      "at": "08CB6F",
+      "count": 47,
+      "m": 8,
+      "x": 16,
+      "role": "Compute local collision coordinates from the probe.",
+      "notes": {
+        "08CB78": "Sign-extend the horizontal probe offset.",
+        "08CB8B": "Sign-extend vertical offset after adding depth.",
+        "08CBA7": "Local X is (probeX & 15)+1.",
+        "08CBAE": "Local Y is (probeY & 15)+1.",
+        "08CBB2": "Compute the map index.",
+        "08CBB5": "Read the terrain entry.",
+        "08CBC4": "Resolve through the collision pointer.",
+        "08CBC9": "Restore caller widths."
+      }
+    },
+    {
+      "at": "08CBCA",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Return terrain byte.",
+      "notes": {
+        "08CBCC": "Return to the per-probe routine."
+      }
+    },
+    {
+      "at": "08D29D",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Accepted response 1 adjusts the integer coordinate.",
+      "notes": {
+        "08D29D": "Clear carry and select 16-bit accumulator.",
+        "08D2A3": "Start at the bottom pixel of the current probe tile.",
+        "08D2A7": "Subtract half the local X.",
+        "08D2AA": "Subtract original foot offset, before additional depth.",
+        "08D2AC": "Store the resulting integer Y.",
+        "08D2B4": "Global zero skips the auxiliary movement path.",
+        "08D2C8": "Optional auxiliary write, not assumed active for Disk Boy."
+      }
+    },
+    {
+      "at": "08D2CC",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Potential secondary adjustment.",
+      "notes": {
+        "08D2D0": "Scratch flag bit 6 of +$18 selects an additional horizontal correction.",
+        "08D2D8": "Shift 288 subpixels left.",
+        "08D2E2": "Repeat horizontal check after adjustment."
+      }
+    },
+    {
+      "at": "08D2E5",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Accepted response exit.",
+      "notes": {
+        "08D2E7": "Return 1 for the contact write."
+      }
+    },
+    {
+      "at": "08D351",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Rejected response exit.",
+      "notes": {
+        "08D351": "Return zero."
+      }
+    },
+    {
+      "at": "08CEA8",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Conditional coordinate restoration.",
+      "notes": {
+        "08CEAA": "A zero restoration flag preserves the response coordinates.",
+        "08CEB2": "Otherwise restore saved integer Y after X."
+      }
+    },
+    {
+      "at": "08D865",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Validate shield geometry.",
+      "notes": {
+        "08D868": "Missing geometry yields carry clear."
+      }
+    },
+    {
+      "at": "08D86D",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Validate owner geometry.",
+      "notes": {
+        "08D870": "Require nonzero geometry on both sides."
+      }
+    },
+    {
+      "at": "08D875",
+      "count": 110,
+      "m": 8,
+      "x": 16,
+      "role": "Return-shield overlap with owner.",
+      "notes": {
+        "08D87B": "Keep owner X in scratch.",
+        "08D886": "Keep shield X separately.",
+        "08D89B": "Y indexes owner geometry.",
+        "08D89E": "X indexes shield geometry.",
+        "08D8A4": "Change direct page to zero.",
+        "08D8A9": "Add half widths 7 and 9.",
+        "08D8B4": "Add half heights 8 and 16.",
+        "08D8CB": "Word BIT reads owner attribute bit 6 from scratch +8.",
+        "08D8E5": "Use shield attribute bit 6 from scratch +9.",
+        "08D8F3": "Horizontal center difference includes both signed offsets.",
+        "08D8F9": "Take absolute magnitude.",
+        "08D902": "Carry set includes the boundary at 16.",
+        "08D911": "A miss skips vertical comparison.",
+        "08D93A": "Compare shield Y with body Y+2.",
+        "08D949": "Carry includes a vertical distance of 24.",
+        "08D95D": "Return carry with A8 and X16."
+      }
+    },
+    {
+      "at": "08CE4C",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Horizontal clearance before floor probes.",
+      "notes": {
+        "08CE51": "Compare current and saved X.",
+        "08CE57": "Equal integer X goes straight to the return at $08:CEA5."
+      }
+    },
+    {
+      "at": "08CEA5",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Horizontal exit.",
+      "notes": {
+        "08CEA5": "Leave both widths at 16."
+      }
+    },
+    {
+      "at": "08CC3C",
+      "count": 38,
+      "m": 16,
+      "x": 16,
+      "role": "Map selection for a downward probe.",
+      "notes": {
+        "08CC44": "Set scratch pointer to $7E:E800.",
+        "08CC4C": "Use tile row within the 256-pixel scene, times 32.",
+        "08CC56": "Even byte offset for the column within the row.",
+        "08CC5C": "Store the combined intra-scene offset.",
+        "08CC64": "Five scene-column bits.",
+        "08CC6F": "Add scene row times 32.",
+        "08CC72": "Read scene number through scratch pointer.",
+        "08CC79": "Scale the low byte by 512.",
+        "08CC7D": "X indexes the scene tile word in $7E:2800."
+      }
+    },
+    {
+      "at": "08D5A9",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Post-contact flag service.",
+      "notes": {
+        "08D5AC": "A nonnegative $1F2E skips both extra writes."
+      }
+    },
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Default data bank.",
+      "notes": {
+        "008036": "Normalize widths after the startup copy.",
+        "00803B": "Load DBR $06 for ordinary absolute data references."
+      }
+    },
+    {
+      "at": "08DD6A",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Disk acquisition snapshot.",
+      "notes": {
+        "08DD6F": "Save disk integer X.",
+        "08DD74": "Save disk Y.",
+        "08DD7A": "Read current player X.",
+        "08DD80": "Read player Y only when the 30-count delay has elapsed."
+      }
+    },
+    {
+      "at": "08DD88",
+      "count": 64,
+      "m": 16,
+      "x": 8,
+      "role": "Select one of 32 directions.",
+      "notes": {
+        "08DD8E": "Use direct page zero for coordinate scratch.",
+        "08DD94": "Player X minus disk X.",
+        "08DDA2": "Add 32 to the table index for a negative horizontal delta.",
+        "08DDA9": "Disk Y minus player Y.",
+        "08DDB7": "Add 16 for a negative vertical delta.",
+        "08DDBF": "Keep vertical as the major axis on ties.",
+        "08DDCB": "Add 8 if horizontal is larger.",
+        "08DDD4": "Small magnitude times eight in 16 bits.",
+        "08DDD9": "Twice the major magnitude for successive thresholds.",
+        "08DDDB": "At most four index increments.",
+        "08DDE1": "Stop once the odd multiple of the major magnitude reaches the scaled minor one.",
+        "08DDF1": "Eight groups of eight, offsets 0..4 per group. The 40 addressed bytes collectively select every heading 0..31.",
+        "08DDF4": "Return to caller mode."
+      }
+    },
+    {
+      "at": "08DDF5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Heading return.",
+      "notes": {
+        "08DDF5": "A8 and X8 for the disk caller."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Common actor slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupied flag, initialized from a free zero word.",
+      "refs": [
+        "058E68",
+        "058FDC"
+      ]
+    },
+    {
+      "base": "Common actor slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Lifecycle in even offsets. Body supports 0/2/4/6, shield 0/2/4, disk 0/2.",
+      "refs": [
+        "058C1F",
+        "058C74",
+        "058CBC",
+        "058E83",
+        "058ED5",
+        "058FE8",
+        "058FFB",
+        "059054"
+      ]
+    },
+    {
+      "base": "Common actor slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte. Body choose/wait/throw/hop, shield held/return, disk pass/brake/coast/flight.",
+      "refs": [
+        "058C83",
+        "058D3D",
+        "058ECA",
+        "058EFA",
+        "059066",
+        "0590C6",
+        "059115",
+        "05913D"
+      ]
+    },
+    {
+      "base": "Common actor slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested step. Zero on the body causes immediate redispatch. Shield steps execute on separate visible visits unless code falls through.",
+      "refs": [
+        "058C88",
+        "058D40",
+        "058DAE",
+        "058DED",
+        "058EFF",
+        "058F85"
+      ]
+    },
+    {
+      "base": "Common actor slot",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "World X. Fraction then integer word. Only the disk explicitly clears the fraction on initialization.",
+      "refs": [
+        "058F20",
+        "058FC1",
+        "05902F",
+        "05903C",
+        "0590AA"
+      ]
+    },
+    {
+      "base": "Common actor slot",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "World Y. The shield keeps its own low byte on follow and attachment.",
+      "refs": [
+        "058FB1",
+        "058FC6",
+        "059038",
+        "05903E"
+      ]
+    },
+    {
+      "base": "Common actor slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy or projectile ID, interpreted within the pool.",
+      "refs": [
+        "058E65",
+        "058FE1",
+        "059088"
+      ]
+    },
+    {
+      "base": "Common actor slot",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags, bit 7 completes body poses. Shield uses the lower seven owner bits to select a word.",
+      "refs": [
+        "058D81",
+        "058DC8",
+        "058E48",
+        "058F9D"
+      ]
+    },
+    {
+      "base": "Common actor slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Attribute bit 6 selects right. Word BIT at +$10 tests this same bit through V.",
+      "refs": [
+        "058E77",
+        "058F11",
+        "058FD3",
+        "05901D",
+        "0590FB"
+      ]
+    },
+    {
+      "base": "Common actor slot",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Draw selector. Shield 0, body 2, disk 4.",
+      "refs": [
+        "058C46",
+        "058E92",
+        "059050"
+      ]
+    },
+    {
+      "base": "Common actor slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel units per update.",
+      "refs": [
+        "058DFC",
+        "058EA3",
+        "059027",
+        "0590D9",
+        "0590E9",
+        "05912D"
+      ]
+    },
+    {
+      "base": "Common actor slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed in 1/256 pixel units per update. Subtracted from screen-down Y.",
+      "refs": [
+        "058E01",
+        "058F25",
+        "059029",
+        "0590F3",
+        "059133"
+      ]
+    },
+    {
+      "base": "Common actor slot",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical increment magnitude. Body $40, shield $18, disk 8 with sign set by phase.",
+      "refs": [
+        "058E09",
+        "058F30",
+        "0590C2",
+        "0590EB",
+        "059139"
+      ]
+    },
+    {
+      "base": "Common actor slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $06 geometry offset. Body $D5D7, shield $D5E1 or $D5E6, disk $D5EB.",
+      "refs": [
+        "058C4F",
+        "058EA1",
+        "058F2A",
+        "058F63",
+        "059013"
+      ]
+    },
+    {
+      "base": "Common actor slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage initialized to 2.",
+      "refs": [
+        "058C3E",
+        "058E9A",
+        "059006"
+      ]
+    },
+    {
+      "base": "Common actor slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial HP 16, 1 and 2 for body, shield and disk.",
+      "refs": [
+        "058C3A",
+        "058E96",
+        "058F81",
+        "059008"
+      ]
+    },
+    {
+      "base": "Common actor slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response selector 1, $0C or 0.",
+      "refs": [
+        "058C42",
+        "058E90",
+        "05900C"
+      ]
+    },
+    {
+      "base": "Disk Boy $49",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bit 2 indicates landing after collision.",
+      "refs": [
+        "058E2D",
+        "058E2F"
+      ]
+    },
+    {
+      "base": "Disk Boy $49",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Saved attribute mask.",
+      "refs": [
+        "058C32",
+        "058C7F",
+        "058E57"
+      ]
+    },
+    {
+      "base": "Disk Boy $49",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Decision band 0..3, doubled for lookup.",
+      "refs": [
+        "058CC7",
+        "058CDE",
+        "058CE5",
+        "058CEC",
+        "058CF0"
+      ]
+    },
+    {
+      "base": "Disk Boy $49",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Wait budget initialized to 60, decremented on entry and paused by shield break.",
+      "refs": [
+        "058D5F",
+        "058D69"
+      ]
+    },
+    {
+      "base": "Disk Boy $49",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Condition 1 when held, 0 when broken, $80 on overlap and 1 after acknowledgement.",
+      "refs": [
+        "058C60",
+        "058EF3",
+        "058F69",
+        "058F8B",
+        "058DA7"
+      ]
+    },
+    {
+      "base": "Disk Boy $49",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Shield enable. Zero suppresses shield updates after owner validation.",
+      "refs": [
+        "058C62",
+        "058D53",
+        "058DBD",
+        "058E0B",
+        "058EC3"
+      ]
+    },
+    {
+      "base": "Disk Boy $49",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Single release/cleanup flag. Multiple disks can overlap and an older one can clear it first.",
+      "refs": [
+        "058C64",
+        "058DE8",
+        "05908F"
+      ]
+    },
+    {
+      "base": "Shield or disk",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Raw body direct-page address, occupying both bytes used as independent flags on the body.",
+      "refs": [
+        "058E7D",
+        "058EC1",
+        "058F58",
+        "058FDA",
+        "059015",
+        "059086"
+      ]
+    },
+    {
+      "base": "Disk $20",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal brake magnitude 24, removed at the sign crossing.",
+      "refs": [
+        "0590BE",
+        "0590D1",
+        "0590DD",
+        "059111"
+      ]
+    },
+    {
+      "base": "Disk $20",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "30 vertical updates before aiming.",
+      "refs": [
+        "05910B",
+        "05911C"
+      ]
+    },
+    {
+      "base": "Disk $20",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "100 movement updates unless culled. Draw request changes below 30.",
+      "refs": [
+        "059046",
+        "05906F",
+        "059073"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Logic parity for late blink.",
+      "refs": [
+        "059079"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X. Body checks wrapped magnitude, disk crossing uses unsigned comparison.",
+      "refs": [
+        "058CCB",
+        "0590AC",
+        "0590B5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F1E",
+      "size": 1,
+      "meaning": "First near-context pulse.",
+      "refs": [
+        "058CE0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A07",
+      "size": 1,
+      "meaning": "Second near-context byte, tested only when the first is zero.",
+      "refs": [
+        "058CE7"
+      ]
+    },
+    {
+      "base": "Disk Boy $49",
+      "offset": "+$24",
+      "size": 2,
+      "meaning": "Previous integer Y preserved before action dispatch.",
+      "refs": [
+        "00D219",
+        "08CD8F"
+      ]
+    },
+    {
+      "base": "Disk Boy $49",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed probe X and Y offsets. Downward center and sides share an 18-pixel base depth.",
+      "refs": [
+        "08CE04",
+        "08CE10",
+        "08CE2D",
+        "08CE44",
+        "08D158",
+        "08D16E"
+      ]
+    },
+    {
+      "base": "Disk Boy $49",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Terrain descriptor. Lower six bits select the floor-response word.",
+      "refs": [
+        "08D15D",
+        "08D161"
+      ]
+    },
+    {
+      "base": "Disk Boy $49",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Depth override cleared at initialization.",
+      "refs": [
+        "058C48",
+        "08CDEF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2E",
+      "size": 1,
+      "meaning": "When nonzero and actor override is zero, extend the downward probe by 6 instead of 4.",
+      "refs": [
+        "08CDE7",
+        "08D22A"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$08",
+      "size": 1,
+      "meaning": "Extended depth in low seven bits, bit 7 marks center probe.",
+      "refs": [
+        "08CDF9",
+        "08CE1B",
+        "08D151",
+        "08D26A"
+      ]
+    },
+    {
+      "base": "Body geometry in bank $06",
+      "offset": "$D5DC",
+      "size": 5,
+      "meaning": "Offsets +5 to +9 of the body record. Signed X=0 and Y=2, half extents 11 and 16, final byte 0.",
+      "refs": [
+        "058C4C",
+        "08CDFD",
+        "08CE01",
+        "08CE06",
+        "08CE2A"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$0C",
+      "size": 1,
+      "meaning": "One-based horizontal coordinate in the current tile.",
+      "refs": [
+        "08CBA7",
+        "08D271"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$0E",
+      "size": 1,
+      "meaning": "One-based vertical coordinate in the current tile.",
+      "refs": [
+        "08CBAE",
+        "08D27B"
+      ]
+    },
+    {
+      "base": "Geometry in bank $06",
+      "offset": "$D5D7",
+      "size": 5,
+      "meaning": "Body center (-1,2) before mirroring, half extents 9 and 16.",
+      "refs": [
+        "058C4C",
+        "08D8BD",
+        "08D913"
+      ]
+    },
+    {
+      "base": "Geometry in bank $06",
+      "offset": "$D5E1",
+      "size": 5,
+      "meaning": "Held shield center (-15,1) before mirroring, half extents 5 and 13.",
+      "refs": [
+        "058E9E",
+        "058F60"
+      ]
+    },
+    {
+      "base": "Geometry in bank $06",
+      "offset": "$D5E6",
+      "size": 5,
+      "meaning": "Return center (-2,0) before mirroring, half extents 7 and 8.",
+      "refs": [
+        "058F27",
+        "08D8D7",
+        "08D925"
+      ]
+    },
+    {
+      "base": "Geometry in bank $06",
+      "offset": "$D5EB",
+      "size": 5,
+      "meaning": "Disk center (0,0), half extents 8 and 4.",
+      "refs": [
+        "059010"
+      ]
+    },
+    {
+      "base": "Reattachment in bank $06",
+      "offset": "$D5F9",
+      "size": 4,
+      "meaning": "Two verified 16-bit offsets, 16 then 8. No bounds check at the indexed load.",
+      "refs": [
+        "058FA0",
+        "058FAE"
+      ]
+    },
+    {
+      "base": "Motion in bank $06",
+      "offset": "$F324",
+      "size": 128,
+      "meaning": "32 headings, each two signed words in X then upward order. Double both for aimed speed.",
+      "refs": [
+        "059126",
+        "059129",
+        "05912F"
+      ]
+    },
+    {
+      "base": "Direct page zero",
+      "offset": "$14",
+      "size": 2,
+      "meaning": "Coordinate-restore switch cleared on collision entry. If low byte stays zero, preserve terrain handler adjustments.",
+      "refs": [
+        "08CD6C",
+        "08CEA8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09C2",
+      "size": 3,
+      "meaning": "Collision descriptor pointer. Two word loads populate scratch $10..$13. Only $10..$12 form the long address.",
+      "refs": [
+        "08CBBA",
+        "08CBBF",
+        "08CBC4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player Y sampled at one-time aiming.",
+      "refs": [
+        "08DD7D"
+      ]
+    },
+    {
+      "base": "Heading lookup in bank $06",
+      "offset": "$B04F",
+      "size": 64,
+      "meaning": "Five used entries per eight-byte group. Sign and major axis select the group. Thresholds select a heading within it.",
+      "refs": [
+        "08DDA2",
+        "08DDB7",
+        "08DDCB",
+        "08DDF1"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00CED0",
+      "target": "00D17C",
+      "width": 2,
+      "use": "00CECF",
+      "meaning": "Nonzero executes alternate projectile processing.",
+      "bank": "00"
+    },
+    {
+      "at": "00CED5",
+      "target": "00D15A",
+      "width": 2,
+      "use": "00CED4",
+      "meaning": "Visit the projectile pool first.",
+      "bank": "00"
+    },
+    {
+      "at": "00CEDD",
+      "target": "00CFC3",
+      "width": 2,
+      "use": "00CEDC",
+      "meaning": "Alternate intermediate pass.",
+      "bank": "00"
+    },
+    {
+      "at": "00CEE2",
+      "target": "00CFA1",
+      "width": 2,
+      "use": "00CEE1",
+      "meaning": "Normal intermediate pass.",
+      "bank": "00"
+    },
+    {
+      "at": "00CEEA",
+      "target": "00D1E3",
+      "width": 2,
+      "use": "00CEE9",
+      "meaning": "Alternate enemy pass.",
+      "bank": "00"
+    },
+    {
+      "at": "00CEEF",
+      "target": "00D1C1",
+      "width": 2,
+      "use": "00CEEE",
+      "meaning": "Later than projectiles, so a newly allocated disk normally initializes next update.",
+      "bank": "00"
+    },
+    {
+      "at": "00D167",
+      "target": "00D1AA",
+      "width": 2,
+      "use": "00D166",
+      "meaning": "Dispatch occupied slot.",
+      "bank": "00"
+    },
+    {
+      "at": "00D1CE",
+      "target": "00D211",
+      "width": 2,
+      "use": "00D1CD",
+      "meaning": "Dispatch occupied slot.",
+      "bank": "00"
+    },
+    {
+      "at": "00FA77",
+      "target": "00FB38",
+      "width": 2,
+      "use": "00D1BE",
+      "meaning": "Projectile $20 via doubled ID.",
+      "bank": "00"
+    },
+    {
+      "at": "00FB39",
+      "target": "058FFB",
+      "width": 3,
+      "use": "00FB38",
+      "meaning": "Enter bank $05 with A8 and X8."
+    },
+    {
+      "at": "00FC20",
+      "target": "00FDC7",
+      "width": 2,
+      "use": "00D225",
+      "meaning": "Body $49 via doubled ID.",
+      "bank": "00"
+    },
+    {
+      "at": "00FDC8",
+      "target": "058C1F",
+      "width": 3,
+      "use": "00FDC7",
+      "meaning": "Enter bank $05 with A8 and X8."
+    },
+    {
+      "at": "00FC22",
+      "target": "00FDCC",
+      "width": 2,
+      "use": "00D225",
+      "meaning": "Shield $4A via doubled ID.",
+      "bank": "00"
+    },
+    {
+      "at": "00FDCD",
+      "target": "058E83",
+      "width": 3,
+      "use": "00FDCC",
+      "meaning": "Enter bank $05 with A8 and X8."
+    },
+    {
+      "at": "00D88F",
+      "target": "00D8B0",
+      "width": 2,
+      "use": "00D88C",
+      "meaning": "Offset $00. Shield.",
+      "bank": "00"
+    },
+    {
+      "at": "00D891",
+      "target": "00D8C5",
+      "width": 2,
+      "use": "00D88C",
+      "meaning": "Offset $02. Body.",
+      "bank": "00"
+    },
+    {
+      "at": "00D893",
+      "target": "00D8DA",
+      "width": 2,
+      "use": "00D88C",
+      "meaning": "Offset $04. Disk.",
+      "bank": "00"
+    },
+    {
+      "at": "058C24",
+      "target": "058C2C",
+      "width": 2,
+      "use": "058C21",
+      "meaning": "Offset $00. Create the linked shield.",
+      "bank": "05"
+    },
+    {
+      "at": "058C26",
+      "target": "058C79",
+      "width": 2,
+      "use": "058C21",
+      "meaning": "Offset $02. Run active body.",
+      "bank": "05"
+    },
+    {
+      "at": "058C28",
+      "target": "058E53",
+      "width": 2,
+      "use": "058C21",
+      "meaning": "Offset $04. Retire with placement rearm.",
+      "bank": "05"
+    },
+    {
+      "at": "058C2A",
+      "target": "058E57",
+      "width": 2,
+      "use": "058C21",
+      "meaning": "Offset $06. Alternate presentation path.",
+      "bank": "05"
+    },
+    {
+      "at": "058C2D",
+      "target": "00DA22",
+      "width": 3,
+      "use": "058C2C",
+      "meaning": "Shared defaults clear motion."
+    },
+    {
+      "at": "058C54",
+      "target": "00DAE5",
+      "width": 3,
+      "use": "058C53",
+      "meaning": "Search enemy slots. Return with X16 and Z set on success."
+    },
+    {
+      "at": "058C5C",
+      "target": "058E65",
+      "width": 2,
+      "use": "058C5B",
+      "meaning": "Activate enemy $4A with the current direct page as its owner.",
+      "bank": "05"
+    },
+    {
+      "at": "058C6B",
+      "target": "08C690",
+      "width": 3,
+      "use": "058C6A",
+      "meaning": "Choose initial pose."
+    },
+    {
+      "at": "058C6F",
+      "target": "0481A8",
+      "width": 3,
+      "use": "058C6E",
+      "meaning": "Update body direction after the shield acquired its attribute copy."
+    },
+    {
+      "at": "058C7A",
+      "target": "00D813",
+      "width": 3,
+      "use": "058C79",
+      "meaning": "Test the outer camera window."
+    },
+    {
+      "at": "058C8D",
+      "target": "08D752",
+      "width": 3,
+      "use": "058C8C",
+      "meaning": "Check player contact."
+    },
+    {
+      "at": "058C91",
+      "target": "08D79A",
+      "width": 3,
+      "use": "058C90",
+      "meaning": "Process weapon interaction."
+    },
+    {
+      "at": "058C9D",
+      "target": "00D859",
+      "width": 3,
+      "use": "058C9C",
+      "meaning": "Submit through the narrow draw window."
+    },
+    {
+      "at": "058CBF",
+      "target": "058CC7",
+      "width": 2,
+      "use": "058C85",
+      "meaning": "Offset $00. Choose.",
+      "bank": "05"
+    },
+    {
+      "at": "058CC1",
+      "target": "058D40",
+      "width": 2,
+      "use": "058C85",
+      "meaning": "Offset $02. Wait or receive shield.",
+      "bank": "05"
+    },
+    {
+      "at": "058CC3",
+      "target": "058DAE",
+      "width": 2,
+      "use": "058C85",
+      "meaning": "Offset $04. Throw.",
+      "bank": "05"
+    },
+    {
+      "at": "058CC5",
+      "target": "058DED",
+      "width": 2,
+      "use": "058C85",
+      "meaning": "Offset $06. Hop.",
+      "bank": "05"
+    },
+    {
+      "at": "058CA1",
+      "target": "08E0F0",
+      "width": 3,
+      "use": "058CA0",
+      "meaning": "Death service."
+    },
+    {
+      "at": "058CAB",
+      "target": "02C125",
+      "width": 3,
+      "use": "058CAA",
+      "meaning": "Try one fragment per iteration."
+    },
+    {
+      "at": "058CB5",
+      "target": "08DFF5",
+      "width": 3,
+      "use": "058CB4",
+      "meaning": "Invoke secondary service with A=4."
+    },
+    {
+      "at": "058CF7",
+      "target": "058CFF",
+      "width": 2,
+      "use": "058CF4",
+      "meaning": "Offset $00. Far.",
+      "bank": "05"
+    },
+    {
+      "at": "058CF9",
+      "target": "058D03",
+      "width": 2,
+      "use": "058CF4",
+      "meaning": "Offset $02. Near with first context set.",
+      "bank": "05"
+    },
+    {
+      "at": "058CFB",
+      "target": "058D19",
+      "width": 2,
+      "use": "058CF4",
+      "meaning": "Offset $04. Only second context set.",
+      "bank": "05"
+    },
+    {
+      "at": "058CFD",
+      "target": "058D2F",
+      "width": 2,
+      "use": "058CF4",
+      "meaning": "Offset $06. Neither context set.",
+      "bank": "05"
+    },
+    {
+      "at": "058D04",
+      "target": "08CB42",
+      "width": 3,
+      "use": "058D03",
+      "meaning": "Draw one low nibble."
+    },
+    {
+      "at": "058D1A",
+      "target": "08CB42",
+      "width": 3,
+      "use": "058D19",
+      "meaning": "Draw one low nibble."
+    },
+    {
+      "at": "058D30",
+      "target": "08CB42",
+      "width": 3,
+      "use": "058D2F",
+      "meaning": "Draw one low nibble."
+    },
+    {
+      "at": "058D45",
+      "target": "058D4F",
+      "width": 2,
+      "use": "058D42",
+      "meaning": "Offset $00. Arm.",
+      "bank": "05"
+    },
+    {
+      "at": "058D47",
+      "target": "058D65",
+      "width": 2,
+      "use": "058D42",
+      "meaning": "Offset $02. Countdown.",
+      "bank": "05"
+    },
+    {
+      "at": "058D49",
+      "target": "058D7D",
+      "width": 2,
+      "use": "058D42",
+      "meaning": "Offset $04. Break reaction.",
+      "bank": "05"
+    },
+    {
+      "at": "058D4B",
+      "target": "058D8F",
+      "width": 2,
+      "use": "058D42",
+      "meaning": "Offset $06. Wait for owner write.",
+      "bank": "05"
+    },
+    {
+      "at": "058D4D",
+      "target": "058D9D",
+      "width": 2,
+      "use": "058D42",
+      "meaning": "Offset $08. Acknowledge.",
+      "bank": "05"
+    },
+    {
+      "at": "058D5A",
+      "target": "08C690",
+      "width": 3,
+      "use": "058D59",
+      "meaning": "Select pose 8."
+    },
+    {
+      "at": "058D75",
+      "target": "08C690",
+      "width": 3,
+      "use": "058D74",
+      "meaning": "Select pose 4."
+    },
+    {
+      "at": "058D7E",
+      "target": "08C673",
+      "width": 3,
+      "use": "058D7D",
+      "meaning": "Advance reaction pose."
+    },
+    {
+      "at": "058D88",
+      "target": "08C690",
+      "width": 3,
+      "use": "058D87",
+      "meaning": "Select pose 5 after reaction completion."
+    },
+    {
+      "at": "058D96",
+      "target": "08C690",
+      "width": 3,
+      "use": "058D95",
+      "meaning": "Any nonzero value starts pose 7."
+    },
+    {
+      "at": "058D9E",
+      "target": "08C673",
+      "width": 3,
+      "use": "058D9D",
+      "meaning": "Advance on the same invocation."
+    },
+    {
+      "at": "058DB3",
+      "target": "058DB7",
+      "width": 2,
+      "use": "058DB0",
+      "meaning": "Offset $00. Wind up.",
+      "bank": "05"
+    },
+    {
+      "at": "058DB5",
+      "target": "058DC4",
+      "width": 2,
+      "use": "058DB0",
+      "meaning": "Offset $02. Poll release or finish.",
+      "bank": "05"
+    },
+    {
+      "at": "058DBA",
+      "target": "08C690",
+      "width": 3,
+      "use": "058DB9",
+      "meaning": "Select pose 1."
+    },
+    {
+      "at": "058DC5",
+      "target": "08C673",
+      "width": 3,
+      "use": "058DC4",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "058DD8",
+      "target": "00851E",
+      "width": 3,
+      "use": "058DD7",
+      "meaning": "Submit command $3B before checking capacity."
+    },
+    {
+      "at": "058DDC",
+      "target": "00DB1C",
+      "width": 3,
+      "use": "058DDB",
+      "meaning": "Check the projectile pool, returning A8 X16."
+    },
+    {
+      "at": "058DE4",
+      "target": "058E65",
+      "width": 2,
+      "use": "058DE3",
+      "meaning": "Install projectile $20 and the owner link.",
+      "bank": "05"
+    },
+    {
+      "at": "058DF2",
+      "target": "058DFA",
+      "width": 2,
+      "use": "058DEF",
+      "meaning": "Offset $00. Launch.",
+      "bank": "05"
+    },
+    {
+      "at": "058DF4",
+      "target": "058E18",
+      "width": 2,
+      "use": "058DEF",
+      "meaning": "Offset $02. Rise.",
+      "bank": "05"
+    },
+    {
+      "at": "058DF6",
+      "target": "058E25",
+      "width": 2,
+      "use": "058DEF",
+      "meaning": "Offset $04. Descend.",
+      "bank": "05"
+    },
+    {
+      "at": "058DF8",
+      "target": "058E44",
+      "width": 2,
+      "use": "058DEF",
+      "meaning": "Offset $06. Recover.",
+      "bank": "05"
+    },
+    {
+      "at": "058E10",
+      "target": "08C690",
+      "width": 3,
+      "use": "058E0F",
+      "meaning": "Select pose 3."
+    },
+    {
+      "at": "058E19",
+      "target": "00D98D",
+      "width": 3,
+      "use": "058E18",
+      "meaning": "Apply gravity and integrate."
+    },
+    {
+      "at": "058E26",
+      "target": "00D98D",
+      "width": 3,
+      "use": "058E25",
+      "meaning": "Continue gravity."
+    },
+    {
+      "at": "058E2A",
+      "target": "08CD5E",
+      "width": 3,
+      "use": "058E29",
+      "meaning": "Resolve movement using the geometry record."
+    },
+    {
+      "at": "058E36",
+      "target": "00851E",
+      "width": 3,
+      "use": "058E35",
+      "meaning": "Submit landing command."
+    },
+    {
+      "at": "058E3C",
+      "target": "08C690",
+      "width": 3,
+      "use": "058E3B",
+      "meaning": "Select recovery pose 2."
+    },
+    {
+      "at": "058E45",
+      "target": "08C673",
+      "width": 3,
+      "use": "058E44",
+      "meaning": "Advance recovery."
+    },
+    {
+      "at": "058E54",
+      "target": "00DB4B",
+      "width": 3,
+      "use": "058E53",
+      "meaning": "Use placement-aware cleanup."
+    },
+    {
+      "at": "058E5E",
+      "target": "08C690",
+      "width": 3,
+      "use": "058E5D",
+      "meaning": "Select pose 4 without running choices."
+    },
+    {
+      "at": "058E62",
+      "target": "00D859",
+      "width": 3,
+      "use": "058E61",
+      "meaning": "Send to draw service."
+    },
+    {
+      "at": "058E88",
+      "target": "058E8E",
+      "width": 2,
+      "use": "058E85",
+      "meaning": "Offset $00. Create.",
+      "bank": "05"
+    },
+    {
+      "at": "058E8A",
+      "target": "058EBA",
+      "width": 2,
+      "use": "058E85",
+      "meaning": "Offset $02. Validate and step.",
+      "bank": "05"
+    },
+    {
+      "at": "058E8C",
+      "target": "058FB6",
+      "width": 2,
+      "use": "058E85",
+      "meaning": "Offset $04. Free slot.",
+      "bank": "05"
+    },
+    {
+      "at": "058EB0",
+      "target": "08C690",
+      "width": 3,
+      "use": "058EAF",
+      "meaning": "Select pose 9."
+    },
+    {
+      "at": "058EBB",
+      "target": "058FD8",
+      "width": 2,
+      "use": "058EBA",
+      "meaning": "Test owner existence, type and mode.",
+      "bank": "05"
+    },
+    {
+      "at": "058ED0",
+      "target": "00D859",
+      "width": 3,
+      "use": "058ECF",
+      "meaning": "Tail-call draw. The missed overlap path can leave X16."
+    },
+    {
+      "at": "058ED8",
+      "target": "058EDC",
+      "width": 2,
+      "use": "058ECC",
+      "meaning": "Offset $00. Held.",
+      "bank": "05"
+    },
+    {
+      "at": "058EDA",
+      "target": "058EFF",
+      "width": 2,
+      "use": "058ECC",
+      "meaning": "Offset $02. Return.",
+      "bank": "05"
+    },
+    {
+      "at": "058EDD",
+      "target": "058FBA",
+      "width": 2,
+      "use": "058EDC",
+      "meaning": "Copy owner pose coordinates.",
+      "bank": "05"
+    },
+    {
+      "at": "058EE0",
+      "target": "08D752",
+      "width": 3,
+      "use": "058EDF",
+      "meaning": "Contact service."
+    },
+    {
+      "at": "058EE4",
+      "target": "08D79A",
+      "width": 3,
+      "use": "058EE3",
+      "meaning": "Check weapon result."
+    },
+    {
+      "at": "058EEC",
+      "target": "00851E",
+      "width": 3,
+      "use": "058EEB",
+      "meaning": "Issue break command."
+    },
+    {
+      "at": "058F04",
+      "target": "058F0E",
+      "width": 2,
+      "use": "058F01",
+      "meaning": "Offset $00. Launch.",
+      "bank": "05"
+    },
+    {
+      "at": "058F06",
+      "target": "058F3D",
+      "width": 2,
+      "use": "058F01",
+      "meaning": "Offset $02. Rise.",
+      "bank": "05"
+    },
+    {
+      "at": "058F08",
+      "target": "058F4E",
+      "width": 2,
+      "use": "058F01",
+      "meaning": "Offset $04. Seek overlap.",
+      "bank": "05"
+    },
+    {
+      "at": "058F0A",
+      "target": "058F79",
+      "width": 2,
+      "use": "058F01",
+      "meaning": "Offset $06. Restore.",
+      "bank": "05"
+    },
+    {
+      "at": "058F0C",
+      "target": "058F87",
+      "width": 2,
+      "use": "058F01",
+      "meaning": "Offset $08. Attach.",
+      "bank": "05"
+    },
+    {
+      "at": "058F0F",
+      "target": "058FBA",
+      "width": 2,
+      "use": "058F0E",
+      "meaning": "Refresh coordinates and direction.",
+      "bank": "05"
+    },
+    {
+      "at": "058F35",
+      "target": "08C690",
+      "width": 3,
+      "use": "058F34",
+      "meaning": "Choose pose 6."
+    },
+    {
+      "at": "058F3E",
+      "target": "08C673",
+      "width": 3,
+      "use": "058F3D",
+      "meaning": "Advance pose."
+    },
+    {
+      "at": "058F42",
+      "target": "00D98D",
+      "width": 3,
+      "use": "058F41",
+      "meaning": "Apply gravity then move."
+    },
+    {
+      "at": "058F4F",
+      "target": "08C673",
+      "width": 3,
+      "use": "058F4E",
+      "meaning": "Advance pose."
+    },
+    {
+      "at": "058F53",
+      "target": "00D98D",
+      "width": 3,
+      "use": "058F52",
+      "meaning": "Integrate before testing."
+    },
+    {
+      "at": "058F5B",
+      "target": "08D865",
+      "width": 3,
+      "use": "058F5A",
+      "meaning": "Check return geometry against body using X16 owner address."
+    },
+    {
+      "at": "058F7C",
+      "target": "08C690",
+      "width": 3,
+      "use": "058F7B",
+      "meaning": "Set pose 9."
+    },
+    {
+      "at": "058F97",
+      "target": "058FBA",
+      "width": 2,
+      "use": "058F96",
+      "meaning": "Once clear, restore ordinary following immediately.",
+      "bank": "05"
+    },
+    {
+      "at": "058FB7",
+      "target": "00DB5C",
+      "width": 3,
+      "use": "058FB6",
+      "meaning": "Direct cleanup without placement reset."
+    },
+    {
+      "at": "059000",
+      "target": "059004",
+      "width": 2,
+      "use": "058FFD",
+      "meaning": "Offset $00. Initialize and submit.",
+      "bank": "05"
+    },
+    {
+      "at": "059002",
+      "target": "05905C",
+      "width": 2,
+      "use": "058FFD",
+      "meaning": "Offset $02. Update or remove.",
+      "bank": "05"
+    },
+    {
+      "at": "05904B",
+      "target": "08C690",
+      "width": 3,
+      "use": "05904A",
+      "meaning": "Select pose 10."
+    },
+    {
+      "at": "059059",
+      "target": "00D859",
+      "width": 3,
+      "use": "059058",
+      "meaning": "Initial draw skips lifetime decrement."
+    },
+    {
+      "at": "05905D",
+      "target": "00D813",
+      "width": 3,
+      "use": "05905C",
+      "meaning": "Outer camera test before motion."
+    },
+    {
+      "at": "059063",
+      "target": "08C673",
+      "width": 3,
+      "use": "059062",
+      "meaning": "Advance pose."
+    },
+    {
+      "at": "05906C",
+      "target": "08D752",
+      "width": 3,
+      "use": "05906B",
+      "meaning": "Contact before expiry."
+    },
+    {
+      "at": "059080",
+      "target": "00D859",
+      "width": 3,
+      "use": "05907F",
+      "meaning": "Still subject to narrow camera test."
+    },
+    {
+      "at": "059098",
+      "target": "0590A0",
+      "width": 2,
+      "use": "059068",
+      "meaning": "Offset $00. Outward.",
+      "bank": "05"
+    },
+    {
+      "at": "05909A",
+      "target": "0590CB",
+      "width": 2,
+      "use": "059068",
+      "meaning": "Offset $02. Brake.",
+      "bank": "05"
+    },
+    {
+      "at": "05909C",
+      "target": "059118",
+      "width": 2,
+      "use": "059068",
+      "meaning": "Offset $04. Coast upward and aim.",
+      "bank": "05"
+    },
+    {
+      "at": "05909E",
+      "target": "059140",
+      "width": 2,
+      "use": "059068",
+      "meaning": "Offset $06. Final vector.",
+      "bank": "05"
+    },
+    {
+      "at": "059095",
+      "target": "00DB67",
+      "width": 3,
+      "use": "059094",
+      "meaning": "Free immediately."
+    },
+    {
+      "at": "0590A1",
+      "target": "00D9AF",
+      "width": 3,
+      "use": "0590A0",
+      "meaning": "Move at full velocity first."
+    },
+    {
+      "at": "0590F6",
+      "target": "00D9AF",
+      "width": 3,
+      "use": "0590F5",
+      "meaning": "Integrate before clamping. The last step overshoots by 8 subpixels."
+    },
+    {
+      "at": "059119",
+      "target": "00D98D",
+      "width": 3,
+      "use": "059118",
+      "meaning": "Subtract 8 then integrate."
+    },
+    {
+      "at": "059121",
+      "target": "08DD6A",
+      "width": 3,
+      "use": "059120",
+      "meaning": "Sample a 32-way direction once."
+    },
+    {
+      "at": "059141",
+      "target": "00D9AF",
+      "width": 3,
+      "use": "059140",
+      "meaning": "Integrate the stored vector without reacquiring the target."
+    },
+    {
+      "at": "08CD76",
+      "target": "08CE4C",
+      "width": 2,
+      "use": "08CD75",
+      "meaning": "Resolve horizontal displacement first.",
+      "bank": "08"
+    },
+    {
+      "at": "08CD79",
+      "target": "08CD8D",
+      "width": 2,
+      "use": "08CD78",
+      "meaning": "Process vertical displacement.",
+      "bank": "08"
+    },
+    {
+      "at": "08CE13",
+      "target": "08D14E",
+      "width": 2,
+      "use": "08CE12",
+      "meaning": "Test center X first.",
+      "bank": "08"
+    },
+    {
+      "at": "08CE30",
+      "target": "08D14E",
+      "width": 2,
+      "use": "08CE2F",
+      "meaning": "Test left.",
+      "bank": "08"
+    },
+    {
+      "at": "08CE47",
+      "target": "08D14E",
+      "width": 2,
+      "use": "08CE46",
+      "meaning": "Test right last.",
+      "bank": "08"
+    },
+    {
+      "at": "08D15B",
+      "target": "08CB6F",
+      "width": 2,
+      "use": "08D15A",
+      "meaning": "Read one collision descriptor.",
+      "bank": "08"
+    },
+    {
+      "at": "08D19C",
+      "target": "08D5A9",
+      "width": 2,
+      "use": "08D19B",
+      "meaning": "Run post-contact service.",
+      "bank": "08"
+    },
+    {
+      "at": "08D19F",
+      "target": "08CEA8",
+      "width": 2,
+      "use": "08D19E",
+      "meaning": "Commit adjusted coordinates when enabled.",
+      "bank": "08"
+    },
+    {
+      "at": "08D1A7",
+      "target": "08CEA8",
+      "width": 2,
+      "use": "08D1A6",
+      "meaning": "Run the same conditional coordinate helper.",
+      "bank": "08"
+    },
+    {
+      "at": "08D26F",
+      "target": "08D351",
+      "width": 2,
+      "use": "08D26E",
+      "meaning": "A side probe instead jumps to the alternate response.",
+      "bank": "08"
+    },
+    {
+      "at": "08D280",
+      "target": "08D351",
+      "width": 2,
+      "use": "08D27F",
+      "meaning": "Otherwise join the alternate response.",
+      "bank": "08"
+    },
+    {
+      "at": "08D1AA",
+      "target": "08D22A",
+      "width": 2,
+      "use": "08D18E",
+      "meaning": "Descriptor low six bits = 0.",
+      "bank": "08"
+    },
+    {
+      "at": "08D1AC",
+      "target": "08D26A",
+      "width": 2,
+      "use": "08D18E",
+      "meaning": "Descriptor low six bits = 1.",
+      "bank": "08"
+    },
+    {
+      "at": "08CBB3",
+      "target": "08CC3C",
+      "width": 2,
+      "use": "08CBB2",
+      "meaning": "Compute the map index.",
+      "bank": "08"
+    },
+    {
+      "at": "08D2E3",
+      "target": "08CE4C",
+      "width": 2,
+      "use": "08D2E2",
+      "meaning": "Repeat horizontal check after adjustment.",
+      "bank": "08"
+    },
+    {
+      "at": "058C4D",
+      "target": "06D5D7",
+      "width": 2,
+      "use": "058C4C",
+      "meaning": "Body collision record. Data bank $06.",
+      "bank": "06"
+    },
+    {
+      "at": "058E9F",
+      "target": "06D5E1",
+      "width": 2,
+      "use": "058E9E",
+      "meaning": "Held shield geometry. Data bank $06.",
+      "bank": "06"
+    },
+    {
+      "at": "058F28",
+      "target": "06D5E6",
+      "width": 2,
+      "use": "058F27",
+      "meaning": "Returning shield geometry. Data bank $06.",
+      "bank": "06"
+    },
+    {
+      "at": "058F61",
+      "target": "06D5E1",
+      "width": 2,
+      "use": "058F60",
+      "meaning": "Restore held geometry. Data bank $06.",
+      "bank": "06"
+    },
+    {
+      "at": "059011",
+      "target": "06D5EB",
+      "width": 2,
+      "use": "059010",
+      "meaning": "Disk geometry. Data bank $06.",
+      "bank": "06"
+    },
+    {
+      "at": "058CA8",
+      "target": "06D5F0",
+      "width": 2,
+      "use": "058CA7",
+      "meaning": "Fragment subtype base. Data bank $06.",
+      "bank": "06"
+    },
+    {
+      "at": "058FAF",
+      "target": "06D5F9",
+      "width": 2,
+      "use": "058FAE",
+      "meaning": "Word offsets for reattachment. Data bank $06.",
+      "bank": "06"
+    },
+    {
+      "at": "05912A",
+      "target": "06F324",
+      "width": 2,
+      "use": "059129",
+      "meaning": "Horizontal heading component. Data bank $06.",
+      "bank": "06"
+    },
+    {
+      "at": "059130",
+      "target": "06F326",
+      "width": 2,
+      "use": "05912F",
+      "meaning": "Vertical heading component. Data bank $06.",
+      "bank": "06"
+    },
+    {
+      "at": "08DDF2",
+      "target": "06B04F",
+      "width": 2,
+      "use": "08DDF1",
+      "meaning": "Heading lookup base in the default data bank.",
+      "bank": "06"
+    }
+  ],
+  "gaps": [
+    "No new gameplay or C# test was run. The captures do not exercise same-ID slot reuse, global entity exhaustion or all camera edge cases.",
+    "The two known reattachment offsets do not prove a hard bound on pose flags. The caller selecting body mode 6 and precise draw-list saturation effects remain open.",
+    "The engine derives its context inputs from current weapons and player state. Equivalence with every original $1F1E and $0A07 writer remains unverified.",
+    "DiskBoyMotion.ResolveFloor checks left, center and right at Y+22 and snaps to a solid block. The original tests center first, using 18+4 by default, 18+6 for nonzero $1F2E or 18 for nonzero +$2F. A static counterexample uses integer X=23, Y=150 after descending from 149, unchanged X and default depth. With terrain $01 at the center (23,172) and clear side tiles, local coordinates are (8,13). Since 16-4 is below 13, the response writes Y=160+15-4-18=153 and sets contact bit 2. The C# IsSolidBlock check excludes SLOPE_16_8 ($01), so that isolated setup gives no landing. This is a constructed test case. No placement was shown to encounter it.",
+    "The flight formula assumes an uninterrupted update sequence. On a pass at k=27 the vector is selected before deletion but never integrated. Camera removal or unusual scheduling can shorten the observed sequence. DiskBoyProjectileTests compares retained active records. It does not compare owner +$38 across two simultaneous allocations."
+  ]
+}

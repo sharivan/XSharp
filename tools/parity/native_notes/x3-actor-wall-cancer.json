@@ -1,0 +1,2370 @@
+{
+  "id": "x3-actor-wall-cancer",
+  "game": "X3",
+  "title": "Wall Cancer firing gates, linked hits and orb collisions",
+  "summary": "X3 USA, SHA1 B226F7EC59283B05C1E276E2F433893F45027CAC. The 14 default level packages contain 19 type-3 ID $0E placements. Decimal stages 3, 6, 7, 9 and 12 contribute 1, 4, 5, 5 and 4 records respectively. Eight have subtype zero and eleven have subtype one. The ordinary projectile pass precedes the owner pass. Newly emitted orbs therefore initialize on a later scan. Owner +$35 packs travel direction, pattern and attack stage. The shot uses its own timer to choose ordinary or powered launch. A powered first impact spends one of four contacts and rejoins ordinary movement with the higher damage retained. Separately, response $84 links the body to weapon $08 and redirects it to a width-sensitive position copy. Bank $80 denotes the high LoROM mirror of bank zero for the dispatchers. The absolute data tables use DBR $06.",
+  "sources": [
+    "docs/enemies/native/review/X3-WallCancer.md",
+    "XSharp.Enemies.X3/Enemies/Functional/WallCancer.cs",
+    "XSharp.Tests/X3WallCancerReviewTests.cs",
+    "XSharp.Tests/X3EnemyVolleySlotTests.cs",
+    "XSharp.Enemies.X3/X3EnemyDamage.cs",
+    "XSharp.Enemies.X3/X3EnemyDamageData.g.cs",
+    "docs/parity/native-code/x3/x3-buster-hit.md",
+    "docs/parity/x3-parasitic-bomb/README.md",
+    "XSharp/Engine/Entities/Weapons/X3ParasiticBombWeapon.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "docs/parity/native-code/x3/x3-hyper-charge.md",
+    "XSharp.LevelSandbox/Assets/Levels/X3/03.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/06.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/07.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/09.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/12.xlevel",
+    "docs/enemies/native/conversion-progress.json",
+    "docs/parity/native-code/x3/x3-blast-hornet.md",
+    "XSharp.Enemies.X3/Enemies/Functional/X3ProjectileSlots.cs",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80DCC0",
+      "m": 8,
+      "x": 8,
+      "role": "Select regular enemy records.",
+      "notes": {
+        "80DCC2": "Start with direct page $0D18.",
+        "80DCC6": "Reassert byte data and indexes on each slot.",
+        "80DCCA": "Skip a vacant record.",
+        "80DCCC": "Dispatch an occupied body.",
+        "80DCD2": "A nonzero pool flag diverts to the alternate scan.",
+        "80DCD7": "Add the $40-byte stride.",
+        "80DCDD": "Keep bases below $10D8, giving fifteen slots."
+      },
+      "count": 16
+    },
+    {
+      "at": "80DD10",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare an enemy record and choose its bank-$80 veneer.",
+      "notes": {
+        "80DD14": "Save prior integer X.",
+        "80DD18": "Save prior integer Y.",
+        "80DD1E": "Clear bit 7 of the draw byte before the controller.",
+        "80DD22": "Double the ID for the word directory.",
+        "80DD24": "ID $0E selects $80:FA4B."
+      },
+      "count": 12
+    },
+    {
+      "at": "80FB4D",
+      "m": 8,
+      "x": 8,
+      "role": "Body veneer.",
+      "notes": {
+        "80FB4D": "Enter the Wall Cancer controller with its record in D."
+      },
+      "count": 2
+    },
+    {
+      "at": "07ACC1",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the body's even routine byte.",
+      "notes": {
+        "07ACC1": "Load +$01 as a byte offset.",
+        "07ACC3": "Six words cover offsets zero through $0A.",
+        "07ACC6": "The common return is shown in the normal byte mode. Body retirement via $02:D917 can reach it with X16."
+      },
+      "count": 3
+    },
+    {
+      "at": "07ACD3",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the placed body.",
+      "notes": {
+        "07ACD3": "Apply the five-byte enemy descriptor.",
+        "07ACD9": "Write eight to the local presentation byte.",
+        "07ACDD": "Variant zero preserves the orientation from the common initializer.",
+        "07ACE1": "Any nonzero variant toggles bit 6.",
+        "07ACE7": "Preserve the resulting attributes for each active pass.",
+        "07ACE9": "Clear the attack timer.",
+        "07ACEB": "Clear the movement latch.",
+        "07ACEF": "Four ordinary decisions until the first attack.",
+        "07ACF3": "Six supported decisions until a forced reversal.",
+        "07ACF7": "Start descending with the wall-following volley selected.",
+        "07ACFB": "Select active dispatch.",
+        "07ACFD": "Clear the action byte.",
+        "07ACFF": "Clear the nested state.",
+        "07AD06": "Install the $06:BD5B rectangle.",
+        "07AD0C": "Start selector two."
+      },
+      "count": 29
+    },
+    {
+      "at": "02E15C",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve enemy $0E's five-byte descriptor.",
+      "notes": {
+        "02E15E": "Clear the contact timer and adjacent byte.",
+        "02E162": "Isolate the ID from the adjacent variant.",
+        "02E165": "Convert from one-based ID to zero-based index.",
+        "02E166": "Cache that index in scratch.",
+        "02E16C": "Form five times the index. ID $0E gives $0041.",
+        "02E16F": "Save the resulting byte offset.",
+        "02E173": "Clear the horizontal velocity word.",
+        "02E175": "Clear the vertical velocity word.",
+        "02E177": "Clear the acceleration word.",
+        "02E17D": "Select active routine two.",
+        "02E17F": "Read contact damage two at $06:E2D1.",
+        "02E187": "Store initial HP twelve.",
+        "02E18C": "Store receiver index five.",
+        "02E191": "Store assembly ID $24.",
+        "02E193": "Read lookup key $16 from the second byte.",
+        "02E199": "With A reassembled as $0016, X receives the attribute lookup index.",
+        "02E19F": "Copy the first bank-$7F lookup byte.",
+        "02E1A5": "Load the initial orientation byte from the parallel table.",
+        "02E1A7": "Clear +$10 before returning to the body.",
+        "02E1A9": "Restore both byte widths."
+      },
+      "count": 38
+    },
+    {
+      "at": "07AD2E",
+      "m": 8,
+      "x": 8,
+      "role": "Special receiver state.",
+      "notes": {
+        "07AD2E": "Routine $0A delegates to the linked-state service. It does not run the ordinary attack switch on this entry."
+      },
+      "count": 2
+    },
+    {
+      "at": "07AD33",
+      "m": 8,
+      "x": 8,
+      "role": "Active body order.",
+      "notes": {
+        "07AD35": "Restore saved attributes before visibility testing.",
+        "07AD37": "Update the draw window.",
+        "07AD3D": "Offscreen bodies bypass animation, firing and contacts.",
+        "07AD3F": "Advance the animation before action dispatch.",
+        "07AD45": "Four action entries use the already-even offset at +$02.",
+        "07AD48": "Check contact with the player after the action.",
+        "07AD4C": "Check the weapon slots last.",
+        "07AD50": "Zero leaves the body's current routine alone, including a special routine written by the receiver.",
+        "07AD52": "A negative result selects lethal cleanup.",
+        "07AD56": "Clear bits 1 through 3 of the working attributes for a positive result."
+      },
+      "count": 15
+    },
+    {
+      "at": "07AD59",
+      "m": 8,
+      "x": 8,
+      "role": "Offscreen retirement.",
+      "notes": {
+        "07AD5B": "Select retirement.",
+        "07AD5D": "A nonzero nested byte skips the defeat effects."
+      },
+      "count": 4
+    },
+    {
+      "at": "07AD60",
+      "m": 8,
+      "x": 8,
+      "role": "Lethal retirement.",
+      "notes": {
+        "07AD62": "Select retirement.",
+        "07AD64": "Zero makes the next dispatch run the effects first."
+      },
+      "count": 4
+    },
+    {
+      "at": "07AD6F",
+      "m": 8,
+      "x": 8,
+      "role": "Run lethal effects before releasing the slot.",
+      "notes": {
+        "07AD71": "A nonzero substate goes straight to release.",
+        "07AD73": "Leave the zero entry before invoking effects.",
+        "07AD75": "Roll the drop and invoke defeat effects.",
+        "07AD78": "Request the fragments after the drop."
+      },
+      "count": 6
+    },
+    {
+      "at": "07AD7C",
+      "m": 8,
+      "x": 8,
+      "role": "Release the body record.",
+      "notes": {
+        "07AD7C": "Call the body cleanup helper and return."
+      },
+      "count": 1
+    },
+    {
+      "at": "04CB74",
+      "m": 8,
+      "x": 8,
+      "role": "Find incoming weapons after the body action.",
+      "notes": {
+        "04CB74": "Clear overflow and use word indexes.",
+        "04CB7A": "Retain only the low seven HP bits.",
+        "04CB7C": "Empty HP exits immediately.",
+        "04CB80": "A nonzero receiver gate exits.",
+        "04CB84": "A zero draw byte also exits.",
+        "04CB86": "Begin at $10D8.",
+        "04CB89": "Return to byte data after each stride.",
+        "04CB8E": "Skip vacant records.",
+        "04CB93": "Skip slots blocked by their +$30.",
+        "04CB9A": "ID $08 follows the ordinary overlap path.",
+        "04CB9E": "The ID $12 exception also checks receiver +$2F.",
+        "04CBA0": "Continue to the overlap service."
+      },
+      "count": 21
+    },
+    {
+      "at": "04CBA2",
+      "m": 8,
+      "x": 16,
+      "role": "Test overlap and enter the common receiver.",
+      "notes": {
+        "04CBA4": "ID $0C exits the scan.",
+        "04CBA8": "ID $15 also exits.",
+        "04CBAA": "Test the weapon and body rectangles.",
+        "04CBAE": "Carry clear skips this slot.",
+        "04CBB0": "A hit retains the body in D and the weapon address in X."
+      },
+      "count": 7
+    },
+    {
+      "at": "04CBB3",
+      "m": 8,
+      "x": 16,
+      "role": "Move to the next weapon or report no contact.",
+      "notes": {
+        "04CBB6": "Advance $40 bytes.",
+        "04CBBD": "Check nine slots below $1318.",
+        "04CBBF": "Return in byte mode.",
+        "04CBC1": "Report zero."
+      },
+      "count": 9
+    },
+    {
+      "at": "04CEDC",
+      "m": 8,
+      "x": 16,
+      "role": "Resolve Wall Cancer's response row and dispatch the special column.",
+      "notes": {
+        "04CEDC": "Clear the prior receiver scratch byte.",
+        "04CEE0": "Store the weapon address.",
+        "04CEE9": "Preserve its zero-extended ID as the column.",
+        "04CEF1": "Double response index five for offset ten.",
+        "04CEF3": "Read relative word $012A at $06:E4AF.",
+        "04CEF7": "Add the column ID. Column eight selects $06:E5D7.",
+        "04CEFD": "Initialize the special-result byte.",
+        "04CF03": "Record the weapon ID.",
+        "04CF08": "Default the result to one.",
+        "04CF0D": "Zero the hidden accumulator high byte before transferring a byte selector into X.",
+        "04CF0E": "Read $84 in column eight of row five.",
+        "04CF11": "Ordinary responses take the separate HP path.",
+        "04CF13": "Save the weapon address before reusing X.",
+        "04CF16": "Strip bit 7. The remaining four is a byte offset.",
+        "04CF19": "Entry $04:CFE8 dispatches the special link.",
+        "04CF1C": "Restore the weapon address.",
+        "04CF1F": "Skip ordinary health subtraction and join common contact bookkeeping."
+      },
+      "count": 30
+    },
+    {
+      "at": "04D00E",
+      "m": 8,
+      "x": 16,
+      "role": "Pair the weapon and body without debiting HP.",
+      "notes": {
+        "04D00E": "Preserve the special selector in Y before recovering the weapon pointer.",
+        "04D00F": "Reload the weapon slot into X.",
+        "04D014": "Set weapon main state six.",
+        "04D019": "Set its substate to $FF.",
+        "04D01D": "Store selector four at weapon +$03.",
+        "04D022": "Put the body in main routine $0A.",
+        "04D026": "The temporary word write is immediately replaced by the slot address.",
+        "04D028": "Store the weapon address at body +$33.",
+        "04D02B": "Store the body direct-page address at weapon +$38.",
+        "04D030": "Clear the result byte so the caller does not take the ordinary lethal or flash branch."
+      },
+      "count": 18
+    },
+    {
+      "at": "02DDF6",
+      "m": 8,
+      "x": 8,
+      "role": "Enter Wall Cancer's special handler.",
+      "notes": {
+        "02DDF8": "Select the normal draw path by clearing the bank-$7F switch.",
+        "02DDFC": "Enter the shared receiver continuation."
+      },
+      "count": 3
+    },
+    {
+      "at": "02DE04",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the special behavior by the player selector.",
+      "notes": {
+        "02DE04": "Refresh the receiver's display attributes.",
+        "02DE0C": "Value $10 branches to a different handling path.",
+        "02DE10": "Value four selects the linked-record path. This is a separate test from the original attack column."
+      },
+      "count": 6
+    },
+    {
+      "at": "02DE2F",
+      "m": 8,
+      "x": 8,
+      "role": "Return to active behavior on a zero link byte.",
+      "notes": {
+        "02DE31": "Clear bit 6 in the current HP byte.",
+        "02DE33": "Clear the contact gate.",
+        "02DE37": "Restore main routine two.",
+        "02DE39": "Continue through common drawing."
+      },
+      "count": 6
+    },
+    {
+      "at": "02DE63",
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish a live link, a disappearing weapon and a missing pointer.",
+      "notes": {
+        "02DE63": "The first test reads only the low byte of the weapon address. Every normal weapon base from $10D8 to $12D8 has a nonzero low byte.",
+        "02DE65": "Zero skips following and restores routine two.",
+        "02DE69": "Load the full pointer now that indexes are words.",
+        "02DE6E": "Test bit 6 in the weapon status byte.",
+        "02DE71": "If set, keep M16 and copy both full coordinate words.",
+        "02DE73": "With bit 6 clear, only the accumulator returns to byte mode.",
+        "02DE77": "XOR with zero reads the weapon's draw byte unchanged.",
+        "02DE7A": "Copy the byte into the body's substate.",
+        "02DE7C": "Zero writes a zero substate and queues retirement. A nonzero value proceeds with byte data."
+      },
+      "count": 12
+    },
+    {
+      "at": "02DE7E",
+      "m": 16,
+      "x": 16,
+      "role": "Follow the linked weapon. The shown M16 entry is the status-bit-set path.",
+      "notes": {
+        "02DE7E": "The same four instructions also run in M8 on a nonzero draw byte with status bit 6 clear. Neither addressing mode uses an immediate operand, so the instruction boundaries coincide.",
+        "02DE81": "Set integer X. The M8 path replaces only the low byte, preserving the former high byte.",
+        "02DE86": "Apply the same width distinction to integer Y. Both paths leave fractions alone.",
+        "02DE88": "Normalize both widths.",
+        "02DE8E": "Skip the checks if the shared switch has been changed.",
+        "02DE90": "Run the draw-window service.",
+        "02DE94": "Check the separate bounds condition.",
+        "02DE98": "Carry clear preserves the current main state.",
+        "02DE9A": "This increment is superseded by the next routine assignment."
+      },
+      "count": 11
+    },
+    {
+      "at": "02DE9C",
+      "m": 8,
+      "x": 16,
+      "role": "Queue body retirement.",
+      "notes": {
+        "02DE9E": "Set main state four. If the draw byte was zero at $02:DE7A, the zero substate leads to defeat effects on the next dispatch.",
+        "02DEA0": "Restore byte indexes. The draw path arrives with X already eight bits."
+      },
+      "count": 4
+    },
+    {
+      "at": "02DEA7",
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish a body slot from a projectile record.",
+      "notes": {
+        "02DEA7": "Preserve the entry widths.",
+        "02DEAE": "Body bases are below $1318 and branch to the descriptor lookup.",
+        "02DEB4": "The other pool restores the saved attribute byte.",
+        "02DEB6": "Return through the shared status restore."
+      },
+      "count": 9
+    },
+    {
+      "at": "02DEB8",
+      "m": 8,
+      "x": 8,
+      "role": "Recover presentation bits for the linked enemy.",
+      "notes": {
+        "02DEBD": "Cache body ID minus one.",
+        "02DEC3": "Multiply that byte by five for the descriptor offset.",
+        "02DEC7": "For body $0E the second descriptor byte supplies key $16.",
+        "02DECB": "Load the matching bank-$7F attribute byte.",
+        "02DED1": "Merge only bits 1 to 3 into the current body attributes.",
+        "02DED3": "Recover the saved flags."
+      },
+      "count": 15
+    },
+    {
+      "at": "02DED4",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the special selector.",
+      "notes": {
+        "02DED4": "The body call resumes in byte mode."
+      },
+      "count": 1
+    },
+    {
+      "at": "04CFBF",
+      "m": 8,
+      "x": 16,
+      "role": "Preserve the special handler's zero result around the impact calculation.",
+      "notes": {
+        "04CFC2": "Save the result byte that the link handler cleared.",
+        "04CFC6": "Save the separate flag byte.",
+        "04CFC8": "Compute the impact point while the weapon address is saved.",
+        "04CFD2": "Write impact X to the weapon, distinct from the body's pointer at the same offset.",
+        "04CFD8": "Store impact Y.",
+        "04CFDB": "Normalize both widths.",
+        "04CFDE": "A clear secondary result skips the overflow update.",
+        "04CFE2": "Recover the original result last. For $84 it returns zero to $07:AD50."
+      },
+      "count": 18
+    },
+    {
+      "at": "80F81C",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary weapon $08 entry used by the linked reaction.",
+      "notes": {
+        "80F81C": "After contact the slot still enters the ordinary handler until it switches its own ID."
+      },
+      "count": 2
+    },
+    {
+      "at": "0196EA",
+      "m": 8,
+      "x": 8,
+      "role": "Weapon dispatch after receiver $84 writes routine six.",
+      "notes": {
+        "0196EA": "Load the weapon state byte.",
+        "0196EC": "The fourth word routes the linked result to $01:9761."
+      },
+      "count": 2
+    },
+    {
+      "at": "019761",
+      "m": 8,
+      "x": 8,
+      "role": "Promote an attached bomb before its next body follow.",
+      "notes": {
+        "019763": "A zero substate skips attachment. Response $84 wrote $FF.",
+        "019767": "Change the weapon ID to $1E.",
+        "01976B": "Set the status bit checked at $02:DE6E. This selects full integer coordinate following.",
+        "01976D": "Reset the weapon's main routine.",
+        "01976F": "Clear the prior $FF marker.",
+        "019773": "Set the weapon's local presentation byte.",
+        "019777": "Begin the linked pose.",
+        "01977D": "Invoke the shared command service."
+      },
+      "count": 14
+    },
+    {
+      "at": "019781",
+      "m": 8,
+      "x": 8,
+      "role": "Place the newly linked weapon on its target.",
+      "notes": {
+        "019783": "Read the body pointer written by the receiver.",
+        "019788": "Copy body integer X to the weapon.",
+        "01978D": "Copy body integer Y. Neither fraction is copied.",
+        "01978F": "Continue through the window check."
+      },
+      "count": 7
+    },
+    {
+      "at": "07AD81",
+      "m": 8,
+      "x": 8,
+      "role": "Only decide after a marked final crawl tick.",
+      "notes": {
+        "07AD81": "Apply a movement increment when the pose allows it.",
+        "07AD86": "Require bit 7 of the pose metadata.",
+        "07AD8B": "Require exactly one remaining tick. DEC affects the accumulator only.",
+        "07AD8D": "Probe the wall and direction limit before the charge decision.",
+        "07AD90": "Zero preserves the current direction.",
+        "07AD92": "Reverse and reset the supported-step budget.",
+        "07AD95": "Read the raw charge counter.",
+        "07AD98": "Only the ordinary path decrements +$37.",
+        "07AD9C": "Start a 48-tick delay.",
+        "07ADA0": "Select the resting pose.",
+        "07ADA6": "Enter charged action six.",
+        "07ADA8": "Return without changing the ordinary attack counter."
+      },
+      "count": 18
+    },
+    {
+      "at": "07ADAA",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the next ordinary pattern.",
+      "notes": {
+        "07ADAA": "Consume one ordinary crawl decision.",
+        "07ADAC": "Continue crawling until the count reaches zero.",
+        "07ADB0": "Delay emission until the next attack dispatch.",
+        "07ADB4": "Restore the four-decision interval.",
+        "07ADB8": "Return to pose zero.",
+        "07ADC0": "A clear bit 1 selects wall followers.",
+        "07ADC4": "Select horizontal action two.",
+        "07ADC6": "Join the shared return."
+      },
+      "count": 14
+    },
+    {
+      "at": "07ADC8",
+      "m": 8,
+      "x": 8,
+      "role": "Select the initial ordinary volley.",
+      "notes": {
+        "07ADCA": "Action four creates wall followers."
+      },
+      "count": 3
+    },
+    {
+      "at": "07ADCD",
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal countdown and recovery.",
+      "notes": {
+        "07ADCF": "Stay in the current stage until the timer expires.",
+        "07ADD5": "Stage zero creates two orbs.",
+        "07ADD9": "Stage one starts recovery.",
+        "07ADDD": "Clear bits 2 to 7, preserving direction and volley selection.",
+        "07ADDF": "Resume crawling.",
+        "07ADE1": "Choose its pose and toggle the volley bit."
+      },
+      "count": 13
+    },
+    {
+      "at": "07ADE5",
+      "m": 8,
+      "x": 8,
+      "role": "Request the two ordinary side shots.",
+      "notes": {
+        "07ADE9": "Request subtype zero at port offset zero.",
+        "07ADF0": "Make a separate request at offset four even if the first failed.",
+        "07ADF5": "Select pose three on this path."
+      },
+      "count": 8
+    },
+    {
+      "at": "07ADF7",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the horizontal attack stage.",
+      "notes": {
+        "07ADF7": "Select pose zero during recovery.",
+        "07ADF9": "Commit the pose.",
+        "07ADFF": "Load 48 ticks.",
+        "07AE04": "Add four, preserving the two low flags.",
+        "07AE06": "Store the next packed stage."
+      },
+      "count": 9
+    },
+    {
+      "at": "07AE09",
+      "m": 8,
+      "x": 8,
+      "role": "Wall-follower countdown and recovery.",
+      "notes": {
+        "07AE0B": "Wait until the local timer expires.",
+        "07AE11": "Stage zero emits the pair.",
+        "07AE15": "Stage one starts recovery.",
+        "07AE19": "Clear only the stage bits.",
+        "07AE1B": "Resume the correct crawl pose and toggle the pattern.",
+        "07AE1E": "Reset the action."
+      },
+      "count": 13
+    },
+    {
+      "at": "07AE21",
+      "m": 8,
+      "x": 8,
+      "role": "Request wall followers independently.",
+      "notes": {
+        "07AE23": "Request pair index zero, which travels downward.",
+        "07AE28": "Request index one regardless of allocation success above.",
+        "07AE2D": "Invoke the shared command service after both attempts.",
+        "07AE33": "Use attack pose three."
+      },
+      "count": 8
+    },
+    {
+      "at": "07AE35",
+      "m": 8,
+      "x": 8,
+      "role": "Advance the wall-follower attack stage.",
+      "notes": {
+        "07AE37": "Install the selected pose.",
+        "07AE3D": "Load the next 48-tick interval.",
+        "07AE44": "Increment the packed upper field by one stage."
+      },
+      "count": 9
+    },
+    {
+      "at": "07AE47",
+      "m": 8,
+      "x": 8,
+      "role": "Sample charge only while the first two stages can still abort.",
+      "notes": {
+        "07AE4D": "Shifted stages two and higher bypass the player counter test.",
+        "07AE52": "An empty counter jumps directly to final recovery, before the timer decrement.",
+        "07AE54": "Decrement the current stage timer.",
+        "07AE56": "Stay in this stage unless it expires.",
+        "07AE5C": "Stage zero emits both side shots.",
+        "07AE60": "Stage one starts the 90-tick phase.",
+        "07AE64": "Stage two enters recovery.",
+        "07AE68": "Clear only the upper stage bits after recovery.",
+        "07AE6A": "Resume crawling.",
+        "07AE6C": "Toggle the ordinary pattern even after an aborted charge."
+      },
+      "count": 22
+    },
+    {
+      "at": "07AE70",
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the two charged side slots.",
+      "notes": {
+        "07AE74": "Request charged subtype two at port zero.",
+        "07AE7B": "Request it again at port four.",
+        "07AE80": "Hold this stage for 48 updates.",
+        "07AE84": "Invoke the common command after both attempts.",
+        "07AE8A": "Advance using pose three."
+      },
+      "count": 12
+    },
+    {
+      "at": "07AE8C",
+      "m": 8,
+      "x": 8,
+      "role": "Commit a sustained charge.",
+      "notes": {
+        "07AE8E": "Set the timer to 90.",
+        "07AE92": "Advance using pose four."
+      },
+      "count": 4
+    },
+    {
+      "at": "07AE94",
+      "m": 8,
+      "x": 8,
+      "role": "Normalize any abort to the last attack stage.",
+      "notes": {
+        "07AE96": "Set bit 3 in the packed progress byte.",
+        "07AE9A": "Clear bit 2. For incoming stages zero to two this forces stage two before the common increment.",
+        "07AE9E": "Schedule 48 recovery ticks.",
+        "07AEA2": "Set the selected pose.",
+        "07AEA9": "Advance the upper field one step.",
+        "07AEAB": "Recovery publishes stage three to the waiting charged children."
+      },
+      "count": 13
+    },
+    {
+      "at": "07AEAE",
+      "m": 8,
+      "x": 8,
+      "role": "Consume at most one displacement per crawl pose.",
+      "notes": {
+        "07AEB2": "A set latch skips the displacement but still checks its timeout.",
+        "07AEB6": "Use the pose's low nibble as the pixel count.",
+        "07AEB8": "A zero movement nibble returns immediately.",
+        "07AEBD": "Mark movement consumed.",
+        "07AEC1": "Clear the second latch bit.",
+        "07AEC9": "Bit 0 set chooses increasing Y.",
+        "07AECC": "Begin negating the count.",
+        "07AED0": "Fill the high byte for upward movement.",
+        "07AED3": "Join the signed pixel addition."
+      },
+      "count": 20
+    },
+    {
+      "at": "07AED5",
+      "m": 16,
+      "x": 8,
+      "role": "Apply the crawl step and release the movement latch.",
+      "notes": {
+        "07AED6": "Zero-extend the downward count.",
+        "07AEDC": "Add the signed movement directly to integer Y, preserving its fraction.",
+        "07AEE3": "The movement latch survives until exactly one pose tick remains.",
+        "07AEE5": "Clear it for the next pose."
+      },
+      "count": 11
+    },
+    {
+      "at": "07AEE8",
+      "m": 8,
+      "x": 8,
+      "role": "Restore the crawl pose after an attack.",
+      "notes": {
+        "07AEEC": "A set travel bit requests selector two.",
+        "07AEF0": "Use selector one during ascent.",
+        "07AEF4": "Both paths toggle the pattern."
+      },
+      "count": 6
+    },
+    {
+      "at": "07AEF6",
+      "m": 8,
+      "x": 8,
+      "role": "Toggle the ordinary volley bit.",
+      "notes": {
+        "07AEF8": "Restore selector two on descent.",
+        "07AEFE": "Complement bit 1 without affecting the direction bit.",
+        "07AF00": "Write the packed flags."
+      },
+      "count": 6
+    },
+    {
+      "at": "07AF03",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the opposite travel pose.",
+      "notes": {
+        "07AF07": "Descending selects the ascent pose.",
+        "07AF0B": "Ascending requests selector two."
+      },
+      "count": 5
+    },
+    {
+      "at": "07AF0D",
+      "m": 8,
+      "x": 8,
+      "role": "Commit a reversal.",
+      "notes": {
+        "07AF0F": "Install the opposite crawl selector.",
+        "07AF17": "Toggle travel bit 0 only.",
+        "07AF1B": "Reset the six-step support budget."
+      },
+      "count": 8
+    },
+    {
+      "at": "07AFF6",
+      "m": 8,
+      "x": 8,
+      "role": "Choose whether to reverse.",
+      "notes": {
+        "07AFF6": "Test the travel direction first.",
+        "07AFF9": "Obstruction requests an immediate reversal.",
+        "07AFFB": "Only a clear forward probe leads to the support test.",
+        "07AFFE": "Missing support also reverses immediately.",
+        "07B000": "Consume a step only with free space and valid wall support.",
+        "07B002": "Reverse when the sixth supported step consumes the budget."
+      },
+      "count": 8
+    },
+    {
+      "at": "07B007",
+      "m": 8,
+      "x": 8,
+      "role": "Signal reversal.",
+      "notes": {
+        "07B007": "Return one, consumed by the branch after $07:AD8D."
+      },
+      "count": 2
+    },
+    {
+      "at": "07B00A",
+      "m": 8,
+      "x": 8,
+      "role": "Sample the forward cell.",
+      "notes": {
+        "07B010": "Bit 0 set retains +24 pixels.",
+        "07B014": "Set the vertical probe offset to +24 or -24.",
+        "07B016": "Clear the horizontal probe offset.",
+        "07B018": "Probe the map.",
+        "07B01C": "Exclude bit 7 from the terrain result."
+      },
+      "count": 10
+    },
+    {
+      "at": "07B01F",
+      "m": 8,
+      "x": 8,
+      "role": "Sample the support cell at the same forward distance.",
+      "notes": {
+        "07B023": "Variant zero retains +10. Other variants choose -10.",
+        "07B027": "Change only the horizontal probe byte.",
+        "07B029": "Resample the map using the retained Y offset.",
+        "07B02D": "Keep the low seven terrain bits."
+      },
+      "count": 8
+    },
+    {
+      "at": "07AF1E",
+      "m": 8,
+      "x": 8,
+      "role": "Build one side projectile with a back-pointer to the body.",
+      "notes": {
+        "07AF1E": "Save the subtype across allocation.",
+        "07AF23": "Look for a free projectile record with X16.",
+        "07AF27": "Failure skips all child writes but restores the saved argument.",
+        "07AF29": "Activate the slot.",
+        "07AF2E": "Set projectile ID six.",
+        "07AF33": "Inherit the parent's current orientation.",
+        "07AF38": "Copy +$18.",
+        "07AF3D": "Inherit the assembly byte.",
+        "07AF42": "Start at main state zero.",
+        "07AF46": "Store the saved subtype, zero or two.",
+        "07AF49": "Re-push it for the balanced return.",
+        "07AF4D": "Divide the incoming port offset by four to make pair index zero or one.",
+        "07AF56": "A clear horizontal bit uses the first two displacement pairs.",
+        "07AF5A": "A set bit skips eight bytes to the other wall's two pairs.",
+        "07AF61": "Add the signed horizontal displacement.",
+        "07AF64": "Write only integer X.",
+        "07AF6A": "Add the signed vertical displacement.",
+        "07AF6D": "Write only integer Y.",
+        "07AF71": "Save the parent's direct page in the child.",
+        "07AF74": "Normalize widths after the M16 success path or M8 allocation failure.",
+        "07AF76": "Pop the saved argument."
+      },
+      "count": 44
+    },
+    {
+      "at": "07AF78",
+      "m": 8,
+      "x": 8,
+      "role": "Create a wall follower at the body center.",
+      "notes": {
+        "07AF7C": "Search the same eight-record pool.",
+        "07AF80": "Allocation failure skips creation and restores byte indexes.",
+        "07AF82": "Activate the new record.",
+        "07AF87": "Set projectile ID six.",
+        "07AF8C": "Copy the orientation.",
+        "07AF91": "Copy +$18.",
+        "07AF96": "Copy the assembly.",
+        "07AF9B": "Clear main state.",
+        "07AFA0": "Set subtype four.",
+        "07AFA4": "Here Y already contains the pair index.",
+        "07AFAB": "Start at the body's integer X.",
+        "07AFB0": "Copy integer Y.",
+        "07AFB4": "Store D as the parent pointer.",
+        "07AFB7": "Normalize widths after either allocation result."
+      },
+      "count": 28
+    },
+    {
+      "at": "02D8DE",
+      "m": 8,
+      "x": 16,
+      "role": "Search only the projectile pool.",
+      "notes": {
+        "02D8E0": "Start with record $1318.",
+        "02D8E3": "Test the first word, so both status and main routine must be zero.",
+        "02D8E6": "Only an empty word reaches the success tail.",
+        "02D8EA": "Advance by $40 bytes.",
+        "02D8F1": "Stop at $1518 exclusive, after eight records.",
+        "02D8F5": "Report failure with Z clear."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D8F8",
+      "m": 16,
+      "x": 16,
+      "role": "Return a usable slot with X still a word.",
+      "notes": {
+        "02D8FC": "Initialize the slot's receiver byte to three.",
+        "02D8FF": "Set Z and select byte data without narrowing the slot index."
+      },
+      "count": 5
+    },
+    {
+      "at": "80DC59",
+      "m": 8,
+      "x": 8,
+      "role": "Select active projectile records.",
+      "notes": {
+        "80DC5B": "Start at $1318.",
+        "80DC5F": "Select byte widths for each slot.",
+        "80DC63": "Skip empty status.",
+        "80DC65": "Dispatch the occupied record.",
+        "80DC6B": "A nonzero pool flag moves to the alternate scan.",
+        "80DC70": "Add the record stride.",
+        "80DC76": "Continue below the exclusive limit of $1518."
+      },
+      "count": 16
+    },
+    {
+      "at": "80DCA9",
+      "m": 8,
+      "x": 8,
+      "role": "Save the previous integer position and select projectile ID six.",
+      "notes": {
+        "80DCAD": "Save X.",
+        "80DCB1": "Save Y.",
+        "80DCB7": "Clear bit 7 of the previous draw result.",
+        "80DCBB": "Double the projectile ID.",
+        "80DCBD": "Use the word directory at $80:F8D8."
+      },
+      "count": 12
+    },
+    {
+      "at": "80F957",
+      "m": 8,
+      "x": 8,
+      "role": "Projectile veneer.",
+      "notes": {
+        "80F957": "Dispatch ID $06 through bank $13."
+      },
+      "count": 2
+    },
+    {
+      "at": "13D2AC",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch projectile main state.",
+      "notes": {
+        "13D2AE": "Use the even byte in +$01 for the six-word directory."
+      },
+      "count": 3
+    },
+    {
+      "at": "13D2BE",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the common projectile fields.",
+      "notes": {
+        "13D2C0": "Start with one HP.",
+        "13D2C2": "Clear the contact gate.",
+        "13D2C6": "Set +$12 to four.",
+        "13D2CA": "The body already supplied an even subtype for the three-word directory.",
+        "13D2CF": "Select active main state two.",
+        "13D2D3": "Clear both speed words in order.",
+        "13D2DA": "Install box $06:D1B3."
+      },
+      "count": 16
+    },
+    {
+      "at": "13D2E5",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary horizontal subtype.",
+      "notes": {
+        "13D2E7": "Set contact damage to four.",
+        "13D2EB": "Assign four impacts.",
+        "13D2EF": "Begin selector five.",
+        "13D2F3": "Select horizontal waiting."
+      },
+      "count": 8
+    },
+    {
+      "at": "13D2F6",
+      "m": 8,
+      "x": 8,
+      "role": "Charged horizontal subtype.",
+      "notes": {
+        "13D2F8": "Begin at contact damage four.",
+        "13D2FC": "Seed the child's own 48-update timer.",
+        "13D300": "Allow four contacts in total.",
+        "13D304": "Begin selector five.",
+        "13D30A": "Select charged waiting."
+      },
+      "count": 11
+    },
+    {
+      "at": "13D30D",
+      "m": 8,
+      "x": 8,
+      "role": "Wall-following subtype.",
+      "notes": {
+        "13D30F": "Set contact damage to four.",
+        "13D313": "Begin selector five.",
+        "13D319": "Select wall following without a ricochet counter."
+      },
+      "count": 7
+    },
+    {
+      "at": "13D33E",
+      "m": 8,
+      "x": 8,
+      "role": "Gate an orb on owner status only while its nested state is zero.",
+      "notes": {
+        "13D340": "Once armed, flying or fading, skip parent dereference.",
+        "13D344": "Read the raw owner address as a word index.",
+        "13D349": "Cancel on zero owner status.",
+        "13D350": "Cancel on body routine four. This path tests neither its ID nor a generation number.",
+        "13D352": "Normalize both the attached and detached paths to byte indexes.",
+        "13D358": "Phase six bypasses the ordinary draw-window gate.",
+        "13D35A": "Check visibility before movement.",
+        "13D360": "A zero draw byte retires without entering the action.",
+        "13D364": "Dispatch the current projectile action.",
+        "13D367": "Run the player contact helper even after an action that queued retirement.",
+        "13D36B": "Advance animation after that helper."
+      },
+      "count": 21
+    },
+    {
+      "at": "13D370",
+      "m": 8,
+      "x": 16,
+      "role": "Queue retirement after an invalid parent or failed draw check.",
+      "notes": {
+        "13D370": "Both missing-owner and failed-window paths select byte indexes here.",
+        "13D374": "Select retirement.",
+        "13D376": "Mark substate four."
+      },
+      "count": 5
+    },
+    {
+      "at": "13D381",
+      "m": 8,
+      "x": 8,
+      "role": "Retire a projectile on the following dispatch.",
+      "notes": {
+        "13D383": "A taken branch and fallthrough both reach the same instruction.",
+        "13D385": "Release the projectile slot."
+      },
+      "count": 4
+    },
+    {
+      "at": "13D38A",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch an ordinary orb's nested state.",
+      "notes": {
+        "13D38C": "The three entries select waiting, armed and moving."
+      },
+      "count": 3
+    },
+    {
+      "at": "13D396",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for ordinary horizontal release.",
+      "notes": {
+        "13D39A": "Read owner +$35.",
+        "13D3A0": "After two shifts only the stage remains.",
+        "13D3A3": "Require stage two.",
+        "13D3A7": "Arm for the next dispatch. This write also ends future owner validation."
+      },
+      "count": 11
+    },
+    {
+      "at": "13D3AA",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the sign of ordinary launch speed.",
+      "notes": {
+        "13D3B0": "Bit 6 clear selects -768 native subpixels per update.",
+        "13D3B5": "A set bit takes the +768 value to the shared store."
+      },
+      "count": 6
+    },
+    {
+      "at": "13D3B7",
+      "m": 16,
+      "x": 8,
+      "role": "Finish horizontal launch without displacement.",
+      "notes": {
+        "13D3BA": "Publish the X word.",
+        "13D3BC": "Clear Y velocity.",
+        "13D3C2": "Begin selector six.",
+        "13D3C8": "Select the moving nested state."
+      },
+      "count": 9
+    },
+    {
+      "at": "13D3CB",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary contact gives the vertical bits priority.",
+      "notes": {
+        "13D3CB": "Integrate the current velocity.",
+        "13D3CF": "Refresh the terrain result.",
+        "13D3D7": "Ignore contacts with no low-seven-bit result.",
+        "13D3DB": "If neither bit 2 nor bit 3 is set, take the horizontal branch.",
+        "13D3E5": "Otherwise negate the Y word, even if a side bit was also present.",
+        "13D3E7": "Go directly to the shared budget decrement."
+      },
+      "count": 13
+    },
+    {
+      "at": "13D3E9",
+      "m": 8,
+      "x": 8,
+      "role": "Allow table deflection only while all four contacts remain.",
+      "notes": {
+        "13D3ED": "Later side impacts simply negate X.",
+        "13D3EF": "First side contact uses the signed half-plus-component helper.",
+        "13D3F2": "This return is in M8, unlike the two word-negation paths."
+      },
+      "count": 5
+    },
+    {
+      "at": "13D3F4",
+      "m": 8,
+      "x": 8,
+      "role": "Spend one contact per admitted collision.",
+      "notes": {
+        "13D3FC": "Store the negated horizontal velocity on subsequent side contacts.",
+        "13D3FE": "Both word negations and the M8 table path join at this unconditional byte-mode reset.",
+        "13D400": "Decrease the remaining budget once.",
+        "13D402": "Keep flying if any contacts remain.",
+        "13D406": "Select retirement on the fourth contact.",
+        "13D408": "Mark the retiring action."
+      },
+      "count": 12
+    },
+    {
+      "at": "13D40B",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a charged projectile.",
+      "notes": {
+        "13D40D": "The two entries select charge handling or powered flight."
+      },
+      "count": 3
+    },
+    {
+      "at": "13D415",
+      "m": 8,
+      "x": 8,
+      "role": "Test release before decrementing the child's independent timer.",
+      "notes": {
+        "13D419": "Read the owner's packed stage.",
+        "13D422": "Wait until the shifted value equals three.",
+        "13D426": "A zero local timer allows full power.",
+        "13D428": "A nonzero timer downgrades to ordinary horizontal action.",
+        "13D42C": "Enter its armed state. Even a timer of one downgrades if the owner is already in stage three."
+      },
+      "count": 14
+    },
+    {
+      "at": "13D42F",
+      "m": 8,
+      "x": 8,
+      "role": "Set the charged launch sign.",
+      "notes": {
+        "13D435": "A clear horizontal bit selects -1280.",
+        "13D43A": "A set bit supplies +1280."
+      },
+      "count": 6
+    },
+    {
+      "at": "13D43C",
+      "m": 16,
+      "x": 8,
+      "role": "Commit full power without moving on this dispatch.",
+      "notes": {
+        "13D43F": "Store the signed X component.",
+        "13D441": "Clear Y velocity.",
+        "13D447": "Install selector eight.",
+        "13D44D": "Double contact damage from four to eight.",
+        "13D451": "Select powered flight."
+      },
+      "count": 11
+    },
+    {
+      "at": "13D454",
+      "m": 8,
+      "x": 8,
+      "role": "Count down while the owner has not reached stage three.",
+      "notes": {
+        "13D456": "A zero timer tests the old pose marker instead.",
+        "13D458": "Decrement only on this waiting path.",
+        "13D45A": "Return while the timer remains nonzero.",
+        "13D45E": "On expiry select animation seven.",
+        "13D462": "Do not test the marker on the same dispatch."
+      },
+      "count": 7
+    },
+    {
+      "at": "13D464",
+      "m": 8,
+      "x": 8,
+      "role": "Use the pose marker after charging.",
+      "notes": {
+        "13D466": "A nonnegative marker leaves the selector unchanged.",
+        "13D46A": "A set high bit requests selector eight."
+      },
+      "count": 5
+    },
+    {
+      "at": "13D46F",
+      "m": 8,
+      "x": 8,
+      "role": "The powered first contact bypasses the ordinary vertical-priority test.",
+      "notes": {
+        "13D46F": "Apply motion first.",
+        "13D473": "Run the terrain service.",
+        "13D47B": "Any nonzero low-seven-bit collision proceeds. No bit-$0C exception appears here.",
+        "13D47D": "Compute the ordinary deflection.",
+        "13D480": "Add the same direction pair again for the stronger bounce.",
+        "13D483": "Spend the first of four impacts.",
+        "13D485": "Switch to ordinary action zero, without reducing contact damage.",
+        "13D489": "Resume at its moving state, skipping ordinary launch and waiting."
+      },
+      "count": 12
+    },
+    {
+      "at": "13D4EF",
+      "m": 8,
+      "x": 8,
+      "role": "Pick the deflection row from the incoming word sign.",
+      "notes": {
+        "13D4F1": "Read the complete incoming X speed.",
+        "13D4F5": "BMI still sees bit 15 from the word load because SEP changed only M.",
+        "13D4F9": "For nonnegative X choose indices zero and one by the orb's pair bit.",
+        "13D4FC": "Join with the direction byte in A."
+      },
+      "count": 7
+    },
+    {
+      "at": "13D4FE",
+      "m": 8,
+      "x": 8,
+      "role": "Build each component as its signed arithmetic half plus itself.",
+      "notes": {
+        "13D501": "Negative incoming X selects pair indices two and three.",
+        "13D504": "Read direction index from $06:D1C7.",
+        "13D507": "Cache it for the optional second addition.",
+        "13D50A": "Multiply the index by four for two signed words.",
+        "13D50E": "Read the signed X component.",
+        "13D512": "Keep carry clear if the component is nonnegative.",
+        "13D514": "Set carry for a negative component.",
+        "13D515": "Rotate in the sign bit. Negative odd halves round down.",
+        "13D517": "Add the original component, with carry first cleared.",
+        "13D51A": "The signed X result is -686 or +685 subpixels per update.",
+        "13D51C": "Read native Y.",
+        "13D520": "Skip setting carry for a positive component.",
+        "13D523": "Repeat the arithmetic half on Y.",
+        "13D528": "Store +342 or -342, before any screen-space conversion."
+      },
+      "count": 28
+    },
+    {
+      "at": "13D52D",
+      "m": 8,
+      "x": 8,
+      "role": "Add one further pair for a powered first impact.",
+      "notes": {
+        "13D52D": "Reuse the previously selected direction index.",
+        "13D534": "Fetch the same X word.",
+        "13D53A": "Powered X becomes -1143 or +1142.",
+        "13D53C": "Fetch the same Y word.",
+        "13D542": "Powered native Y becomes +570 or -570."
+      },
+      "count": 15
+    },
+    {
+      "at": "13D48C",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch a wall follower.",
+      "notes": {
+        "13D48E": "Two words select attachment or detached travel."
+      },
+      "count": 3
+    },
+    {
+      "at": "13D496",
+      "m": 8,
+      "x": 8,
+      "role": "Release a wall follower when the owner's stage reaches two.",
+      "notes": {
+        "13D49A": "Read the owner's stage and flags.",
+        "13D4A1": "Require stage two after shifting twice.",
+        "13D4A3": "Select vertical velocity from the pair index.",
+        "13D4A8": "Begin selector six.",
+        "13D4AE": "Mark detached flight.",
+        "13D4B0": "Return to byte indexes."
+      },
+      "count": 14
+    },
+    {
+      "at": "13D547",
+      "m": 8,
+      "x": 16,
+      "role": "Set the first follower's downward velocity.",
+      "notes": {
+        "13D54B": "A nonzero pair index selects upward travel.",
+        "13D550": "The first orb uses native Y of -768."
+      },
+      "count": 5
+    },
+    {
+      "at": "13D552",
+      "m": 16,
+      "x": 16,
+      "role": "Apply the follower speed.",
+      "notes": {
+        "13D555": "Write native Y of +768 or -768. The displacement service subtracts this value.",
+        "13D557": "Clear X velocity."
+      },
+      "count": 5
+    },
+    {
+      "at": "13D4B3",
+      "m": 8,
+      "x": 8,
+      "role": "Move before sampling the wall.",
+      "notes": {
+        "13D4B3": "Integrate velocity.",
+        "13D4B7": "Test the forward and support cells.",
+        "13D4BA": "Continue while the helper returns zero.",
+        "13D4BE": "Switch to fading.",
+        "13D4C2": "Seed 48 ticks without decrementing here."
+      },
+      "count": 8
+    },
+    {
+      "at": "13D55C",
+      "m": 8,
+      "x": 8,
+      "role": "Check forward clearance and side support.",
+      "notes": {
+        "13D560": "Pair zero retains +9, pair one uses -9.",
+        "13D564": "Set the vertical probe.",
+        "13D566": "Test straight ahead first.",
+        "13D568": "Read the explicit offset cell.",
+        "13D56E": "A nonzero material below bit 7 starts fading.",
+        "13D576": "Bit 6 clear keeps +11. Otherwise use -11.",
+        "13D57A": "Change only the X probe.",
+        "13D57C": "Look for support at the same Y.",
+        "13D582": "Missing support also starts fading.",
+        "13D584": "Return zero on continuous support."
+      },
+      "count": 20
+    },
+    {
+      "at": "13D587",
+      "m": 8,
+      "x": 8,
+      "role": "Signal loss of the wall path.",
+      "notes": {
+        "13D587": "A forward obstruction or lost support returns one."
+      },
+      "count": 2
+    },
+    {
+      "at": "13D4C5",
+      "m": 8,
+      "x": 8,
+      "role": "Thin out draw requests during a stationary fade.",
+      "notes": {
+        "13D4C7": "Zero queues retirement on the subsequent update.",
+        "13D4CB": "Counts 48 through 32 take the parity test.",
+        "13D4CF": "Counts 31 through 16 take the low-two-bit test.",
+        "13D4D3": "Below 16, only eight passes the positive multiple-of-eight test.",
+        "13D4D5": "Join the draw submission."
+      },
+      "count": 9
+    },
+    {
+      "at": "13D4D7",
+      "m": 8,
+      "x": 8,
+      "role": "Early fade.",
+      "notes": {
+        "13D4D9": "Skip odd counts.",
+        "13D4DB": "Submit even counts, including 48 and 32."
+      },
+      "count": 3
+    },
+    {
+      "at": "13D4DD",
+      "m": 8,
+      "x": 8,
+      "role": "Middle fade and shared decrement.",
+      "notes": {
+        "13D4DF": "Skip counts that are not multiples of four.",
+        "13D4E1": "The three paths together offer 14 draw-window calls across 48 decrements.",
+        "13D4E5": "Decrement even when the display call was skipped."
+      },
+      "count": 5
+    },
+    {
+      "at": "13D4E8",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the fade.",
+      "notes": {
+        "13D4EA": "Queue retirement one dispatch after the timer became zero.",
+        "13D4EC": "Set the retiring action."
+      },
+      "count": 4
+    },
+    {
+      "at": "008036",
+      "m": 16,
+      "x": 16,
+      "role": "Startup evidence for the table bank.",
+      "notes": {
+        "008036": "Narrow registers after the copy loop.",
+        "008038": "Load the data-bank number.",
+        "00803B": "Install DBR $06. This alone does not prove preservation by every caller."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D9B1",
+      "m": 8,
+      "x": 8,
+      "role": "Select the projectile scan before body dispatch.",
+      "notes": {
+        "80D9B4": "A zero pool flag selects the normal projectile pass.",
+        "80D9B6": "A nonzero flag selects the alternate pass.",
+        "80D9B9": "Join after either pass."
+      },
+      "count": 4
+    },
+    {
+      "at": "80D9BB",
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile loop precedes the body loop.",
+      "notes": {
+        "80D9BB": "Visit the projectile pool before the owner can allocate its next pair.",
+        "80D9C1": "Check the intervening pool's gate.",
+        "80D9C3": "Run its alternate path.",
+        "80D9C6": "Continue to the body gate."
+      },
+      "count": 5
+    },
+    {
+      "at": "80D9C8",
+      "m": 8,
+      "x": 8,
+      "role": "Select the owner pass.",
+      "notes": {
+        "80D9C8": "Run the intervening ordinary pool.",
+        "80D9CE": "Zero selects the standard body loop.",
+        "80D9D0": "Otherwise use its alternate path.",
+        "80D9D3": "Bypass the standard pass."
+      },
+      "count": 5
+    },
+    {
+      "at": "80D9D5",
+      "m": 8,
+      "x": 8,
+      "role": "Advance body records after their projectiles.",
+      "notes": {
+        "80D9D5": "On this path the first ordinary orb dispatch after allocation belongs to the next pass."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D917",
+      "m": 8,
+      "x": 8,
+      "role": "Release the enemy and its optional event occupancy byte.",
+      "notes": {
+        "02D91B": "Read the body event link as a word.",
+        "02D91D": "Skip the linked clear if null.",
+        "02D923": "Temporarily select WRAM bank $7E.",
+        "02D924": "Clear the linked byte.",
+        "02D927": "Restore the incoming data bank.",
+        "02D92A": "Clear status and main routine.",
+        "02D92C": "Clear action and nested state.",
+        "02D92E": "Clear the draw and marker bytes.",
+        "02D930": "Narrow data only. X remains 16-bit on return."
+      },
+      "count": 16
+    },
+    {
+      "at": "07AD80",
+      "m": 8,
+      "x": 16,
+      "role": "Return from body cleanup with a wide index.",
+      "notes": {
+        "07AD80": "No index-sensitive instruction intervenes before the outer return."
+      },
+      "count": 1
+    },
+    {
+      "at": "02D933",
+      "m": 8,
+      "x": 8,
+      "role": "Release a projectile instead of clearing a body event link.",
+      "notes": {
+        "02D935": "Clear the exact word tested by the next reservation scan.",
+        "02D937": "Clear both action and nested state. A reused projectile will wait for its owner.",
+        "02D939": "Clear the draw and marker bytes.",
+        "02D93B": "Clear the word at +$2C. The position fractions are untouched."
+      },
+      "count": 7
+    },
+    {
+      "at": "02DE59",
+      "m": 8,
+      "x": 8,
+      "role": "Confirm the boundary of the linked receiver path.",
+      "notes": {
+        "02DE59": "A separate special branch starts its lethal cleanup here.",
+        "02DE5D": "Select retirement.",
+        "02DE5F": "Request the effects variant.",
+        "02DE61": "The byte at $02:DE62 is this branch's displacement. The link check starts at the following instruction."
+      },
+      "count": 5
+    },
+    {
+      "at": "04A53A",
+      "m": 8,
+      "x": 16,
+      "role": "Distinguish player selection four from weapon column eight on the ordinary path.",
+      "notes": {
+        "04A53A": "The player's +$33 is the absolute byte at $0A0B.",
+        "04A53C": "Selection four becomes index two.",
+        "04A53E": "With a zero ordinary-shot offset the index remains two.",
+        "04A542": "The byte at $06:B38D is $08.",
+        "04A545": "Skip invalid negative entries.",
+        "04A547": "Store the resulting weapon ID in the allocated slot."
+      },
+      "count": 8
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body in D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even routine selector. Zero initializes, two acts, four retires and $0A delegates to the linked receiver.",
+      "refs": [
+        "07ACC1",
+        "07ACFB",
+        "07AD5B",
+        "07AD62",
+        "04D022"
+      ]
+    },
+    {
+      "base": "Body in D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offsets zero, two, four and six select crawl, horizontal, vertical and charged behavior. During retirement zero requests effects.",
+      "refs": [
+        "07AD43",
+        "07AD45",
+        "07AD5D",
+        "07AD64",
+        "07AD71"
+      ]
+    },
+    {
+      "base": "Body in D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Any nonzero placement variant flips the initial horizontal bit.",
+      "refs": [
+        "07ACDB",
+        "07ACDD",
+        "07ACE1"
+      ]
+    },
+    {
+      "base": "Body in D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Saved copy of the orientation byte, restored on entry to active processing.",
+      "refs": [
+        "07ACE7",
+        "07AD33",
+        "07AD35"
+      ]
+    },
+    {
+      "base": "Body in D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank-$06 box pointer $BD5B. Signed center offsets are -7 and zero, with horizontal and vertical radii of 16 pixels.",
+      "refs": [
+        "07AD03",
+        "07AD06"
+      ]
+    },
+    {
+      "base": "Body in D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven bits hold HP. The initial value is 12. An admitted response $84 does not go through ordinary subtraction.",
+      "refs": [
+        "02E187",
+        "04CB7A",
+        "04CF11",
+        "04CF1F"
+      ]
+    },
+    {
+      "base": "Body in D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Response row five from descriptor $06:E2CF. The relative directory offset $012A gives $06:E5CF, whose column eight is $84.",
+      "refs": [
+        "02E18C",
+        "04CEEC",
+        "04CEF3",
+        "04CF0E"
+      ]
+    },
+    {
+      "base": "Body in D",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Pointer to the linked weapon. The word occupies the byte otherwise used for the attack countdown at +$34.",
+      "refs": [
+        "04D026",
+        "04D028",
+        "07ACE9"
+      ]
+    },
+    {
+      "base": "Weapon in X",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Body address copied from D on the response-$84 path. Distinct from projectile +$3E.",
+      "refs": [
+        "04D02A",
+        "04D02B"
+      ]
+    },
+    {
+      "base": "Weapon in X",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Stores the masked special response, four, after the dispatch index has been copied to Y.",
+      "refs": [
+        "04CF16",
+        "04D00E",
+        "04D01D"
+      ]
+    },
+    {
+      "base": "Player in low WRAM",
+      "offset": "$0A0B",
+      "size": 1,
+      "meaning": "Selector four reaches the pointer follow. The shared service checks this byte again, separately from the receiver lookup.",
+      "refs": [
+        "02DE07",
+        "02DE10"
+      ]
+    },
+    {
+      "base": "Linked weapon in X",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Status bit 6 selects full coordinate words. When clear, a nonzero draw byte permits only the low integer bytes to be copied.",
+      "refs": [
+        "02DE6B",
+        "02DE6E",
+        "02DE71",
+        "02DE73",
+        "02DE77"
+      ]
+    },
+    {
+      "base": "Body in D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. The incoming M width at the shared copy decides if both bytes or only the low byte are replaced.",
+      "refs": [
+        "02DE7E",
+        "02DE81"
+      ]
+    },
+    {
+      "base": "Body in D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y follows with the same conditional width as X.",
+      "refs": [
+        "02DE83",
+        "02DE86"
+      ]
+    },
+    {
+      "base": "Body in D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Attack countdown in admitted body updates. One starts the ordinary delay, 48 is reused across phases and 90 is the committed charge interval.",
+      "refs": [
+        "07ADB0",
+        "07AE80",
+        "07AE8E",
+        "07AE9E"
+      ]
+    },
+    {
+      "base": "Body in D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Packed direction and attack stage. Bit 0 means travel down, bit 1 requests a horizontal ordinary attack, bits 2 to 7 store the owner's stage read by waiting projectiles.",
+      "refs": [
+        "07ACF7",
+        "07ADBE",
+        "07AE96",
+        "07AE9A",
+        "07AEAB",
+        "07AEFE",
+        "07AF17"
+      ]
+    },
+    {
+      "base": "Body in D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Bit 0 latches a movement until one tick remains. Zero-displacement poses skip the movement path.",
+      "refs": [
+        "07AEB2",
+        "07AEBD",
+        "07AEE5"
+      ]
+    },
+    {
+      "base": "Body in D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Ordinary attack cadence. Charge selection bypasses this decrement, including when the ensuing charge aborts.",
+      "refs": [
+        "07ACEF",
+        "07ADAA",
+        "07ADB4"
+      ]
+    },
+    {
+      "base": "Body in D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Six supported straight steps before forced reversal. Forward obstruction and missing support bypass the decrement.",
+      "refs": [
+        "07ACF3",
+        "07B000",
+        "07AF1B"
+      ]
+    },
+    {
+      "base": "Player record $09D8",
+      "offset": "+$57",
+      "size": 1,
+      "meaning": "Raw charge counter at $0A2F. Zero during either of the first two charge stages requests recovery before the countdown can tick.",
+      "refs": [
+        "07AD95",
+        "07AE4F",
+        "07AE52"
+      ]
+    },
+    {
+      "base": "Muzzle table in bank $06",
+      "offset": "$BD65",
+      "size": 16,
+      "meaning": "Four little-endian word pairs in pixels. Input Y is zero or four. The mirror bit adds eight, yielding X offsets -23 or +23 and Y offsets -8 or +9.",
+      "refs": [
+        "07AF4D",
+        "07AF56",
+        "07AF5A",
+        "07AF61",
+        "07AF6A"
+      ]
+    },
+    {
+      "base": "Projectile in X",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Body address from TDC, shared by both spawn methods.",
+      "refs": [
+        "07AF70",
+        "07AF71",
+        "07AFB3",
+        "07AFB4"
+      ]
+    },
+    {
+      "base": "Orb in D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main offsets zero, two and four select initialization, the active update and release respectively.",
+      "refs": [
+        "13D2AE",
+        "13D2CF",
+        "13D374",
+        "13D4EA"
+      ]
+    },
+    {
+      "base": "Orb in D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offsets zero, two, four and six correspond to ordinary horizontal, charged, wall-following and fading behavior.",
+      "refs": [
+        "13D2F3",
+        "13D30A",
+        "13D319",
+        "13D364",
+        "13D4BE"
+      ]
+    },
+    {
+      "base": "Orb in D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "A zero nested state requires an extant parent. A nonzero state bypasses the owner checks, including the one-update armed delay.",
+      "refs": [
+        "13D33E",
+        "13D340",
+        "13D3A7",
+        "13D42C",
+        "13D4AE"
+      ]
+    },
+    {
+      "base": "Orb in D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Damage starts at four, reaches eight on charged launch and survives the switch to ordinary movement.",
+      "refs": [
+        "13D2F8",
+        "13D44D",
+        "13D485"
+      ]
+    },
+    {
+      "base": "Orb in D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Collision result. Mask $7F admits a hit. Mask $0C has priority only on the ordinary movement path.",
+      "refs": [
+        "13D3D3",
+        "13D3D9",
+        "13D477",
+        "13D47B"
+      ]
+    },
+    {
+      "base": "Orb in D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Pair index zero or one. Chooses the deflection's vertical sign and the direction of wall travel.",
+      "refs": [
+        "07AF4D",
+        "07AFA4",
+        "13D4F7",
+        "13D4FE",
+        "13D547"
+      ]
+    },
+    {
+      "base": "Orb in D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Independent charge countdown or fade countdown. Both initialize to 48. Release tests the old value before any decrement.",
+      "refs": [
+        "13D2FC",
+        "13D424",
+        "13D458",
+        "13D4C2",
+        "13D4E5"
+      ]
+    },
+    {
+      "base": "Orb in D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Direction index cached across the two calls on a powered collision.",
+      "refs": [
+        "13D507",
+        "13D52D"
+      ]
+    },
+    {
+      "base": "Orb in D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Shared contact budget starting at four. The powered first collision leaves three ordinary contacts.",
+      "refs": [
+        "13D2EB",
+        "13D300",
+        "13D3E9",
+        "13D400",
+        "13D483"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$D1C7",
+      "size": 4,
+      "meaning": "Direction byte indices $1A, $16, $06 and $0A address four-byte velocity pairs at $E18E. Raw X is -457 for the first two, +457 for the others. Native Y is +228 for pair zero and -228 for pair one.",
+      "refs": [
+        "13D4F9",
+        "13D504",
+        "13D50E",
+        "13D51C"
+      ]
+    },
+    {
+      "base": "Body in D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional WRAM offset. Release temporarily selects bank $7E and clears one byte there.",
+      "refs": [
+        "02D91B",
+        "02D91D",
+        "02D924"
+      ]
+    },
+    {
+      "base": "Body in D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Draw result refreshed before animation and contact. A zero result queues effect-free retirement.",
+      "refs": [
+        "07AD37",
+        "07AD3B",
+        "07AD3D",
+        "07AD5D"
+      ]
+    },
+    {
+      "base": "Projectile record",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Status and main routine form the availability word. Eight records of $40 bytes occupy $1318 through $1517. A retirement mark alone does not make either byte reusable.",
+      "refs": [
+        "02D8E3",
+        "02D8EE",
+        "13D374",
+        "02D935"
+      ]
+    },
+    {
+      "base": "Global low WRAM",
+      "offset": "$1F26",
+      "size": 1,
+      "meaning": "Projectile pool selector. Zero runs the ordinary $1318 scan before the body selector is sampled.",
+      "refs": [
+        "80D9B1",
+        "80D9B4",
+        "80D9BB"
+      ]
+    },
+    {
+      "base": "Global low WRAM",
+      "offset": "$1F27",
+      "size": 1,
+      "meaning": "Body pool selector. Zero visits up to fifteen $40-byte records from $0D18 through $1098.",
+      "refs": [
+        "80D9CB",
+        "80D9CE",
+        "80D9D5",
+        "80DCC2",
+        "80DCD7",
+        "80DCDA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80FA4B",
+      "width": 2,
+      "target": "80FB4D",
+      "use": "80DD24",
+      "meaning": "ID $0E, word at $FA2F plus twice the ID.",
+      "bank": "80"
+    },
+    {
+      "at": "80FB4E",
+      "width": 3,
+      "target": "07ACC1",
+      "use": "80FB4D",
+      "meaning": "Body veneer long-call operand."
+    },
+    {
+      "at": "07ACC7",
+      "width": 2,
+      "target": "07ACD3",
+      "use": "07ACC3",
+      "meaning": "Routine zero selects initialization.",
+      "bank": "07"
+    },
+    {
+      "at": "07ACC9",
+      "width": 2,
+      "target": "07AD33",
+      "use": "07ACC3",
+      "meaning": "Routine two selects the live body.",
+      "bank": "07"
+    },
+    {
+      "at": "07ACCB",
+      "width": 2,
+      "target": "07AD6F",
+      "use": "07ACC3",
+      "meaning": "Routine four selects retirement.",
+      "bank": "07"
+    },
+    {
+      "at": "07ACD1",
+      "width": 2,
+      "target": "07AD2E",
+      "use": "07ACC3",
+      "meaning": "Routine $0A selects the special receiver delegate.",
+      "bank": "07"
+    },
+    {
+      "at": "07ACD4",
+      "width": 3,
+      "target": "02E15C",
+      "use": "07ACD3",
+      "meaning": "Shared descriptor installer."
+    },
+    {
+      "at": "07AD4D",
+      "width": 3,
+      "target": "04CB74",
+      "use": "07AD4C",
+      "meaning": "Scan weapons after the action."
+    },
+    {
+      "at": "04CBB1",
+      "width": 2,
+      "target": "04CEDC",
+      "use": "04CBB0",
+      "meaning": "Bank-local jump for a successful overlap.",
+      "bank": "04"
+    },
+    {
+      "at": "04CFE8",
+      "width": 2,
+      "target": "04D00E",
+      "use": "04CF19",
+      "meaning": "Masked response $04 picks the third special-handler word.",
+      "bank": "04"
+    },
+    {
+      "at": "07AD2F",
+      "width": 3,
+      "target": "02DDF6",
+      "use": "07AD2E",
+      "meaning": "Linked-state service for this body."
+    },
+    {
+      "at": "02DE05",
+      "width": 2,
+      "target": "02DEA7",
+      "use": "02DE04",
+      "meaning": "Refresh attributes using the current record's pool.",
+      "bank": "02"
+    },
+    {
+      "at": "0196F5",
+      "width": 2,
+      "target": "019761",
+      "use": "0196EC",
+      "meaning": "Weapon routine six receives a nonzero marker from the linked response.",
+      "bank": "01"
+    },
+    {
+      "at": "80F81D",
+      "width": 3,
+      "target": "0196EA",
+      "use": "80F81C",
+      "meaning": "Initial Parasitic Bomb attack veneer."
+    },
+    {
+      "at": "07AD67",
+      "width": 2,
+      "target": "07AD81",
+      "use": "07AD45",
+      "meaning": "Action zero handles crawling.",
+      "bank": "07"
+    },
+    {
+      "at": "07AD69",
+      "width": 2,
+      "target": "07ADCD",
+      "use": "07AD45",
+      "meaning": "Action two handles the ordinary side pair.",
+      "bank": "07"
+    },
+    {
+      "at": "07AD6B",
+      "width": 2,
+      "target": "07AE09",
+      "use": "07AD45",
+      "meaning": "Action four produces wall followers.",
+      "bank": "07"
+    },
+    {
+      "at": "07AD6D",
+      "width": 2,
+      "target": "07AE47",
+      "use": "07AD45",
+      "meaning": "Action six handles the charged pair.",
+      "bank": "07"
+    },
+    {
+      "at": "07AE75",
+      "width": 2,
+      "target": "07AF1E",
+      "use": "07AE74",
+      "meaning": "Charged first side port in the same program bank.",
+      "bank": "07"
+    },
+    {
+      "at": "07AE24",
+      "width": 2,
+      "target": "07AF78",
+      "use": "07AE23",
+      "meaning": "First wall follower in the same program bank.",
+      "bank": "07"
+    },
+    {
+      "at": "07AF24",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "07AF23",
+      "meaning": "Side projectile allocator."
+    },
+    {
+      "at": "07AF7D",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "07AF7C",
+      "meaning": "Wall follower allocator."
+    },
+    {
+      "at": "07AF62",
+      "width": 2,
+      "target": "06BD65",
+      "use": "07AF61",
+      "meaning": "Data-bank operand for the X word at each four-byte port.",
+      "bank": "06"
+    },
+    {
+      "at": "07AF6B",
+      "width": 2,
+      "target": "06BD67",
+      "use": "07AF6A",
+      "meaning": "Data-bank operand for the Y word in each port.",
+      "bank": "06"
+    },
+    {
+      "at": "80F8E4",
+      "width": 2,
+      "target": "80F957",
+      "use": "80DCBD",
+      "meaning": "Word at $F8D8 plus twice projectile ID six.",
+      "bank": "80"
+    },
+    {
+      "at": "80F958",
+      "width": 3,
+      "target": "13D2AC",
+      "use": "80F957",
+      "meaning": "Projectile entry long-call operand."
+    },
+    {
+      "at": "13D2B2",
+      "width": 2,
+      "target": "13D2BE",
+      "use": "13D2AE",
+      "meaning": "Projectile initialization.",
+      "bank": "13"
+    },
+    {
+      "at": "13D2B4",
+      "width": 2,
+      "target": "13D33E",
+      "use": "13D2AE",
+      "meaning": "Active projectile pass.",
+      "bank": "13"
+    },
+    {
+      "at": "13D2B6",
+      "width": 2,
+      "target": "13D381",
+      "use": "13D2AE",
+      "meaning": "Queued projectile release.",
+      "bank": "13"
+    },
+    {
+      "at": "13D2DF",
+      "width": 2,
+      "target": "13D2E5",
+      "use": "13D2CA",
+      "meaning": "Subtype zero is the ordinary side port.",
+      "bank": "13"
+    },
+    {
+      "at": "13D2E1",
+      "width": 2,
+      "target": "13D2F6",
+      "use": "13D2CA",
+      "meaning": "Subtype two is the charged side port.",
+      "bank": "13"
+    },
+    {
+      "at": "13D2E3",
+      "width": 2,
+      "target": "13D30D",
+      "use": "13D2CA",
+      "meaning": "Subtype four is the wall follower.",
+      "bank": "13"
+    },
+    {
+      "at": "13D379",
+      "width": 2,
+      "target": "13D38A",
+      "use": "13D364",
+      "meaning": "Ordinary horizontal action.",
+      "bank": "13"
+    },
+    {
+      "at": "13D37B",
+      "width": 2,
+      "target": "13D40B",
+      "use": "13D364",
+      "meaning": "Charged horizontal action.",
+      "bank": "13"
+    },
+    {
+      "at": "13D37D",
+      "width": 2,
+      "target": "13D48C",
+      "use": "13D364",
+      "meaning": "Vertical action.",
+      "bank": "13"
+    },
+    {
+      "at": "13D37F",
+      "width": 2,
+      "target": "13D4C5",
+      "use": "13D364",
+      "meaning": "Fade action.",
+      "bank": "13"
+    },
+    {
+      "at": "13D390",
+      "width": 2,
+      "target": "13D396",
+      "use": "13D38C",
+      "meaning": "Wait for the owner.",
+      "bank": "13"
+    },
+    {
+      "at": "13D392",
+      "width": 2,
+      "target": "13D3AA",
+      "use": "13D38C",
+      "meaning": "Armed launch.",
+      "bank": "13"
+    },
+    {
+      "at": "13D394",
+      "width": 2,
+      "target": "13D3CB",
+      "use": "13D38C",
+      "meaning": "Ordinary free flight.",
+      "bank": "13"
+    },
+    {
+      "at": "13D411",
+      "width": 2,
+      "target": "13D415",
+      "use": "13D40D",
+      "meaning": "Pre-launch check.",
+      "bank": "13"
+    },
+    {
+      "at": "13D413",
+      "width": 2,
+      "target": "13D46F",
+      "use": "13D40D",
+      "meaning": "Powered free flight.",
+      "bank": "13"
+    },
+    {
+      "at": "13D492",
+      "width": 2,
+      "target": "13D496",
+      "use": "13D48E",
+      "meaning": "Wait for the vertical release.",
+      "bank": "13"
+    },
+    {
+      "at": "13D494",
+      "width": 2,
+      "target": "13D4B3",
+      "use": "13D48E",
+      "meaning": "Detached wall following.",
+      "bank": "13"
+    },
+    {
+      "at": "13D4FA",
+      "width": 2,
+      "target": "06D1C7",
+      "use": "13D4F9",
+      "meaning": "Absolute direction-table operand in DBR $06.",
+      "bank": "06"
+    },
+    {
+      "at": "13D50F",
+      "width": 2,
+      "target": "06E18E",
+      "use": "13D50E",
+      "meaning": "First signed word in the four-byte direction record.",
+      "bank": "06"
+    },
+    {
+      "at": "13D51D",
+      "width": 2,
+      "target": "06E190",
+      "use": "13D51C",
+      "meaning": "Second signed word in the direction record.",
+      "bank": "06"
+    },
+    {
+      "at": "80D9BC",
+      "width": 2,
+      "target": "80DC59",
+      "use": "80D9BB",
+      "meaning": "Normal projectile scan.",
+      "bank": "80"
+    },
+    {
+      "at": "80D9D6",
+      "width": 2,
+      "target": "80DCC0",
+      "use": "80D9D5",
+      "meaning": "Normal body scan.",
+      "bank": "80"
+    },
+    {
+      "at": "07AD7D",
+      "width": 3,
+      "target": "02D917",
+      "use": "07AD7C",
+      "meaning": "Body and event release."
+    },
+    {
+      "at": "13D386",
+      "width": 3,
+      "target": "02D933",
+      "use": "13D385",
+      "meaning": "Projectile release."
+    }
+  ],
+  "gaps": [
+    "Type-3 package records establish placement, not successful camera activation or allocation. Stage 4 also contains a different type-2 event with ID $0E, excluded from the 19. No emulator, project tests or frame comparisons were run.",
+    "This static comparison covers the normal slot and impact paths. It does not verify the helper's choices on slopes, stage-specific terrain, exceptional status dispatches or the timing of slot reuse.",
+    "The Parasitic Bomb README points to $02:DE62. On this ROM that byte is the branch displacement of $02:DE61. The conditional link path begins at $02:DE63. The partial coordinate write requires both status bit 6 clear and a nonzero linked draw byte. Whether normal play exposes this combination across a 256-pixel boundary is unverified.",
+    "WallCancer.cs selects Anchor. X3ParasiticBombWeapon.TryAttach records both references and rounds the carrier origin to the target. In Carry, explicit movement is reserved for Seek or Roll. The native CPU can nevertheless re-copy linked coordinates during the body update. A forced change to one record would distinguish the mechanisms, not necessarily normal gameplay.",
+    "WallCancer.SpawnPair returns after its first failed TryCreate, whereas each native volley site attempts the second allocation independently. A full unchanged pool rejects both attempts, so this control-flow difference alone does not imply a different projectile count. The slot test covers zero, one and two free records.",
+    "Native waiting shots test the raw parent address for a nonzero status and main state other than four, with no explicit ID or generation check. WallCancerShot holds a typed EntityReference and checks owner liveness and exit state. No slot-reuse divergence has been established."
+  ]
+}

@@ -1,0 +1,1344 @@
+{
+  "id": "x3-actor-head-gunner",
+  "game": "X3",
+  "title": "Head Gunner firing, receiver order and Parasitic Bomb links",
+  "summary": "Static X3 USA review, SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. Type 3 ID $18 reaches $07:C43F. The 15 native stage streams contain 36 standard placements across decimal stages 0, 1, 3, 4 and 5. Their subtypes are 0 (33 times), 1 (once) and 2 (twice). The nine $80 placements in stage 10 belong to the Customer variant. These counts agree with the packaged event lists where present. For standard placements Blast Hornet ownership governs reinforcement. A failed horizontal allocation still consumes the release marker. Receiver $04 column $08 yields $84 and dispatches by byte offset 4. The resulting reciprocal link returns zero to the gun's upper scan, so the base scan remains possible. The bomb becomes attack $1E and selects a stationary carrier. A separate auxiliary slot allocation gates the native countdown seed. The code uses byte A and indexes at actor dispatch, with explicit widening for coordinates, link pointers and slot scans. Absolute data tables assume the documented X3 data bank $06.",
+  "sources": [
+    "docs/enemies/native/review/X3-HeadGunner.md",
+    "docs/parity/x3-parasitic-bomb/README.md",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/HeadGunner.cs",
+    "XSharp/Engine/Entities/Weapons/X3ParasiticBombWeapon.cs",
+    "XSharp.Tests/X3HeadGunnerReviewTests.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/05.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "00DD20",
+      "m": 8,
+      "x": 8,
+      "role": "Select the type 3 event veneer.",
+      "notes": {
+        "00DD20": "Read the actor ID as a byte.",
+        "00DD22": "Double for a word displacement.",
+        "00DD24": "Event $18 selects the word at $00:FA5F."
+      },
+      "count": 4
+    },
+    {
+      "at": "00FB7F",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the shared gunner body.",
+      "notes": {
+        "00FB7F": "Call the bank-$07 actor and return to the local dispatch loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "07C43F",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the gun routine.",
+      "notes": {
+        "07C43F": "Read the even byte offset at +$01.",
+        "07C441": "Six program-bank words select routines $00 through $0A."
+      },
+      "count": 3
+    },
+    {
+      "at": "07C451",
+      "m": 8,
+      "x": 8,
+      "role": "Establish base stats and an explicit left-facing placement.",
+      "notes": {
+        "07C451": "ID $18 gives record $06:E301 at $E28E plus five times $17. It supplies contact 4, HP 12 and receiver 4.",
+        "07C45D": "Mask off the Customer bit before testing orientation.",
+        "07C45F": "Zero defers facing to the player comparison.",
+        "07C463": "One selects right.",
+        "07C467": "Remaining nonzero values clear bit 6."
+      },
+      "count": 12
+    },
+    {
+      "at": "07C46B",
+      "m": 8,
+      "x": 8,
+      "role": "Set the forced right-facing direction.",
+      "notes": {
+        "07C46D": "Set bit 6 without replacing the other attributes."
+      },
+      "count": 2
+    },
+    {
+      "at": "07C46F",
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish a standard gun's reinforcement from variant identity.",
+      "notes": {
+        "07C471": "Cache the attributes before the player-facing call.",
+        "07C473": "Default to unreinforced.",
+        "07C477": "The signed subtype branch bypasses the weapon check for the other variant.",
+        "07C47E": "A standard gun skips reinforcement only with bit 6 of $1FBE set.",
+        "07C485": "Raise HP to 18.",
+        "07C48C": "Raise contact damage to 6.",
+        "07C49B": "Pass the selected attribute offset and resource to the common service.",
+        "07C4A3": "Flag reinforcement independently of the placement subtype."
+      },
+      "count": 28
+    },
+    {
+      "at": "07C4A5",
+      "m": 8,
+      "x": 8,
+      "role": "Position the stationary body and seed the first delay.",
+      "notes": {
+        "07C4A9": "Fixed directions skip the player comparison.",
+        "07C4AB": "Face the player only for subtype low bits zero.",
+        "07C4B1": "Enter routine 2 and clear the action.",
+        "07C4BD": "Subtract eight from integer Y without changing its fraction.",
+        "07C4BF": "Clear both velocity words.",
+        "07C4CB": "Set the muzzle byte to one so the first attack clears it.",
+        "07C4CF": "Seed 48 eligible dispatches.",
+        "07C4D3": "Seed the separate three-round counter.",
+        "07C4D7": "Always initialize with selector 1, skipping the intervening load of zero."
+      },
+      "count": 25
+    },
+    {
+      "at": "07C4DB",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the pose without executing an attack.",
+      "notes": {
+        "07C4DB": "Install the selected script.",
+        "07C4DF": "Load HP and return from initialization."
+      },
+      "count": 3
+    },
+    {
+      "at": "07C4F5",
+      "m": 8,
+      "x": 8,
+      "role": "Bypass ordinary attack logic in routine $0A.",
+      "notes": {
+        "07C4F5": "The linked carrier and drill response enter the same shared helper."
+      },
+      "count": 2
+    },
+    {
+      "at": "07C4FA",
+      "m": 8,
+      "x": 8,
+      "role": "Retire outside the margin or run one action before receiver checks.",
+      "notes": {
+        "07C4FC": "Merge saved attributes.",
+        "07C4FE": "Refresh submission.",
+        "07C502": "Check the retirement margin.",
+        "07C506": "Carry set selects silent retirement.",
+        "07C50A": "Index by action byte. Zero is horizontal fire.",
+        "07C50D": "Read reinforcement after the action.",
+        "07C511": "The zero flag survives REP and selects the standard receiver.",
+        "07C516": "Otherwise carry $C095 to the first test."
+      },
+      "count": 12
+    },
+    {
+      "at": "07C518",
+      "m": 16,
+      "x": 8,
+      "role": "Probe the upper region first, then the base only on a zero return.",
+      "notes": {
+        "07C518": "Select the unreinforced upper record.",
+        "07C51B": "Install the upper pointer as a word, then narrow A.",
+        "07C51F": "Run the first weapon pass.",
+        "07C523": "Negative ends combat.",
+        "07C525": "Positive skips the base. The bomb link can return zero despite side effects.",
+        "07C52C": "Install the base for a second pass.",
+        "07C530": "Rescan the slot range with the other box.",
+        "07C534": "A zero result skips the palette mask change.",
+        "07C536": "Negative enters defeat.",
+        "07C53A": "Clear attribute bits 1 through 3 for the positive result.",
+        "07C53C": "Tick the animation after both tests.",
+        "07C540": "Check player contact with the last selected descriptor."
+      },
+      "count": 18
+    },
+    {
+      "at": "07C545",
+      "m": 8,
+      "x": 8,
+      "role": "Select defeat with effects.",
+      "notes": {
+        "07C545": "Clear the action before entering routine 4."
+      },
+      "count": 2
+    },
+    {
+      "at": "07C549",
+      "m": 8,
+      "x": 8,
+      "role": "Separate retirement from a lethal hit.",
+      "notes": {
+        "07C54B": "Preserve a nonzero action for the silent route.",
+        "07C54F": "Both paths select routine 4."
+      },
+      "count": 5
+    },
+    {
+      "at": "07C59E",
+      "m": 8,
+      "x": 8,
+      "role": "Count only eligible shots and arm the first muzzle.",
+      "notes": {
+        "07C59E": "Test signed body X minus player X against facing.",
+        "07C5A1": "A target behind the gun skips the decrement but still reaches marker logic.",
+        "07C5A5": "An unfinished timer follows the same marker path.",
+        "07C5A7": "Reset the one-shot latch only on expiry.",
+        "07C5AB": "A cleared muzzle selects the other height.",
+        "07C5AD": "Choose muzzle zero.",
+        "07C5B1": "Reload 48 by default.",
+        "07C5B5": "Park selector 2 in the hidden accumulator byte.",
+        "07C5B8": "Unreinforced guns keep this selector.",
+        "07C5BC": "Reinforced guns wait 64 and use selector 3."
+      },
+      "count": 19
+    },
+    {
+      "at": "07C5C3",
+      "m": 8,
+      "x": 8,
+      "role": "Arm the other muzzle and choose the next action.",
+      "notes": {
+        "07C5C5": "Set muzzle one.",
+        "07C5C9": "A standard unreinforced gun reloads for 96.",
+        "07C5D0": "Keep selector 4 when unreinforced.",
+        "07C5D4": "Reinforcement reloads 144.",
+        "07C5D8": "Transfer future action dispatch to offset 2.",
+        "07C5DD": "Recover the chosen selector from the hidden byte.",
+        "07C5DE": "Initialize the script without processing its marker this call."
+      },
+      "count": 17
+    },
+    {
+      "at": "07C5E3",
+      "m": 8,
+      "x": 8,
+      "role": "Examine flags even when the player moved behind the gun.",
+      "notes": {
+        "07C5E5": "Nonnegative flags continue to the release test.",
+        "07C5E9": "The unreinforced end marker returns to selector zero.",
+        "07C5ED": "Reinforcement returns to selector one."
+      },
+      "count": 6
+    },
+    {
+      "at": "07C5EF",
+      "m": 8,
+      "x": 8,
+      "role": "Reset the idle script.",
+      "notes": {
+        "07C5F1": "Install the selected idle script."
+      },
+      "count": 3
+    },
+    {
+      "at": "07C5F6",
+      "m": 8,
+      "x": 8,
+      "role": "Consume one horizontal release marker.",
+      "notes": {
+        "07C5F6": "Require the entire flags byte to equal one.",
+        "07C5FC": "A previously consumed marker suppresses retries.",
+        "07C600": "Latch before attempting allocation.",
+        "07C602": "A failed request cannot retry on the next tick of this marker."
+      },
+      "count": 8
+    },
+    {
+      "at": "07C64B",
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a horizontal child and preserve slot fractions.",
+      "notes": {
+        "07C64B": "Widen indexes for the slot address.",
+        "07C64D": "Request a free projectile slot.",
+        "07C651": "Failure jumps past all child writes and the success notification.",
+        "07C653": "Activate the returned slot.",
+        "07C658": "Write projectile ID $0B.",
+        "07C65D": "Copy the object tile offset.",
+        "07C662": "Copy the assembly.",
+        "07C667": "Inherit facing and other attributes.",
+        "07C66C": "Store the reinforcement byte at child +$38. This is not a parent pointer.",
+        "07C66F": "Zero subtype marks horizontal flight.",
+        "07C676": "Multiply the muzzle by four for two signed words.",
+        "07C67D": "A clear bit 6 uses the first two offsets.",
+        "07C681": "Right facing advances eight bytes.",
+        "07C68B": "Write only integer child X.",
+        "07C694": "Write only integer child Y.",
+        "07C697": "Clear vertical speed.",
+        "07C6A2": "Normalize both widths on success or failure."
+      },
+      "count": 41
+    },
+    {
+      "at": "07C717",
+      "m": 8,
+      "x": 8,
+      "role": "Compare the signed word difference with the facing bit.",
+      "notes": {
+        "07C71C": "Compute body X minus player X with 16-bit wrap.",
+        "07C71F": "Shift the sign into bit 14.",
+        "07C722": "Exchange accumulator halves after narrowing A.",
+        "07C725": "A zero result permits countdown. Equal X permits a left-facing gun only."
+      },
+      "count": 10
+    },
+    {
+      "at": "07C4E2",
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the separate timed mode from linked routine $0A.",
+      "notes": {
+        "07C4E4": "Negative +$33 takes the shared handoff immediately.",
+        "07C4E8": "A nonzero timer permits ordinary processing.",
+        "07C4EA": "Call the shared state helper on expiry."
+      },
+      "count": 6
+    },
+    {
+      "at": "07C4EF",
+      "m": 8,
+      "x": 8,
+      "role": "Reenter routine 2 on the same dispatch.",
+      "notes": {
+        "07C4F1": "Restore the ordinary routine before the attack path."
+      },
+      "count": 3
+    },
+    {
+      "at": "07C556",
+      "m": 8,
+      "x": 8,
+      "role": "Branch around defeat effects on a silent exit.",
+      "notes": {
+        "07C558": "Nonzero action goes straight to release.",
+        "07C566": "Start the four fragment requests.",
+        "07C578": "Issue the last fragment before the explosion.",
+        "07C57C": "Request the explosion.",
+        "07C580": "The drop selector is a live global weapon column.",
+        "07C583": "Read the corresponding classification byte.",
+        "07C586": "Zero selects row zero.",
+        "07C589": "One selects row seven.",
+        "07C58D": "Other values use row eight."
+      },
+      "count": 22
+    },
+    {
+      "at": "07C58F",
+      "m": 8,
+      "x": 8,
+      "role": "Select the special health row.",
+      "notes": {
+        "07C591": "Join the common drop request with row seven."
+      },
+      "count": 2
+    },
+    {
+      "at": "07C593",
+      "m": 8,
+      "x": 8,
+      "role": "Finish the drop or release directly.",
+      "notes": {
+        "07C595": "Submit the chosen item row.",
+        "07C599": "Release the actor on either exit."
+      },
+      "count": 4
+    },
+    {
+      "at": "04CB74",
+      "m": 8,
+      "x": 8,
+      "role": "Scan eligible weapon slots against the selected receiver.",
+      "notes": {
+        "04CB74": "REP clears overflow and widens indexes only.",
+        "04CB7A": "Remove the previous HP high flag.",
+        "04CB7C": "Zero HP exits the scan.",
+        "04CB80": "A nonzero reaction timer blocks it.",
+        "04CB84": "Skip an unsubmitted receiver.",
+        "04CB86": "Begin at slot $10D8.",
+        "04CB8E": "Skip inactive slots.",
+        "04CB93": "Skip shots with a nonzero timer.",
+        "04CB9A": "Column $08 reaches the ordinary comparison path.",
+        "04CBA0": "The special $12 path rejoins the contact test."
+      },
+      "count": 21
+    },
+    {
+      "at": "04CBA2",
+      "m": 8,
+      "x": 16,
+      "role": "Resolve an overlapping shot.",
+      "notes": {
+        "04CBA4": "Column $0C terminates this pass.",
+        "04CBA8": "Column $15 also terminates it.",
+        "04CBAA": "Test the current weapon against the gun's active box.",
+        "04CBAE": "A miss advances the slot pointer.",
+        "04CBB0": "Enter response resolution with wide X."
+      },
+      "count": 7
+    },
+    {
+      "at": "04CBB3",
+      "m": 8,
+      "x": 16,
+      "role": "Advance in 64-byte records or report no hit.",
+      "notes": {
+        "04CBB6": "Add the slot stride.",
+        "04CBBD": "Stop before $1318. This gives nine candidate slots.",
+        "04CBBF": "Return both widths to byte mode.",
+        "04CBC1": "Return zero on exhaustion."
+      },
+      "count": 9
+    },
+    {
+      "at": "04CEDC",
+      "m": 8,
+      "x": 16,
+      "role": "Dispatch the column-$08 response using a relative receiver row.",
+      "notes": {
+        "04CEDC": "Clear the low byte of the previous receiver link.",
+        "04CEE0": "Preserve the full attacker address.",
+        "04CEE9": "Keep the attack ID as a zero-extended column.",
+        "04CEF3": "Receiver 4 selects the word at $06:E4AD. It is $0104 relative to $E4A5.",
+        "04CEF7": "Add the column. Eight reaches $06:E5B1.",
+        "04CF03": "Publish the current column globally.",
+        "04CF08": "Default the result to one.",
+        "04CF0D": "Ensure a zero hidden byte before the response can enter wide X.",
+        "04CF0E": "Load $84 for this combination.",
+        "04CF11": "Negative responses bypass numeric HP subtraction.",
+        "04CF13": "Save the attacker address for the response.",
+        "04CF16": "Keep byte offset 4, without doubling.",
+        "04CF19": "Call through $04:CFE8.",
+        "04CF1C": "Restore attacker X.",
+        "04CF1F": "Continue through the common result path."
+      },
+      "count": 30
+    },
+    {
+      "at": "04D00E",
+      "m": 8,
+      "x": 16,
+      "role": "Link the gun and bomb in both directions.",
+      "notes": {
+        "04D00E": "Preserve the response-table displacement in Y.",
+        "04D00F": "Recover the weapon slot in X.",
+        "04D014": "Set weapon routine 6.",
+        "04D019": "Set the nonzero attachment marker.",
+        "04D01D": "Store displacement 4 for the stationary carrier.",
+        "04D022": "Put the receiver in routine $0A.",
+        "04D026": "This temporary word is immediately replaced.",
+        "04D028": "Save the full weapon address at gun +$33.",
+        "04D02B": "Store the receiver direct page at weapon +$38.",
+        "04D030": "Clear the reported result without undoing either link."
+      },
+      "count": 18
+    },
+    {
+      "at": "04CFA3",
+      "m": 8,
+      "x": 16,
+      "role": "Select the impact direction before returning a special response.",
+      "notes": {
+        "04CFA5": "Default the direction byte to zero.",
+        "04CFAB": "A zero horizontal word uses position instead.",
+        "04CFAD": "A positive velocity retains zero.",
+        "04CFB1": "Record the opposite direction."
+      },
+      "count": 8
+    },
+    {
+      "at": "04CFB6",
+      "m": 8,
+      "x": 16,
+      "role": "Compare integer coordinates when horizontal speed is zero.",
+      "notes": {
+        "04CFBB": "An attacker to the left keeps the zero direction.",
+        "04CFBD": "Otherwise write $40."
+      },
+      "count": 4
+    },
+    {
+      "at": "04CFBF",
+      "m": 8,
+      "x": 16,
+      "role": "Return the saved result to the gun independently of the link.",
+      "notes": {
+        "04CFC2": "Save the result byte before computing the contact point.",
+        "04CFC8": "Compute contact data while preserving slot X on the stack.",
+        "04CFD2": "Write the computed word to weapon +$33, separate from the gun's own +$33.",
+        "04CFD8": "Store the adjacent weapon word.",
+        "04CFDB": "Restore byte widths.",
+        "04CFDE": "Skip the overflow flag for a zero side-status byte.",
+        "04CFE2": "Pull the original result, which is zero for the link. The caller tests this immediately."
+      },
+      "count": 18
+    },
+    {
+      "at": "02DDF6",
+      "m": 8,
+      "x": 8,
+      "role": "Select the gun's version of routine $0A.",
+      "notes": {
+        "02DDF8": "Clear the global flag to retain submission and retirement checks.",
+        "02DDFC": "Skip the alternate entry's nonzero flag."
+      },
+      "count": 3
+    },
+    {
+      "at": "02DE04",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the special-mode path using player state.",
+      "notes": {
+        "02DE04": "Invoke the common attribute helper.",
+        "02DE0C": "Value $10 follows the drill branch.",
+        "02DE10": "Value 4 selects the linked-weapon branch at $02:DE63.",
+        "02DE14": "The other paths depend on HP bit 6 and a timer."
+      },
+      "count": 11
+    },
+    {
+      "at": "02DE2F",
+      "m": 8,
+      "x": 8,
+      "role": "Recover without a live low link byte.",
+      "notes": {
+        "02DE31": "Clear HP bit 6.",
+        "02DE33": "Clear the response timer.",
+        "02DE37": "Resume ordinary routine 2 during the next dispatch."
+      },
+      "count": 6
+    },
+    {
+      "at": "02DE63",
+      "m": 8,
+      "x": 8,
+      "role": "Test the linked weapon slot before following it.",
+      "notes": {
+        "02DE65": "A zero low pointer byte selects recovery.",
+        "02DE69": "Load the full pointer after widening both registers.",
+        "02DE71": "Weapon bit 6 reaches the coordinate copy with 16-bit A.",
+        "02DE73": "The alternate path narrows A to a byte.",
+        "02DE7A": "Store the weapon's +$0E byte in the gun's action.",
+        "02DE7C": "Zero goes to routine 4. A nonzero byte falls through with narrow A."
+      },
+      "count": 12
+    },
+    {
+      "at": "02DE7E",
+      "m": 16,
+      "x": 16,
+      "role": "Follow an active carrier's integer position.",
+      "notes": {
+        "02DE7E": "Shown for the bit-6 path. The narrow alternate fall-through has the same instruction lengths but copies only low bytes.",
+        "02DE81": "Replace the gun's integer X on the wide path.",
+        "02DE86": "Replace integer Y without touching fractions."
+      },
+      "count": 4
+    },
+    {
+      "at": "02DE88",
+      "m": 16,
+      "x": 16,
+      "role": "Apply visibility and retire when needed.",
+      "notes": {
+        "02DE88": "All incoming widths normalize here.",
+        "02DE8E": "The gun's entry has cleared the bypass flag.",
+        "02DE90": "Refresh submission.",
+        "02DE94": "Check the margin even though the ordinary attack path was skipped.",
+        "02DE98": "Carry clear returns without changing the mode.",
+        "02DE9E": "Set routine 4 without reinitializing +$02 here.",
+        "02DEA0": "Restore byte indexes."
+      },
+      "count": 11
+    },
+    {
+      "at": "00DBFF",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the active player attack by column.",
+      "notes": {
+        "00DBFF": "Read its current +$0A byte.",
+        "00DC03": "The same index table selects the initial bomb and the subsequent carrier."
+      },
+      "count": 4
+    },
+    {
+      "at": "00F81C",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the ordinary bomb.",
+      "notes": {
+        "00F81C": "Call the handler for attack $08."
+      },
+      "count": 2
+    },
+    {
+      "at": "00F88A",
+      "m": 8,
+      "x": 8,
+      "role": "Enter the carrier after the link handoff.",
+      "notes": {
+        "00F88A": "Call the handler for attack $1E."
+      },
+      "count": 2
+    },
+    {
+      "at": "0196EA",
+      "m": 8,
+      "x": 8,
+      "role": "Follow the ordinary bomb's routine selector.",
+      "notes": {
+        "0196EC": "Offset 6 selects the link conversion."
+      },
+      "count": 2
+    },
+    {
+      "at": "019761",
+      "m": 8,
+      "x": 8,
+      "role": "Change the linked shot to a carrier.",
+      "notes": {
+        "019763": "Zero misses the conversion. The link supplied $FF.",
+        "019767": "Switch the attack ID to $1E.",
+        "01976B": "Set bit 6 for the receiver's word-copy path.",
+        "01976D": "Reset the routine and phase while keeping +$03.",
+        "019777": "Start the wrapping sequence.",
+        "019783": "Read the gun address written by the link.",
+        "019788": "Copy the integer gun X into the carrier.",
+        "01978D": "Copy integer Y.",
+        "01978F": "Continue through the visibility gate."
+      },
+      "count": 21
+    },
+    {
+      "at": "01979C",
+      "m": 16,
+      "x": 16,
+      "role": "Check carrier submission after conversion or updates.",
+      "notes": {
+        "01979C": "Normalize widths for all entries.",
+        "0197A0": "Nonzero submission reaches the shared update.",
+        "0197A4": "Otherwise enter the cleanup routine."
+      },
+      "count": 6
+    },
+    {
+      "at": "0197A7",
+      "m": 8,
+      "x": 8,
+      "role": "Continue a submitted carrier.",
+      "notes": {
+        "0197A7": "Tail-transfer to refresh visibility."
+      },
+      "count": 1
+    },
+    {
+      "at": "0197AB",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the new attack ID.",
+      "notes": {
+        "0197AD": "Routine zero enters the auxiliary allocation. Routine two skips it."
+      },
+      "count": 2
+    },
+    {
+      "at": "0197BC",
+      "m": 8,
+      "x": 8,
+      "role": "Attempt to initialize the carrier timer and an auxiliary slot.",
+      "notes": {
+        "0197BE": "Advance the routine to 2 before checking space.",
+        "0197C2": "Search the auxiliary pool with wide X.",
+        "0197C6": "Failure skips all writes through the parent link, including the countdown seed.",
+        "0197C8": "Activate the chosen slot.",
+        "0197CD": "Store auxiliary ID 3.",
+        "0197D2": "Copy response displacement 4 to the child subtype.",
+        "0197D9": "Compute (4 minus 2) divided by 2, giving index 1.",
+        "0197DB": "Read $F0 at $06:B93A.",
+        "0197DE": "Seed the carrier's own timer, separate from gun +$37.",
+        "0197E5": "Store the carrier direct page in the auxiliary slot.",
+        "0197E8": "Both allocation outcomes restore byte widths.",
+        "0197EC": "Dispatch by even phase. The first phase is zero."
+      },
+      "count": 24
+    },
+    {
+      "at": "02D873",
+      "m": 8,
+      "x": 16,
+      "role": "Bound the allocation that controls the timer seed.",
+      "notes": {
+        "02D875": "Begin at $0B48.",
+        "02D87B": "A zero first word reports success.",
+        "02D87F": "Advance by $20 bytes.",
+        "02D886": "Scan twelve slots, stopping before $0CC8.",
+        "02D88A": "Return nonzero on exhaustion."
+      },
+      "count": 13
+    },
+    {
+      "at": "02D8C1",
+      "m": 16,
+      "x": 16,
+      "role": "Return an available auxiliary slot.",
+      "notes": {
+        "02D8C1": "Set Z and byte A while leaving X wide."
+      },
+      "count": 2
+    },
+    {
+      "at": "0197F7",
+      "m": 8,
+      "x": 8,
+      "role": "Activate the stationary phase at the wrapping marker.",
+      "notes": {
+        "0197F7": "Advance the script before checking bit 7.",
+        "0197FD": "Delay the transition until the marker.",
+        "019803": "Move response displacement 4 to the phase byte.",
+        "019805": "Clear +$03 for the anchor's first update.",
+        "019813": "Only phase 6 retains horizontal velocity.",
+        "019815": "Clear both horizontal velocity bytes on the anchor path.",
+        "01981B": "Begin carrier animation 2.",
+        "019825": "Finish the contact pointer $B92F.",
+        "019827": "Rejoin the visibility check."
+      },
+      "count": 23
+    },
+    {
+      "at": "0198C2",
+      "m": 8,
+      "x": 8,
+      "role": "Handle the first stationary dispatch separately.",
+      "notes": {
+        "0198C6": "Only a previously set +$03 starts decrementing the timer.",
+        "0198C8": "Mark the first anchor update without touching +$37.",
+        "0198D2": "Advance animation and return to submission."
+      },
+      "count": 10
+    },
+    {
+      "at": "0198D9",
+      "m": 8,
+      "x": 16,
+      "role": "Count the stationary interval.",
+      "notes": {
+        "0198D9": "Decrement the timer before testing it.",
+        "0198DB": "The 240th decrement expires a successfully seeded countdown.",
+        "0198DD": "Nonzero time advances animation.",
+        "0198E1": "Return to the shared visibility check."
+      },
+      "count": 4
+    },
+    {
+      "at": "0198E4",
+      "m": 8,
+      "x": 16,
+      "role": "Begin timeout cleanup.",
+      "notes": {
+        "0198E4": "Transfer to common retirement."
+      },
+      "count": 1
+    },
+    {
+      "at": "0199EF",
+      "m": 8,
+      "x": 16,
+      "role": "Prepare the carrier's cleanup routine.",
+      "notes": {
+        "0199F3": "Select routine $0A.",
+        "0199F5": "Increment the hit gate and clear the cleanup phase."
+      },
+      "count": 6
+    },
+    {
+      "at": "02DE61",
+      "m": 8,
+      "x": 8,
+      "role": "Separate the adjacent branch operand from the carrier entry.",
+      "notes": {
+        "02DE61": "The branch to $DE88 occupies $DE61 and $DE62. The player-state branch targets $DE63."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Head Gunner direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even routine byte offset. The link replaces active routine 2 with $0A without directly damaging HP.",
+      "refs": [
+        "07C43F",
+        "07C4B1",
+        "07C54F",
+        "04D022",
+        "02DE9E"
+      ]
+    },
+    {
+      "base": "Head Gunner direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset zero for horizontal fire, two for the reinforced alternate. Routine 4 interprets zero as defeat with effects and nonzero as silent retirement.",
+      "refs": [
+        "07C4B3",
+        "07C508",
+        "07C545",
+        "07C54B",
+        "07C558",
+        "07C5D8",
+        "02DE7A"
+      ]
+    },
+    {
+      "base": "Head Gunner direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placed subtype. Bit 7 selects the separate Customer class. Low values zero, one and two select player, right and left in the standard placements.",
+      "refs": [
+        "07C45B",
+        "07C475",
+        "07C4A5"
+      ]
+    },
+    {
+      "base": "Head Gunner direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current script flags. Bit 7 returns to idle. Exact value one can trigger the horizontal shot.",
+      "refs": [
+        "07C5E3",
+        "07C5F6"
+      ]
+    },
+    {
+      "base": "Head Gunner direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 encodes facing and selects the mirrored muzzle pair.",
+      "refs": [
+        "07C467",
+        "07C46D",
+        "07C4FC",
+        "07C677",
+        "07C723"
+      ]
+    },
+    {
+      "base": "Head Gunner direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Short receiver descriptor pointer in bank $06, changed before each weapon scan.",
+      "refs": [
+        "07C51B",
+        "07C52C"
+      ]
+    },
+    {
+      "base": "Head Gunner direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage starts at 4 and reinforcement adds 2.",
+      "refs": [
+        "07C487",
+        "07C48C"
+      ]
+    },
+    {
+      "base": "Head Gunner direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Base HP 12, plus 6 when reinforced. The scan clears bit 7 before checking HP.",
+      "refs": [
+        "07C480",
+        "07C485",
+        "04CB76",
+        "04CB7A"
+      ]
+    },
+    {
+      "base": "Head Gunner direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver row 4 from the event initializer. The word fetch masks out the neighboring byte.",
+      "refs": [
+        "04CEEC",
+        "04CEF3"
+      ]
+    },
+    {
+      "base": "Head Gunner direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Weapon slot address while linked. The low byte is checked before the word is loaded.",
+      "refs": [
+        "04D028",
+        "02DE63",
+        "02DE69"
+      ]
+    },
+    {
+      "base": "Head Gunner direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Horizontal delay measured in eligible dispatches. The initial 48 decrements are independent of the marker.",
+      "refs": [
+        "07C4CF",
+        "07C5A3",
+        "07C5B1",
+        "07C5C9"
+      ]
+    },
+    {
+      "base": "Head Gunner direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Muzzle index. The first release uses zero and the second uses one.",
+      "refs": [
+        "07C4CB",
+        "07C5AD",
+        "07C5C5",
+        "07C672"
+      ]
+    },
+    {
+      "base": "Head Gunner direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Reinforcement byte for stats, box, reload and shot behavior.",
+      "refs": [
+        "07C473",
+        "07C4A3",
+        "07C50D",
+        "07C5B6",
+        "07C66A"
+      ]
+    },
+    {
+      "base": "Head Gunner direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Release latch cleared on a newly armed attack. Allocation failure leaves it set.",
+      "refs": [
+        "07C5A7",
+        "07C5FA",
+        "07C600"
+      ]
+    },
+    {
+      "base": "Hostile projectile slot indexed by X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer muzzle X, leaving the fraction at +$04 intact.",
+      "refs": [
+        "07C68B"
+      ]
+    },
+    {
+      "base": "Hostile projectile slot indexed by X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer muzzle Y, leaving the fraction at +$07 intact.",
+      "refs": [
+        "07C694"
+      ]
+    },
+    {
+      "base": "Hostile projectile slot indexed by X",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Inherited reinforcement flag, distinct from the player bomb's two-byte link at the same offset.",
+      "refs": [
+        "07C66C"
+      ]
+    },
+    {
+      "base": "Player bomb and carrier slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Bit 6 requests the wide coordinate copy when the receiver follows the carrier.",
+      "refs": [
+        "01976B",
+        "02DE6B",
+        "02DE6E"
+      ]
+    },
+    {
+      "base": "Player bomb and carrier slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Link marker $FF, then wrap phase zero, then anchor phase 4.",
+      "refs": [
+        "04D019",
+        "019761",
+        "01976F",
+        "019803"
+      ]
+    },
+    {
+      "base": "Player bomb and carrier slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Response-table displacement 4 before wrap completion. Then a separate first-dispatch latch.",
+      "refs": [
+        "04D01D",
+        "0197D5",
+        "019801",
+        "019805",
+        "0198C8"
+      ]
+    },
+    {
+      "base": "Player bomb and carrier slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Player attack ID changes from $08 to $1E before carrier dispatch.",
+      "refs": [
+        "04CEE3",
+        "019767",
+        "00DBFF"
+      ]
+    },
+    {
+      "base": "Player bomb and carrier slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Anchor countdown. Seeded to 240 only on the successful allocation branch. The first stationary update bypasses decrement.",
+      "refs": [
+        "0197DE",
+        "0198D9"
+      ]
+    },
+    {
+      "base": "Player bomb and carrier slot",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Direct-page address of the captured gun. Distinct from the impact words written at +$33 and +$35.",
+      "refs": [
+        "04D02B",
+        "019783"
+      ]
+    },
+    {
+      "base": "Bank $06 tables",
+      "offset": "$E301",
+      "size": 5,
+      "meaning": "Record $18 at $E28E plus 5 times 23. Assembly $2A, graphics $28, damage 4, HP 12, receiver 4.",
+      "refs": [
+        "07C451"
+      ]
+    },
+    {
+      "base": "Bank $06 tables",
+      "offset": "$C0B3",
+      "size": 16,
+      "meaning": "Four signed integer X,Y word pairs, stride 4 bytes. Left offsets are (-12,-8) and (-15,-4). Right offsets are (12,-8) and (15,-4).",
+      "refs": [
+        "07C688",
+        "07C691"
+      ]
+    },
+    {
+      "base": "Bank $06 tables",
+      "offset": "$E4AD",
+      "size": 2,
+      "meaning": "Relative word $0104 selects the row at $E5A9. Its column 8 at $E5B1 is $84, not numeric damage.",
+      "refs": [
+        "04CEF3",
+        "04CEF7"
+      ]
+    },
+    {
+      "base": "Bank $06 tables",
+      "offset": "$B93A",
+      "size": 1,
+      "meaning": "Index one in the carrier timer table. Displacement 4 maps to the byte $F0.",
+      "refs": [
+        "0197D9",
+        "0197DB"
+      ]
+    },
+    {
+      "base": "Shared low memory",
+      "offset": "$1FBE",
+      "size": 1,
+      "meaning": "Bit 6 represents Blast Hornet ownership. A standard placement reads it only during setup.",
+      "refs": [
+        "07C479",
+        "07C47C"
+      ]
+    },
+    {
+      "base": "Shared low memory",
+      "offset": "$1F2F",
+      "size": 1,
+      "meaning": "Shared live attack column. Another hit before the gun's next dispatch can change the drop-row input.",
+      "refs": [
+        "04CF03",
+        "07C580"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FA5F",
+      "width": 2,
+      "target": "00FB7F",
+      "use": "00DD24",
+      "meaning": "Event $18. Bank-zero table starts at $FA2F with two-byte stride.",
+      "bank": "00"
+    },
+    {
+      "at": "07C445",
+      "width": 2,
+      "target": "07C451",
+      "use": "07C441",
+      "meaning": "Routine zero initializes a placement.",
+      "bank": "07"
+    },
+    {
+      "at": "07C447",
+      "width": 2,
+      "target": "07C4FA",
+      "use": "07C441",
+      "meaning": "Routine 2 updates and checks receivers.",
+      "bank": "07"
+    },
+    {
+      "at": "07C449",
+      "width": 2,
+      "target": "07C556",
+      "use": "07C441",
+      "meaning": "Routine 4 selects defeat effects or silent release.",
+      "bank": "07"
+    },
+    {
+      "at": "07C44B",
+      "width": 2,
+      "target": "07C4E2",
+      "use": "07C441",
+      "meaning": "Routine 6 examines the separate reaction gate.",
+      "bank": "07"
+    },
+    {
+      "at": "07C44D",
+      "width": 2,
+      "target": "07C4EF",
+      "use": "07C441",
+      "meaning": "Routine 8 resumes ordinary processing.",
+      "bank": "07"
+    },
+    {
+      "at": "07C44F",
+      "width": 2,
+      "target": "07C4F5",
+      "use": "07C441",
+      "meaning": "Routine $0A follows the response helper.",
+      "bank": "07"
+    },
+    {
+      "at": "07C552",
+      "width": 2,
+      "target": "07C59E",
+      "use": "07C50A",
+      "meaning": "Action 0 controls horizontal fire.",
+      "bank": "07"
+    },
+    {
+      "at": "07C554",
+      "width": 2,
+      "target": "07C606",
+      "use": "07C50A",
+      "meaning": "Action 2 selects the reinforced mortar cycle.",
+      "bank": "07"
+    },
+    {
+      "at": "04CFE8",
+      "width": 2,
+      "target": "04D00E",
+      "use": "04CF19",
+      "meaning": "Response $84 selects offset 4 into the table at $CFE4.",
+      "bank": "04"
+    },
+    {
+      "at": "00F7B8",
+      "width": 2,
+      "target": "00F81C",
+      "use": "00DC03",
+      "meaning": "Column $08 indexes the player weapon table at $F7A8.",
+      "bank": "00"
+    },
+    {
+      "at": "00F7E4",
+      "width": 2,
+      "target": "00F88A",
+      "use": "00DC03",
+      "meaning": "Column $1E after converting the shot.",
+      "bank": "00"
+    },
+    {
+      "at": "0196F5",
+      "width": 2,
+      "target": "019761",
+      "use": "0196EC",
+      "meaning": "Weapon routine 6 processes the link marker.",
+      "bank": "01"
+    },
+    {
+      "at": "0197B0",
+      "width": 2,
+      "target": "0197BC",
+      "use": "0197AD",
+      "meaning": "Initialize the carrier.",
+      "bank": "01"
+    },
+    {
+      "at": "0197B2",
+      "width": 2,
+      "target": "0197EA",
+      "use": "0197AD",
+      "meaning": "Run its phase without repeating allocation.",
+      "bank": "01"
+    },
+    {
+      "at": "0197BA",
+      "width": 2,
+      "target": "0199FA",
+      "use": "0197AD",
+      "meaning": "Carrier cleanup at routine $0A.",
+      "bank": "01"
+    },
+    {
+      "at": "0197EF",
+      "width": 2,
+      "target": "0197F7",
+      "use": "0197EC",
+      "meaning": "Carrier phase zero processes the wrap.",
+      "bank": "01"
+    },
+    {
+      "at": "0197F3",
+      "width": 2,
+      "target": "0198C2",
+      "use": "0197EC",
+      "meaning": "Carrier phase 4 anchors this receiver.",
+      "bank": "01"
+    },
+    {
+      "at": "00FB80",
+      "width": 3,
+      "target": "07C43F",
+      "use": "00FB7F",
+      "meaning": "Run the gunner's outer dispatch."
+    },
+    {
+      "at": "07C452",
+      "width": 3,
+      "target": "02E15C",
+      "use": "07C451",
+      "meaning": "Install the event record."
+    },
+    {
+      "at": "07C4F6",
+      "width": 3,
+      "target": "02DDF6",
+      "use": "07C4F5",
+      "meaning": "Bypass normal attack logic for a linked receiver."
+    },
+    {
+      "at": "07C520",
+      "width": 3,
+      "target": "04CB74",
+      "use": "07C51F",
+      "meaning": "Scan against the upper box."
+    },
+    {
+      "at": "07C531",
+      "width": 3,
+      "target": "04CB74",
+      "use": "07C530",
+      "meaning": "Scan against the base on zero."
+    },
+    {
+      "at": "07C59F",
+      "width": 2,
+      "target": "07C717",
+      "use": "07C59E",
+      "meaning": "Test facing before decrementing.",
+      "bank": "07"
+    },
+    {
+      "at": "07C603",
+      "width": 2,
+      "target": "07C64B",
+      "use": "07C602",
+      "meaning": "Attempt one horizontal child after latching.",
+      "bank": "07"
+    },
+    {
+      "at": "07C64E",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "07C64D",
+      "meaning": "Allocate a hostile shot."
+    },
+    {
+      "at": "04CBB1",
+      "width": 2,
+      "target": "04CEDC",
+      "use": "04CBB0",
+      "meaning": "Resolve the active receiver against the overlapping shot.",
+      "bank": "04"
+    },
+    {
+      "at": "00F81D",
+      "width": 3,
+      "target": "0196EA",
+      "use": "00F81C",
+      "meaning": "Dispatch the original bomb."
+    },
+    {
+      "at": "00F88B",
+      "width": 3,
+      "target": "0197AB",
+      "use": "00F88A",
+      "meaning": "Dispatch the converted carrier."
+    },
+    {
+      "at": "0197C3",
+      "width": 3,
+      "target": "02D873",
+      "use": "0197C2",
+      "meaning": "Acquire an auxiliary record before seeding the countdown."
+    },
+    {
+      "at": "0198E5",
+      "width": 2,
+      "target": "0199EF",
+      "use": "0198E4",
+      "meaning": "Begin timeout processing.",
+      "bank": "01"
+    }
+  ],
+  "gaps": [
+    "HeadGunner.GetWeaponDamage maps $84 to zero and the receiver regression checks that result. This does not establish the native reciprocal writes, the second scan after an upper link, or ordering with another weapon. TryAttach in X3ParasiticBombWeapon records references separately. Simultaneous contacts need a trace.",
+    "The native first anchor dispatch increments +$03 without decrementing +$37. With a successful allocation, uninterrupted anchor dispatches reach the timeout branch on call 241, counting that setup call. Managed Mode.Carry checks ticks >= 240 and has no equivalent auxiliary allocation gate in this method. Start phases and removal order must be aligned before inferring any visible frame difference.",
+    "A failed auxiliary allocation skips the $F0 seed. The prior contents of +$37 on this path are unresolved. The captured gun's fallback when carrier bit 6 is clear can copy only coordinate low bytes. Whether that fallback occurs for a normal linked bomb is unverified.",
+    "The ordinary gun may enter the reinforced mortar action, but the Customer-specific route and ballistic calculations are outside this review. Placement counts do not establish active spawns, runtime timing or scene parity.",
+    "The cited bomb notes label the follow path $02:DE62. The actual branch target is $02:DE63, after a two-byte BRA at $02:DE61. The wide copy starts at $02:DE7E. The shared $1F2F drop input can change before defeat, whereas HeadGunner.OnDamaged snapshots a row. The simultaneous-kill outcome remains untested."
+  ]
+}

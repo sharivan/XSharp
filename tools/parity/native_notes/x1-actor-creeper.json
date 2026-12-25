@@ -1,0 +1,945 @@
+{
+  "id": "x1-actor-creeper",
+  "game": "X1",
+  "title": "Creeper held-state checks and retirement",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. No type 3 ID $1F row was found in the thirteen X1 package streams. Stage 02 has three parent $1E rows, indices 34..36. The parent allocates from the same forward-scanned enemy pool and stores a 16-bit child address. On an ordinary pass, a slot ahead of the parent can initialize later in the same pass. A slot already visited must wait. State $02 returns immediately from the local procedure, yet the wrapper still checks activity, projectile hits, the material under the integer origin and possible contact. A lethal projectile result can request a drop before destruction. A material byte at least $34 skips that request. Offscreen motion retirement clears the slot first and bypasses both checks. The launch and contact tables use DBR $86, the local dispatch uses bank $82 and the outer table uses program bank $80.",
+  "sources": [
+    "docs/enemies/native/review/X1-Creeper.md",
+    "docs/enemies/native/review/X1-MadPecker.md",
+    "docs/enemies/native/README.md",
+    "docs/enemies/native/x1-direct-ai-ports.md",
+    "XSharp.Enemies.X1/Enemies/Functional/Creeper.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/CreeperCode.g.cs",
+    "XSharp.Tests/X1CreeperReviewTests.cs",
+    "XSharp.Tests/CreeperNativeCodeTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/02.xlevel",
+    "docs/parity/x1-charge-admission.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D267",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the ordinary or restricted enemy loop.",
+      "notes": {
+        "80D26A": "Zero at $1F15 selects the ordinary pass.",
+        "80D26C": "Otherwise the sign of each activity byte gates controller execution.",
+        "80D26F": "Do not visit the pool twice."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the ordinary loop.",
+      "notes": {
+        "80D271": "The parent-created positive activity byte passes this loop's test."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Visit fifteen $40-byte enemy records in increasing order.",
+      "notes": {
+        "80D502": "Start at $0E68.",
+        "80D506": "Select byte A and indexes after installing the record as D.",
+        "80D50A": "Skip only a zero activity byte.",
+        "80D50C": "Enter the common enemy dispatch. The parent and child share this pool.",
+        "80D518": "Last base $11E8. Stop before $1228."
+      }
+    },
+    {
+      "at": "80D51D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted loop admits negative activity to the controller.",
+      "notes": {
+        "80D527": "Skip unused records.",
+        "80D529": "A positive record such as a newly allocated Creeper takes the alternate path.",
+        "80D52B": "Negative records enter dispatch without taking a new position snapshot.",
+        "80D52E": "Continue at the shared stride calculation."
+      }
+    },
+    {
+      "at": "80D530",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Skip AI for nonnegative actors on the restricted pass.",
+      "notes": {
+        "80D532": "Skip the alternate service unless display bit seven is set.",
+        "80D534": "This is not a call to the Creeper handler.",
+        "80D541": "Use the same exclusive pool bound."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the previous origin on the ordinary path and dispatch by object ID.",
+      "notes": {
+        "80D54A": "Save the prior integer X.",
+        "80D54E": "Save the prior integer Y.",
+        "80D550": "Both loops reach this point with byte indexes.",
+        "80D554": "Clear display bit seven before the controller.",
+        "80D558": "Double ID $1F to offset $3E.",
+        "80D55A": "Read a near code pointer from bank $80. There is no local bounds check."
+      }
+    },
+    {
+      "at": "80FA62",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the child controller through the object veneer.",
+      "notes": {
+        "80FA62": "Long call at the target of directory word $80:F931.",
+        "80FA66": "Return through the scheduler's earlier JSR."
+      }
+    },
+    {
+      "at": "82A881",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "The parent requests a child from the same pool.",
+      "notes": {
+        "82A881": "On return, M is eight bits but X and Y remain wide for slot addressing."
+      }
+    },
+    {
+      "at": "82A885",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Reject exhaustion without creating a child.",
+      "notes": {
+        "82A885": "Z set branches to the first available record.",
+        "82A887": "Restore X8 on failure.",
+        "82A88B": "The parent enters cooldown mode $06.",
+        "82A891": "Store the full delay of $3C on allocation failure."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "The allocator always searches from the first record.",
+      "notes": {
+        "828321": "Widen the activity test to a full word.",
+        "828329": "Success requires both activity and mode to be zero.",
+        "828334": "The search can pick an earlier or later slot than the current parent.",
+        "828338": "Exhaustion returns Z clear and X16.",
+        "82832D": "Advance by the same stride used in the update loop."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the selected address in X.",
+      "notes": {
+        "82833B": "Set M and Z without narrowing X."
+      }
+    },
+    {
+      "at": "82A894",
+      "count": 24,
+      "m": 8,
+      "x": 16,
+      "role": "Populate the child and remember its absolute WRAM slot address.",
+      "notes": {
+        "82A894": "INC changes the free low byte to $01. The high mode byte stays zero.",
+        "82A899": "Write Creeper ID $1F.",
+        "82A89C": "One random draw supplies the speed selection.",
+        "82A8A4": "Mask to a nibble before transferring to 16-bit Y. XBA cleared the hidden high byte.",
+        "82A8A7": "Index $86:CB4A..CB59. Nibbles 0..4 select zero, 5..9 select one, 10..15 select two.",
+        "82A8AA": "Store only the one-byte subtype.",
+        "82A8B1": "Copy parent integer X.",
+        "82A8BA": "Copy parent integer Y minus nine pixels.",
+        "82A8C3": "Pass facing bit $40 alone.",
+        "82A8C6": "X16 stores the entire child address at parent +$31.",
+        "82A8C8": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "82A8CA",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Use the parent's animation flag to release a retained child.",
+      "notes": {
+        "82A8CC": "Zero leaves the child in place.",
+        "82A8D2": "Widen both A and X while retaining Z from the facing mask.",
+        "82A8D4": "Facing bit clear chooses subtraction.",
+        "82A8D9": "Otherwise offset integer X by +18 pixels.",
+        "82A8DC": "Join the common child write."
+      }
+    },
+    {
+      "at": "82A8DE",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Compute the left-facing release point.",
+      "notes": {
+        "82A8E1": "Subtract 18 pixels from parent integer X."
+      }
+    },
+    {
+      "at": "82A8E4",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Release through the child address, leaving its Y and velocities alone.",
+      "notes": {
+        "82A8E4": "Read the 16-bit pointer from the parent.",
+        "82A8E6": "Overwrite the child integer X only.",
+        "82A8E9": "Clear the retained pointer as a word.",
+        "82A8EF": "Write child mode $04 with M8 and X16.",
+        "82A8F2": "Return to X8.",
+        "82A8FA": "Switch the parent to cooldown."
+      }
+    },
+    {
+      "at": "82A93F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "The parent destruction path can release without repositioning.",
+      "notes": {
+        "82A941": "Read the same stored address with X16.",
+        "82A943": "Skip the child write for a null link.",
+        "82A947": "Set mode $04 immediately with no corresponding X, Y or object-ID check here.",
+        "82A94A": "Clean up the parent."
+      }
+    },
+    {
+      "at": "82A989",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Run the selected procedure, even when its only instruction is RTS.",
+      "notes": {
+        "82A98B": "Reapply cached attribute bits before dispatch.",
+        "82A98D": "X8 receives the raw mode offset.",
+        "82A98F": "Four two-byte program-bank pointers begin at $82:A9C9.",
+        "82A994": "Only a still-active actor enters the wrapper below.",
+        "82A996": "The motion tail may already have removed the actor."
+      }
+    },
+    {
+      "at": "82A997",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Process a projectile result before looking up terrain.",
+      "notes": {
+        "82A997": "Run the projectile scan even after a held-state return. The scan has its own gates.",
+        "82A99B": "A zero result goes straight to the origin probe.",
+        "82A99F": "Clear attribute mask $0E on a nonzero result.",
+        "82A9A5": "Remaining low-seven-bit HP also continues to terrain.",
+        "82A9A9": "The lethal route requests the drop service with A=1.",
+        "82A9AD": "Both lethal damage and high terrain codes reach this destruction service.",
+        "82A9B1": "Tail-clear the active record."
+      }
+    },
+    {
+      "at": "82A9B5",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check the material at the integer origin with both probe offsets zero.",
+      "notes": {
+        "82A9B7": "Both signed probe offsets are now zero.",
+        "82A9B9": "Query the material byte at the current actor origin, including while held.",
+        "82A9BF": "Unsigned values $34..$FF enter destruction at $A9AD, skipping the drop call.",
+        "82A9C1": "Lower values proceed to player or vehicle contact checks.",
+        "82A9C5": "Tail-call the shared display path."
+      }
+    },
+    {
+      "at": "82A9D1",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve inherited facing across shared initialization and choose a signed speed.",
+      "notes": {
+        "82A9D5": "Save only the facing mask.",
+        "82A9D6": "Shared initialization places the child in mode $02 and clears motion.",
+        "82A9DB": "Merge the saved bit back into the newly initialized flags.",
+        "82A9E1": "Cache attribute bits $0E.",
+        "82A9E5": "Start at one HP.",
+        "82A9E9": "Set the contact value to one.",
+        "82A9F1": "Set the airborne marker to $FF.",
+        "82A9F5": "Initialize selector $03.",
+        "82A9FD": "Widen only A. X is still eight bits and Z still reflects the facing test.",
+        "82A9FF": "Bit $40 clear takes the negative path.",
+        "82AA04": "A word was loaded and doubled, but X keeps just the low eight bits.",
+        "82AA05": "Use a positive magnitude from the bank $86 speed table.",
+        "82AA08": "Skip negation."
+      }
+    },
+    {
+      "at": "82AA0A",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Complete initialization and set the airborne gravity byte.",
+      "notes": {
+        "82AA0D": "The low byte of twice the subtype indexes a word. Only offsets 0, 2 and 4 are established for this producer.",
+        "82AA11": "Form the two's-complement negative speed.",
+        "82AA15": "Write signed VX in 1/256 pixel units.",
+        "82AA1A": "Install the collision descriptor low word $CB5A.",
+        "82AA20": "Write a single gravity byte $40 after restoring M8."
+      }
+    },
+    {
+      "at": "82AA22",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Both initialization and mode $02 finish here.",
+      "notes": {
+        "82AA22": "Return to $82:A992. Holding suppresses movement but leaves the common wrapper reachable."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the fields the Creeper specializes after return.",
+      "notes": {
+        "828283": "Class $03 selects the damage row used in the hit handler.",
+        "828289": "Use 2*(ID-1), yielding $3C for $1F.",
+        "82827F": "Set mode $02 before the child-specific code resumes.",
+        "82828A": "At DBR $86, $A5E4+$3C contains $2C.",
+        "82828F": "The companion resource index at $A621 is $2A.",
+        "82829D": "Copy current attributes from the WRAM table before the parent direction is restored.",
+        "82829F": "Clear the hit exclusion byte.",
+        "8282A3": "Zero horizontal velocity.",
+        "8282A5": "Zero vertical velocity.",
+        "8282A7": "Clear both acceleration bytes."
+      }
+    },
+    {
+      "at": "82AA23",
+      "count": 42,
+      "m": 8,
+      "x": 8,
+      "role": "Apply airborne movement, reverse at walls and reselect direction on landing.",
+      "notes": {
+        "82AA23": "Subtract the unsigned gravity byte from VY before adding VX and subtracting VY from position.",
+        "82AA27": "Resolve contact at the moved position.",
+        "82AA2F": "Either side bit reverses both facing and signed VX.",
+        "82AA35": "Flip bit six.",
+        "82AA3F": "Store the negated word.",
+        "82AA47": "No floor takes the animation and culling tail.",
+        "82AA4B": "Enter mode $06 on floor contact.",
+        "82AA4F": "Start selector $04 once.",
+        "82AA53": "Clear the airborne marker.",
+        "82AA57": "Discard the earlier facing decision even when a wall was hit during this update.",
+        "82AA5F": "Carry is set for unsigned player X greater than or equal to actor X.",
+        "82AA66": "Two byte rotates move that carry into bit six.",
+        "82AA67": "Merge the newly chosen facing bit.",
+        "82AA6A": "The second shift puts the comparison back in carry.",
+        "82AA70": "Equality keeps the positive half-pixel speed.",
+        "82AA75": "Both landing directions replace the airborne VX. This tail does not write VY.",
+        "82AA79": "Return directly to the wrapper, bypassing this update's camera check."
+      }
+    },
+    {
+      "at": "82AA7A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne continuation without floor contact.",
+      "notes": {
+        "82AA7A": "Advance the animation only on this continuation.",
+        "82AA7E": "Check the wide camera bounds.",
+        "82AA82": "Inside the window the actor survives this test.",
+        "82AA84": "Outside it, clear the record before returning to the wrapper."
+      }
+    },
+    {
+      "at": "82AA89",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Move horizontally, then handle side contact and loss of support.",
+      "notes": {
+        "82AA89": "Integrate only VX here.",
+        "82AA8D": "Refresh contact before branching.",
+        "82AA95": "Either wall bit triggers reversal.",
+        "82AA9B": "Toggle facing bit six.",
+        "82AAA5": "Invert the signed speed without changing its magnitude.",
+        "82AAAD": "A floor contact skips the falling transition.",
+        "82AAB1": "Both VY bytes are now zero. No airborne vertical move occurs yet.",
+        "82AAB5": "Select mode $04 for the next dispatch.",
+        "82AAB9": "Restart selector $03.",
+        "82AABF": "Restore the airborne marker.",
+        "82AAC1": "Advance even on the ledge transition, unlike the immediate landing return.",
+        "82AAC5": "Apply the camera window whether the actor stayed grounded or lost support.",
+        "82AAC9": "Carry clear keeps the slot active.",
+        "82AACB": "Carry set clears the slot."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Use integer origins and unsigned comparisons for camera removal.",
+      "notes": {
+        "828073": "Subtract camera X from the current actor integer X.",
+        "828082": "Compute the analogous vertical difference.",
+        "828089": "The passing ordinary Y range is -64 through +287 inclusive.",
+        "82807A": "Test (dx+64) modulo 65536 against 384. The passing ordinary range is -64 through +319.",
+        "82807D": "Reject out-of-range X immediately, with carry still set.",
+        "82808C": "Narrow A without modifying the comparison carry."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Shared record removal for both damage and camera paths.",
+      "notes": {
+        "82839A": "Zero the activity and mode together.",
+        "82839C": "Clear the next state word.",
+        "82839E": "Clear display and animation flag bytes as well.",
+        "8283A0": "Restore M8 before returning."
+      }
+    },
+    {
+      "at": "849B43",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the projectile scan reached from all active Creeper modes.",
+      "notes": {
+        "849B43": "Use X16 for absolute projectile addresses.",
+        "849B49": "Strip HP bit seven before testing the remaining value.",
+        "849B4B": "Zero HP exits without a new hit.",
+        "849B4F": "A nonzero actor +$30 also prevents a new hit.",
+        "849B53": "Require nonzero +$0E. Being held alone does not guarantee damage eligibility.",
+        "849B55": "Start at the first projectile record.",
+        "849B5D": "Skip unused projectile slots.",
+        "849B62": "Also skip a projectile with nonzero +$30.",
+        "849B64": "Test both descriptors with the projectile address in X.",
+        "849B68": "Carry clear advances to the next slot.",
+        "849B6A": "The first matching candidate tail-dispatches to damage lookup."
+      }
+    },
+    {
+      "at": "849B6D",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Step the projectile array and report an empty result.",
+      "notes": {
+        "849B70": "Advance by $40 bytes.",
+        "849B77": "Continue up to eight records, excluding $1428.",
+        "849B79": "The exhausted loop arrives M16/X16. Early exits from $9B4B..$9B53 arrive M8/X16. SEP restores M8/X8 in either case.",
+        "849B7B": "Set Z for the branch at $82:A99B."
+      }
+    },
+    {
+      "at": "849E10",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Use the actor's damage class and projectile ID to locate the damage byte.",
+      "notes": {
+        "849E12": "Save the matched projectile's WRAM address.",
+        "849E1B": "Save the zero-extended projectile ID.",
+        "849E24": "Y is twice the actor's class. Creeper class three gives six.",
+        "849E25": "The word at $86:EF3D is $00A0, a displacement from $86:EF37.",
+        "849E29": "Add the projectile ID as a byte index to that row displacement.",
+        "849E35": "Preserve the projectile ID for later selectors.",
+        "849E3A": "Seed the ordinary hit result with one.",
+        "849E40": "For IDs $00..$03, $86:EFD7..EFDA gives 1, 2, 4 and 4 respectively.",
+        "849E43": "These four values all reach the ordinary damage branch. Negative bytes use a separate dispatch."
+      }
+    },
+    {
+      "at": "849E53",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Handle nonnegative damage values before the HP subtraction.",
+      "notes": {
+        "849E53": "All four positive Buster entries keep the initial hit result.",
+        "849E55": "A zero damage entry would clear that result.",
+        "849E61": "The four reviewed projectile IDs skip the two special cases."
+      }
+    },
+    {
+      "at": "849E69",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Distinguish exact depletion from survival.",
+      "notes": {
+        "849E6B": "Mask HP to seven bits.",
+        "849E6E": "Subtract the row byte selected by the projectile.",
+        "849E71": "Starting at one HP, damage two or four takes this negative-result branch.",
+        "849E73": "Damage one takes the equality branch to the same lethal path."
+      }
+    },
+    {
+      "at": "849E94",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Prepare the lethal hit result before the common response.",
+      "notes": {
+        "849E94": "Clear the actor's HP.",
+        "849E98": "Write $FF as the result to return to the Creeper wrapper.",
+        "849E9D": "Select mode $06 on the projectile record in X.",
+        "849EA2": "Flag the hit in HP bit seven, so raw HP is $80 and effective HP is zero."
+      }
+    },
+    {
+      "at": "849EC0",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Restore the hit result after processing the contact.",
+      "notes": {
+        "849EC3": "Save the result byte on the stack before the auxiliary flag.",
+        "849EC9": "Shared contact helper. Its geometry is outside this review.",
+        "849EDC": "Restore both byte widths before popping the two saved bytes.",
+        "849EDF": "The auxiliary flag can skip the overflow update.",
+        "849EE3": "The last PLA restores $FF on the lethal path, leaving Z clear for the wrapper."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Creeper D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity. The initial value one runs on an ordinary scan. The wrapper exits when a motion tail clears it.",
+      "refs": [
+        "82A894",
+        "80D508",
+        "82A992",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Creeper D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte offset. $00 initializes, $02 holds, $04 moves through the air and $06 follows the floor.",
+      "refs": [
+        "82A98D",
+        "82827F",
+        "82A8EF",
+        "82AA4B",
+        "82AAB5"
+      ]
+    },
+    {
+      "base": "Creeper D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Object selector $1F for the enemy directory.",
+      "refs": [
+        "82A899",
+        "80D556",
+        "828285"
+      ]
+    },
+    {
+      "base": "Creeper D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Launch subtype 0, 1 or 2. Word loads also fetch +$0C, but the byte index keeps only twice the low byte modulo 256.",
+      "refs": [
+        "82A8AA",
+        "82AA01",
+        "82AA04",
+        "82AA0A",
+        "82AA0D"
+      ]
+    },
+    {
+      "base": "Creeper D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Display flags. The scheduler clears bit seven and the attack scan requires a nonzero byte.",
+      "refs": [
+        "80D554",
+        "849B51",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Creeper D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing bit $40 and attribute bits $0E. A hit can clear the attribute mask before the next update restores it.",
+      "refs": [
+        "82A8C3",
+        "82A98B",
+        "82A99F",
+        "82AA67"
+      ]
+    },
+    {
+      "base": "Creeper D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel per update. The landing magnitude is $0080.",
+      "refs": [
+        "82AA15",
+        "82AA3F",
+        "82AA75",
+        "82AAA5"
+      ]
+    },
+    {
+      "base": "Creeper D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Positive-up signed vertical velocity. Zero at initialization and explicitly cleared on loss of support.",
+      "refs": [
+        "8282A5",
+        "82AAAF",
+        "82AAB1"
+      ]
+    },
+    {
+      "base": "Creeper D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity byte $40, subtracted from the stored VY on airborne movement.",
+      "refs": [
+        "82AA20",
+        "82AA23"
+      ]
+    },
+    {
+      "base": "Creeper D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor low word $CB5A in data bank $86. Its first four bytes encode center offset (0,1) and half extents (6,6).",
+      "refs": [
+        "82AA1A",
+        "82AA27"
+      ]
+    },
+    {
+      "base": "Creeper D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP in low seven bits. A lethal result can leave $80 until the wrapper masks the hit bit.",
+      "refs": [
+        "82A9E5",
+        "849E94",
+        "849EA2",
+        "82A9A1"
+      ]
+    },
+    {
+      "base": "Creeper D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage class three. Double for the row displacement lookup.",
+      "refs": [
+        "828283",
+        "849E1E"
+      ]
+    },
+    {
+      "base": "Creeper D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed horizontal and vertical probe bytes. Both are explicitly zero for the post-state material check.",
+      "refs": [
+        "82A9B5",
+        "82A9B7",
+        "82A9B9"
+      ]
+    },
+    {
+      "base": "Creeper D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Low two bits are side contacts and bit two is support. The floor test follows wall reversal in both moving modes.",
+      "refs": [
+        "82AA2B",
+        "82AA43",
+        "82AA91",
+        "82AAA9"
+      ]
+    },
+    {
+      "base": "Creeper D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Set to $FF at initialization and on losing support, cleared on landing.",
+      "refs": [
+        "82A9F1",
+        "82AA53",
+        "82AABF"
+      ]
+    },
+    {
+      "base": "Creeper D=$0E68+$40*i, 0<=i<15",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Cached attribute mask from initialization, merged into +$11 before mode dispatch.",
+      "refs": [
+        "82A9E1",
+        "82A989"
+      ]
+    },
+    {
+      "base": "Mad Pecker parent",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Absolute child slot address. Normal release clears the link. Parent destruction uses a nonzero link to write mode $04.",
+      "refs": [
+        "82A8C6",
+        "82A8E4",
+        "82A8E9",
+        "82A941"
+      ]
+    },
+    {
+      "base": "Projectile X=$1228+$40*i, 0<=i<8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "ID indexes the damage row for the current actor class. The actor and projectile are distinct records.",
+      "refs": [
+        "849E15",
+        "849E1B"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$CB64",
+      "size": 2,
+      "meaning": "First of three little-endian launch magnitudes $0200, $0100 and $0080 at stride two. No explicit clamp in the native lookup.",
+      "refs": [
+        "82AA05",
+        "82AA0E"
+      ]
+    },
+    {
+      "base": "DBR $86",
+      "offset": "$EF3D",
+      "size": 2,
+      "meaning": "Relative offset $00A0 for class three. The effective row starts at $EF37+$00A0=$EFD7 and uses one byte per projectile ID.",
+      "refs": [
+        "849E25",
+        "849E29",
+        "849E40"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F931",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA62",
+      "use": "80D55A",
+      "meaning": "Object $1F. Offset $3E from $F8F3 in the 108-word directory preceding the first return stub at $F9CB."
+    },
+    {
+      "at": "80FA63",
+      "width": 3,
+      "bank": "82",
+      "target": "82A989",
+      "use": "80FA62",
+      "meaning": "Long call to the child handler."
+    },
+    {
+      "at": "82A882",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "82A881",
+      "meaning": "Parent requests an enemy record from the common pool."
+    },
+    {
+      "at": "82A9C9",
+      "width": 2,
+      "bank": "82",
+      "target": "82A9D1",
+      "use": "82A98F",
+      "meaning": "Mode 0 in the four-word bank-local table, initialize."
+    },
+    {
+      "at": "82A9CB",
+      "width": 2,
+      "bank": "82",
+      "target": "82AA22",
+      "use": "82A98F",
+      "meaning": "Mode 2 in the four-word bank-local table, hold by returning."
+    },
+    {
+      "at": "82A9CD",
+      "width": 2,
+      "bank": "82",
+      "target": "82AA23",
+      "use": "82A98F",
+      "meaning": "Mode 4 in the four-word bank-local table, airborne."
+    },
+    {
+      "at": "82A9CF",
+      "width": 2,
+      "bank": "82",
+      "target": "82AA89",
+      "use": "82A98F",
+      "meaning": "Mode 6 in the four-word bank-local table, grounded."
+    },
+    {
+      "at": "82A9D7",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "82A9D6",
+      "meaning": "Install default mode and class before actor specialization."
+    },
+    {
+      "at": "82A998",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "82A997",
+      "meaning": "Projectile scan shared by all four modes."
+    },
+    {
+      "at": "849B65",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849B64",
+      "meaning": "Overlap test with a live projectile address in X."
+    },
+    {
+      "at": "849B6B",
+      "width": 2,
+      "bank": "84",
+      "target": "849E10",
+      "use": "849B6A",
+      "meaning": "Near jump to the damage-row selector."
+    },
+    {
+      "at": "82A9AA",
+      "width": 3,
+      "bank": "84",
+      "target": "84A37F",
+      "use": "82A9A9",
+      "meaning": "Lethal hit requests the item service with index one."
+    },
+    {
+      "at": "82A9AE",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "82A9AD",
+      "meaning": "Effect common to lethal hits and material removal."
+    },
+    {
+      "at": "82A9B2",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82A9B1",
+      "meaning": "Remove the child after the destruction effect."
+    },
+    {
+      "at": "82A9BA",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "82A9B9",
+      "meaning": "Probe material with zero offsets."
+    },
+    {
+      "at": "82A9C2",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "82A9C1",
+      "meaning": "Check a player or vehicle contact."
+    },
+    {
+      "at": "82A9C6",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "82A9C5",
+      "meaning": "Display path after surviving the material check."
+    },
+    {
+      "at": "82AA24",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "82AA23",
+      "meaning": "Apply gravity and both axes."
+    },
+    {
+      "at": "82AA8A",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "82AA89",
+      "meaning": "Grounded integration uses the horizontal axis only."
+    },
+    {
+      "at": "82AA28",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "82AA27",
+      "meaning": "Resolve airborne contact."
+    },
+    {
+      "at": "82AA8E",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "82AA8D",
+      "meaning": "Resolve grounded contact."
+    },
+    {
+      "at": "82AA7F",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "82AA7E",
+      "meaning": "Airborne continuation checks the expanded camera window."
+    },
+    {
+      "at": "82AAC6",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "82AAC5",
+      "meaning": "Grounded continuation shares the camera check."
+    }
+  ],
+  "gaps": [
+    "Creeper.cs defaults a direct spawn to released state $04 and returns from UpdateController for a held child. The generated methods cover initialization, air and ground. The original wrapper is outside those methods. Separate engine services may still provide equivalent checks, so this alone does not establish a gameplay discrepancy.",
+    "The host gates offscreen clearing on KillOnOffscreen. The native two motion tails use the unsigned camera window directly. Native collision, damage, display and slot scheduling were not compared to live XSharp. No emulator or tests were run.",
+    "The hit trace follows the ordinary projectile IDs $00..$03 through the positive damage entries. Special damage dispatch, exact item outcomes, the meaning of individual high material codes and later interaction with a stale parent link were not resolved. Structure evidence alone does not show whether the child can die before the parent releases it in a specific room."
+  ]
+}

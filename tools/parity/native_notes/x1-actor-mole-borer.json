@@ -1,0 +1,1615 @@
+{
+  "id": "x1-actor-mole-borer",
+  "game": "X1",
+  "title": "Mole Borer drill, terrain cache and vertical shake",
+  "summary": "Actor $2C uses the $80:F94B vector and five bank $83 phase words. Parsing the 13 standard stage streams finds two type 3, subtype 0 records in stage 3, at $85:8A32 and $85:8B7D. They match native event indices 5 and 48 at (416, 2476) and (2592, 872). Each nonempty six-cell cut restarts the vertical camera request once, even on a full effect pool. Given no intervening restart, the actual camera Y additions on its four eligible visits are +2, 0, 0 and 0. The shared camera gate can postpone consumption. All 64 combinations of core successes bound the marked cells to 16 distinct positions and any neighbor lookup to 30 possible indices between 2 and 44. The overlapping move clears 49 bytes, one beyond the 48 managed entries. The 16 edge words and 64 debris selectors match the managed constants. Selector 6 occurs five times and 13 occurs three times before allocation limits. This is a table count, independent of the random draw distribution. For each pose, all candidate indices and all 16 locations within a map cell on each axis, signed offsets and managed center arithmetic select the same cell away from coordinate wrap.",
+  "sources": [
+    "docs/enemies/native/review/X1-MoleBorer.md",
+    "XSharp.Enemies.X1/Enemies/Functional/MoleBorer.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/MoleBorerTerrain.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/MoleBorerDebris.cs",
+    "XSharp.Tests/X1MoleBorerReviewTests.cs",
+    "docs/parity/native-code/x1/x1-camera-scroll.md",
+    "XSharp.LevelSandbox/Assets/Levels/X1/03.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Live enemy path with byte ID and bank-local word dispatch",
+      "notes": {
+        "80D548": "Copy the old integer coordinates to +$22 and +$24 before the controller.",
+        "80D556": "For actor $2C, doubling the ID produces byte index $58.",
+        "80D55A": "Fetch a little-endian word at $80:F94B in the program bank."
+      }
+    },
+    {
+      "at": "80FAA3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Mole Borer long-call veneer",
+      "notes": {
+        "80FAA3": "The caller has 8-bit A and indices. The actor returns with a 16-bit A."
+      }
+    },
+    {
+      "at": "80FAA7",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Normal return to the enemy loop",
+      "notes": {
+        "80FAA7": "The veneer preserves the controller return width."
+      }
+    },
+    {
+      "at": "83BF44",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Run one phase, then check the body before the drill",
+      "notes": {
+        "83BF48": "Merge the shared flag byte from $7F:8348 into the local flags.",
+        "83BF4A": "The phase already contains the byte displacement, so there is no ASL.",
+        "83BF4C": "The bank $83 table has five word entries for offsets 0, 2, 4, 6 and 8.",
+        "83BF51": "Body uses response row $09.",
+        "83BF55": "Keep the pre-check HP for the recovery branch.",
+        "83BF57": "Check the body against the player or ride first.",
+        "83BF5B": "Check the projectile pool at $1228. The next branch tests this return.",
+        "83BF5F": "A zero result skips both the hit flag clear and the recovery test.",
+        "83BF63": "Clear bits $0E before checking recovery.",
+        "83BF6B": "With recovery active, restore body HP from the snapshot.",
+        "83BF6D": "Recovery suppresses the HP change and still ticks the timer."
+      }
+    },
+    {
+      "at": "83BF6F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Accepted body hit and common counter tick",
+      "notes": {
+        "83BF71": "Seed six on acceptance. This same visit reaches the decrement.",
+        "83BF75": "Only an idle controller changes phase here.",
+        "83BF79": "Set the walking offset even when the height test had left the actor idle.",
+        "83BF7F": "Skip the decrement at zero.",
+        "83BF81": "An accepted hit leaves five. A visit starting with a zero counter can accept another hit."
+      }
+    },
+    {
+      "at": "83BF83",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Select the drill, restore contact damage, then test HP",
+      "notes": {
+        "83BF87": "The word fetch spans +$0F and +$10. Only the low seven bits survive.",
+        "83BF8C": "Add four times the pose to the descriptor base. The two shifts clear carry for this input range.",
+        "83BF8F": "Install the drill descriptor temporarily in +$20.",
+        "83BF95": "Save the previous contact damage on the stack.",
+        "83BF98": "The drill presents $7F damage.",
+        "83BF9A": "Response row zero for the drill.",
+        "83BF9C": "Check the drill after the body. No body recovery branch surrounds this pair.",
+        "83BFA5": "Restore contact damage even when the second check changes HP.",
+        "83BFA9": "Once latched, skip a second transition.",
+        "83BFAD": "The death test ignores the flag bit in HP.",
+        "83BFB1": "Latch the first zero-HP visit.",
+        "83BFB6": "Add four to the current phase. Walking selects 6 and falling selects 8.",
+        "83BFB8": "This is arithmetic. No lookup translates other phase values here."
+      }
+    },
+    {
+      "at": "83BFC0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the breakup clock and restore the body descriptor",
+      "notes": {
+        "83BFC2": "Set 180 only on the first zero-HP path.",
+        "83BFC4": "The other paths join directly here.",
+        "83BFC9": "Restore the body word for the next visit. This does not restore row $09.",
+        "83BFCB": "Return with 16-bit A and byte indices."
+      }
+    },
+    {
+      "at": "83BFD6",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize once and continue into the idle height test",
+      "notes": {
+        "83BFD8": "A nonzero substate bypasses setup.",
+        "83BFDA": "Run the common enemy initializer before local overrides.",
+        "83BFE2": "Clear the breakup latch.",
+        "83BFE6": "Request sequence zero.",
+        "83BFEE": "Set body HP to 60.",
+        "83BFF2": "Default contact damage is two.",
+        "83BFFD": "Install the body descriptor.",
+        "83C002": "Store horizontal speed $0140.",
+        "83C008": "Set the low acceleration byte to $40.",
+        "83C00C": "The common initializer had set +$01 to two. Reset it to idle here."
+      }
+    },
+    {
+      "at": "83C00E",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Idle vertical comparison with no horizontal threshold",
+      "notes": {
+        "83C013": "Subtract the player Y word.",
+        "83C018": "On borrow, invert the difference and add one to recover the magnitude.",
+        "83C01C": "An absolute word difference of exactly 32 leaves the actor idle.",
+        "83C025": "Inside the threshold, select walking for the next dispatch.",
+        "83C029": "The current dispatch still runs the idle display call."
+      }
+    },
+    {
+      "at": "83C02E",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Walking sequence and one-shot cut request",
+      "notes": {
+        "83C036": "Read the entry flag after sequence and display work.",
+        "83C038": "A clear sign bit skips cutting.",
+        "83C03C": "Acknowledge bit 7 before invoking the cut.",
+        "83C03E": "Run one six-sample pass, then rebuild affected edges.",
+        "83C043": "This comparison is after the cut and cannot gate its execution."
+      }
+    },
+    {
+      "at": "83C04D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Walking motion, loss of support and common floor-code test",
+      "notes": {
+        "83C04D": "Run horizontal movement after cutting.",
+        "83C051": "Refresh terrain state.",
+        "83C057": "Any nonzero +$2B keeps walking.",
+        "83C05B": "Set phase 4 on loss of support.",
+        "83C05D": "Also write the same byte to +$2F.",
+        "83C061": "Clear both speed words for the start of the fall.",
+        "83C067": "Both branches test the material byte at $C089."
+      }
+    },
+    {
+      "at": "83C06A",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Falling movement and landing",
+      "notes": {
+        "83C06A": "Use the falling motion helper before terrain refresh.",
+        "83C078": "Zero contact keeps the falling state.",
+        "83C07C": "A nonzero contact selects walking.",
+        "83C07E": "Clear the falling flag.",
+        "83C085": "Restore $0140 to the horizontal word. This branch has no matching vertical store."
+      }
+    },
+    {
+      "at": "83C089",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Material test shared by walking and falling",
+      "notes": {
+        "83C08B": "Only material $3F takes the HP clear.",
+        "83C08F": "The common postpass will observe zero HP."
+      }
+    },
+    {
+      "at": "83C092",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne breakup uses a narrower contact test",
+      "notes": {
+        "83C09C": "Require contact bit 2 here. Ordinary landing tested any nonzero contact.",
+        "83C0A2": "Store phase six and fall through to the same timer tick."
+      }
+    },
+    {
+      "at": "83C0A4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Breakup clock and secondary effect arguments",
+      "notes": {
+        "83C0A4": "Tick once, including the airborne path.",
+        "83C0A6": "Skip the entire effect path at zero.",
+        "83C0AB": "Only odd remaining values take the display call.",
+        "83C0B6": "Write -32 to each coordinate argument.",
+        "83C0BF": "Write $003F to each range argument.",
+        "83C0C8": "Supply the cadence mask $0003.",
+        "83C0CB": "This service is reached on every surviving tick independently of the display branch."
+      }
+    },
+    {
+      "at": "83C0D2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Expiry returns to the ordinary postpass",
+      "notes": {
+        "83C0D2": "Clear the slot header and +$0E word.",
+        "83C0D6": "This RTS returns to $BF4F. The controller still executes the body and drill sequence."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Slot clear reached from the last breakup tick",
+      "notes": {
+        "82839A": "Clear bytes 0 through 3 with two word stores.",
+        "82839E": "Clear the word at +$0E. The latch at +$3E is outside all three writes.",
+        "8283A2": "Return normally to the phase routine."
+      }
+    },
+    {
+      "at": "83C0D7",
+      "count": 49,
+      "m": 8,
+      "x": 8,
+      "role": "Cut selected by pose, then visit a five-column by four-row edge region",
+      "notes": {
+        "83C0D7": "Clear the work area before reading the pose.",
+        "83C0DC": "Mask out the sequence flag and double the remaining byte to select a pair.",
+        "83C0E0": "DBR $86 follows the reset setup at $80:801B through $801E. Signed pairs at $CE93 are (8,-30), (8,-46), (0,-78) and (-32,-94).",
+        "83C0EA": "The punch completes before any edge replacement.",
+        "83C0EF": "Start at row 4.",
+        "83C0F3": "Each row starts at column 5.",
+        "83C0FC": "The scratch index is 8 * row + column.",
+        "83C103": "Only entries with bit 6 set need attention.",
+        "83C107": "Bit 7 means a material classification is already cached.",
+        "83C11F": "Uncached entries sample their computed offsets before the bit 0 test.",
+        "83C122": "Bit 0 set leaves the solid neighbor unchanged.",
+        "83C126": "Rebuild the open cell using its four cardinal neighbors.",
+        "83C12B": "Visit columns 5 through 1.",
+        "83C12F": "Repeat for rows 4 through 1 even if no cell broke."
+      }
+    },
+    {
+      "at": "83C132",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Six samples in two rows and a single conditional vertical shake",
+      "notes": {
+        "83C132": "Reset the per-pass number of successful cuts.",
+        "83C138": "First cell is column 2, row 2.",
+        "83C13D": "Begin 32 pixels beyond the pose offset in X.",
+        "83C144": "The same displacement applies in Y.",
+        "83C148": "The first three calls use indices 18, 19 and 20.",
+        "83C153": "Reset the column before moving down.",
+        "83C161": "Increase the sampled Y by one 16-pixel cell.",
+        "83C165": "The second three use indices 26, 27 and 28.",
+        "83C170": "A zero count skips the shake. Multiple breaks still issue just one call.",
+        "83C172": "A = four eligible camera visits.",
+        "83C174": "X = unsigned offset of two pixels.",
+        "83C176": "Y = two visits per phase.",
+        "83C178": "The direct entry at $84:A33C uses all three explicit arguments."
+      }
+    },
+    {
+      "at": "83C17D",
+      "count": 42,
+      "m": 8,
+      "x": 8,
+      "role": "Punch classification and marks for the edge pass",
+      "notes": {
+        "83C184": "Cache the stride-eight row and column index.",
+        "83C18B": "Each of the six core cells gets bit 7 with no solid bit, even when the sample will fail.",
+        "83C191": "Classify the original material using +$29 and +$2A.",
+        "83C197": "An unsigned result below $34 skips every mark, the debris request and the count.",
+        "83C19D": "Temporarily address WRAM through bank $7F.",
+        "83C1A5": "OR bit 6 into the center.",
+        "83C1AD": "Mark the left neighbor.",
+        "83C1B5": "Mark the right neighbor.",
+        "83C1BD": "Mark the previous row.",
+        "83C1C5": "Mark the next row.",
+        "83C1C8": "Restore the caller data bank before the debris routine.",
+        "83C1C9": "Request debris before the count increments.",
+        "83C1CC": "Allocation failure does not suppress the cut or its shake.",
+        "83C1D3": "Advance X by one cell even on a failed material test.",
+        "83C1D5": "Advance the column independently of X."
+      }
+    },
+    {
+      "at": "83C1D8",
+      "count": 54,
+      "m": 8,
+      "x": 8,
+      "role": "Build the high two neighbor bits from left and right",
+      "notes": {
+        "83C1D8": "Start the mask at zero.",
+        "83C1DC": "The left cache entry sits one byte before the current index.",
+        "83C1E0": "Skip sampling when the sign bit marks a cached classification.",
+        "83C1EC": "Otherwise move the X offset 16 pixels left.",
+        "83C1FC": "Sample at index minus one, then restore X.",
+        "83C200": "Only bit 0 enters the neighbor mask.",
+        "83C204": "Shift once after inserting left.",
+        "83C206": "Repeat for the right neighbor.",
+        "83C216": "Move the X offset 16 pixels right.",
+        "83C226": "Sample at index plus one.",
+        "83C22E": "Shift again before inserting the upper neighbor."
+      }
+    },
+    {
+      "at": "83C230",
+      "count": 60,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the mask with up and down and convert it to a word index",
+      "notes": {
+        "83C230": "The upper cache address is eight bytes below the current index.",
+        "83C24B": "Offset Y by minus 16.",
+        "83C255": "Sample at index minus eight. PHX and PLX preserve the center.",
+        "83C25D": "The last shift leaves left, right and up in bits 3, 2 and 1.",
+        "83C25F": "Check the lower neighbor at index plus eight.",
+        "83C27A": "Offset Y by plus 16 if the lower entry still needs a sample.",
+        "83C283": "No index restore is needed because X will be replaced.",
+        "83C288": "Combine the lower bit with the three earlier contributions.",
+        "83C28D": "X takes twice the mask in the inclusive range 0 through 30."
+      }
+    },
+    {
+      "at": "83C28E",
+      "count": 39,
+      "m": 8,
+      "x": 8,
+      "role": "Write a replacement for the center, including zero map IDs",
+      "notes": {
+        "83C297": "Restore the center offset after any neighbor probes.",
+        "83C2A2": "Use the center Y, independent of the last neighbor examined.",
+        "83C2A6": "DBR $86 selects the same 16 little-endian words as MoleBorerTerrain.Edges.",
+        "83C2A9": "Save the selected word at absolute $0008. No zero check intervenes.",
+        "83C2B6": "Sign-extend the low X byte on bit 7.",
+        "83C2BC": "Store the world X coordinate at scratch $0000. The table poses and stencil bound the signed X offset to -32 through 104.",
+        "83C2C9": "Sign-extend the low Y byte on bit 7.",
+        "83C2CF": "Store the world Y coordinate at scratch $0002. The equivalent Y bounds are -94 through 50.",
+        "83C2D4": "Write the map word through the terrain service.",
+        "83C2D8": "Invoke the follow-up update with the same caller scratch."
+      }
+    },
+    {
+      "at": "83C2DD",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Clear one seed plus 48 overlapping forward copies",
+      "notes": {
+        "83C2E1": "Select bank $7F.",
+        "83C2E2": "With byte A, zero one byte at $7F:F200.",
+        "83C2E7": "The source starts at the zero seed.",
+        "83C2EA": "The destination is one byte ahead of the source.",
+        "83C2ED": "MVN transfers A + 1 bytes. $002F means 48 copies.",
+        "83C2F0": "Propagation clears $7F:F200 through $7F:F230 inclusive, 49 bytes in all.",
+        "83C2F3": "Restore the old data bank after MVN.",
+        "83C2F4": "Both widths return to eight."
+      }
+    },
+    {
+      "at": "83C2F7",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Lazy material cache for neighbors outside the six core entries",
+      "notes": {
+        "83C2F8": "The caller supplies the two signed byte offsets and saves the cache index on the stack.",
+        "83C2FF": "Only material $34 or greater gets the solid bit.",
+        "83C307": "Set bit 0 while preserving the touched bit.",
+        "83C30F": "Set bit 7 on either outcome. A returns the classified byte."
+      }
+    },
+    {
+      "at": "83C316",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "One random selection per broken core cell",
+      "notes": {
+        "83C318": "Initialize the descending piece cursor to three.",
+        "83C31A": "Consume the random draw even if the very first allocation fails.",
+        "83C31E": "Select one of 16 aligned four-byte groups.",
+        "83C322": "Request an effect slot. The first entry has X8 and a retry has X16. REP #$30 in the callee normalizes both."
+      }
+    },
+    {
+      "at": "83C326",
+      "count": 42,
+      "m": 8,
+      "x": 16,
+      "role": "Fill one unlinked effect slot and retry until failure or four successes",
+      "notes": {
+        "83C326": "A failed allocation skips every store and stops the current burst.",
+        "83C328": "On success X is a 16-bit slot address. Increment its zero status byte.",
+        "83C32D": "Copy the parent flags.",
+        "83C332": "Copy +$18 rather than installing a parent pointer.",
+        "83C337": "Set the small effect ID to $23.",
+        "83C346": "Sign-extend the X sample offset.",
+        "83C34C": "Align the sum down to the 16-pixel cell.",
+        "83C353": "Store the X center at child +$05.",
+        "83C360": "Sign-extend the Y sample offset.",
+        "83C36D": "Store the Y center. Adding eight to a word masked by $FFF0 cannot carry.",
+        "83C370": "The word overlaps the base byte. Only the low result will survive.",
+        "83C374": "Mask off the high byte after adding base and piece. The largest index is $3F.",
+        "83C37A": "At DBR $86 the table includes $80 in every selector. Offsets $24 through $27 select $81, $85, $86 and $89.",
+        "83C37D": "Store the full selector in child +$0B.",
+        "83C382": "Retry with the next lower index. A successful burst consumes offsets 3, 2, 1 and 0.",
+        "83C384": "Both outcomes restore byte indices before returning."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Small effect allocation boundary and failure result",
+      "notes": {
+        "8282D3": "Force both widths to sixteen on first attempt and retries.",
+        "8282D5": "Begin at absolute $1928.",
+        "8282DB": "A zero header word branches to the shared success return.",
+        "8282DF": "Advance by one $20-byte record.",
+        "8282E3": "Stop before $1D08, after at most 31 records.",
+        "8282EA": "A = 1 leaves Z clear on failure. X remains wide."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Small effect allocation success",
+      "notes": {
+        "82833B": "Set M and Z and leave X wide. The caller uses BNE to reject a failed request."
+      }
+    },
+    {
+      "at": "849111",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Long-call gateway to the map writer",
+      "notes": {
+        "849111": "The local helper takes coordinates in $0000 and $0002 and a map ID in $0008."
+      }
+    },
+    {
+      "at": "849115",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the chosen edge word in WRAM",
+      "notes": {
+        "84911C": "Use zero as the direct-page base for the global arguments.",
+        "84911D": "Calculate X from the supplied coordinates.",
+        "849120": "Read the map ID as a word.",
+        "849122": "Write to the map array at $7E:2000 plus X.",
+        "849127": "Restore caller widths."
+      }
+    },
+    {
+      "at": "849128",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the map writer",
+      "notes": {
+        "849128": "RTS returns to the long-call gateway."
+      }
+    },
+    {
+      "at": "80D267",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the active enemy pass before camera work",
+      "notes": {
+        "80D26A": "Zero selects the normal enemy loop.",
+        "80D26C": "The alternate loop uses a restricted set of dispatches."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Normal enemy pass precedes the gated camera update",
+      "notes": {
+        "80D271": "Process the enemy slots first. The cut may seed the camera state in this call.",
+        "80D285": "Read the gate again after the previous service.",
+        "80D288": "A nonzero gate skips the camera consumer at this site.",
+        "80D28A": "The same update can consume the first visit if the request is still active."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Normal enemy slot iteration starts at $0E68",
+      "notes": {
+        "80D505": "Install the slot base as direct page.",
+        "80D506": "Force byte accumulator and index registers before each ID test.",
+        "80D50A": "An empty status skips the dispatch.",
+        "80D50C": "A live slot calls the ID dispatcher."
+      }
+    },
+    {
+      "at": "80D50F",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Normal enemy slot stride",
+      "notes": {
+        "80D50F": "A Mole Borer return has M16 and the empty path has M8. REP normalizes both and clears carry.",
+        "80D512": "Advance by 64 bytes per enemy.",
+        "80D515": "The $1228 boundary is exclusive. There are fifteen slots."
+      }
+    },
+    {
+      "at": "84A33C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Install all three explicit vertical shake parameters",
+      "notes": {
+        "84A33F": "Replace the previous lifetime, even if the bit is already enabled.",
+        "84A342": "X sets the unsigned amplitude.",
+        "84A345": "Y sets the period.",
+        "84A348": "Start the countdown at the full period.",
+        "84A34B": "Restart the phase even on a repeated cut.",
+        "84A350": "Enable bit 1 and preserve the other flags.",
+        "84A353": "Restore the byte widths used by this caller."
+      }
+    },
+    {
+      "at": "84A354",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the vertical request",
+      "notes": {
+        "84A354": "The caller resumes at $83:C17C."
+      }
+    },
+    {
+      "at": "80DDF1",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Find the vertical phase consumer after the camera state dispatch",
+      "notes": {
+        "80DDF8": "D = $1E48. Camera +$30 aliases absolute $1E78.",
+        "80DDFB": "Invoke the current camera state before processing the enabled axes.",
+        "80DE05": "The horizontal request has its own timer.",
+        "80DE0A": "Check bit 1 for the vertical request.",
+        "80DE0F": "Consume one eligible visit. The called code returns with word A."
+      }
+    },
+    {
+      "at": "80E19A",
+      "count": 20,
+      "m": 16,
+      "x": 8,
+      "role": "First three eligible visits of a fresh 4, 2, 2 request",
+      "notes": {
+        "80E19C": "The lifetime is decremented before any movement.",
+        "80E19E": "Visit four reaches zero and bypasses the phase clock.",
+        "80E1A0": "Visits one through three leave the countdown at 1, 2 after reload, then 1.",
+        "80E1A6": "Only visit two toggles bit 7 for these inputs.",
+        "80E1B0": "The negative phase skips the addition on visits two and three.",
+        "80E1B2": "Visit one reads amplitude two.",
+        "80E1B7": "Zero-extend this amplitude before the 16-bit addition.",
+        "80E1C1": "Add two to camera Y on visit one only. The skipped phase never subtracts two."
+      }
+    },
+    {
+      "at": "80E1C4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Lifetime expiry and no-add return",
+      "notes": {
+        "80E1C6": "Visit four clears bit 1.",
+        "80E1C8": "The negative phase branches here without clearing that bit."
+      }
+    },
+    {
+      "at": "84A4C6",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Breakup cadence uses the shared counter",
+      "notes": {
+        "84A4C9": "Read the low byte of the shared counter.",
+        "84A4CC": "Mask with the $03 supplied by the caller.",
+        "84A4CF": "Skip the burst when either low bit is set. The local breakup clock independently gates display."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase displacement. Initial idle, walking, falling, stationary and airborne breakup use 0, 2, 4, 6 and 8.",
+      "refs": [
+        "83BF4A",
+        "83BF79",
+        "83BFB8",
+        "83C05B",
+        "83C07C",
+        "83C0A2"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Initialization gate cleared on wake.",
+      "refs": [
+        "83BFD6",
+        "83C00A",
+        "83C027",
+        "83BF7B"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X for map edits and child centers.",
+      "refs": [
+        "83C2BA",
+        "83C34A"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y used for wake, edits and child centers.",
+      "refs": [
+        "83C010",
+        "83C2CD",
+        "83C364"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy ID. The normal path doubles $2C to $58.",
+      "refs": [
+        "80D556"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Pre-check HP snapshot for the body recovery path.",
+      "refs": [
+        "83BF55",
+        "83BF69"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "The low seven bits select both descriptor and punch origin with different strides.",
+      "refs": [
+        "83BF85",
+        "83C0DA"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags used by both actor and spawned chip.",
+      "refs": [
+        "83BF48",
+        "83BF63",
+        "83BFE0",
+        "83C32B"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$17",
+      "size": 1,
+      "meaning": "Entry marker in bit 7, acknowledged on a walking cut.",
+      "refs": [
+        "83C036",
+        "83C03C",
+        "83C041"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed in units of 1/256 pixel.",
+      "refs": [
+        "83C002",
+        "83C061",
+        "83C085"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical speed, cleared at fall start.",
+      "refs": [
+        "83C063"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Low byte of the falling acceleration.",
+      "refs": [
+        "83C008"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor word in bank $86. Replaced temporarily for drill contact.",
+      "refs": [
+        "83BFFD",
+        "83BF8F",
+        "83BFC9"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Body contact value saved across the drill override.",
+      "refs": [
+        "83BFF2",
+        "83BF93",
+        "83BF98",
+        "83BFA5"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP with low seven bits used by the breakup latch.",
+      "refs": [
+        "83BFEE",
+        "83BF53",
+        "83BF6B",
+        "83BFAB",
+        "83C08F"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon response row, nine for the body and zero for the drill.",
+      "refs": [
+        "83BF51",
+        "83BF9A"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$29",
+      "size": 1,
+      "meaning": "Signed horizontal offset from the actor, before cell alignment.",
+      "refs": [
+        "83C113",
+        "83C297",
+        "83C2AC",
+        "83C33C"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$2A",
+      "size": 1,
+      "meaning": "Signed vertical offset from the actor.",
+      "refs": [
+        "83C11D",
+        "83C2A2",
+        "83C2BF",
+        "83C356"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact bits. A normal landing accepts any bit while airborne breakup requires $04.",
+      "refs": [
+        "83C055",
+        "83C076",
+        "83C09A"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Recovery is seeded to six then decremented in the accepting visit.",
+      "refs": [
+        "83BF65",
+        "83BF71",
+        "83BF81"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Material byte checked against $3F.",
+      "refs": [
+        "83C089"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Falling marker set to four on support loss and cleared on ordinary landing.",
+      "refs": [
+        "83C05D",
+        "83C07E"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$31",
+      "size": 1,
+      "meaning": "Scratch column in the punch and descending scan.",
+      "refs": [
+        "83C0F3",
+        "83C129",
+        "83C136",
+        "83C1D5"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$32",
+      "size": 1,
+      "meaning": "Scratch row, with byte stride eight.",
+      "refs": [
+        "83C0EF",
+        "83C12D",
+        "83C138",
+        "83C155"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Breakup lifetime, decremented on both breakup paths.",
+      "refs": [
+        "83BFC2",
+        "83C0A4"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Edge mask with weights left 8, right 4, above 2, below 1.",
+      "refs": [
+        "83C1D8",
+        "83C202",
+        "83C22C",
+        "83C25B",
+        "83C28A"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Pair of signed X and Y offsets for the selected pose.",
+      "refs": [
+        "83C0E3",
+        "83C0E8",
+        "83C13A",
+        "83C141"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Scratch byte index, equal to eight times row plus column.",
+      "refs": [
+        "83C0FC",
+        "83C184",
+        "83C1DA"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Descending debris selector cursor.",
+      "refs": [
+        "83C318",
+        "83C370",
+        "83C380"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Debris group base, a multiple of four from 0 to 60.",
+      "refs": [
+        "83C320",
+        "83C372"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Count of core samples passing the material test, from zero to six.",
+      "refs": [
+        "83C132",
+        "83C1CC",
+        "83C16E"
+      ]
+    },
+    {
+      "base": "Mole Borer direct page",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "One-time zero-HP transition latch.",
+      "refs": [
+        "83BFE2",
+        "83BFA7",
+        "83BFB1"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$F200",
+      "size": 49,
+      "meaning": "Actual clear extent. Bit 7 means cached, bit 6 means touched and bit 0 means solid. The logical stencil needs indices 2 through 44 at most.",
+      "refs": [
+        "83C2E2",
+        "83C2F0",
+        "83C18D",
+        "83C1A5",
+        "83C307",
+        "83C311"
+      ]
+    },
+    {
+      "base": "Effect slot at X, stride $20",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte.",
+      "refs": [
+        "83C328"
+      ]
+    },
+    {
+      "base": "Effect slot at X, stride $20",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Aligned X center.",
+      "refs": [
+        "83C353"
+      ]
+    },
+    {
+      "base": "Effect slot at X, stride $20",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Aligned Y center.",
+      "refs": [
+        "83C36D"
+      ]
+    },
+    {
+      "base": "Effect slot at X, stride $20",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect ID $23.",
+      "refs": [
+        "83C337"
+      ]
+    },
+    {
+      "base": "Effect slot at X, stride $20",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Full selector including bit 7.",
+      "refs": [
+        "83C37D"
+      ]
+    },
+    {
+      "base": "Effect slot at X, stride $20",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Copied flags.",
+      "refs": [
+        "83C32D"
+      ]
+    },
+    {
+      "base": "Effect slot at X, stride $20",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Copied parent byte.",
+      "refs": [
+        "83C332"
+      ]
+    },
+    {
+      "base": "Camera at $1E48",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Camera Y word.",
+      "refs": [
+        "80E1BC",
+        "80E1C1"
+      ]
+    },
+    {
+      "base": "Camera at $1E48",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Axis flags, bit 1 for vertical.",
+      "refs": [
+        "84A350",
+        "80DE08",
+        "80E1C6"
+      ]
+    },
+    {
+      "base": "Camera at $1E48",
+      "offset": "+$32",
+      "size": 1,
+      "meaning": "Vertical lifetime.",
+      "refs": [
+        "84A33F",
+        "80E19C"
+      ]
+    },
+    {
+      "base": "Camera at $1E48",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Period.",
+      "refs": [
+        "84A345",
+        "80E1AA"
+      ]
+    },
+    {
+      "base": "Camera at $1E48",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Phase countdown.",
+      "refs": [
+        "84A348",
+        "80E1A0",
+        "80E1AC"
+      ]
+    },
+    {
+      "base": "Camera at $1E48",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Unsigned amplitude.",
+      "refs": [
+        "84A342",
+        "80E1B2"
+      ]
+    },
+    {
+      "base": "Camera at $1E48",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Phase sign bit.",
+      "refs": [
+        "84A34B",
+        "80E1A8",
+        "80E1AE"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F94B",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAA3",
+      "use": "80D55A",
+      "meaning": "Actor $2C in the two-byte enemy vector table at $80:F8F3."
+    },
+    {
+      "at": "80FAA4",
+      "width": 3,
+      "bank": "83",
+      "target": "83BF44",
+      "use": "80FAA3",
+      "meaning": "The long target is in bank $83. The veneer remains in bank $80."
+    },
+    {
+      "at": "83BFCC",
+      "width": 2,
+      "bank": "83",
+      "target": "83BFD6",
+      "use": "83BF4C",
+      "meaning": "Idle or initialize at phase $00. Index is an even byte offset."
+    },
+    {
+      "at": "83BFCE",
+      "width": 2,
+      "bank": "83",
+      "target": "83C02E",
+      "use": "83BF4C",
+      "meaning": "Walk at phase $02. Index is an even byte offset."
+    },
+    {
+      "at": "83BFD0",
+      "width": 2,
+      "bank": "83",
+      "target": "83C06A",
+      "use": "83BF4C",
+      "meaning": "Fall at phase $04. Index is an even byte offset."
+    },
+    {
+      "at": "83BFD2",
+      "width": 2,
+      "bank": "83",
+      "target": "83C0A4",
+      "use": "83BF4C",
+      "meaning": "Stationary breakup at phase $06. Index is an even byte offset."
+    },
+    {
+      "at": "83BFD4",
+      "width": 2,
+      "bank": "83",
+      "target": "83C092",
+      "use": "83BF4C",
+      "meaning": "Airborne breakup at phase $08. Index is an even byte offset."
+    },
+    {
+      "at": "80D272",
+      "width": 2,
+      "bank": "80",
+      "target": "80D500",
+      "use": "80D271",
+      "meaning": "Normal enemy pass."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Dispatch a live normal enemy."
+    },
+    {
+      "at": "80D28B",
+      "width": 2,
+      "bank": "80",
+      "target": "80DDF1",
+      "use": "80D28A",
+      "meaning": "Camera update after enemy visits."
+    },
+    {
+      "at": "80DE10",
+      "width": 2,
+      "bank": "80",
+      "target": "80E19A",
+      "use": "80DE0F",
+      "meaning": "Vertical shake consumer."
+    },
+    {
+      "at": "83BF58",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "83BF57",
+      "meaning": "Contact using the body."
+    },
+    {
+      "at": "83BF5C",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "83BF5B",
+      "meaning": "Weapon check with body row nine."
+    },
+    {
+      "at": "83BF9D",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "83BF9C",
+      "meaning": "Contact using the drill."
+    },
+    {
+      "at": "83BFA1",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "83BFA0",
+      "meaning": "Weapon check with drill row zero."
+    },
+    {
+      "at": "83BFDB",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "83BFDA",
+      "meaning": "Initialize a generic enemy."
+    },
+    {
+      "at": "83BFE7",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "83BFE6",
+      "meaning": "Start the first animation sequence."
+    },
+    {
+      "at": "83C02F",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "83C02E",
+      "meaning": "Advance the sequence only on the walking path."
+    },
+    {
+      "at": "83C03F",
+      "width": 2,
+      "bank": "83",
+      "target": "83C0D7",
+      "use": "83C03E",
+      "meaning": "Cut on a new sequence entry."
+    },
+    {
+      "at": "83C04E",
+      "width": 3,
+      "bank": "82",
+      "target": "82823E",
+      "use": "83C04D",
+      "meaning": "Integrate horizontal position."
+    },
+    {
+      "at": "83C052",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "83C051",
+      "meaning": "Refresh walking contact."
+    },
+    {
+      "at": "83C068",
+      "width": 2,
+      "bank": "83",
+      "target": "83C089",
+      "use": "83C067",
+      "meaning": "Shared material test."
+    },
+    {
+      "at": "83C06B",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "83C06A",
+      "meaning": "Integrate falling motion."
+    },
+    {
+      "at": "83C06F",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "83C06E",
+      "meaning": "Refresh ordinary fall contact."
+    },
+    {
+      "at": "83C093",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "83C092",
+      "meaning": "Integrate airborne breakup motion."
+    },
+    {
+      "at": "83C097",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "83C096",
+      "meaning": "Refresh airborne breakup contact."
+    },
+    {
+      "at": "83C0CC",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4C6",
+      "use": "83C0CB",
+      "meaning": "Conditional burst with caller-supplied arguments."
+    },
+    {
+      "at": "83C0D3",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "83C0D2",
+      "meaning": "Clear the slot header."
+    },
+    {
+      "at": "83C0D8",
+      "width": 2,
+      "bank": "83",
+      "target": "83C2DD",
+      "use": "83C0D7",
+      "meaning": "Clear work area."
+    },
+    {
+      "at": "83C0EB",
+      "width": 2,
+      "bank": "83",
+      "target": "83C132",
+      "use": "83C0EA",
+      "meaning": "Punch the core cells."
+    },
+    {
+      "at": "83C120",
+      "width": 2,
+      "bank": "83",
+      "target": "83C2F7",
+      "use": "83C11F",
+      "meaning": "Classify a touched entry on demand."
+    },
+    {
+      "at": "83C127",
+      "width": 2,
+      "bank": "83",
+      "target": "83C1D8",
+      "use": "83C126",
+      "meaning": "Calculate the replacement edge."
+    },
+    {
+      "at": "83C179",
+      "width": 3,
+      "bank": "84",
+      "target": "84A33C",
+      "use": "83C178",
+      "meaning": "Restart vertical shake once per nonempty pass."
+    },
+    {
+      "at": "83C192",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "83C191",
+      "meaning": "Read the original material."
+    },
+    {
+      "at": "83C1CA",
+      "width": 2,
+      "bank": "83",
+      "target": "83C316",
+      "use": "83C1C9",
+      "meaning": "Request independent debris."
+    },
+    {
+      "at": "83C1FD",
+      "width": 2,
+      "bank": "83",
+      "target": "83C2F7",
+      "use": "83C1FC",
+      "meaning": "Classify left."
+    },
+    {
+      "at": "83C227",
+      "width": 2,
+      "bank": "83",
+      "target": "83C2F7",
+      "use": "83C226",
+      "meaning": "Classify right."
+    },
+    {
+      "at": "83C256",
+      "width": 2,
+      "bank": "83",
+      "target": "83C2F7",
+      "use": "83C255",
+      "meaning": "Classify above."
+    },
+    {
+      "at": "83C284",
+      "width": 2,
+      "bank": "83",
+      "target": "83C2F7",
+      "use": "83C283",
+      "meaning": "Classify below."
+    },
+    {
+      "at": "83C2D5",
+      "width": 3,
+      "bank": "84",
+      "target": "849111",
+      "use": "83C2D4",
+      "meaning": "Write the map word."
+    },
+    {
+      "at": "83C2D9",
+      "width": 3,
+      "bank": "80",
+      "target": "80B8D7",
+      "use": "83C2D8",
+      "meaning": "Follow up the local map change."
+    },
+    {
+      "at": "83C2F9",
+      "width": 3,
+      "bank": "84",
+      "target": "8490A0",
+      "use": "83C2F8",
+      "meaning": "Read a neighbor material."
+    },
+    {
+      "at": "83C31B",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "83C31A",
+      "meaning": "Draw the common group selector."
+    },
+    {
+      "at": "83C323",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "83C322",
+      "meaning": "Allocate a small effect slot."
+    },
+    {
+      "at": "849112",
+      "width": 2,
+      "bank": "84",
+      "target": "849115",
+      "use": "849111",
+      "meaning": "Select the bank-local map writer."
+    },
+    {
+      "at": "83C149",
+      "width": 2,
+      "bank": "83",
+      "target": "83C17D",
+      "use": "83C148",
+      "meaning": "Core sample in row 2, column 2."
+    },
+    {
+      "at": "83C14C",
+      "width": 2,
+      "bank": "83",
+      "target": "83C17D",
+      "use": "83C14B",
+      "meaning": "Core sample in row 2, column 3."
+    },
+    {
+      "at": "83C14F",
+      "width": 2,
+      "bank": "83",
+      "target": "83C17D",
+      "use": "83C14E",
+      "meaning": "Core sample in row 2, column 4."
+    },
+    {
+      "at": "83C166",
+      "width": 2,
+      "bank": "83",
+      "target": "83C17D",
+      "use": "83C165",
+      "meaning": "Core sample in row 3, column 2."
+    },
+    {
+      "at": "83C169",
+      "width": 2,
+      "bank": "83",
+      "target": "83C17D",
+      "use": "83C168",
+      "meaning": "Core sample in row 3, column 3."
+    },
+    {
+      "at": "83C16C",
+      "width": 2,
+      "bank": "83",
+      "target": "83C17D",
+      "use": "83C16B",
+      "meaning": "Core sample in row 3, column 4."
+    },
+    {
+      "at": "83BFC7",
+      "width": 2,
+      "bank": "86",
+      "target": "86CE79",
+      "use": "83BFC6",
+      "meaning": "Body descriptor stored in +$20. The ROM data bank is $86."
+    },
+    {
+      "at": "83BFFB",
+      "width": 2,
+      "bank": "86",
+      "target": "86CE79",
+      "use": "83BFFA",
+      "meaning": "Initial body descriptor. The local word also points to the body after a drill check."
+    },
+    {
+      "at": "83BF8D",
+      "width": 2,
+      "bank": "86",
+      "target": "86CE83",
+      "use": "83BF8C",
+      "meaning": "Base for the four-byte drill descriptor indexed by pose. The operand supplies the low word."
+    },
+    {
+      "at": "83C0E1",
+      "width": 2,
+      "bank": "86",
+      "target": "86CE93",
+      "use": "83C0E0",
+      "meaning": "Signed X at even byte offsets. Absolute indexed addressing uses DBR $86."
+    },
+    {
+      "at": "83C0E6",
+      "width": 2,
+      "bank": "86",
+      "target": "86CE94",
+      "use": "83C0E5",
+      "meaning": "Signed Y at even byte offsets from the second byte. Absolute indexed addressing uses DBR $86."
+    },
+    {
+      "at": "83C2A7",
+      "width": 2,
+      "bank": "86",
+      "target": "86CE9B",
+      "use": "83C2A6",
+      "meaning": "Sixteen edge word IDs indexed by the doubled neighbor mask. Absolute indexed addressing uses DBR $86."
+    },
+    {
+      "at": "83C37B",
+      "width": 2,
+      "bank": "86",
+      "target": "86CEBB",
+      "use": "83C37A",
+      "meaning": "Sixty-four one-byte debris selectors, grouped by fours. Absolute indexed addressing uses DBR $86."
+    }
+  ],
+  "gaps": [
+    "The stage records establish placements. Camera activation and entity availability determine which placements run. No live spawn or camera trace was collected.",
+    "MoleBorer.CutTerrain discards the count returned by MoleBorerTerrain.Cut and has no corresponding shake call here. The native additions describe writes to the camera word. Final display movement also depends on other camera updates.",
+    "The native body hit stores six and ticks immediately. Managed OnDamaged stores six while ThinkOriginalControl ticks at entry. Comparing consecutive hits requires the actual host collision schedule.",
+    "The native zero-HP transition adds four to the current phase. The managed OnBreak instead maps every live phase except falling to stationary breakup. Reaching this test while still idle with zero HP has not been established.",
+    "The four signed pose pairs and four drill descriptors agree with managed cases 0 through 3. The native low-seven-bit mask does not enforce that range. No out-of-range pose is inferred."
+  ]
+}

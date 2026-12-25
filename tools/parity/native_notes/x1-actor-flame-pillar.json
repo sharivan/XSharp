@@ -1,0 +1,1141 @@
+{
+  "id": "x1-actor-flame-pillar",
+  "game": "X1",
+  "title": "Flame Pillar floor changes and warning slots",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The eight type 3 records with ID $47 in stage 04 match package indices 17,18,20,23,26,30,35,40. All have Y 933 and parameter zero. Each parameter becomes a mutable patch index. It persists through a complete descent and repeat wait. The first blocking sample starts a two-update pause. The pending change is committed without moving or probing again. A later blocking sample with a nonzero index commits immediately. Warning sparks consume two allocation attempts even on failure. Fragment emission instead stops on the first failure, drawing two RNG values only after each success. The surface effect leaves a slot address in the pillar, but no read of that link occurs in the ordinary cycle. Indexed data assumes DBR $86 as established at $80:801B..801E. Both ordinary dispatch loops select byte registers before looking up their program-bank words.",
+  "sources": [
+    "docs/enemies/native/review/X1-FlamePillar.md",
+    "docs/enemies/native/flame-pillar-source.json",
+    "docs/parity/x1-terrain-debris-source.json",
+    "XSharp.LevelSandbox/Assets/Levels/X1/04.xlevel",
+    "XSharp.Enemies.Common/Native/FlamePillarControl.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/FlamePillar.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/FlamePillarEffect.cs",
+    "XSharp/Engine/X1SmallEffectSlots.cs",
+    "XSharpShared/Engine/Players/X1/X1TerrainDebrisControl.cs",
+    "XSharp.Tests/FlamePillarControlTests.cs",
+    "XSharp.Tests/X1FlamePillarReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Scan ordinary enemy records.",
+      "notes": {
+        "80D502": "First slot at $0E68.",
+        "80D505": "Set D to the current slot.",
+        "80D506": "Reassert M8/X8 before dispatch.",
+        "80D50A": "Skip zero occupancy.",
+        "80D50C": "Snapshot and dispatch this enemy.",
+        "80D512": "Advance by $40 bytes.",
+        "80D518": "The exclusive end $1228 gives fifteen slots."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot position and index the enemy directory.",
+      "notes": {
+        "80D54A": "Remember integer X.",
+        "80D54E": "Remember integer Y.",
+        "80D554": "Clear bit 7 of the prior display state.",
+        "80D556": "Read the type 3 selector. $47 becomes offset $8E.",
+        "80D55A": "Index the program-bank table. ID $4C instead uses $80:F98B and goes through $80:FB43 to $87:C994."
+      }
+    },
+    {
+      "at": "80FB2A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the pillar with D still pointing at its enemy slot.",
+      "notes": {
+        "80FB2A": "Long target for $47. The veneer returns to the scan with RTS."
+      }
+    },
+    {
+      "at": "87BD70",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a pillar phase by byte offset.",
+      "notes": {
+        "87BD70": "Use an even offset already in bytes.",
+        "87BD72": "Five consecutive words at $87:BDAB cover offsets 0 through 8. Ordinary writes reach the first four."
+      }
+    },
+    {
+      "at": "87BD75",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "The stage flag gates contact and presentation after the phase has run.",
+      "notes": {
+        "87BD75": "Memory BIT puts $1F96 bit 6 into V.",
+        "87BD78": "The Penguin flag bypasses contact and both window tests.",
+        "87BD7A": "Check player contact with current moving Y.",
+        "87BD82": "Temporarily save moving integer Y.",
+        "87BD86": "Replace it with placed event Y for both camera-relative checks.",
+        "87BD8A": "Run the display gate with the event coordinate.",
+        "87BD8E": "Check the larger retention window.",
+        "87BD92": "A live slot must regain its moving Y.",
+        "87BD94": "Offscreen release clears the linked event claim when present and leaves wide indexes."
+      }
+    },
+    {
+      "at": "87BD98",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Exit after linked release.",
+      "notes": {
+        "87BD98": "Skip restoration of the deleted slot. JMP is independent of index width."
+      }
+    },
+    {
+      "at": "87BD9B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the surviving actor.",
+      "notes": {
+        "87BD9F": "Restore only integer Y. The fraction at +$07 was never exchanged.",
+        "87BDA3": "Join the common return."
+      }
+    },
+    {
+      "at": "87BDA6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Release without rearming when the stage flag is set.",
+      "notes": {
+        "87BDA6": "Common release clears the slot without clearing the source claim.",
+        "87BDAA": "Return to the veneer. The linked exit can reach this RTL with X16."
+      }
+    },
+    {
+      "at": "87BDB5",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize phase 2 and the first wait.",
+      "notes": {
+        "87BDB5": "The shared initializer selects phase 2, clears velocities and uses ID $47 to select the pair at $86:A670.",
+        "87BDBB": "Set the life byte to 12.",
+        "87BDBF": "Set contact damage to 2.",
+        "87BDC3": "Set the presentation selector to 4.",
+        "87BDC7": "Store the actor flag value 1.",
+        "87BDCB": "Override the shared mode with 5.",
+        "87BDCD": "Clear the pause low byte.",
+        "87BDCF": "Clear its adjacent high byte.",
+        "87BDD3": "The bank-relative descriptor begins with offsets 0,0 and half-extents 14,61.",
+        "87BDD6": "Store the contact descriptor word.",
+        "87BDDA": "Keep the original event height for the camera checks.",
+        "87BDDF": "Replace integer Y with literal 1059.",
+        "87BDE1": "Save the same word as the return reference.",
+        "87BDE3": "Clear the two-byte surface slot link.",
+        "87BDE9": "Use signed probe displacement -37.",
+        "87BDED": "Load 48 waiting updates. Initialization returns before decrementing."
+      }
+    },
+    {
+      "at": "87BDF0",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the waiting phase. Zero begins emergence without integrating.",
+      "notes": {
+        "87BDF0": "Decrement the byte before checking thresholds.",
+        "87BDF2": "Only nonzero values enter the warning comparisons.",
+        "87BDF6": "Select rising phase 4.",
+        "87BDFA": "Issue the existing command before setting velocity.",
+        "87BE03": "Replace any retained return velocity with +$0100 in upward-positive units.",
+        "87BE09": "Set the unsigned vertical increment to $80.",
+        "87BE0D": "Initialize sequence zero.",
+        "87BE11": "Skip all warning paths on this update."
+      }
+    },
+    {
+      "at": "87BE14",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Select the warning using the decremented wait.",
+      "notes": {
+        "87BE18": "18 requests a stationary-X pair.",
+        "87BE1C": "16 requests an inward pair.",
+        "87BE20": "7 requests a second inward pair.",
+        "87BE24": "19 requests the surface effect.",
+        "87BE26": "All other positive waits return."
+      }
+    },
+    {
+      "at": "87BE29",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Try to emit two sparks.",
+      "notes": {
+        "87BE2B": "Set a two-attempt budget on the parent.",
+        "87BE2D": "The callee decrements it even if no slot is free.",
+        "87BE30": "Skip the surface request."
+      }
+    },
+    {
+      "at": "87BE33",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Start a surface effect or return directly.",
+      "notes": {
+        "87BE33": "One allocation attempt. Failure leaves the previous link unchanged.",
+        "87BE36": "Rejoin the parent post-phase checks."
+      }
+    },
+    {
+      "at": "87BE37",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Handle pending edits before any rising motion.",
+      "notes": {
+        "87BE3B": "Test only the low delay byte even though A is now wide.",
+        "87BE3E": "No pending delay permits integration.",
+        "87BE40": "DEC operates on the whole word at +$3B..3C. The high byte was cleared during initialization.",
+        "87BE42": "Only a zero word proceeds to the pending patch.",
+        "87BE44": "A remaining count skips movement, probing and height comparison but still advances animation."
+      }
+    },
+    {
+      "at": "87BE47",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Commit the deferred edit.",
+      "notes": {
+        "87BE47": "Use the previous position without resampling the map."
+      }
+    },
+    {
+      "at": "87BE4A",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Choose acceleration by exact speed equality.",
+      "notes": {
+        "87BE4F": "Only exactly +$0200 selects unaccelerated motion.",
+        "87BE53": "Add unsigned +$1E first, then integrate. Ordinary rise begins at +$0180, then +$0200.",
+        "87BE57": "Both speed paths join the same probe."
+      }
+    },
+    {
+      "at": "87BE5A",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Move at constant speed and decide whether the sampled byte needs an edit.",
+      "notes": {
+        "87BE5C": "Apply the stored velocities without changing them.",
+        "87BE60": "Center X for the probe. Y still uses -37.",
+        "87BE62": "Read the raw material at the moved position.",
+        "87BE68": "Pass $3F unchanged.",
+        "87BE6C": "Pass zero.",
+        "87BE70": "Pass $3E.",
+        "87BE74": "Pass $33. No six-bit masking occurs here.",
+        "87BE78": "A nonzero patch index commits now.",
+        "87BE7C": "At index zero, arm a two-count delay after the blocking movement.",
+        "87BE7E": "Advance animation without testing height on this blocking tick."
+      }
+    },
+    {
+      "at": "87BE81",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Submit an edit. Entry is M8 from the direct path or M16 from the delayed path. REP normalizes both.",
+      "notes": {
+        "87BE89": "Pass X minus 32 in shared coordinate scratch.",
+        "87BE92": "Pass current integer Y minus 37.",
+        "87BE97": "Read the current index before incrementing it.",
+        "87BE99": "Call the stage map change service with the unmasked byte.",
+        "87BE9F": "Only index zero starts the horizontal shake.",
+        "87BEA7": "Arguments are duration 32, amplitude 6 and period 1.",
+        "87BEAB": "Increment the index as a byte before the debris request.",
+        "87BEAD": "Try the fragment burst even when this edit did not restart the shake."
+      }
+    },
+    {
+      "at": "87BEB0",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Compare whole-pixel ascent after a pass-through or committed edit.",
+      "notes": {
+        "87BEB5": "Compute base minus whole Y modulo 65536.",
+        "87BEBA": "Distances below 128 retain the current phase.",
+        "87BEBF": "Set upward velocity to -$0200 for descent.",
+        "87BEC5": "Select phase 6.",
+        "87BEC7": "Normalize A8 on all exits, including word-width delay and comparison branches.",
+        "87BEC9": "Advance the current sequence once."
+      }
+    },
+    {
+      "at": "87BECE",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Descend and retain the fractional Y byte when the base is crossed.",
+      "notes": {
+        "87BECE": "Integrate Y alone, subtracting the signed velocity.",
+        "87BED2": "Advance the sequence before checking the return distance.",
+        "87BEDB": "Compute the same unsigned whole-pixel difference.",
+        "87BEE0": "A zero difference still descends on the next update. Underflow after passing the base fails the branch.",
+        "87BEE4": "Restore only the integer Y word. Both +$07 and the velocity survive.",
+        "87BEEA": "Return to phase 2 without resetting the patch index.",
+        "87BEEE": "Load 90 updates for later waits.",
+        "87BEF0": "Normalize A on both the waiting and continuing descent routes."
+      }
+    },
+    {
+      "at": "87BEF3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Additional table target with no demonstrated entrance from the ordinary cycle.",
+      "notes": {
+        "87BEF9": "Change mode to 1.",
+        "87BEFD": "Replace the local contact byte with $80.",
+        "87BEFF": "Call the overlap and displacement helper with this actor.",
+        "87BF03": "Skip the sequence at $87:BF06. No return to a normal phase is demonstrated on this path."
+      }
+    },
+    {
+      "at": "87BF16",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the additional target.",
+      "notes": {
+        "87BF16": "Continue to the same post-phase stage check."
+      }
+    },
+    {
+      "at": "87BF17",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt a spark. REP selects X16 both on the initial call and on the wide-index loop back.",
+      "notes": {
+        "87BF19": "Search the 31-slot small-effect pool.",
+        "87BF1D": "Z set means the candidate X is free.",
+        "87BF1F": "On failure consume an attempt without writing a child."
+      }
+    },
+    {
+      "at": "87BF22",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Publish a spark and choose the first or second origin.",
+      "notes": {
+        "87BF22": "Increment the free occupancy byte.",
+        "87BF27": "Use small-effect ID $35.",
+        "87BF2A": "Clear horizontal acceleration.",
+        "87BF2F": "Subtract $20 from upward velocity each child update.",
+        "87BF34": "Copy the parent auxiliary display byte.",
+        "87BF3B": "The final attempt uses the second origin.",
+        "87BF3F": "Copy the parent attributes for the first attempt.",
+        "87BF47": "Use zero vertical subtraction.",
+        "87BF4A": "Use zero horizontal subtraction.",
+        "87BF4F": "Join the common coordinate writer."
+      }
+    },
+    {
+      "at": "87BF52",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Offset the second spark regardless of whether the first allocation succeeded.",
+      "notes": {
+        "87BF56": "Set attribute bit 6 by OR, without toggling any existing bit.",
+        "87BF5E": "Subtract -12 from the reference Y.",
+        "87BF64": "Subtract -16 from the pillar X."
+      }
+    },
+    {
+      "at": "87BF69",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Copy the integer origin and select initial horizontal speed.",
+      "notes": {
+        "87BF6B": "Inherit the parent sequence family.",
+        "87BF76": "Write integer X or X plus 16, leaving +$04 outside the store.",
+        "87BF80": "Write absolute Y of 985 or 997. The fractional byte is untouched.",
+        "87BF85": "Keep only the wait byte, excluding the adjacent base low byte.",
+        "87BF8B": "Waits other than 18 have opposing horizontal speeds.",
+        "87BF8D": "Clear both speed bytes at wait 18.",
+        "87BF90": "Join the vertical setup."
+      }
+    },
+    {
+      "at": "87BF93",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Choose a signed inward speed from the remaining budget.",
+      "notes": {
+        "87BF95": "Ignore the adjacent pause byte.",
+        "87BF9B": "The final attempt goes left.",
+        "87BFA0": "The first attempt moves right at one pixel per update.",
+        "87BFA3": "Continue with the common vertical setup."
+      }
+    },
+    {
+      "at": "87BFA6",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Use negative horizontal speed for the second spark.",
+      "notes": {
+        "87BFA9": "Store -$0100."
+      }
+    },
+    {
+      "at": "87BFAC",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Assign the upward launch and first warning selector.",
+      "notes": {
+        "87BFAF": "Both attempts start at +$0200 upward.",
+        "87BFB8": "Only wait 18 uses selector 6.",
+        "87BFBC": "Store the base selector in the child parameter.",
+        "87BFBF": "Consume this attempt."
+      }
+    },
+    {
+      "at": "87BFC2",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Distinguish the two moving warnings.",
+      "notes": {
+        "87BFC6": "The final warning at 7 uses selector 7.",
+        "87BFCA": "Wait 16 uses selector 4.",
+        "87BFCD": "Finish this attempt."
+      }
+    },
+    {
+      "at": "87BFD0",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Finish a spark attempt, successful or otherwise.",
+      "notes": {
+        "87BFD2": "Write selector 7 on the final warning.",
+        "87BFD8": "Write scratch word 5 even on the allocation failure path.",
+        "87BFDB": "Decrement the parent budget once.",
+        "87BFDD": "Zero ends the pair.",
+        "87BFDF": "Retry after the first attempt with X still wide."
+      }
+    },
+    {
+      "at": "87BFE2",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Return from the pair.",
+      "notes": {
+        "87BFE2": "Restore byte indexes for parent logic."
+      }
+    },
+    {
+      "at": "87BFE5",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Spawn up to five floor fragments using descending indices. DBR $86 supplies the three data tables.",
+      "notes": {
+        "87BFE7": "Start the byte table at index 4 and process down through zero.",
+        "87BFEA": "Allocate before drawing either random value.",
+        "87BFEE": "A failure ends the entire burst immediately.",
+        "87BFF0": "Occupy this small-effect slot.",
+        "87BFF5": "Assign ID $2B.",
+        "87BFF8": "Read one variant byte from $86:D287..D28B.",
+        "87BFFB": "The descending sequence is $36,$38,$37,$38,$36.",
+        "87BFFE": "Clear horizontal acceleration.",
+        "87C003": "Set vertical deceleration $40.",
+        "87C00B": "Store the fragment threshold $0C80 at +$0C.",
+        "87C010": "Copy integer parent X.",
+        "87C019": "Write parent integer Y minus 37.",
+        "87C01C": "Preserve the descending variant index while Y indexes speeds.",
+        "87C01D": "Draw the horizontal speed index.",
+        "87C021": "Mask to the four word offsets 0, 2, 4 and 6.",
+        "87C025": "The signed speeds at $86:D28C are +256,+768,-256,-512 in subpixels per update.",
+        "87C028": "Write horizontal speed.",
+        "87C02B": "Take a separate draw for vertical speed.",
+        "87C033": "The four upward velocities at $86:D294 are 768,1280,384,512.",
+        "87C036": "Write upward speed.",
+        "87C039": "Recover the variant index.",
+        "87C03D": "Loop until the signed word index becomes negative.",
+        "87C03F": "Return with byte indexes on exhaustion or completion."
+      }
+    },
+    {
+      "at": "87C042",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the single surface effect and publish its slot address on success.",
+      "notes": {
+        "87C044": "Ask for one small-effect record.",
+        "87C048": "Failure skips all stores, including the parent link.",
+        "87C04A": "Mark the chosen slot occupied.",
+        "87C04F": "Select small-effect ID $36.",
+        "87C054": "Choose parameter zero.",
+        "87C059": "Select state offset zero in the child.",
+        "87C060": "Copy parent attributes with bit 4 set.",
+        "87C065": "Set the countdown to 140.",
+        "87C06C": "Copy integer X.",
+        "87C072": "Set absolute integer Y to 990.",
+        "87C075": "Write the child address into parent +$3D..3E. This store uses the wide X register.",
+        "87C077": "Normalize both widths. A was still wide after success and already byte-sized after failure."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "All three producers share this allocation search.",
+      "notes": {
+        "8282D3": "Use 16-bit A and indexes for the scan.",
+        "8282D5": "Start at $1928.",
+        "8282DB": "A zero occupancy and phase word means success.",
+        "8282DF": "Advance 32 bytes.",
+        "8282E6": "Stop before $1D08. This gives 31 candidate slots ending at $1CE8.",
+        "8282EA": "A full pool returns A8 equal to 1 and Z clear."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Signal a free small-effect slot.",
+      "notes": {
+        "82833B": "Set M and Z together. X16 remains the selected record address."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch ordinary small effects in ascending slot order.",
+      "notes": {
+        "80D35D": "First effect address.",
+        "80D360": "Use the child as direct page.",
+        "80D361": "Set M8/X8 for dispatch.",
+        "80D365": "Skip vacant records.",
+        "80D369": "Clear display bit 7.",
+        "80D36B": "Read effect ID.",
+        "80D36F": "Index the word table at $80:F3CF with twice the ID.",
+        "80D375": "Advance one 32-byte slot.",
+        "80D37B": "Repeat while below $1D08."
+      }
+    },
+    {
+      "at": "80F554",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Spark veneer.",
+      "notes": {
+        "80F554": "Effect $35 selects the spark update in bank $86."
+      }
+    },
+    {
+      "at": "80F559",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Surface veneer.",
+      "notes": {
+        "80F559": "Effect $36 selects the surface update in bank $87."
+      }
+    },
+    {
+      "at": "86E3A0",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Start a spark and inspect the previous signed velocity before gravity.",
+      "notes": {
+        "86E3A2": "A nonzero phase skips initial sequence setup.",
+        "86E3A4": "Mark the first update consumed.",
+        "86E3A8": "Set the sequence from +$0B, then continue into ordinary motion immediately.",
+        "86E3B0": "Only selector 4 uses the first signed-speed check.",
+        "86E3B6": "A nonnegative velocity, including zero, keeps the original sequence.",
+        "86E3BB": "Request 5 while descending. The sequence helper restores the incoming M16 and leaves +$0B at 4.",
+        "86E3BF": "Proceed to the common movement tail."
+      }
+    },
+    {
+      "at": "86E3C2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Repeat the test for selector 6.",
+      "notes": {
+        "86E3C8": "Selector 7 skips the signed-speed check.",
+        "86E3CE": "When entry speed is nonnegative, go directly to movement.",
+        "86E3D3": "Request 7 on negative entry speed. The original selector remains 6."
+      }
+    },
+    {
+      "at": "86E3D7",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate sparks and release them when outside the display window.",
+      "notes": {
+        "86E3D7": "Normalize A8 after either a word speed test or a byte selector test.",
+        "86E3D9": "Subtract $20 from upward speed before moving. From +$0200 the first negative entry is update 18 when the initialization update counts as one.",
+        "86E3DD": "Refresh the display byte.",
+        "86E3E3": "Nonzero leaves the spark alive.",
+        "86E3E5": "A zero display byte releases the child without consulting the parent."
+      }
+    },
+    {
+      "at": "86E3E9",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return a live spark.",
+      "notes": {
+        "86E3E9": "No parent pointer is read."
+      }
+    },
+    {
+      "at": "87F42A",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the surface effect without decrementing its lifetime.",
+      "notes": {
+        "87F42C": "An initialized record dispatches by its local state.",
+        "87F42E": "Mark the first update.",
+        "87F434": "Multiply the parameter by four. The pillar supplies zero.",
+        "87F435": "Read the first byte of the record at $86:E39C.",
+        "87F43D": "Set the child display field through the indexed WRAM lookup.",
+        "87F447": "Merge selected inherited attributes.",
+        "87F44E": "Store the low nibble of the last record byte.",
+        "87F453": "Use the sequence family from the second record byte.",
+        "87F455": "Read selector 8 for this parameter.",
+        "87F458": "Tail-call the sequence initializer without a display submission here."
+      }
+    },
+    {
+      "at": "87F45C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the initialized surface effect.",
+      "notes": {
+        "87F45C": "The pillar supplies byte offset zero.",
+        "87F45E": "The verified table entry leads directly to the countdown."
+      }
+    },
+    {
+      "at": "87F463",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the surface lifetime before presentation.",
+      "notes": {
+        "87F463": "Decrement the one-byte counter.",
+        "87F465": "Zero bypasses both sequence and display work.",
+        "87F467": "Advance the sequence on a surviving update.",
+        "87F46B": "Submit through the display-window test.",
+        "87F46F": "Return without changing the stored parent link."
+      }
+    },
+    {
+      "at": "87F472",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Expire the surface child.",
+      "notes": {
+        "87F472": "Release the child. This route does not clear the parent link.",
+        "87F476": "Return to the effect veneer."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Pillar direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Enemy occupancy in fifteen 64-byte slots at $0E68..$11E8. The ordinary pass skips zero.",
+      "refs": [
+        "80D508",
+        "80D50A"
+      ]
+    },
+    {
+      "base": "Pillar direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset. The shared initializer supplies 2 after startup. The ordinary cycle advances through 4 and 6 back to 2. Entry 8 is unresolved.",
+      "refs": [
+        "87BD70",
+        "87BDF6",
+        "87BEC5",
+        "87BEEA"
+      ]
+    },
+    {
+      "base": "Pillar direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer center X in pixels, reused for floor changes, sparks and debris.",
+      "refs": [
+        "87BE83",
+        "87BF70",
+        "87C00E"
+      ]
+    },
+    {
+      "base": "Pillar direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y with one fractional byte and two integer bytes. Culling and return reset replace the word at +$08 only.",
+      "refs": [
+        "87BD80",
+        "87BD86",
+        "87BD9F",
+        "87BEE4"
+      ]
+    },
+    {
+      "base": "Pillar direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 enemy ID $47. Double this byte for the bank $80 dispatch table.",
+      "refs": [
+        "80D556",
+        "80D558"
+      ]
+    },
+    {
+      "base": "Pillar direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Source parameter doubles as the next patch index. Initially zero for the eight stage 04 rows. Incremented after each submission and retained on return.",
+      "refs": [
+        "87BE76",
+        "87BE97",
+        "87BE9D",
+        "87BEAB"
+      ]
+    },
+    {
+      "base": "Pillar direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward speed in 1/256 pixel per update. Launch $0100, acceleration stop at exactly $0200 and descent $FE00.",
+      "refs": [
+        "87BE03",
+        "87BE4A",
+        "87BEBF"
+      ]
+    },
+    {
+      "base": "Pillar direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned rise increment of 128 subpixels per update squared.",
+      "refs": [
+        "87BE09",
+        "87BE53"
+      ]
+    },
+    {
+      "base": "Pillar direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact pointer into assumed data bank $86. The stored word selects a 14 by 61 pixel half-extent box centered on the moving actor.",
+      "refs": [
+        "87BDD6",
+        "87BD7A"
+      ]
+    },
+    {
+      "base": "Pillar direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed byte offsets X and Y for the material probe. X is cleared before sampling, Y starts at -37.",
+      "refs": [
+        "87BDE9",
+        "87BE60",
+        "87BE62"
+      ]
+    },
+    {
+      "base": "Pillar direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Remaining wait. Initial count 48 and repeat count 90 both use the same post-decrement thresholds.",
+      "refs": [
+        "87BDED",
+        "87BDF0",
+        "87BE14",
+        "87BEEE"
+      ]
+    },
+    {
+      "base": "Pillar direct page",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Base integer Y, initialized to 1059 and reused for both unsigned height comparisons.",
+      "refs": [
+        "87BDE1",
+        "87BEB2",
+        "87BED8",
+        "87BEE2"
+      ]
+    },
+    {
+      "base": "Pillar direct page",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Temporary moving Y during the camera tests. Restored only if the record survives.",
+      "refs": [
+        "87BD82",
+        "87BD9D"
+      ]
+    },
+    {
+      "base": "Pillar direct page",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Original event Y, 933 on stage 04. Supplies the camera reference even when the active position is hidden.",
+      "refs": [
+        "87BDDA",
+        "87BD84"
+      ]
+    },
+    {
+      "base": "Pillar direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Remaining spark attempts. Two selects the first origin, one the second. Decremented on failure as well as success.",
+      "refs": [
+        "87BE2B",
+        "87BF37",
+        "87BF93",
+        "87BFDB"
+      ]
+    },
+    {
+      "base": "Pillar direct page",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Low byte is the two-count pause. It is tested with a low-byte mask but decremented as a full word. Adjacent +$3C starts at zero.",
+      "refs": [
+        "87BDCD",
+        "87BDCF",
+        "87BE39",
+        "87BE40",
+        "87BE7C"
+      ]
+    },
+    {
+      "base": "Pillar direct page",
+      "offset": "+$3D",
+      "size": 2,
+      "meaning": "Surface slot address, zero initially. A successful allocation stores X16. A failure or expiry does not clear this parent word here.",
+      "refs": [
+        "87BDE3",
+        "87C048",
+        "87C075"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F96",
+      "size": 1,
+      "meaning": "Bit 6 suppresses the hazard after its current phase returns.",
+      "refs": [
+        "87BD75",
+        "87BD78"
+      ]
+    },
+    {
+      "base": "Small effect slot at $1928 + 32*n",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy. The search tests a word including phase. Success increments this low byte.",
+      "refs": [
+        "8282D8",
+        "87BF22",
+        "87BFF0",
+        "87C04A"
+      ]
+    },
+    {
+      "base": "Small effect slot at $1928 + 32*n",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Initialization latch set once independently by spark and surface controllers.",
+      "refs": [
+        "86E3A0",
+        "86E3A4",
+        "87F42A",
+        "87F42E"
+      ]
+    },
+    {
+      "base": "Small effect slot at $1928 + 32*n",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Surface state offset zero selects the countdown handler.",
+      "refs": [
+        "87C059",
+        "87F45C"
+      ]
+    },
+    {
+      "base": "Small effect slot at $1928 + 32*n",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Surface timer. Starts at 140. The initialization call consumes no tick.",
+      "refs": [
+        "87C065",
+        "87F463"
+      ]
+    },
+    {
+      "base": "Small effect slot at $1928 + 32*n",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Effect ID $35 for sparks, $2B for fragments or $36 for the surface.",
+      "refs": [
+        "87BF27",
+        "87BFF5",
+        "87C04F",
+        "80D36B"
+      ]
+    },
+    {
+      "base": "Small effect slot at $1928 + 32*n",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Spark base selector, fragment variant or surface parameter depending on ID. Spark descent requests leave the stored base unchanged.",
+      "refs": [
+        "87BFBC",
+        "87BFCA",
+        "87BFD2",
+        "87BFFB",
+        "87C054",
+        "86E3AC"
+      ]
+    },
+    {
+      "base": "Small effect slot at $1928 + 32*n",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X velocity in 1/256 pixel per update. Sparks use zero or opposing unit speeds. Fragments draw a table index.",
+      "refs": [
+        "87BF8D",
+        "87BFA0",
+        "87BFA9",
+        "87C028"
+      ]
+    },
+    {
+      "base": "Small effect slot at $1928 + 32*n",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity. Sparks test its previous sign before accelerating. Fragments use an independent draw.",
+      "refs": [
+        "87BFAF",
+        "86E3B4",
+        "86E3CC",
+        "87C036"
+      ]
+    },
+    {
+      "base": "Small effect slot at $1928 + 32*n",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned gravity byte. Sparks use $20 and fragments use $40.",
+      "refs": [
+        "87BF2F",
+        "87C003"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F981",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB2A",
+      "use": "80D55A",
+      "meaning": "ID $47 at byte offset $8E in the table based at $80:F8F3."
+    },
+    {
+      "at": "80FB2B",
+      "width": 3,
+      "target": "87BD70",
+      "use": "80FB2A",
+      "meaning": "Long call for the enemy controller."
+    },
+    {
+      "at": "87BDAB",
+      "width": 2,
+      "bank": "87",
+      "target": "87BDB5",
+      "use": "87BD72",
+      "meaning": "Offset zero initializes the pillar."
+    },
+    {
+      "at": "87BDAD",
+      "width": 2,
+      "bank": "87",
+      "target": "87BDF0",
+      "use": "87BD72",
+      "meaning": "Offset 2 waits and emits warnings."
+    },
+    {
+      "at": "87BDAF",
+      "width": 2,
+      "bank": "87",
+      "target": "87BE37",
+      "use": "87BD72",
+      "meaning": "Offset 4 rises, pauses and changes the floor."
+    },
+    {
+      "at": "87BDB1",
+      "width": 2,
+      "bank": "87",
+      "target": "87BECE",
+      "use": "87BD72",
+      "meaning": "Offset 6 returns to the hidden base."
+    },
+    {
+      "at": "87BDB3",
+      "width": 2,
+      "bank": "87",
+      "target": "87BEF3",
+      "use": "87BD72",
+      "meaning": "Offset 8 has a target but no established writer in the normal cycle."
+    },
+    {
+      "at": "87BDD4",
+      "width": 2,
+      "bank": "86",
+      "target": "86D282",
+      "use": "87BDD3",
+      "meaning": "Immediate descriptor offset installed at +$20, interpreted through DBR $86."
+    },
+    {
+      "at": "87BE2E",
+      "width": 2,
+      "bank": "87",
+      "target": "87BF17",
+      "use": "87BE2D",
+      "meaning": "Attempt the pair of warnings."
+    },
+    {
+      "at": "87BE34",
+      "width": 2,
+      "bank": "87",
+      "target": "87C042",
+      "use": "87BE33",
+      "meaning": "Request the single surface effect."
+    },
+    {
+      "at": "87BEAE",
+      "width": 2,
+      "bank": "87",
+      "target": "87BFE5",
+      "use": "87BEAD",
+      "meaning": "Begin floor fragment allocation."
+    },
+    {
+      "at": "87BF1A",
+      "width": 3,
+      "target": "8282D3",
+      "use": "87BF19",
+      "meaning": "Allocate a spark before writing its parameters."
+    },
+    {
+      "at": "87BFEB",
+      "width": 3,
+      "target": "8282D3",
+      "use": "87BFEA",
+      "meaning": "Allocate a fragment before taking either random draw."
+    },
+    {
+      "at": "87C045",
+      "width": 3,
+      "target": "8282D3",
+      "use": "87C044",
+      "meaning": "Allocate the surface before publishing the parent link."
+    },
+    {
+      "at": "80F439",
+      "width": 2,
+      "bank": "80",
+      "target": "80F554",
+      "use": "80D36F",
+      "meaning": "Effect $35 uses offset $6A in the table at $80:F3CF."
+    },
+    {
+      "at": "80F43B",
+      "width": 2,
+      "bank": "80",
+      "target": "80F559",
+      "use": "80D36F",
+      "meaning": "Effect $36 uses offset $6C in the same directory."
+    },
+    {
+      "at": "80F555",
+      "width": 3,
+      "target": "86E3A0",
+      "use": "80F554",
+      "meaning": "Long call for the initialized or fresh spark."
+    },
+    {
+      "at": "80F55A",
+      "width": 3,
+      "target": "87F42A",
+      "use": "80F559",
+      "meaning": "Long call for the surface."
+    },
+    {
+      "at": "87F461",
+      "width": 2,
+      "bank": "87",
+      "target": "87F463",
+      "use": "87F45E",
+      "meaning": "Verified offset zero in the surface controller."
+    }
+  ],
+  "gaps": [
+    "The dispatch word for phase 8 is present. No transition to 8 was identified in the normal 0, 2, 4, 6 cycle. The alternate path calls a player overlap service. The nearby code at $87:BF06 is skipped by the jump at $87:BF03. Its incoming edge remains unresolved.",
+    "The ROM uses literal heights for the hidden base and warning effects. The managed control and FlamePillarEffect use positions relative to the event for custom maps. FlamePillar.ApplyTerrainPatch restricts edits to original stage 04 data and indices 0 and 1. No equivalent index ceiling occurs at the native call site. Reaching a third edit on the stock map is unproven.",
+    "The spark code leaves the stored selector at 4 or 6 when requesting 5 or 7 again on subsequent descending steps. FlamePillarSpark.Advance changes its selector once. The managed and native states differ internally. Visible differences and any actual pool exhaustion require runtime evidence.",
+    "Static review and local source hash checks only. No gameplay, rendered output, collision replay or engine tests were run. The eight placements establish where a pillar may spawn. They do not prove reservation on any particular update."
+  ]
+}

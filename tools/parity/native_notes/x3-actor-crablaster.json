@@ -1,0 +1,1776 @@
+{
+  "id": "x3-actor-crablaster",
+  "game": "X3",
+  "title": "Crablaster contact and discharge routing",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The packaged type 3 ID $11 occurs 19 times in stage 05, with eleven $00 and eight $B0 parameters. The body posts projectile ID $09, with subtype zero for sparks or one for the attached ring. Two branches qualify the prior collision analysis. A nonzero body +$3B skips the weapon scan but still reaches the player contact service. In the spark's last $30 ticks, odd post-decrement counts $2F through $21 branch to the ring's shared $04:F239 tail. It sets HP to $10 and attempts a weapon scan. Neither call alone guarantees damage.",
+  "gaps": [
+    "The review says +$3B bypasses both contacts. The branch at $07:B72B lands on $04:CB31's call. Crablaster.cs instead sets ContactDamage to zero and the pool test asserts that value. Check an overlapping, vulnerable player while the ring allocation fails. This isolates the body from damage dealt by the ring.",
+    "The Tornado Fang notes omit the spark branch at $04:F1CF. CrablasterShot accepts weapon checks only on Side zero. Its spark test checks lifetime and visibility. Probe ticks 97, 98, 111 and 113 with an eligible weapon and nonzero +$0E. The new call path is static evidence, not a verified hit.",
+    "During ring release the ROM follows parent X, retains its last Y, writes HP $10 and calls the weapon scanner. The C# release countdown lives on the body. Slot reuse, release-time collisions and scan outcomes need original traces. Package placements establish neither activation nor timing. No new game or test run."
+  ],
+  "sources": [
+    "docs/enemies/native/review/X3-Crablaster.md",
+    "docs/parity/x3-tornado-fang/README.md",
+    "XSharp.Enemies.X3/Enemies/Functional/Crablaster.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/CrablasterShellPiece.cs",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharp.Tests/X3CrablasterReviewTests.cs",
+    "XSharp.Tests/TornadoFangIntegrationTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/05.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "00DD20",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Body ID dispatch in a $40-byte slot.",
+      "notes": {
+        "00DD20": "D spans $0D18 to $1098 in the ordinary enemy loop, byte widths from $00:DCC6.",
+        "00DD22": "Double ID $11.",
+        "00DD24": "Bank-zero word at $FA2F plus $22."
+      }
+    },
+    {
+      "at": "00FB5C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy veneer.",
+      "notes": {
+        "00FB5C": "Long call to the Crablaster body."
+      }
+    },
+    {
+      "at": "00DCB9",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile ID dispatch.",
+      "notes": {
+        "00DCB9": "D spans $1318 to $14D8 in steps of $40. Byte widths from $00:DC5F.",
+        "00DCBB": "Double projectile ID $09.",
+        "00DCBD": "Read bank-zero word at $F8D8 plus $12."
+      }
+    },
+    {
+      "at": "00F966",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile veneer.",
+      "notes": {
+        "00F966": "Both child types use one controller."
+      }
+    },
+    {
+      "at": "07B68F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch six body routines.",
+      "notes": {
+        "07B68F": "Use +$01 as an even byte offset.",
+        "07B691": "Index six local words for offsets $00 through $0A."
+      }
+    },
+    {
+      "at": "07B6A1",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the body.",
+      "notes": {
+        "07B6A1": "$02:E15C indexes DB:$E28E by five times ID minus five. For $11 with DB=$06, $E2DE supplies $20,$11, damage 2, HP 12 and receiver 2.",
+        "07B6A7": "Set +$12 to six.",
+        "07B6A9": "Face the player using integer X.",
+        "07B6AF": "Keep only the ceiling bit from the placement parameter.",
+        "07B6B3": "Save the combined flags.",
+        "07B6B7": "Begin in volley action $04.",
+        "07B6B9": "Clear the stride latch.",
+        "07B6BB": "Shell intact.",
+        "07B6BD": "Enable weapon checks.",
+        "07B6BF": "Start with no completed strides.",
+        "07B6C5": "Load 48 active ticks.",
+        "07B6C7": "Reset volley phase.",
+        "07B6C9": "Use word A for descriptor and speeds.",
+        "07B6CE": "Body descriptor $06:BDC3.",
+        "07B6D0": "Clear VX and VY.",
+        "07B6D6": "Clear vertical acceleration.",
+        "07B6DA": "Select the initial script."
+      }
+    },
+    {
+      "at": "07B6DF",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate routine $06.",
+      "notes": {
+        "07B6E1": "Negative +$33 calls the shared handler immediately.",
+        "07B6E5": "A nonzero countdown continues into ordinary action.",
+        "07B6E7": "Call the common transition."
+      }
+    },
+    {
+      "at": "07B6EC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return from routine $08.",
+      "notes": {
+        "07B6EE": "Restore routine $02.",
+        "07B6F0": "Process its action now."
+      }
+    },
+    {
+      "at": "07B6F2",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Drill response precedes ordinary action.",
+      "notes": {
+        "07B6F4": "Merge saved flags.",
+        "07B6F6": "Call the shared hurt handler.",
+        "07B6FC": "An already broken shell bypasses this threshold check.",
+        "07B700": "Zero HP queues destruction.",
+        "07B702": "The sign bit also queues destruction on this path.",
+        "07B706": "Positive HP below five ends the delay early."
+      }
+    },
+    {
+      "at": "07B709",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare shell loss after drill damage.",
+      "notes": {
+        "07B709": "Clear the cooldown.",
+        "07B70D": "Restore ordinary routine.",
+        "07B711": "Queue shell break action $08."
+      }
+    },
+    {
+      "at": "07B714",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Submit, run the action, then route contacts.",
+      "notes": {
+        "07B716": "Merge saved flags.",
+        "07B718": "Update visibility using the previous scroll.",
+        "07B71E": "Zero +$0E requests quiet retirement before the action.",
+        "07B720": "Advance the animation.",
+        "07B726": "Use even action offsets $00 through $08.",
+        "07B729": "Read the latch after the action can change it.",
+        "07B72B": "Nonzero jumps to $B745, the player contact call itself.",
+        "07B72D": "Test weapons only when the latch is clear.",
+        "07B731": "No hit still reaches player contact.",
+        "07B733": "A negative result selects lethal cleanup.",
+        "07B737": "Already broken skips the shell threshold.",
+        "07B73B": "Test the low seven HP bits.",
+        "07B73F": "Below five queues shell break and returns without this contact call.",
+        "07B743": "Clear flag bits $0E.",
+        "07B745": "Invoke contact independently of +$3B. Actual damage remains conditional."
+      }
+    },
+    {
+      "at": "07B74A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Queue shell break.",
+      "notes": {
+        "07B74C": "The following ordinary action handles it."
+      }
+    },
+    {
+      "at": "07B74F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Lethal cleanup.",
+      "notes": {
+        "07B74F": "Zero distinguishes destruction from offscreen retirement.",
+        "07B751": "Share the routine write."
+      }
+    },
+    {
+      "at": "07B753",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Quiet retirement.",
+      "notes": {
+        "07B755": "Use nonzero action $02 to bypass destruction effects.",
+        "07B759": "Schedule routine $04."
+      }
+    },
+    {
+      "at": "04CB31",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Contact entry reached with the discharge latch set.",
+      "notes": {
+        "04CB31": "Widen indexes only.",
+        "04CB35": "Nonzero HP permits the next tests.",
+        "04CB37": "Zero uses the common no-hit return."
+      }
+    },
+    {
+      "at": "04CB3A",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Test the player contact route.",
+      "notes": {
+        "04CB3C": "Require nonzero submission byte.",
+        "04CB41": "Global lock suppresses contact.",
+        "04CB46": "Nonzero $0A62 routes to the alternate target.",
+        "04CB4B": "So does nonzero $0A60.",
+        "04CB4D": "Select player $09D8.",
+        "04CB50": "Check overlap using both descriptors.",
+        "04CB54": "Carry clear rejects the contact.",
+        "04CB56": "Carry set enters the player response."
+      }
+    },
+    {
+      "at": "04CB59",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Alternate target route.",
+      "notes": {
+        "04CB5C": "Require an active record.",
+        "04CB61": "Reject a busy receiver.",
+        "04CB66": "Check overlap with $0CC8.",
+        "04CB6A": "Carry clear skips response.",
+        "04CB6C": "Enter the alternate damage path."
+      }
+    },
+    {
+      "at": "04CB6F",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "No contact.",
+      "notes": {
+        "04CB6F": "Return to byte indexes.",
+        "04CB71": "Return zero."
+      }
+    },
+    {
+      "at": "04CD6A",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Start player response.",
+      "notes": {
+        "04CD6E": "Read contact damage at +$26.",
+        "04CD70": "Zero returns without setting these flags.",
+        "04CD72": "Negative damage also exits.",
+        "04CD74": "Increment player +$30.",
+        "04CD77": "Increment player +$8A before subsequent damage modifiers."
+      }
+    },
+    {
+      "at": "07B766",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Walk action.",
+      "notes": {
+        "07B768": "Negative animation flags finish a stride.",
+        "07B76A": "Otherwise update the integer X displacement."
+      }
+    },
+    {
+      "at": "07B76D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "End one stride.",
+      "notes": {
+        "07B76F": "Load nine rest ticks.",
+        "07B771": "Count this stride even if it made no shift.",
+        "07B775": "Enter rest.",
+        "07B779": "A broken shell selects script one.",
+        "07B77D": "Otherwise use script zero."
+      }
+    },
+    {
+      "at": "07B77F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select rest pose.",
+      "notes": {
+        "07B781": "Restart the chosen script."
+      }
+    },
+    {
+      "at": "07B786",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Decide whether to walk again.",
+      "notes": {
+        "07B788": "Return while rest is nonzero.",
+        "07B78A": "Test exact step count seven.",
+        "07B78D": "Turn before probing on equality.",
+        "07B78F": "Probe the forward point nine pixels toward support.",
+        "07B794": "Either low bit set blocks walking.",
+        "07B796": "Reuse horizontal offset for the seventeen-pixel test.",
+        "07B79B": "No low three bits means unsupported.",
+        "07B79D": "Select walk.",
+        "07B79F": "Clear the displacement latch.",
+        "07B7A3": "Broken shell takes selector $0D.",
+        "07B7A7": "Intact shell takes selector $02."
+      }
+    },
+    {
+      "at": "07B7A9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Begin a stride.",
+      "notes": {
+        "07B7AB": "Start the selected walk script."
+      }
+    },
+    {
+      "at": "07B7B0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Turn without clearing the discharge stage.",
+      "notes": {
+        "07B7B2": "Toggle horizontal bit $40.",
+        "07B7B4": "Store live and saved flags.",
+        "07B7B8": "Restart stride count.",
+        "07B7BC": "Schedule the next attack state for one tick.",
+        "07B7C0": "Intact shell returns to volley.",
+        "07B7C4": "Broken shell resumes discharge."
+      }
+    },
+    {
+      "at": "07B7C6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Commit turn action.",
+      "notes": {
+        "07B7C8": "Store $04 or $06, retaining +$38."
+      }
+    },
+    {
+      "at": "07B7CB",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Destroy the body or skip straight to release.",
+      "notes": {
+        "07B7CD": "Merge orientation.",
+        "07B7D1": "A nonzero action jumps to release without drops.",
+        "07B7D5": "Set shared effect arguments.",
+        "07B7DF": "Request fragment zero.",
+        "07B7E5": "Request fragment one.",
+        "07B7EB": "Request fragment two.",
+        "07B7F1": "Request fragment three.",
+        "07B7F5": "Trigger the common explosion.",
+        "07B7F9": "Read the finishing column.",
+        "07B7FC": "Consult DB:$BC26 plus column.",
+        "07B7FF": "Zero selects row five.",
+        "07B802": "One selects row seven.",
+        "07B806": "Other nonzero values choose row eight."
+      }
+    },
+    {
+      "at": "07B808",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select health row.",
+      "notes": {
+        "07B80A": "Pass seven to the common drop helper."
+      }
+    },
+    {
+      "at": "07B80C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Drop and release.",
+      "notes": {
+        "07B80E": "Roll the selected row.",
+        "07B812": "Release the body and clear its optional source marker."
+      }
+    },
+    {
+      "at": "07B817",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Volley stage zero.",
+      "notes": {
+        "07B81B": "Wait for countdown zero.",
+        "07B81F": "An existing stage ends the volley.",
+        "07B823": "Reload 48 ticks.",
+        "07B825": "Select the left request.",
+        "07B827": "Attempt the first allocation.",
+        "07B82A": "Select the right request regardless of success.",
+        "07B82C": "Attempt the second independently.",
+        "07B831": "Retain stage one."
+      }
+    },
+    {
+      "at": "07B834",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Leave volley.",
+      "notes": {
+        "07B834": "Reset stage.",
+        "07B836": "Select walk."
+      }
+    },
+    {
+      "at": "07B839",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Discharge countdown and stage selection.",
+      "notes": {
+        "07B839": "Force byte registers.",
+        "07B83D": "Wait while the decremented timer is nonzero.",
+        "07B843": "Only stage one requests a ring.",
+        "07B847": "Stage two starts the long hold.",
+        "07B84B": "Stage three starts the short hold.",
+        "07B84F": "Stage four resumes patrol.",
+        "07B853": "Initial stage enters one.",
+        "07B857": "Wait another 29 active ticks."
+      }
+    },
+    {
+      "at": "07B85A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt one attached ring.",
+      "notes": {
+        "07B85A": "Call the allocation path.",
+        "07B85F": "Set the body latch without testing allocation success.",
+        "07B863": "Reload 29 ticks.",
+        "07B867": "Enter stage four on success or failure."
+      }
+    },
+    {
+      "at": "07B86A",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the long hold.",
+      "notes": {
+        "07B86C": "Save 144 in the hidden accumulator byte.",
+        "07B86F": "Share the stage and timer stores."
+      }
+    },
+    {
+      "at": "07B871",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the short hold.",
+      "notes": {
+        "07B873": "Save 29 for the same timer store.",
+        "07B876": "Commit stage four."
+      }
+    },
+    {
+      "at": "07B878",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Resume patrol or commit the selected hold.",
+      "notes": {
+        "07B87A": "Initialize rest counter to one.",
+        "07B87C": "Select walk.",
+        "07B880": "Save timer zero for patrol.",
+        "07B883": "Store stage two for patrol, three or four for a hold.",
+        "07B886": "Recover the timer via XBA."
+      }
+    },
+    {
+      "at": "07B889",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Break the shell.",
+      "notes": {
+        "07B88B": "Set scratch arguments for the fragments.",
+        "07B895": "Use active routine two.",
+        "07B899": "Select discharge.",
+        "07B89B": "Reset stage.",
+        "07B89F": "Start the exposed script.",
+        "07B8A5": "Seed four ticks.",
+        "07B8A9": "Mark the shell broken.",
+        "07B8AD": "Request selector four.",
+        "07B8B3": "Request five.",
+        "07B8B9": "Request six.",
+        "07B8BF": "Request seven."
+      }
+    },
+    {
+      "at": "07B8C4",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Apply a single signed animation shift.",
+      "notes": {
+        "07B8C6": "If already applied, check the remaining duration.",
+        "07B8CA": "Extract the low nibble.",
+        "07B8CC": "A zero shift returns immediately.",
+        "07B8CF": "Latch this shift.",
+        "07B8D5": "Widen A, preserving the Z flag from the direction test.",
+        "07B8D7": "Bit six clear keeps a positive displacement.",
+        "07B8DA": "Negate the magnitude for leftward movement.",
+        "07B8E1": "Share the word add."
+      }
+    },
+    {
+      "at": "07B8E3",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Update the integer X word only.",
+      "notes": {
+        "07B8E4": "Zero-extend the positive nibble.",
+        "07B8EA": "Store X without touching its fraction.",
+        "07B8EC": "Return to byte mode.",
+        "07B8F1": "Only a remaining duration of one clears the latch.",
+        "07B8F3": "Rearm for a later animation step."
+      }
+    },
+    {
+      "at": "07B8F6",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "First terrain probe.",
+      "notes": {
+        "07B8FC": "Use +9 on floor or -9 on ceiling.",
+        "07B900": "Write signed Y offset.",
+        "07B908": "Use +24 or -24 according to facing.",
+        "07B90C": "Store signed X offset.",
+        "07B90E": "Read the map attribute."
+      }
+    },
+    {
+      "at": "07B913",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Second terrain probe.",
+      "notes": {
+        "07B919": "Select +17 or -17.",
+        "07B91D": "Replace Y only.",
+        "07B91F": "Sample with the previous horizontal offset."
+      }
+    },
+    {
+      "at": "07B924",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check the patrol limit.",
+      "notes": {
+        "07B928": "A nonmatching byte returns zero. This is equality rather than a range check.",
+        "07B92A": "Return one on seven."
+      }
+    },
+    {
+      "at": "07B92D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue probing.",
+      "notes": {
+        "07B92D": "Return zero."
+      }
+    },
+    {
+      "at": "07B930",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve a spark slot.",
+      "notes": {
+        "07B930": "Widen indexes for slot addresses.",
+        "07B932": "Request one of eight $40-byte slots.",
+        "07B936": "Failure bypasses all slot writes.",
+        "07B938": "Activate the free record.",
+        "07B93D": "Store ID $09.",
+        "07B942": "Copy +$18 and +$16.",
+        "07B94C": "Seed +$12.",
+        "07B951": "Copy parent orientation.",
+        "07B954": "Subtype zero selects spark.",
+        "07B959": "Floor uses selector zero or one.",
+        "07B95E": "Ceiling adds two.",
+        "07B960": "Share the muzzle selector store."
+      }
+    },
+    {
+      "at": "07B962",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize integer spark coordinates.",
+      "notes": {
+        "07B964": "Save the four-way selector.",
+        "07B967": "Multiply by four for signed X,Y word pairs.",
+        "07B969": "Widen A for position math.",
+        "07B96F": "$06:BDCD gives -16 or +16.",
+        "07B972": "Store integer X.",
+        "07B978": "$06:BDCF gives -10 or +10.",
+        "07B97B": "Store integer Y, keeping fractions.",
+        "07B97E": "Restore byte widths.",
+        "07B982": "Issue the success-only request.",
+        "07B986": "Both exits normalize indexes."
+      }
+    },
+    {
+      "at": "07B989",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve the ring and link it to the body.",
+      "notes": {
+        "07B989": "Use wide indexes and byte A.",
+        "07B98B": "Use the same projectile pool.",
+        "07B98F": "Failure branches to the width reset with byte A.",
+        "07B991": "Activate the free record.",
+        "07B996": "Set ID $09.",
+        "07B99B": "Copy +$18 and +$16.",
+        "07B9A5": "Set +$12.",
+        "07B9AA": "Copy saved orientation.",
+        "07B9AF": "Mark subtype one.",
+        "07B9B2": "Widen A for coordinates and the link.",
+        "07B9B6": "Write integer X.",
+        "07B9BB": "Write integer Y.",
+        "07B9BE": "Read the current body direct page.",
+        "07B9BF": "Store its slot address in the ring."
+      }
+    },
+    {
+      "at": "07B9C2",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Normalize both allocation exits.",
+      "notes": {
+        "07B9C2": "Successful setup arrives with word A, failure with byte A. SEP uses an immediate byte in either case."
+      }
+    },
+    {
+      "at": "04F02E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch projectile routines.",
+      "notes": {
+        "04F02E": "Use byte routine offsets $00 through $0A.",
+        "04F030": "Read one of six bank-$04 words."
+      }
+    },
+    {
+      "at": "04F040",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a projectile.",
+      "notes": {
+        "04F042": "Set +$12 to four for both subtypes.",
+        "04F046": "Set routine two.",
+        "04F048": "Default action two tracks the parent.",
+        "04F04A": "Reset +$2F.",
+        "04F04E": "Double subtype zero or one.",
+        "04F050": "Call the corresponding local initializer."
+      }
+    },
+    {
+      "at": "04F058",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Set up a lateral spark.",
+      "notes": {
+        "04F05A": "Set contact damage and HP to three.",
+        "04F05E": "Clear hit delay.",
+        "04F060": "Select flight action zero.",
+        "04F062": "Clear both acceleration bytes.",
+        "04F066": "Set both terrain probe offsets to zero.",
+        "04F06C": "Set receiver one.",
+        "04F070": "Seed 96 flight ticks.",
+        "04F074": "For selectors zero through three, $06:D20D gives $1C,$04,$14,$0C.",
+        "04F077": "Multiply this lookup by four.",
+        "04F07A": "Widen A for speed words.",
+        "04F07F": "Store VX = -361,+361,-361,+361 subpixels per update.",
+        "04F084": "Store VY = +361,+361,-361,-361 with positive upward.",
+        "04F089": "Select the spark contact descriptor.",
+        "04F08F": "Initialize selector three."
+      }
+    },
+    {
+      "at": "04F094",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the attached ring.",
+      "notes": {
+        "04F096": "Set bit six of the activity byte.",
+        "04F09A": "Set contact damage three.",
+        "04F09E": "Start at eight HP.",
+        "04F0A2": "Preserve the copied orientation.",
+        "04F0A9": "Install descriptor $06:D203.",
+        "04F0AF": "Use receiver two.",
+        "04F0B1": "Clear delay.",
+        "04F0B5": "Initialize stage mirror and release flag to one.",
+        "04F0BB": "Select script $0E."
+      }
+    },
+    {
+      "at": "04F0C0",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate projectile routine.",
+      "notes": {
+        "04F0C2": "A negative +$33 takes the shared handler.",
+        "04F0C6": "A nonzero timer continues active dispatch.",
+        "04F0C8": "Call the common transition."
+      }
+    },
+    {
+      "at": "04F0CD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return to active processing.",
+      "notes": {
+        "04F0CF": "Restore routine two.",
+        "04F0D1": "Dispatch immediately."
+      }
+    },
+    {
+      "at": "04F0D3",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve a projectile hurt response.",
+      "notes": {
+        "04F0D5": "Merge saved flags.",
+        "04F0D9": "A set +$3D skips the initial retirement request.",
+        "04F0DD": "Otherwise write routine four.",
+        "04F0DF": "Run shared hurt logic.",
+        "04F0E7": "Return unless the resulting routine is four.",
+        "04F0E9": "Select the parent-release action.",
+        "04F0ED": "Set a 48-count delay.",
+        "04F0EF": "Choose delayed release."
+      }
+    },
+    {
+      "at": "04F0F2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch active actions.",
+      "notes": {
+        "04F0F2": "Force byte widths.",
+        "04F0F6": "Use even action offsets zero, two or four."
+      }
+    },
+    {
+      "at": "04F100",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary spark flight.",
+      "notes": {
+        "04F100": "Apply acceleration and motion.",
+        "04F104": "Sample the new center.",
+        "04F10A": "Any low-nibble terrain value requests retirement.",
+        "04F10C": "Try player contact.",
+        "04F110": "Advance animation.",
+        "04F114": "Update submission.",
+        "04F118": "Count down after motion.",
+        "04F11A": "Zero starts blinking."
+      }
+    },
+    {
+      "at": "04F11D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Enter final spark phase.",
+      "notes": {
+        "04F11F": "Set the remaining count to 48.",
+        "04F123": "Switch to action four."
+      }
+    },
+    {
+      "at": "04F126",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Retire after a blocked step.",
+      "notes": {
+        "04F128": "Set routine four.",
+        "04F12A": "Nonzero action skips all ring release writes."
+      }
+    },
+    {
+      "at": "04F12D",
+      "count": 37,
+      "m": 8,
+      "x": 8,
+      "role": "Track the ring's owner and process its contacts.",
+      "notes": {
+        "04F12F": "Widen indexes to read the parent link.",
+        "04F135": "Use the slot word directly.",
+        "04F13A": "An inactive owner takes immediate-release setup.",
+        "04F141": "Routine four has the same result. No ID or generation comparison occurs here.",
+        "04F143": "Read parent stage.",
+        "04F14A": "Skip an unchanged mirror.",
+        "04F14C": "Save a changed stage.",
+        "04F152": "Re-read the parent slot address.",
+        "04F154": "Copy only integer coordinate words.",
+        "04F159": "Update Y.",
+        "04F15E": "Update X.",
+        "04F160": "Return to byte mode.",
+        "04F162": "Try player contact first.",
+        "04F166": "Then try the weapon pass.",
+        "04F16A": "Zero result continues animation.",
+        "04F16C": "Negative result begins delayed release.",
+        "04F170": "Clear transient flags on a positive result.",
+        "04F172": "Advance the ring.",
+        "04F17D": "Clock phase three restarts a script instead of submitting here.",
+        "04F17F": "Other phases update submission."
+      }
+    },
+    {
+      "at": "04F184",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the ring script.",
+      "notes": {
+        "04F186": "Hold $0F in the hidden byte.",
+        "04F18B": "Keep it only at stage three.",
+        "04F18F": "Otherwise substitute $0E.",
+        "04F191": "Restart the selected script."
+      }
+    },
+    {
+      "at": "04F196",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Lost parent.",
+      "notes": {
+        "04F198": "Set +$3D for immediate cleanup on the next dispatch.",
+        "04F19A": "Join the routine write with wide indexes."
+      }
+    },
+    {
+      "at": "04F19C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Begin delayed release.",
+      "notes": {
+        "04F19E": "Load $30 into the countdown.",
+        "04F1A0": "Clear +$3D."
+      }
+    },
+    {
+      "at": "04F1A2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Queue cleanup.",
+      "notes": {
+        "04F1A4": "Store routine four. The lost-parent entry has wide indexes, which these byte stores do not use.",
+        "04F1A6": "Select action zero for parent cleanup."
+      }
+    },
+    {
+      "at": "04F1A9",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Run a blinking spark.",
+      "notes": {
+        "04F1A9": "Decrement before motion.",
+        "04F1AB": "Zero goes directly to retirement.",
+        "04F1AD": "Advance position.",
+        "04F1B1": "Probe the center.",
+        "04F1B7": "Low-nibble terrain contact retires the spark.",
+        "04F1B9": "Advance animation without the ordinary player-contact call.",
+        "04F1C1": "Remaining $20 through $2F take the parity test.",
+        "04F1C5": "Values $10 through $1F use mask three.",
+        "04F1C9": "Smaller nonmultiples of eight return.",
+        "04F1CB": "Otherwise submit."
+      }
+    },
+    {
+      "at": "04F1CD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Odd high-band ticks share the ring's scan tail.",
+      "notes": {
+        "04F1CD": "Test bit zero.",
+        "04F1CF": "Relative +$68 from $04:F1D1 reaches $04:F239. Counts 47,45,43,41,39,37,35,33 write HP and call the weapon scanner.",
+        "04F1D1": "Even counts instead reach the normal submission call."
+      }
+    },
+    {
+      "at": "04F1D3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the final spark phase.",
+      "notes": {
+        "04F1D5": "Set routine four.",
+        "04F1D7": "Action four prevents a parent write."
+      }
+    },
+    {
+      "at": "04F1DA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Middle-band test and shared submission.",
+      "notes": {
+        "04F1DC": "Skip submission on nonmultiples of four.",
+        "04F1DE": "Update visibility for the selected ticks."
+      }
+    },
+    {
+      "at": "04F1E3",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Release a child and optionally reset the body.",
+      "notes": {
+        "04F1E5": "Any nonzero action skips parent writes.",
+        "04F1E9": "A set flag bypasses the countdown.",
+        "04F1EB": "Clear HP during the decrement.",
+        "04F1ED": "Count down from $30.",
+        "04F1EF": "Keep processing through zero. The 49th decrement reaches $FF.",
+        "04F1F3": "Load the parent address without rechecking identity.",
+        "04F1F5": "Reset the parent's stage.",
+        "04F1FA": "Set parent rest counter one.",
+        "04F1FF": "Set parent step counter six.",
+        "04F202": "Clear the parent weapon-scan latch.",
+        "04F207": "Release the projectile slot."
+      }
+    },
+    {
+      "at": "04F20C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the delayed ring active.",
+      "notes": {
+        "04F20E": "Read the full parent link.",
+        "04F213": "Track integer X only. Y remains at the prior value.",
+        "04F215": "Restore byte widths.",
+        "04F217": "Advance the script.",
+        "04F21F": "Use an even-tick mask at 32 or more.",
+        "04F223": "Use a four-tick mask at 16 or more.",
+        "04F227": "Smaller nonmultiples of eight skip submission but still enter the scan tail.",
+        "04F229": "Otherwise submit first."
+      }
+    },
+    {
+      "at": "04F22B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "High ring band.",
+      "notes": {
+        "04F22D": "Odd count goes directly to the scan tail.",
+        "04F22F": "Even count submits first."
+      }
+    },
+    {
+      "at": "04F231",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Middle ring band.",
+      "notes": {
+        "04F233": "Nonmultiples of four skip submission only.",
+        "04F235": "Submit and then fall through."
+      }
+    },
+    {
+      "at": "04F239",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Shared scan tail for the releasing ring and selected sparks.",
+      "notes": {
+        "04F23B": "Force HP to 16 before every such attempt.",
+        "04F23D": "Attempt the common weapon pass even on a skipped submission. HP, cooldown and +$0E gates still apply."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Scan for a projectile slot.",
+      "notes": {
+        "02D8DE": "Force wide A and indexes.",
+        "02D8E0": "Begin at $1318.",
+        "02D8E6": "A zero first word selects this record.",
+        "02D8EA": "Advance 64 bytes.",
+        "02D8F1": "Stop before $1518.",
+        "02D8F5": "Failure returns byte one with Z clear."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Report allocation success.",
+      "notes": {
+        "02D8F8": "Return to byte A after a zero word load leaves B zero.",
+        "02D8FC": "Initialize +$28 to three.",
+        "02D8FF": "Force Z set with SEP, keeping the slot address in X."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear a projectile record.",
+      "notes": {
+        "02D935": "Clear activity and routine.",
+        "02D937": "Clear the action pair.",
+        "02D939": "Clear the submission and flags word.",
+        "02D93B": "Clear the scratch pair. The position fractions are untouched."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body or projectile slot",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activity byte. Ring initialization sets bit six. The owner check treats any nonzero byte as active.",
+      "refs": [
+        "04F096",
+        "04F137"
+      ]
+    },
+    {
+      "base": "Body or projectile slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even main dispatch offset. Zero initializes, two runs, four retires and $0A handles drill hurt.",
+      "refs": [
+        "07B68F",
+        "07B759",
+        "04F02E",
+        "04F046",
+        "04F1A4"
+      ]
+    },
+    {
+      "base": "Crablaster body",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active offsets $00 walk, $02 rest, $04 volley, $06 discharge, $08 break. In routine four, zero selects lethal effects.",
+      "refs": [
+        "07B6B7",
+        "07B724",
+        "07B74F",
+        "07B755",
+        "07B7CF"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Flight zero, ring two or blinking spark four. Cleanup only touches the parent if this byte is zero.",
+      "refs": [
+        "04F048",
+        "04F060",
+        "04F123",
+        "04F1A6",
+        "04F1E3"
+      ]
+    },
+    {
+      "base": "Body or projectile slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. Spark and ring copies leave the preceding fractional byte intact.",
+      "refs": [
+        "07B8EA",
+        "07B972",
+        "07B9B6",
+        "04F15E",
+        "04F213"
+      ]
+    },
+    {
+      "base": "Body or projectile slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. Followed by a live ring, omitted during the delayed cleanup.",
+      "refs": [
+        "07B97B",
+        "07B9BB",
+        "04F159"
+      ]
+    },
+    {
+      "base": "Body or projectile slot",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor ID. Enemy $11 and projectile $09 index different word tables.",
+      "refs": [
+        "00DD20",
+        "00DCB9",
+        "07B93D",
+        "07B996"
+      ]
+    },
+    {
+      "base": "Crablaster body",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement parameter. Bit seven is copied into saved orientation. The sampled values are $00 and $B0.",
+      "refs": [
+        "07B6AD",
+        "07B6AF"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero for sparks and one for the ring. Doubled for two local initializer pointers.",
+      "refs": [
+        "07B954",
+        "07B9AF",
+        "04F04C",
+        "04F04E"
+      ]
+    },
+    {
+      "base": "Body or projectile slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Submission byte. Zero retires the ordinary body and gates the contact services.",
+      "refs": [
+        "07B71C",
+        "04CB3A",
+        "04F23D"
+      ]
+    },
+    {
+      "base": "Crablaster body",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags. Bit seven ends a stride and the low nibble supplies integer shift magnitude.",
+      "refs": [
+        "07B766",
+        "07B8C8",
+        "07B8CA"
+      ]
+    },
+    {
+      "base": "Crablaster body",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Saved orientation including placement bit seven. Copied to both types of child.",
+      "refs": [
+        "07B6B3",
+        "07B7B6",
+        "07B94F",
+        "07B9A8"
+      ]
+    },
+    {
+      "base": "Crablaster body",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Live flags. Bit six reverses horizontal probe and shift. Bit seven reverses Y probes.",
+      "refs": [
+        "07B716",
+        "07B7B0",
+        "07B8D1",
+        "07B8F8",
+        "07B904"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 X speed. Spark lookup selects -361 or +361 subpixels per update.",
+      "refs": [
+        "04F07C",
+        "04F07F"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward speed. Ceiling reverses the sign.",
+      "refs": [
+        "04F081",
+        "04F084"
+      ]
+    },
+    {
+      "base": "Body or projectile slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact descriptor word in DB $06. Body $BDC3, spark $D1F9, ring $D203.",
+      "refs": [
+        "07B6CE",
+        "04F089",
+        "04F0A9"
+      ]
+    },
+    {
+      "base": "Body or projectile slot",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage. Body setup obtains two from $06:E2E0. Children use three.",
+      "refs": [
+        "07B6A1",
+        "04F05A",
+        "04F09A",
+        "04CD6E"
+      ]
+    },
+    {
+      "base": "Body or projectile slot",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP and high flag. Body starts at twelve, sparks three, ring eight. The shared scan tail writes sixteen.",
+      "refs": [
+        "07B739",
+        "04F05C",
+        "04F09E",
+        "04F1EB",
+        "04F23B"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Damage receiver. Spark one, ring two.",
+      "refs": [
+        "04F06C",
+        "04F0AF"
+      ]
+    },
+    {
+      "base": "Crablaster body",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed byte probe offsets X then Y. First probe uses plus or minus 24 and 9. The second substitutes plus or minus 17 vertically.",
+      "refs": [
+        "07B900",
+        "07B90C",
+        "07B91D"
+      ]
+    },
+    {
+      "base": "Crablaster body",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Cooldown. A threshold-crossing drill response clears it before shell loss.",
+      "refs": [
+        "07B6E3",
+        "07B709"
+      ]
+    },
+    {
+      "base": "Crablaster body",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Shift latch. Set when displacement is used, cleared at remaining animation duration one or when a new walk is accepted.",
+      "refs": [
+        "07B79F",
+        "07B8CF",
+        "07B8F3"
+      ]
+    },
+    {
+      "base": "Crablaster body",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Rest countdown. Reloaded to nine at stride end or one by the child release path.",
+      "refs": [
+        "07B76F",
+        "07B786",
+        "04F1FA"
+      ]
+    },
+    {
+      "base": "Crablaster body",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Attack timer in active updates. A turn writes one. Stage changes can reload four, 29, 48 or 144.",
+      "refs": [
+        "07B6C5",
+        "07B7BC",
+        "07B819",
+        "07B83B",
+        "07B886",
+        "07B8A5"
+      ]
+    },
+    {
+      "base": "Crablaster body",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Volley selector or discharge stage. Only stage one requests the ring. Patrol turns preserve this byte until release resets it.",
+      "refs": [
+        "07B825",
+        "07B82A",
+        "07B83F",
+        "07B867",
+        "07B883",
+        "04F1F5"
+      ]
+    },
+    {
+      "base": "Crablaster body",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Stride counter. Exact equality to seven forces a turn. Ring release writes six.",
+      "refs": [
+        "07B771",
+        "07B7B8",
+        "07B924",
+        "04F1FF"
+      ]
+    },
+    {
+      "base": "Crablaster body",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Broken shell latch. Set when action eight starts the discharge.",
+      "refs": [
+        "07B6BB",
+        "07B735",
+        "07B7BE",
+        "07B8A9"
+      ]
+    },
+    {
+      "base": "Crablaster body",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Nonzero suppresses the body's weapon scan only. Set after the allocation attempt and cleared by ring release.",
+      "refs": [
+        "07B729",
+        "07B72B",
+        "07B85F",
+        "04F202"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Signed release countdown. Decrement through zero before the negative branch permits cleanup.",
+      "refs": [
+        "04F19E",
+        "04F1ED",
+        "04F1EF"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Four-way spark selector or cached ring stage, depending on subtype.",
+      "refs": [
+        "07B964",
+        "04F072",
+        "04F0B5",
+        "04F14C",
+        "04F187"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Spark timer. The first 96 ticks decrement after movement. The last 48 decrement before movement.",
+      "refs": [
+        "04F070",
+        "04F118",
+        "04F11F",
+        "04F1A9"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Set means bypass the delayed release. A destructive transition clears it.",
+      "refs": [
+        "04F0B7",
+        "04F198",
+        "04F1A0",
+        "04F1E7"
+      ]
+    },
+    {
+      "base": "Projectile slot",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Parent direct-page offset in low WRAM, copied from D without a generation tag.",
+      "refs": [
+        "07B9BE",
+        "07B9BF",
+        "04F135",
+        "04F152",
+        "04F1F3",
+        "04F20E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FA51",
+      "width": 2,
+      "bank": "00",
+      "target": "00FB5C",
+      "use": "00DD24",
+      "meaning": "Enemy ID $11, offset $22 from $FA2F."
+    },
+    {
+      "at": "00FB5D",
+      "width": 3,
+      "bank": "07",
+      "target": "07B68F",
+      "use": "00FB5C",
+      "meaning": "Body dispatch."
+    },
+    {
+      "at": "00F8EA",
+      "width": 2,
+      "bank": "00",
+      "target": "00F966",
+      "use": "00DCBD",
+      "meaning": "Projectile ID $09, offset $12 from $F8D8."
+    },
+    {
+      "at": "00F967",
+      "width": 3,
+      "bank": "04",
+      "target": "04F02E",
+      "use": "00F966",
+      "meaning": "Shared projectile dispatch."
+    },
+    {
+      "at": "07B695",
+      "width": 2,
+      "bank": "07",
+      "target": "07B6A1",
+      "use": "07B691",
+      "meaning": "Body setup."
+    },
+    {
+      "at": "07B697",
+      "width": 2,
+      "bank": "07",
+      "target": "07B714",
+      "use": "07B691",
+      "meaning": "Active body."
+    },
+    {
+      "at": "07B699",
+      "width": 2,
+      "bank": "07",
+      "target": "07B7CB",
+      "use": "07B691",
+      "meaning": "Body retirement."
+    },
+    {
+      "at": "07B69B",
+      "width": 2,
+      "bank": "07",
+      "target": "07B6DF",
+      "use": "07B691",
+      "meaning": "Alternate response."
+    },
+    {
+      "at": "07B69D",
+      "width": 2,
+      "bank": "07",
+      "target": "07B6EC",
+      "use": "07B691",
+      "meaning": "Resume."
+    },
+    {
+      "at": "07B69F",
+      "width": 2,
+      "bank": "07",
+      "target": "07B6F2",
+      "use": "07B691",
+      "meaning": "Drill response."
+    },
+    {
+      "at": "07B75C",
+      "width": 2,
+      "bank": "07",
+      "target": "07B766",
+      "use": "07B726",
+      "meaning": "Walk."
+    },
+    {
+      "at": "07B75E",
+      "width": 2,
+      "bank": "07",
+      "target": "07B786",
+      "use": "07B726",
+      "meaning": "Rest."
+    },
+    {
+      "at": "07B760",
+      "width": 2,
+      "bank": "07",
+      "target": "07B817",
+      "use": "07B726",
+      "meaning": "Volley."
+    },
+    {
+      "at": "07B762",
+      "width": 2,
+      "bank": "07",
+      "target": "07B839",
+      "use": "07B726",
+      "meaning": "Discharge."
+    },
+    {
+      "at": "07B764",
+      "width": 2,
+      "bank": "07",
+      "target": "07B889",
+      "use": "07B726",
+      "meaning": "Shell loss."
+    },
+    {
+      "at": "07B6A2",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "07B6A1",
+      "meaning": "Initialize five-byte enemy row."
+    },
+    {
+      "at": "07B72E",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "07B72D",
+      "meaning": "Optional weapon check."
+    },
+    {
+      "at": "07B746",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "07B745",
+      "meaning": "Player contact even with +$3B set."
+    },
+    {
+      "at": "04CB51",
+      "width": 3,
+      "bank": "04",
+      "target": "04CC5C",
+      "use": "04CB50",
+      "meaning": "Contact overlap test."
+    },
+    {
+      "at": "04CB57",
+      "width": 2,
+      "bank": "04",
+      "target": "04CD6A",
+      "use": "04CB56",
+      "meaning": "Player response."
+    },
+    {
+      "at": "07B828",
+      "width": 2,
+      "bank": "07",
+      "target": "07B930",
+      "use": "07B827",
+      "meaning": "Left request."
+    },
+    {
+      "at": "07B82D",
+      "width": 2,
+      "bank": "07",
+      "target": "07B930",
+      "use": "07B82C",
+      "meaning": "Right request."
+    },
+    {
+      "at": "07B85B",
+      "width": 2,
+      "bank": "07",
+      "target": "07B989",
+      "use": "07B85A",
+      "meaning": "Attached discharge."
+    },
+    {
+      "at": "07B933",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "07B932",
+      "meaning": "Spark allocation."
+    },
+    {
+      "at": "07B98C",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "07B98B",
+      "meaning": "Ring allocation."
+    },
+    {
+      "at": "04F034",
+      "width": 2,
+      "bank": "04",
+      "target": "04F040",
+      "use": "04F030",
+      "meaning": "Projectile initialization."
+    },
+    {
+      "at": "04F036",
+      "width": 2,
+      "bank": "04",
+      "target": "04F0F2",
+      "use": "04F030",
+      "meaning": "Active projectile."
+    },
+    {
+      "at": "04F038",
+      "width": 2,
+      "bank": "04",
+      "target": "04F1E3",
+      "use": "04F030",
+      "meaning": "Projectile retirement."
+    },
+    {
+      "at": "04F03A",
+      "width": 2,
+      "bank": "04",
+      "target": "04F0C0",
+      "use": "04F030",
+      "meaning": "Alternate response."
+    },
+    {
+      "at": "04F03C",
+      "width": 2,
+      "bank": "04",
+      "target": "04F0CD",
+      "use": "04F030",
+      "meaning": "Resume."
+    },
+    {
+      "at": "04F03E",
+      "width": 2,
+      "bank": "04",
+      "target": "04F0D3",
+      "use": "04F030",
+      "meaning": "Hurt response."
+    },
+    {
+      "at": "04F054",
+      "width": 2,
+      "bank": "04",
+      "target": "04F058",
+      "use": "04F050",
+      "meaning": "Spark setup."
+    },
+    {
+      "at": "04F056",
+      "width": 2,
+      "bank": "04",
+      "target": "04F094",
+      "use": "04F050",
+      "meaning": "Ring setup."
+    },
+    {
+      "at": "04F0FA",
+      "width": 2,
+      "bank": "04",
+      "target": "04F100",
+      "use": "04F0F6",
+      "meaning": "Flight."
+    },
+    {
+      "at": "04F0FC",
+      "width": 2,
+      "bank": "04",
+      "target": "04F12D",
+      "use": "04F0F6",
+      "meaning": "Parent tracking."
+    },
+    {
+      "at": "04F0FE",
+      "width": 2,
+      "bank": "04",
+      "target": "04F1A9",
+      "use": "04F0F6",
+      "meaning": "Blinking spark."
+    },
+    {
+      "at": "04F167",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "04F166",
+      "meaning": "Ring weapon scan."
+    },
+    {
+      "at": "04F208",
+      "width": 3,
+      "bank": "02",
+      "target": "02D933",
+      "use": "04F207",
+      "meaning": "Release the slot."
+    },
+    {
+      "at": "04F23E",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "04F23D",
+      "meaning": "Shared tail after ring countdown or an odd spark tick."
+    }
+  ]
+}

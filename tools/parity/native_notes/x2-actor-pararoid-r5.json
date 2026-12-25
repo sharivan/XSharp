@@ -1,0 +1,1401 @@
+{
+  "id": "x2-actor-pararoid-r5",
+  "game": "X2",
+  "title": "Pararoid R-5 capture, input edges and detached wall recovery",
+  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. All eight earlier source spans match. The type 3 event ID $0B resolves to $01:B449 through $00:FBA4 and $00:FC99. Packaged events/native.json contains 19 matching records in 01 and five in 11. Eight of the 19 use subtype $40, the rest use zero. These are placements, not a live spawn count. The detached wall return sets mode two without clearing the nested hop byte. The mode-two pointer skips the initialization clears. The ordinary input producer also shows that the two-point escape event is a new direction from neutral. The live adapter supplies the reverse transition. The attached and detached contact gates are separate from the weapon gate.",
+  "sources": [
+    "docs/enemies/native/review/X2-PararoidR5.md",
+    "docs/enemies/native/pararoid-r5-source.json",
+    "docs/parity/native-code/x2/x2-player-states.md",
+    "docs/parity/native-code/x2/x2-boss-damage.md",
+    "docs/levels/x2-event-review.md",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidR5.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidR5Control.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidR5Motion.cs",
+    "XSharp.Tests/PararoidR5MotionTests.cs",
+    "XSharp.Tests/X2PararoidR5ReviewTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/01.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/11.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "0098EE",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Follow ordinary play into input sampling and actor updates.",
+      "notes": {
+        "0098F1": "Skip the input helper when inhibited.",
+        "0098F3": "Save previous held input and derive new edges.",
+        "0098F9": "The pause branch bypasses this ordinary route.",
+        "0098FB": "Update the shared random state.",
+        "0098FF": "Enter the scene update."
+      }
+    },
+    {
+      "at": "00E52E",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the direction history and newly pressed bits.",
+      "notes": {
+        "00E52E": "Widen A for the whole input word.",
+        "00E533": "Save the old held word at $0A10. Its high byte is $0A11.",
+        "00E536": "Return to byte widths.",
+        "00E53E": "Stage the mapped button source.",
+        "00E544": "Merge the top button bits.",
+        "00E54E": "Merge the remaining mapped sources.",
+        "00E554": "Install the current four direction bits at $0A0F.",
+        "00E557": "Merge configured actions.",
+        "00E55F": "Complement previous held input.",
+        "00E562": "Intersect with current held input.",
+        "00E565": "Store newly pressed bits in $0A12, player +$3A."
+      }
+    },
+    {
+      "at": "00CE9F",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Process the player before the main enemy pass.",
+      "notes": {
+        "00CEA2": "A nonzero inhibit flag skips this player update.",
+        "00CEA4": "Enter the player wrapper when allowed."
+      }
+    },
+    {
+      "at": "089428",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Map the player direct page.",
+      "notes": {
+        "089428": "Save status.",
+        "089429": "Save the active direct page.",
+        "08942A": "Select byte registers.",
+        "08942F": "Install $09D8 so +$A0 means $0A78."
+      }
+    },
+    {
+      "at": "08944E",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot edges and merge the pending interference words.",
+      "notes": {
+        "089452": "Copy player +$3A into +$A0 before adding forced presses.",
+        "089458": "Inspect bit $4000 of the combined overlays.",
+        "08945B": "When absent keep all original bits.",
+        "08945D": "Otherwise remove the physical shot from held input.",
+        "08945F": "Remove shot from current presses.",
+        "089461": "Remove it from the escape snapshot too.",
+        "089465": "OR the pending held word into +$36.",
+        "089469": "OR the pending press word into +$3A. These forced bits are not copied back into +$A0."
+      }
+    },
+    {
+      "at": "08948B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Consume both pending input words.",
+      "notes": {
+        "08948D": "Clear the held overlay after player processing.",
+        "08948F": "Clear the press overlay. The later actor pass can queue the next pair."
+      }
+    },
+    {
+      "at": "00CEE4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the main actor pass.",
+      "notes": {
+        "00CEE7": "Zero selects ordinary actor work.",
+        "00CEE9": "Otherwise invoke the alternate pass.",
+        "00CEEC": "Skip the ordinary call on that branch."
+      }
+    },
+    {
+      "at": "00CEEE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the ordinary main-slot loop.",
+      "notes": {
+        "00CEEE": "This scene call follows the player input merge."
+      }
+    },
+    {
+      "at": "00D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Visit up to fifteen 64-byte main actor records.",
+      "notes": {
+        "00D1C3": "Start at $0D18.",
+        "00D1C6": "Install the slot as direct page.",
+        "00D1C7": "Restore byte widths for each record.",
+        "00D1CB": "Skip a zero status byte.",
+        "00D1CD": "Run the actor with a coordinate snapshot.",
+        "00D1D3": "A change of the shared gate transfers to the alternate pass.",
+        "00D1D8": "Add the $40-byte stride.",
+        "00D1DE": "Repeat below the exclusive $10D8 limit.",
+        "00D1E0": "Restore both byte widths."
+      }
+    },
+    {
+      "at": "00D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch by doubling the actor ID.",
+      "notes": {
+        "00D215": "Save integer X at +$22.",
+        "00D219": "Save integer Y at +$24.",
+        "00D21F": "Clear display bit 7.",
+        "00D221": "Load ID $0B for this actor.",
+        "00D223": "Double in byte mode to get $16.",
+        "00D225": "Bank-zero table $FB8E plus $16 reads the word at $FBA4."
+      }
+    },
+    {
+      "at": "00FC99",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the actor in bank one.",
+      "notes": {
+        "00FC99": "The long call retains the actor direct page.",
+        "00FC9D": "Return to the original near caller."
+      }
+    },
+    {
+      "at": "01B449",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Restore display bits and call the current mode.",
+      "notes": {
+        "01B44B": "Merge saved bits from +$35 into +$11.",
+        "01B44D": "No index scaling here. The states are even byte offsets.",
+        "01B44F": "Nine program-bank words end immediately before initialization."
+      }
+    },
+    {
+      "at": "01B452",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Arbitrate weapon scans after the mode handler.",
+      "notes": {
+        "01B452": "Read the resulting mode. Widths here show the normal byte return. Some capture rejections retain 16-bit indexes, unused before the scan.",
+        "01B456": "Mode six bypasses both scans.",
+        "01B45D": "Player action $58 admits a weapon check even if attached.",
+        "01B461": "Action $42 does likewise.",
+        "01B467": "For other player actions mode $0E bypasses weapons.",
+        "01B469": "Run the shared weapon scanner.",
+        "01B46D": "Zero suppresses the hit reaction.",
+        "01B471": "Clear bits 1 through 3 for an accepted hit.",
+        "01B475": "Ignore the high HP flag.",
+        "01B477": "A survivor goes to the contact gate.",
+        "01B479": "Lethal damage calls the common effect service.",
+        "01B47F": "Pass selector two to the drop service.",
+        "01B483": "Retire through the long cleanup jump."
+      }
+    },
+    {
+      "at": "01B487",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check the latch independently of the current mode.",
+      "notes": {
+        "01B489": "Any nonzero +$33 bypasses ordinary contact.",
+        "01B48B": "Otherwise invoke shared player contact.",
+        "01B48F": "End through the shared display and camera service."
+      }
+    },
+    {
+      "at": "01B4A5",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize resistance, subtype flags and the one-time state clears.",
+      "notes": {
+        "01B4A5": "Common initialization selects mode two and clears the speed words.",
+        "01B4AB": "Override resistance with one.",
+        "01B4AF": "Merge subtype bits into the flags, including facing bit 6.",
+        "01B4B5": "Save bits 1 through 3 for the frame entry.",
+        "01B4B9": "Set HP to five.",
+        "01B4BD": "Set contact damage to two.",
+        "01B4C1": "Set +$12 to four.",
+        "01B4C5": "Set gravity to 48 subpixels per update squared.",
+        "01B4C7": "Clear the probe override.",
+        "01B4C9": "Clear +$36.",
+        "01B4CD": "Set the collision phase to one.",
+        "01B4CF": "Clear fractional X.",
+        "01B4D1": "Clear fractional Y.",
+        "01B4D8": "Install ordinary descriptor $C199.",
+        "01B4DE": "Select script zero.",
+        "01B4E4": "Clear the first step only on the initialization fallthrough here.",
+        "01B4E6": "Clear the nested step before falling through. Mode two points past both stores."
+      }
+    },
+    {
+      "at": "00DA22",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Confirm the common initialization that supplies the first mode.",
+      "notes": {
+        "00DA24": "Select mode two.",
+        "00DA28": "Install default resistance three before the actor overrides it.",
+        "00DA2C": "Subtract one from the event ID.",
+        "00DA2D": "Double to index two-byte records.",
+        "00DA32": "Store the first lookup byte.",
+        "00DA3C": "Store the first derived resource field.",
+        "00DA42": "Install flags before the actor ORs its subtype.",
+        "00DA44": "Clear the contact inhibit field.",
+        "00DA48": "Clear horizontal speed.",
+        "00DA4A": "Clear vertical speed.",
+        "00DA4C": "Clear the acceleration word."
+      }
+    },
+    {
+      "at": "01B4E8",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Run ordinary falling without resetting either nested byte.",
+      "notes": {
+        "01B4E8": "Actual mode-two destination from the $B495 word.",
+        "01B4EA": "Set the probe override.",
+        "01B4EC": "Apply acceleration and integrate.",
+        "01B4F0": "Advance the script.",
+        "01B4F4": "Test whether ordinary collision should run.",
+        "01B4F7": "A nonzero result skips it.",
+        "01B4F9": "Resolve terrain.",
+        "01B501": "No side contact preserves X speed.",
+        "01B503": "Otherwise clear both horizontal bytes.",
+        "01B505": "Clear the high byte.",
+        "01B50B": "No floor contact proceeds to the falling capture test.",
+        "01B50F": "Floor contact selects script two.",
+        "01B515": "Commit landing mode four and return before capture."
+      }
+    },
+    {
+      "at": "01B518",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Clamp and test capture during the fall.",
+      "notes": {
+        "01B51F": "Keep speeds above the downward bound in the expected range.",
+        "01B521": "Clamp upward speed to signed -1280.",
+        "01B525": "Test the expanded camera margin.",
+        "01B529": "In range skip cleanup.",
+        "01B52B": "The cleanup helper returns with wide indexes.",
+        "01B52F": "Invoke capture even after the cleanup call returns. The helper establishes 16-bit indexes itself."
+      }
+    },
+    {
+      "at": "01B533",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the ordinary descriptor when the landing script ends.",
+      "notes": {
+        "01B533": "Clear the probe override.",
+        "01B535": "Advance the script.",
+        "01B539": "Test camera margins.",
+        "01B53D": "Outside the margin call cleanup.",
+        "01B541": "Without bit 7 remain in landing.",
+        "01B548": "Restore descriptor $C199.",
+        "01B54E": "Select facing mode eight.",
+        "01B552": "Request selector zero."
+      }
+    },
+    {
+      "at": "01B557",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the offscreen landing.",
+      "notes": {
+        "01B557": "Cleanup returns with X16."
+      }
+    },
+    {
+      "at": "01B55B",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after retirement.",
+      "notes": {
+        "01B55B": "The index width remains wide here."
+      }
+    },
+    {
+      "at": "01B55C",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Face the player using the word difference.",
+      "notes": {
+        "01B55E": "Start with facing clear.",
+        "01B566": "Subtract actor X from player X in word mode.",
+        "01B568": "Narrow A without changing N.",
+        "01B56A": "A negative word result retains left facing.",
+        "01B56E": "Otherwise set bit 6.",
+        "01B572": "Start script one.",
+        "01B578": "Select mode $0A.",
+        "01B57A": "Clear the first step.",
+        "01B57C": "Advance animation.",
+        "01B580": "Test the camera margin.",
+        "01B584": "Return if still in bounds.",
+        "01B586": "Otherwise retire."
+      }
+    },
+    {
+      "at": "01B58B",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Run a jump substate before animation and culling.",
+      "notes": {
+        "01B58D": "Use +$02 as a byte offset into the jump table.",
+        "01B590": "Advance animation after the step.",
+        "01B594": "Check the camera margin.",
+        "01B598": "In range skip retirement.",
+        "01B59A": "Retire the slot when outside."
+      }
+    },
+    {
+      "at": "01B5A5",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the launch velocity once and wait for the marker.",
+      "notes": {
+        "01B5A7": "Set the probe override.",
+        "01B5AC": "Shift facing bit 6 into carry.",
+        "01B5B2": "Keep +320 when facing right.",
+        "01B5B7": "Store the signed horizontal word.",
+        "01B5B9": "Draw once for vertical speed.",
+        "01B5BD": "Mask to offsets zero and two.",
+        "01B5C1": "Read one of two words at DBR:$C1B7.",
+        "01B5C4": "Store 1008 or 784 upward subpixels per update.",
+        "01B5CA": "Set gravity to 48.",
+        "01B5CE": "Select step two and fall through.",
+        "01B5D2": "Wait for script bit 6.",
+        "01B5DD": "Install descriptor $C1A3.",
+        "01B5E3": "Select step four."
+      }
+    },
+    {
+      "at": "01B5E6",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the ordinary jump and poll capture after collision decisions.",
+      "notes": {
+        "01B5E6": "Integrate gravity first.",
+        "01B5EA": "Check collision suppression.",
+        "01B5ED": "Nonzero still enters capture.",
+        "01B5F5": "Negative upward velocity ends ascent.",
+        "01B5F7": "Otherwise resolve terrain.",
+        "01B5FF": "No ceiling contact skips the ordinary fall switch.",
+        "01B601": "Clear low vertical speed.",
+        "01B603": "Clear high vertical speed.",
+        "01B607": "Resume mode two.",
+        "01B609": "Reset only +$02.",
+        "01B60F": "Without side contact go directly to capture.",
+        "01B611": "Clear the low X byte.",
+        "01B613": "Clear the high vertical byte.",
+        "01B615": "Repeat the low X store.",
+        "01B617": "Repeat the high vertical store.",
+        "01B619": "The second direct capture call site."
+      }
+    },
+    {
+      "at": "01B61D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Mode $0C returns immediately.",
+      "notes": {
+        "01B61D": "This is a one-instruction handler. No route to it is inferred."
+      }
+    },
+    {
+      "at": "01B87D",
+      "count": 40,
+      "m": 8,
+      "x": 8,
+      "role": "Check capture eligibility before the single random draw.",
+      "notes": {
+        "01B87D": "Widen indexes for player addressing.",
+        "01B882": "Nonzero $0A62 prevents acquisition.",
+        "01B884": "Point X at the player.",
+        "01B88A": "Save raw HP to scratch.",
+        "01B88F": "Reject zero masked HP.",
+        "01B893": "Read outer state low and action high as one word.",
+        "01B899": "Reject $0E02.",
+        "01B89E": "Reject $2202.",
+        "01B8A3": "Reject $2402.",
+        "01B8A8": "Reject $2602.",
+        "01B8AD": "Reject $2802.",
+        "01B8B2": "Reject $2A02.",
+        "01B8B6": "Test descriptor overlap.",
+        "01B8BA": "Narrow indexes while preserving carry.",
+        "01B8BC": "Reject carry clear without consuming a draw.",
+        "01B8BE": "Draw exactly once on success.",
+        "01B8C2": "Keep one of four even byte offsets.",
+        "01B8C4": "Save the input offset.",
+        "01B8C8": "Set +$12 to $FF.",
+        "01B8CA": "Clear the escape count, leaving pulse clock +$39 untouched.",
+        "01B8CE": "Start script seven.",
+        "01B8D4": "Select attachment mode $0E.",
+        "01B8D6": "Clear attachment step.",
+        "01B8DA": "Set the separate contact latch to one."
+      }
+    },
+    {
+      "at": "01B8DD",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "Clear the contact latch when acquisition fails.",
+      "notes": {
+        "01B8DD": "Normalize A only. State-word rejection arrives with both widths wide, earlier gates with A8 and X16, and overlap rejection with both narrow.",
+        "01B8DF": "Clear +$33 for the later contact pass."
+      }
+    },
+    {
+      "at": "01B61E",
+      "count": 48,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the input substate and follow the player pose without changing fractions.",
+      "notes": {
+        "01B620": "Call the marker or input routine. The shot path can return with A16. The following REP normalizes this.",
+        "01B623": "Force a word accumulator.",
+        "01B628": "Copy integer player X, retaining +$04.",
+        "01B62D": "Copy integer player Y, retaining +$07.",
+        "01B633": "Read the current player script pointer with Y16.",
+        "01B63A": "Temporarily install DBR $2F.",
+        "01B63B": "Read the pose at script offset two.",
+        "01B63E": "Restore the original data bank.",
+        "01B641": "Byte doubling discards the top pose bit and selects one of 128 pairs.",
+        "01B645": "Read signed X at DBR:$C1C3 plus Y.",
+        "01B64E": "Skip sign extension for a nonnegative byte.",
+        "01B653": "Save the signed X offset.",
+        "01B65F": "Player facing clear keeps the offset.",
+        "01B668": "Otherwise negate the signed word.",
+        "01B671": "Apply integer X.",
+        "01B673": "Read the signed Y byte of the pair.",
+        "01B67C": "Skip extension for nonnegative Y.",
+        "01B684": "Add Y without mirroring."
+      }
+    },
+    {
+      "at": "01B688",
+      "count": 49,
+      "m": 8,
+      "x": 8,
+      "role": "Copy facing, check the old escape count, then credit physical input.",
+      "notes": {
+        "01B68C": "Remove the old facing bit.",
+        "01B695": "Merge only player bit 6.",
+        "01B697": "Advance the script before testing escape.",
+        "01B69F": "An existing count of at least 20 exits. New increments below are not retested until another call.",
+        "01B6A6": "Nonzero previous direction bits skip both bonus increments.",
+        "01B6AD": "Require a nonzero direction nibble in the saved edge word.",
+        "01B6AF": "Add one.",
+        "01B6B1": "Add a second point for the same transition.",
+        "01B6B8": "Select action bits $C0F0 independently of direction.",
+        "01B6BB": "No selected edge skips the extra point.",
+        "01B6BD": "Increment a word rooted at +$38. The high byte is +$39, with no carry at admitted counts below 20.",
+        "01B6C3": "Repeat the player state guard without the separate $0A62 acquisition test.",
+        "01B6C9": "Release on $0E02.",
+        "01B6CE": "Release on $2202.",
+        "01B6D3": "Release on $2402.",
+        "01B6D8": "Release on $2602.",
+        "01B6DD": "Release on $2802.",
+        "01B6E2": "Release on $2A02.",
+        "01B6EB": "Release on zero masked HP.",
+        "01B6ED": "Clear the first probe offset.",
+        "01B6EF": "Clear the second offset.",
+        "01B6F1": "Query terrain at the attached position.",
+        "01B6F7": "Terrain code $12 also forces release."
+      }
+    },
+    {
+      "at": "01B6FA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select detachment before clearing the queued words.",
+      "notes": {
+        "01B6FA": "Normalize byte widths on the common exit, including the word comparisons.",
+        "01B6FE": "Set mode $10.",
+        "01B700": "Clear +$02 only. The contact latch is not cleared here."
+      }
+    },
+    {
+      "at": "01B707",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Arm forced input on the script marker.",
+      "notes": {
+        "01B709": "Return until flag bit 6 is set.",
+        "01B70D": "Arm step two without submitting any input on this call."
+      }
+    },
+    {
+      "at": "01B710",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Set pending input words and remove forced hold for shot.",
+      "notes": {
+        "01B712": "X remains a byte offset from the capture draw.",
+        "01B714": "Read the mask word at DBR:$C1BB plus X.",
+        "01B717": "OR into pending held bits.",
+        "01B71A": "OR into pending press bits.",
+        "01B720": "Non-shot masks use the pulse clock.",
+        "01B722": "Remove the shot hold while retaining the press.",
+        "01B725": "This path returns with A16 and the pulse clock untouched."
+      }
+    },
+    {
+      "at": "01B726",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Pulse jump or dash on every eighth active update.",
+      "notes": {
+        "01B726": "Read a word but use only the low three clock bits.",
+        "01B72B": "A multiple of eight keeps the requested press.",
+        "01B730": "Otherwise remove only this mask from the press word.",
+        "01B733": "Narrow A.",
+        "01B735": "Increment the byte clock."
+      }
+    },
+    {
+      "at": "01B738",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Run detached motion before animation and culling.",
+      "notes": {
+        "01B73A": "Use +$02 to select a detached phase.",
+        "01B73D": "Advance the script.",
+        "01B741": "Test the camera margin.",
+        "01B745": "Stay active while inside.",
+        "01B747": "Retire when outside."
+      }
+    },
+    {
+      "at": "01B754",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Clear both input words and start the nested hop.",
+      "notes": {
+        "01B756": "Clear the whole held word, not only the selected mask.",
+        "01B759": "Clear the whole press word.",
+        "01B75F": "Select $C1A3.",
+        "01B763": "Clear the collision phase.",
+        "01B769": "Invert facing.",
+        "01B76D": "Set detached step two.",
+        "01B76F": "Reset the nested step.",
+        "01B771": "Clear the collision phase again.",
+        "01B775": "Jump through the nested table using +$03."
+      }
+    },
+    {
+      "at": "01B780",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Start or rearm the detached hop.",
+      "notes": {
+        "01B782": "Set the probe override.",
+        "01B786": "Restore +$12 to four.",
+        "01B78F": "Facing bit 6 selects the sign.",
+        "01B794": "Store signed 320.",
+        "01B799": "Use the fixed second speed of 784.",
+        "01B79F": "Store gravity 48.",
+        "01B7A3": "Set nested step two.",
+        "01B7A7": "Start script one.",
+        "01B7AD": "Wait for bit 6.",
+        "01B7B8": "Reinstall $C1A3 for each marked hop.",
+        "01B7BE": "Select nested step four."
+      }
+    },
+    {
+      "at": "01B7C1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Delay movement by one nested dispatch.",
+      "notes": {
+        "01B7C3": "Set +$03 to six without integrating yet."
+      }
+    },
+    {
+      "at": "01B7C6",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Check suppression, ceiling, wall and signed vertical speed in order.",
+      "notes": {
+        "01B7C6": "Integrate with gravity.",
+        "01B7CA": "Test suppression.",
+        "01B7CD": "A blocked probe ends ascent.",
+        "01B7CF": "Resolve terrain.",
+        "01B7D7": "Ceiling wins over the wall test.",
+        "01B7DD": "A wall without ceiling takes the ordinary fall branch before the velocity test.",
+        "01B7E5": "Nonnegative word speed keeps rising.",
+        "01B7E7": "Clear the low speed byte.",
+        "01B7E9": "Clear the high byte.",
+        "01B7ED": "Select detached descent step four.",
+        "01B7EF": "This route clears +$03."
+      }
+    },
+    {
+      "at": "01B7F2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Resume ordinary fall directly from nested step six.",
+      "notes": {
+        "01B7F2": "Clear the low vertical speed byte.",
+        "01B7F4": "Clear the high byte.",
+        "01B7F8": "Install mode two. Its table entry is $B4E8.",
+        "01B7FA": "Reset +$02 without changing +$03. The mode-two destination also skips the initialization clears."
+      }
+    },
+    {
+      "at": "01B7FD",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Handle detached descent and landing before the wall override.",
+      "notes": {
+        "01B7FF": "Set the falling probe override.",
+        "01B801": "Move with gravity.",
+        "01B805": "Check suppression.",
+        "01B808": "A suppressed probe still reaches the wall test.",
+        "01B80A": "Resolve terrain.",
+        "01B812": "Without floor contact skip the landing setup.",
+        "01B816": "Select script two.",
+        "01B81C": "Set detached step six.",
+        "01B81E": "Reset +$03.",
+        "01B824": "Side contact overrides that transition.",
+        "01B82D": "Keep speeds above the downward bound in the expected range.",
+        "01B82F": "Clamp to signed -1280."
+      }
+    },
+    {
+      "at": "01B834",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Leave detached descent on a wall.",
+      "notes": {
+        "01B834": "Clear the low vertical byte.",
+        "01B836": "Clear the high byte.",
+        "01B83A": "Switch to ordinary fall.",
+        "01B83C": "Clear +$02 only."
+      }
+    },
+    {
+      "at": "01B83F",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "End the detached landing and release the contact latch.",
+      "notes": {
+        "01B83F": "Clear the probe override.",
+        "01B843": "Until the script ends retain +$33.",
+        "01B84A": "Restore ordinary descriptor $C199.",
+        "01B84E": "Explicitly clear contact suppression while mode remains $10.",
+        "01B852": "Select another detached hop.",
+        "01B854": "Clear nested offset.",
+        "01B858": "Select script zero."
+      }
+    },
+    {
+      "at": "01B85D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Mode six has a return-only handler.",
+      "notes": {
+        "01B85D": "The top-level mode check also bypasses both contact services for this value."
+      }
+    },
+    {
+      "at": "01B85E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish an already armed collision phase from a blocking probe.",
+      "notes": {
+        "01B860": "Decrement only A. A stored value of one gives Z set.",
+        "01B861": "Return directly with Z set in this case.",
+        "01B863": "Otherwise run the probe helper.",
+        "01B869": "Keep the low four contact bits.",
+        "01B86B": "With no contact arm normal collision. A nonzero result instead suppresses resolution."
+      }
+    },
+    {
+      "at": "01B86E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Arm ordinary collision.",
+      "notes": {
+        "01B86E": "Increment the stored phase.",
+        "01B870": "Return a zero result to permit ordinary terrain resolution."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Actor direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "A nonzero status admits the ordinary pass. Records run from $0D18 to $1098 inclusive with stride $40. No actor-specific child link is established.",
+      "refs": [
+        "00D1C3",
+        "00D1C9",
+        "00D1D8",
+        "00D1DB"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Actor ID. The dispatch uses twice $0B, while common setup doubles the decremented ID.",
+      "refs": [
+        "00D221",
+        "00D223",
+        "00DA2A",
+        "00DA2C"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype ORed into the initial flags. Package values are zero and $40.",
+      "refs": [
+        "01B4AD",
+        "01B4AF"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even offset into the nine mode words. Capture selects $0E and release $10. A detached wall can restore two.",
+      "refs": [
+        "01B44D",
+        "01B8D4",
+        "01B6FE",
+        "01B7F8"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Mode-dependent byte offset used by jump, attachment and detachment.",
+      "refs": [
+        "01B58B",
+        "01B61E",
+        "01B738",
+        "01B7FA"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested detached hop offset. A wall at step six retains this byte, unlike ordinary detached descent setup.",
+      "refs": [
+        "01B4E6",
+        "01B773",
+        "01B7C3",
+        "01B7EF",
+        "01B7FA"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 is facing. The attachment branch copies it from player flags. Detachment inverts it.",
+      "refs": [
+        "01B4AF",
+        "01B695",
+        "01B767",
+        "01B769"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $06 descriptor offset in the reviewed layout. $C199 and $C1A3 share a combat half. Their terrain X offsets differ.",
+      "refs": [
+        "01B4D8",
+        "01B5DD",
+        "01B75F",
+        "01B7B8",
+        "01B84A"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Base contact damage two. The latch can bypass contact independently of HP.",
+      "refs": [
+        "01B4BD",
+        "01B489"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial HP five. Mask bit 7 before testing lethal damage.",
+      "refs": [
+        "01B4B9",
+        "01B473",
+        "01B475"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Common default three is overridden to receiver row one.",
+      "refs": [
+        "00DA28",
+        "01B4AB"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Acquisition sets one. Contact remains suppressed beyond entry to detached mode until a later clear, including a completed detached landing or rejected capture.",
+      "refs": [
+        "01B8DA",
+        "01B487",
+        "01B489",
+        "01B84E",
+        "01B8DF"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Subtype-derived saved display bits $0E, merged at entry and removed from +$11 on an accepted hit.",
+      "refs": [
+        "01B4B5",
+        "01B449",
+        "01B471"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Even input word offset chosen from a single random draw masked with six.",
+      "refs": [
+        "01B8C2",
+        "01B8C4",
+        "01B712"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Escape count tested before new credit. Direction contributes two and any selected action contributes one per update.",
+      "refs": [
+        "01B8CA",
+        "01B69B",
+        "01B69F",
+        "01B6AF",
+        "01B6B1",
+        "01B6BD"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Pulse clock. A 16-bit read includes the next byte, masked away. Non-shot requests increment the low byte only.",
+      "refs": [
+        "01B726",
+        "01B728",
+        "01B735"
+      ]
+    },
+    {
+      "base": "Actor direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "One permits ordinary collision. Zero enters probe suppression until the contact nibble clears.",
+      "refs": [
+        "01B4CD",
+        "01B763",
+        "01B85E",
+        "01B86E"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$0A10",
+      "size": 2,
+      "meaning": "Previous held input in the ordinary path. The high byte at $0A11 supplies the previous direction nibble.",
+      "refs": [
+        "00E533",
+        "00E55C",
+        "01B6A1"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$0A12",
+      "size": 2,
+      "meaning": "Current held AND complement of previous held. Aliases player +$3A before overlay merging.",
+      "refs": [
+        "00E565",
+        "089450"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$0A78",
+      "size": 2,
+      "meaning": "Saved edge word at player +$A0. Bit $4000 may be removed by forced shot. The direction bits occupy the low nibble of $0A79.",
+      "refs": [
+        "089452",
+        "089461",
+        "01B6A8",
+        "01B6B5"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$0A74",
+      "size": 2,
+      "meaning": "Pending held input, player +$9C. Shot removes its own hold. The player consumes and clears the word.",
+      "refs": [
+        "01B717",
+        "01B722",
+        "089463",
+        "08948D",
+        "01B756"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$0A76",
+      "size": 2,
+      "meaning": "Pending presses at player +$9E. Non-shot masks survive only on every eighth active call.",
+      "refs": [
+        "01B71A",
+        "01B730",
+        "089467",
+        "08948F",
+        "01B759"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$09D9",
+      "size": 2,
+      "meaning": "Player outer state low and action high. The six exact rejected words are tested during both acquisition and attachment.",
+      "refs": [
+        "01B893",
+        "01B6C3",
+        "01B8B2",
+        "01B6E2"
+      ]
+    },
+    {
+      "base": "Shared WRAM",
+      "offset": "$0A62",
+      "size": 1,
+      "meaning": "Player +$8A. A nonzero byte prevents new acquisition before HP and overlap are tested.",
+      "refs": [
+        "01B87F",
+        "01B882"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C1B7",
+      "size": 4,
+      "meaning": "Two little-endian upward speeds 1008 and 784. An ordinary jump chooses by byte offset zero or two. Detached hops take the second word.",
+      "refs": [
+        "01B5BD",
+        "01B5C1",
+        "01B796"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C1BB",
+      "size": 8,
+      "meaning": "Four little-endian masks at offsets zero, two, four and six are $4000, $8000, $0080 and $8000. Jump occupies two entries.",
+      "refs": [
+        "01B714",
+        "01B72D",
+        "01B8C2"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C1C3",
+      "size": 256,
+      "meaning": "128 signed X,Y byte pairs indexed by twice the low seven pose bits. Mirroring affects X alone.",
+      "refs": [
+        "01B641",
+        "01B645",
+        "01B668",
+        "01B673"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$C199",
+      "size": 20,
+      "meaning": "Two consecutive ten-byte descriptors at $C199 and $C1A3. The first five bytes are identical in both. The second half changes its signed X byte from -4 to zero, retaining the remaining four bytes.",
+      "refs": [
+        "01B4D5",
+        "01B5DA",
+        "01B75C",
+        "01B7B5",
+        "01B847"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FBA4",
+      "width": 2,
+      "bank": "00",
+      "target": "00FC99",
+      "use": "00D225",
+      "meaning": "Event $0B indexes the program-bank word at $00:FBA4."
+    },
+    {
+      "at": "00FC9A",
+      "width": 3,
+      "bank": "01",
+      "target": "01B449",
+      "use": "00FC99",
+      "meaning": "Long actor call in the five-byte veneer."
+    },
+    {
+      "at": "01B493",
+      "width": 2,
+      "bank": "01",
+      "target": "01B4A5",
+      "use": "01B44F",
+      "meaning": "Offset $00 selects initialization."
+    },
+    {
+      "at": "01B495",
+      "width": 2,
+      "bank": "01",
+      "target": "01B4E8",
+      "use": "01B44F",
+      "meaning": "Offset $02 selects ordinary fall after the two clear instructions."
+    },
+    {
+      "at": "01B497",
+      "width": 2,
+      "bank": "01",
+      "target": "01B533",
+      "use": "01B44F",
+      "meaning": "Offset $04 selects landing."
+    },
+    {
+      "at": "01B499",
+      "width": 2,
+      "bank": "01",
+      "target": "01B85D",
+      "use": "01B44F",
+      "meaning": "Offset $06 selects immediate return with contact bypass."
+    },
+    {
+      "at": "01B49B",
+      "width": 2,
+      "bank": "01",
+      "target": "01B55C",
+      "use": "01B44F",
+      "meaning": "Offset $08 selects facing."
+    },
+    {
+      "at": "01B49D",
+      "width": 2,
+      "bank": "01",
+      "target": "01B58B",
+      "use": "01B44F",
+      "meaning": "Offset $0A selects jump."
+    },
+    {
+      "at": "01B49F",
+      "width": 2,
+      "bank": "01",
+      "target": "01B61D",
+      "use": "01B44F",
+      "meaning": "Offset $0C selects immediate return."
+    },
+    {
+      "at": "01B4A1",
+      "width": 2,
+      "bank": "01",
+      "target": "01B61E",
+      "use": "01B44F",
+      "meaning": "Offset $0E selects attachment."
+    },
+    {
+      "at": "01B4A3",
+      "width": 2,
+      "bank": "01",
+      "target": "01B738",
+      "use": "01B44F",
+      "meaning": "Offset $10 selects detachment."
+    },
+    {
+      "at": "01B59F",
+      "width": 2,
+      "bank": "01",
+      "target": "01B5A5",
+      "use": "01B58D",
+      "meaning": "Offset $00 selects launch preparation."
+    },
+    {
+      "at": "01B5A1",
+      "width": 2,
+      "bank": "01",
+      "target": "01B5D0",
+      "use": "01B58D",
+      "meaning": "Offset $02 selects animation marker."
+    },
+    {
+      "at": "01B5A3",
+      "width": 2,
+      "bank": "01",
+      "target": "01B5E6",
+      "use": "01B58D",
+      "meaning": "Offset $04 selects airborne step."
+    },
+    {
+      "at": "01B703",
+      "width": 2,
+      "bank": "01",
+      "target": "01B707",
+      "use": "01B620",
+      "meaning": "Offset $00 selects arming on bit six."
+    },
+    {
+      "at": "01B705",
+      "width": 2,
+      "bank": "01",
+      "target": "01B710",
+      "use": "01B620",
+      "meaning": "Offset $02 selects input injection."
+    },
+    {
+      "at": "01B74C",
+      "width": 2,
+      "bank": "01",
+      "target": "01B754",
+      "use": "01B73A",
+      "meaning": "Offset $00 selects release cleanup."
+    },
+    {
+      "at": "01B74E",
+      "width": 2,
+      "bank": "01",
+      "target": "01B773",
+      "use": "01B73A",
+      "meaning": "Offset $02 selects nested hop dispatch."
+    },
+    {
+      "at": "01B750",
+      "width": 2,
+      "bank": "01",
+      "target": "01B7FD",
+      "use": "01B73A",
+      "meaning": "Offset $04 selects descent."
+    },
+    {
+      "at": "01B752",
+      "width": 2,
+      "bank": "01",
+      "target": "01B83F",
+      "use": "01B73A",
+      "meaning": "Offset $06 selects detached landing."
+    },
+    {
+      "at": "01B778",
+      "width": 2,
+      "bank": "01",
+      "target": "01B780",
+      "use": "01B775",
+      "meaning": "Offset $00 selects hop launch."
+    },
+    {
+      "at": "01B77A",
+      "width": 2,
+      "bank": "01",
+      "target": "01B7AB",
+      "use": "01B775",
+      "meaning": "Offset $02 selects marker wait."
+    },
+    {
+      "at": "01B77C",
+      "width": 2,
+      "bank": "01",
+      "target": "01B7C1",
+      "use": "01B775",
+      "meaning": "Offset $04 selects delay."
+    },
+    {
+      "at": "01B77E",
+      "width": 2,
+      "bank": "01",
+      "target": "01B7C6",
+      "use": "01B775",
+      "meaning": "Offset $06 selects ascent and wall override."
+    },
+    {
+      "at": "0098F4",
+      "width": 2,
+      "bank": "00",
+      "target": "00E52E",
+      "use": "0098F3",
+      "meaning": "Ordinary input producer."
+    },
+    {
+      "at": "00CEA5",
+      "width": 3,
+      "bank": "08",
+      "target": "089428",
+      "use": "00CEA4",
+      "meaning": "Player wrapper."
+    },
+    {
+      "at": "00CEEF",
+      "width": 2,
+      "bank": "00",
+      "target": "00D1C1",
+      "use": "00CEEE",
+      "meaning": "Ordinary actor pass."
+    },
+    {
+      "at": "00D1CE",
+      "width": 2,
+      "bank": "00",
+      "target": "00D211",
+      "use": "00D1CD",
+      "meaning": "Actor dispatcher."
+    },
+    {
+      "at": "01B4A6",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "01B4A5",
+      "meaning": "Common initialization."
+    },
+    {
+      "at": "01B530",
+      "width": 2,
+      "bank": "01",
+      "target": "01B87D",
+      "use": "01B52F",
+      "meaning": "Falling capture."
+    },
+    {
+      "at": "01B61A",
+      "width": 2,
+      "bank": "01",
+      "target": "01B87D",
+      "use": "01B619",
+      "meaning": "Jump capture."
+    },
+    {
+      "at": "01B8B7",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "01B8B6",
+      "meaning": "Overlap test."
+    },
+    {
+      "at": "01B8BF",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB42",
+      "use": "01B8BE",
+      "meaning": "Successful capture draw."
+    },
+    {
+      "at": "01B46A",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "01B469",
+      "meaning": "Weapon scan."
+    },
+    {
+      "at": "01B48C",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "01B48B",
+      "meaning": "Player contact."
+    },
+    {
+      "at": "01B484",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "01B483",
+      "meaning": "Lethal retirement."
+    },
+    {
+      "at": "01B7CB",
+      "width": 2,
+      "bank": "01",
+      "target": "01B85E",
+      "use": "01B7CA",
+      "meaning": "Collision suppression test."
+    }
+  ],
+  "gaps": [
+    "The earlier motion note and PararoidR5Motion.Advance case 2 attribute both clears to every ordinary fall. X2PararoidR5ReviewTests.WallAtTheApexTakesPriorityOverTheDetachedDescent asserts substep six on wall contact and zero on the next update. The $01:B495 word points to $B4E8, past $B4E4 and $B4E6. No direct reset of +$03 occurs on that fall path. Check a native slot trace for external writers before changing the test. A stale nested offset need not alter visible motion because detachment initialization resets it.",
+    "In PararoidR5.cs the final target argument tests current movement zero and previous movement nonzero. With ordinary input and no other writer, the native pair of tests awards two on neutral to direction and zero on direction to neutral. PararoidR5MotionTests reconstructs the raw nibble and edge predicate from supplied context in its replay, while its physical-input helper uses the release predicate. The replay is not evidence for the live translation. With no other inputs, the ordered pairs of previous and current direction nibbles (0,1) and (1,0) respectively give native bonuses 2 and 0, versus 0 and 2 in the live adapter.",
+    "The native +$33 latch suppresses ordinary contact beyond the switch to mode $10. PararoidR5.OnContactDamage checks Attached, which is defined as mode $0E only. External host collision gates could still suppress damage. The actor scan skips weapons while attached except for two player actions. Their equivalence to host states is unverified.",
+    "The capture branch checks $0A62 separately. The attached validity check omits this test, whereas managed code supplies one eligibility predicate. The native overlap and terrain services, other input producers, actor activation order, global command arbitration and full room behavior were not replayed. Data offsets use the local bank $06 interpretation with the usual low WRAM mirror. No emulation or build was run."
+  ]
+}

@@ -1,0 +1,1354 @@
+{
+  "id": "x3-actor-ice-de-voux",
+  "game": "X3",
+  "title": "Ice De Voux shell release and shard timing",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. XSharp selects Ice for event $29 on stages 1 and 2. The supplied placement review identifies three Ice records in stage 2. Other stages use Iwan in the roster. Both use the same native body and projectile $13. This trace follows the shell and returning shards. In ordinary unskipped projectile-before-body passes with a stationary core, the first shard movement within ten horizontal pixels is movement 66 for every retained fraction. One initialization pass and 66 movements leave thirteen settle updates before the 80th body countdown. The shard still holds its slot with three settle ticks left when the body requests a replacement. The core therefore needs a separate free record. The absolute ROM table reads assume the ordinary data bank $06. These counts are inferred from the verified branches, not a live capture.",
+  "sources": [
+    "docs/enemies/native/review/X3-IceDeVoux.md",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/IceDeVoux.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/DeVoux.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/DeVouxShell.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/DeVouxShard.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3ProjectileSlots.cs",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs",
+    "XSharp.Tests/X3IceDeVouxReviewTests.cs",
+    "XSharp.Tests/X3DeVouxCombatTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00D9B1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the projectile sweep before the enemy sweep.",
+      "notes": {
+        "00D9B1": "Read the projectile restriction byte.",
+        "00D9B4": "Zero selects the ordinary projectile sweep.",
+        "00D9B6": "A nonzero gate calls the restricted sweep instead.",
+        "00D9B9": "Both choices continue at the next pool gate."
+      }
+    },
+    {
+      "at": "00D9BB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch projectiles, then select the intervening pool.",
+      "notes": {
+        "00D9BB": "A shell or shard already in the ordinary projectile pool runs here before the parent.",
+        "00D9C1": "This intervening choice does not repeat the projectile sweep.",
+        "00D9C3": "Call the alternate intermediate pool.",
+        "00D9C6": "Join the enemy sweep selection."
+      }
+    },
+    {
+      "at": "00D9C8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Select the independent enemy sweep.",
+      "notes": {
+        "00D9C8": "Ordinary intermediate pool call.",
+        "00D9CE": "Zero at $1F27 selects the ordinary enemy sweep.",
+        "00D9D0": "Otherwise select its restricted counterpart.",
+        "00D9D3": "Bypass the ordinary enemy sweep."
+      }
+    },
+    {
+      "at": "00D9D5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run the ordinary body pool.",
+      "notes": {
+        "00D9D5": "A projectile created in this body pass missed the preceding ordinary projectile scan."
+      }
+    },
+    {
+      "at": "00DC59",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Walk the ordinary projectile records.",
+      "notes": {
+        "00DC5B": "First offset $1318. The eight records have stride $40.",
+        "00DC5F": "Use byte registers at each dispatch.",
+        "00DC63": "Skip a zero active byte.",
+        "00DC65": "Save old integer positions and dispatch using the projectile ID.",
+        "00DC6B": "Changing $1F26 during the scan changes the remaining path.",
+        "00DC70": "Advance 64 bytes.",
+        "00DC76": "Stop at $1518 exclusive."
+      }
+    },
+    {
+      "at": "00DCA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Use the projectile dispatch directory.",
+      "notes": {
+        "00DCAD": "Cache the old integer X word.",
+        "00DCB1": "Cache the old integer Y word.",
+        "00DCB7": "Clear the prior high submission bit.",
+        "00DCB9": "Load projectile ID $13 for both child kinds.",
+        "00DCBD": "ID times two is $26. Use the word at $00:F8FE in program bank zero."
+      }
+    },
+    {
+      "at": "00DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Walk the ordinary enemy records.",
+      "notes": {
+        "00DCC2": "Begin at $0D18.",
+        "00DCC6": "Force byte registers before calling a body.",
+        "00DCCA": "Inactive records skip the indirect dispatch.",
+        "00DCCC": "Pass the record through D to the event handler.",
+        "00DCD2": "A changed gate can switch the remaining path.",
+        "00DCD7": "Advance to the next 64-byte body.",
+        "00DCDD": "End at $10D8 exclusive."
+      }
+    },
+    {
+      "at": "00DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch body ID $29.",
+      "notes": {
+        "00DD14": "Keep the prior integer X.",
+        "00DD18": "Keep the prior integer Y.",
+        "00DD1E": "Clear the previous submission bit.",
+        "00DD24": "Use the word at $FA2F + twice the event ID. The roster distinction is outside this dispatch."
+      }
+    },
+    {
+      "at": "00FBD4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the shared event body.",
+      "notes": {
+        "00FBD4": "Long call selected by $29. The following RTS returns to the enemy scan."
+      }
+    },
+    {
+      "at": "00F998",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the shared shell and shard controller.",
+      "notes": {
+        "00F998": "Long call selected by $13. A later role byte distinguishes the children."
+      }
+    },
+    {
+      "at": "07E9EF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the body mode by an even byte offset.",
+      "notes": {
+        "07E9EF": "Load the major mode.",
+        "07E9F1": "The normal body mode is $02 and the finalization mode is $04."
+      }
+    },
+    {
+      "at": "07EA23",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve the first shell before the trigger can advance.",
+      "notes": {
+        "07EA25": "Initialize the body byte to four.",
+        "07EA27": "Attempt the same allocator used for a later replacement.",
+        "07EA2A": "Failure selects the silent exit at $07:EA40.",
+        "07EA2E": "Set the shell-presence flag after success.",
+        "07EA32": "Request the protected body selector.",
+        "07EA3B": "Set the body descriptor word."
+      }
+    },
+    {
+      "at": "07EA40",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Initial failure skips destruction effects.",
+      "notes": {
+        "07EA42": "Set major mode four.",
+        "07EA44": "A nonzero secondary mode skips the destruction path at $07:EAE4."
+      }
+    },
+    {
+      "at": "07EA90",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Process the owner state and gate its own collision calls.",
+      "notes": {
+        "07EA94": "Test body retention before running its local state.",
+        "07EA98": "Out-of-range retirement bypasses the normal collision path.",
+        "07EA9E": "The spike state handles its own submission.",
+        "07EAA0": "Submit the normal body before the substate call.",
+        "07EAA6": "Offset $0C selects the rebuild handler at $07:ECAB.",
+        "07EAAB": "A nonzero shell flag skips both direct core collision calls.",
+        "07EAAD": "Process player contact first for an exposed core.",
+        "07EAB1": "Then test weapon interaction.",
+        "07EAB5": "Zero skips the hit reaction.",
+        "07EAB7": "A negative result arms destruction.",
+        "07EABB": "Clear masked response bits for the remaining case.",
+        "07EABF": "Skip advancement during the hanging substate.",
+        "07EAC1": "Advance the current body selector."
+      }
+    },
+    {
+      "at": "07EAC6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Retire an out-of-range owner.",
+      "notes": {
+        "07EAC8": "Enter mode four.",
+        "07EACA": "Use a nonzero secondary mode to skip the destruction effects."
+      }
+    },
+    {
+      "at": "07EACD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Arm the normal destruction path.",
+      "notes": {
+        "07EACF": "Select mode four for the next pass.",
+        "07EAD1": "Clear the secondary mode so the effects run."
+      }
+    },
+    {
+      "at": "07EAE2",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Separate silent release from destruction.",
+      "notes": {
+        "07EAE4": "Any nonzero secondary mode bypasses the four fragment requests and the drop.",
+        "07EAE8": "Set shared fragment scratch.",
+        "07EAED": "Set the next scratch byte.",
+        "07EAF2": "First of four requests with the same selector.",
+        "07EAF8": "Second request.",
+        "07EAFE": "Third request.",
+        "07EB04": "Fourth request.",
+        "07EB08": "Request the explosion before the drop.",
+        "07EB0E": "Use drop row zero.",
+        "07EB12": "Both outcomes release the owner and rearm an available linked row."
+      }
+    },
+    {
+      "at": "07EB51",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Detect shell loss during the fall.",
+      "notes": {
+        "07EB51": "Read the protection flag cleared by the projectile.",
+        "07EB53": "A present shell continues movement.",
+        "07EB57": "Otherwise enter the rebuild substate without moving.",
+        "07EB5B": "Preload 48 before the shell release can restart the same count.",
+        "07EB5D": "Reset the phase."
+      }
+    },
+    {
+      "at": "07EBB7",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Detect shell loss during the rebound.",
+      "notes": {
+        "07EBB7": "Read the protection flag cleared by the projectile.",
+        "07EBB9": "A present shell continues movement.",
+        "07EBBD": "Otherwise enter the rebuild substate without moving.",
+        "07EBC1": "Preload 48 before the shell release can restart the same count.",
+        "07EBC3": "Reset the phase."
+      }
+    },
+    {
+      "at": "07ECAB",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Count down and choose the next rebuild phase.",
+      "notes": {
+        "07ECAB": "Decrement the byte before testing expiration.",
+        "07ECAD": "A nonzero result returns through $07:ECFD.",
+        "07ECB1": "Phase zero switches to the rebuild selector.",
+        "07ECB5": "Phase one attempts all four shards.",
+        "07ECB7": "Later phases request the replacement shell even if returning pieces are still present.",
+        "07ECBA": "A full pool selects destruction at $07:ECCD.",
+        "07ECBE": "The new shell takes ownership of contact checks.",
+        "07ECC2": "Resume at the direction-choice state.",
+        "07ECC6": "Restore the protected body selector.",
+        "07ECCA": "Reset the rebuild phase."
+      }
+    },
+    {
+      "at": "07ECCD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Treat replacement failure differently from initial failure.",
+      "notes": {
+        "07ECCF": "Enter mode four.",
+        "07ECD1": "Zero selects the destruction path, including the drop attempt."
+      }
+    },
+    {
+      "at": "07ECD4",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Expire the first delay and wait 32 more updates.",
+      "notes": {
+        "07ECD4": "Keep the core exposed.",
+        "07ECD8": "Set the rebuild selector.",
+        "07ECDE": "Load 32.",
+        "07ECE0": "Advance to phase one."
+      }
+    },
+    {
+      "at": "07ECE3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Try four corner indices and start the final countdown.",
+      "notes": {
+        "07ECE5": "Try corner zero.",
+        "07ECEA": "Try corner one even if zero failed.",
+        "07ECEF": "Try corner two regardless of preceding allocation results.",
+        "07ECF4": "Try corner three.",
+        "07ECF9": "Set the 80-update timer without counting successful requests.",
+        "07ECFB": "Advance to the replacement phase."
+      }
+    },
+    {
+      "at": "07ECFE",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve a reciprocal shell link and transfer integer position.",
+      "notes": {
+        "07ED00": "The search returns Z set for success with a word index.",
+        "07ED04": "Failure preserves clear Z through the narrowing SEP and RTS.",
+        "07ED06": "Claim the free slot.",
+        "07ED0B": "Assign projectile ID $13.",
+        "07ED10": "Copy owner byte $18.",
+        "07ED15": "Copy owner byte $16.",
+        "07ED1A": "Copy owner flags into child offset $11.",
+        "07ED1D": "Role zero selects the attached shell.",
+        "07ED24": "Write integer X, retaining the old fraction at $04.",
+        "07ED29": "Write integer Y, retaining the old fraction at $07.",
+        "07ED2D": "Use D as the owner offset in the child.",
+        "07ED30": "Save the reciprocal child offset in the owner.",
+        "07ED32": "Return a successful zero result.",
+        "07ED35": "Restore both byte widths without altering Z."
+      }
+    },
+    {
+      "at": "07ED6E",
+      "count": 35,
+      "m": 8,
+      "x": 8,
+      "role": "Place a returning piece using one of four signed diagonal offsets.",
+      "notes": {
+        "07ED70": "Search independently with a fresh scan for every Y index.",
+        "07ED74": "An unavailable record skips all writes for this one request.",
+        "07ED76": "Claim the record.",
+        "07ED7B": "Use the same projectile ID as the shell.",
+        "07ED80": "Copy owner byte $18.",
+        "07ED85": "Copy owner byte $16.",
+        "07ED8A": "Copy flags into the child.",
+        "07ED8D": "DBR $06 supplies indices $1C, $04, $14, $0C in corner order.",
+        "07ED90": "Save the index for the velocity table.",
+        "07ED95": "Role two selects the incoming initialization word.",
+        "07ED99": "Multiply the corner index by four for paired coordinate words.",
+        "07ED9D": "Clear the hidden accumulator byte before transferring to word Y.",
+        "07EDA4": "Add signed X offsets +288, -288, +288, -288.",
+        "07EDA7": "Only integer X changes.",
+        "07EDAD": "Add signed Y offsets +288, +288, -288, -288.",
+        "07EDB0": "Only integer Y changes.",
+        "07EDB4": "Link the shard to the body without overwriting the reciprocal shell offset on the body.",
+        "07EDB9": "Restore byte indices for the next request."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search all eight 64-byte projectile records.",
+      "notes": {
+        "02D8E0": "Begin at $1318 each time.",
+        "02D8E3": "Read a leading word, including the major mode.",
+        "02D8E6": "Zero word selects this record.",
+        "02D8EA": "Add $40 to the address.",
+        "02D8F1": "Repeat below the exclusive bound $1518.",
+        "02D8F5": "A full scan returns nonzero with X still wide."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Return the first free record.",
+      "notes": {
+        "02D8FC": "Initialize offset $28 to three. The shell overwrites this with two.",
+        "02D8FF": "Set Z explicitly despite A holding three."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Free a projectile record.",
+      "notes": {
+        "02D935": "Clear the status and major mode together.",
+        "02D937": "Clear substate and role together.",
+        "02D939": "Clear the submission word.",
+        "02D93B": "Clear another local word. Neither coordinate fraction is cleared."
+      }
+    },
+    {
+      "at": "08C070",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch projectile $13.",
+      "notes": {
+        "08C070": "The major mode is a byte offset.",
+        "08C072": "Index the six observed program-bank words by that offset."
+      }
+    },
+    {
+      "at": "08C082",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the attachment or returning initialization.",
+      "notes": {
+        "08C084": "Set byte $12 to four.",
+        "08C088": "Next ordinary dispatch uses mode two.",
+        "08C08C": "Copy initial flags.",
+        "08C090": "Role offsets zero and two index distinct initializer words."
+      }
+    },
+    {
+      "at": "08C098",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the attached receiver.",
+      "notes": {
+        "08C09A": "Set contact damage six.",
+        "08C09E": "Set shell health nine independently of the core.",
+        "08C0A0": "Clear local byte $30.",
+        "08C0A4": "Set bit 6 of the active byte.",
+        "08C0A8": "Override default row three with row two.",
+        "08C0AC": "Select the shell sequence.",
+        "08C0B2": "Set flag $2F to one.",
+        "08C0B4": "Use attached substate zero.",
+        "08C0BB": "Record the shell descriptor word."
+      }
+    },
+    {
+      "at": "08C0C0",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize an incoming piece at triple diagonal speed.",
+      "notes": {
+        "08C0C2": "Set contact damage two.",
+        "08C0C4": "Set health two.",
+        "08C0C6": "Set local byte $30 to two.",
+        "08C0CA": "Two shifts form a four-byte velocity row displacement.",
+        "08C0CF": "Read signed X component from the bank-$06 vector table.",
+        "08C0D7": "Store three times the base component, magnitude 1083 subpixels.",
+        "08C0D9": "The following signed word is positive upward.",
+        "08C0E1": "Store three times the Y component.",
+        "08C0E6": "Select the smaller piece descriptor.",
+        "08C0EA": "Clear vertical acceleration.",
+        "08C0EC": "Clear horizontal acceleration.",
+        "08C0F0": "Select flight substate six.",
+        "08C0F4": "Request the piece selector and return without movement."
+      }
+    },
+    {
+      "at": "08C0F9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Follow alternate mode six.",
+      "notes": {
+        "08C0FB": "A negative status bypasses the local countdown.",
+        "08C0FD": "Otherwise decrement byte $30.",
+        "08C0FF": "Nonzero continues to the normal secondary dispatch.",
+        "08C101": "Invoke the alternate helper on expiry or negative status."
+      }
+    },
+    {
+      "at": "08C106",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume from mode eight.",
+      "notes": {
+        "08C108": "Restore mode two.",
+        "08C10A": "Dispatch the secondary state immediately."
+      }
+    },
+    {
+      "at": "08C10C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Follow mode ten.",
+      "notes": {
+        "08C10C": "Call the alternate helper before reading HP.",
+        "08C112": "Nonzero health returns.",
+        "08C116": "Zero selects active mode.",
+        "08C118": "Select the debris substate."
+      }
+    },
+    {
+      "at": "08C11B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the secondary mode.",
+      "notes": {
+        "08C11D": "Six even offsets from $00 through $0A select attached, debris, blink, flight, settle or detached behavior."
+      }
+    },
+    {
+      "at": "08C12D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Only a zero substate on release restarts the owner countdown.",
+      "notes": {
+        "08C12F": "A nonzero substate bypasses every owner write.",
+        "08C133": "Read the saved owner offset without repeating its active check.",
+        "08C135": "Reset the parent phase.",
+        "08C13A": "Write the full count 48.",
+        "08C13F": "Select parent substate $0C.",
+        "08C144": "Release the child record after the optional owner writes."
+      }
+    },
+    {
+      "at": "08C149",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Validate the owner and sequence attached collision calls.",
+      "notes": {
+        "08C14B": "Merge cached flags.",
+        "08C14D": "Submit before checking the owner.",
+        "08C153": "Read the word owner offset.",
+        "08C158": "A zero active byte takes the silent retirement path.",
+        "08C15F": "Owner mode four also schedules silent retirement.",
+        "08C164": "A hanging owner bypasses collisions.",
+        "08C168": "Shaking bypasses collisions too.",
+        "08C16C": "The spike state starts the blink timer.",
+        "08C170": "Process player contact before the weapon pass.",
+        "08C174": "Use the weapon result flags immediately.",
+        "08C178": "Zero advances the current selector.",
+        "08C17A": "Negative exposes the core before the debris dispatch.",
+        "08C17E": "Clear masked bits for the positive result.",
+        "08C180": "Advance the selected sequence.",
+        "08C184": "Restore byte indices, including when the hanging or shaking branch arrived with word X."
+      }
+    },
+    {
+      "at": "08C187",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Retire a shell without scheduling owner writes.",
+      "notes": {
+        "08C18B": "Set major mode four.",
+        "08C18D": "The nonzero substate bypasses the owner-restart block."
+      }
+    },
+    {
+      "at": "08C190",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Start the independent spike blink.",
+      "notes": {
+        "08C194": "Load 32.",
+        "08C198": "Select substate four."
+      }
+    },
+    {
+      "at": "08C19B",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Expose the owner immediately on the negative result.",
+      "notes": {
+        "08C19D": "Resolve the parent offset.",
+        "08C19F": "Reset the parent phase.",
+        "08C1A2": "Clear the parent protection flag before the later owner pass.",
+        "08C1A9": "Run the debris state on the next active pass."
+      }
+    },
+    {
+      "at": "08C1AC",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Request four fragments before the release pass.",
+      "notes": {
+        "08C1AE": "Set shared scratch to two.",
+        "08C1B3": "Set the common fragment identifier.",
+        "08C1B8": "Request selector three.",
+        "08C1BE": "Repeat selector three.",
+        "08C1C4": "Request selector four.",
+        "08C1CA": "Request selector five.",
+        "08C1D0": "Schedule mode four.",
+        "08C1D2": "Zero enables the owner writes on the next dispatch."
+      }
+    },
+    {
+      "at": "08C1D5",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Select the blink mask before decrementing.",
+      "notes": {
+        "08C1D7": "Zero schedules retirement.",
+        "08C1DB": "The initial count 32 uses the every-other mask.",
+        "08C1DF": "Counts 16 to 31 use mask three.",
+        "08C1E3": "Below 16 skip submission unless divisible by eight.",
+        "08C1E5": "Submit a matching count."
+      }
+    },
+    {
+      "at": "08C1E7",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Test the opening blink count.",
+      "notes": {
+        "08C1E9": "Odd counts skip submission.",
+        "08C1EB": "Even counts submit."
+      }
+    },
+    {
+      "at": "08C1ED",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the blink update.",
+      "notes": {
+        "08C1EF": "Skip unmatched counts.",
+        "08C1F1": "Submit matching counts.",
+        "08C1F5": "Every positive count decrements once."
+      }
+    },
+    {
+      "at": "08C1F8",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "End the blink without a rebuild.",
+      "notes": {
+        "08C1FA": "Select mode four.",
+        "08C1FC": "A nonzero substate prevents a parent restart."
+      }
+    },
+    {
+      "at": "08C1FF",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Move before testing the owner and horizontal arrival.",
+      "notes": {
+        "08C1FF": "Submit the old position even when the piece is outside the draw window.",
+        "08C203": "Integrate once. Incoming acceleration is zero.",
+        "08C209": "Read the owner offset after movement.",
+        "08C20E": "An inactive owner detaches this piece.",
+        "08C215": "An owner in mode four also detaches it.",
+        "08C21C": "Subtract integer X words. Y never enters this test.",
+        "08C21F": "Nonnegative differences bypass the word negation.",
+        "08C224": "Finish the word negation for a negative word.",
+        "08C225": "Compare the magnitude with ten.",
+        "08C22A": "BPL tests the sign of the 16-bit compare result retained through SEP. At ordinary gaps ten is still in flight.",
+        "08C22E": "Below ten load 16. For a fixed owner, move 65 leaves 13 or 14 integer pixels and move 66 leaves 8 or 9.",
+        "08C232": "Enter settle without clearing the stored velocities.",
+        "08C234": "The arrival update still checks contact after changing substate."
+      }
+    },
+    {
+      "at": "08C239",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "Detach without another contact call.",
+      "notes": {
+        "08C23D": "Select detached substate $0A.",
+        "08C241": "Set downward acceleration to 64 subpixels per update squared.",
+        "08C243": "Clear both bytes of vertical velocity.",
+        "08C247": "Clear both bytes of horizontal velocity."
+      }
+    },
+    {
+      "at": "08C24C",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the settling record occupied.",
+      "notes": {
+        "08C24C": "Submit without moving or checking contact.",
+        "08C250": "Decrement the delay before testing.",
+        "08C252": "Return while nonzero.",
+        "08C256": "At zero select mode four for the next pass.",
+        "08C258": "A nonzero substate suppresses the parent restart."
+      }
+    },
+    {
+      "at": "08C25B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Move a detached piece only after successful submission.",
+      "notes": {
+        "08C25B": "Submit the prior position.",
+        "08C261": "A zero submission byte skips movement and schedules retirement.",
+        "08C263": "Integrate falling motion without checking player contact."
+      }
+    },
+    {
+      "at": "08C268",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule a detached release.",
+      "notes": {
+        "08C26A": "Select mode four.",
+        "08C26C": "Keep the owner restart disabled."
+      }
+    },
+    {
+      "at": "02D7C2",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Apply signed byte acceleration before the position update.",
+      "notes": {
+        "02D7C2": "Preserve the caller status.",
+        "02D7CE": "Skip sign extension for a nonnegative vertical byte.",
+        "02D7D9": "Store old vertical speed minus signed acceleration after negating the reversed subtraction.",
+        "02D7E4": "Use the same sign extension rule for the horizontal byte.",
+        "02D7EF": "Store old horizontal speed minus signed acceleration.",
+        "02D7F1": "Continue into the common position integrator."
+      }
+    },
+    {
+      "at": "02D78F",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Translate the stored velocities into position changes.",
+      "notes": {
+        "02D793": "Add the signed horizontal word to the fractional and low integer X bytes.",
+        "02D79D": "Sign extend a negative speed into the high X update.",
+        "02D7A2": "Write the resulting high X byte.",
+        "02D7A9": "Subtract the vertical word. Positive native speed therefore moves upward.",
+        "02D7B4": "Use zero for nonnegative high extension.",
+        "02D7BE": "Apply the final borrow to high Y.",
+        "02D7C0": "Restore the projectile caller status."
+      }
+    },
+    {
+      "at": "02D7C1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resume the projectile path.",
+      "notes": {
+        "02D7C1": "Long return after the restored byte-mode status."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main mode. Offset two is active and four finalizes the body.",
+      "refs": [
+        "07E9EF",
+        "07EA42",
+        "07ECCF"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active byte offset into the body state table. In major mode four, zero runs destruction and nonzero bypasses it.",
+      "refs": [
+        "07EAA4",
+        "07EAE2",
+        "07EA44",
+        "07ECD1",
+        "08C13F"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Nonzero while the shell protects the owner. A negative weapon result clears this before the shell releases its record.",
+      "refs": [
+        "07EA2E",
+        "07EAA9",
+        "08C1A2",
+        "07ECBE"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Rebuild timer in active owner passes. The first stage can be written both at loss detection and at child release.",
+      "refs": [
+        "07EB5B",
+        "07EBC1",
+        "08C13A",
+        "07ECAB",
+        "07ECDE",
+        "07ECF9"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Rebuild phase. Zero waits for the selector update, one launches pieces and the next value requests the replacement.",
+      "refs": [
+        "08C135",
+        "07ECAF",
+        "07ECE0",
+        "07ECFB",
+        "07ECCA"
+      ]
+    },
+    {
+      "base": "Body direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Low WRAM offset of the attached shell. A shard receives a parent link but never replaces this offset.",
+      "refs": [
+        "07ED30"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Active byte in the eight-record pool. Shell initialization sets bit 6.",
+      "refs": [
+        "07ED06",
+        "07ED76",
+        "08C0A4",
+        "00DC61"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Byte displacement into the major mode table. Zero initializes, two runs and four releases.",
+      "refs": [
+        "08C070",
+        "08C088",
+        "08C1D0",
+        "08C256"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active displacement from zero to ten in steps of two. In release mode only zero permits writes through the parent offset.",
+      "refs": [
+        "08C11B",
+        "08C12D",
+        "08C1D2",
+        "08C232",
+        "08C258"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Initializer displacement zero for the shell and two for a returning piece.",
+      "refs": [
+        "07ED1D",
+        "07ED95",
+        "08C08E"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "X with fractional byte then integer word. Shell and shard creation overwrite the integer part only.",
+      "refs": [
+        "07ED24",
+        "07EDA7",
+        "02D795",
+        "08C219"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y with fractional byte then integer word. ReserveX3Projectile applies slot fractions in XSharp.",
+      "refs": [
+        "07ED29",
+        "07EDB0",
+        "02D7AB"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Projectile ID $13 for both roles.",
+      "refs": [
+        "07ED0B",
+        "07ED7B",
+        "00DCB9"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Vector row number for a returning piece. Multiplied by four in byte mode.",
+      "refs": [
+        "07ED90",
+        "08C0C8"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in subpixels per active movement. Incoming magnitude 1083. Settle skips integration without explicitly clearing it, unlike DeVouxShard.OnThink which clears Velocity.",
+      "refs": [
+        "08C0D7",
+        "02D793",
+        "08C247"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical speed in subpixels per movement, positive upward.",
+      "refs": [
+        "08C0E1",
+        "02D7A9",
+        "08C243"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Signed vertical and horizontal acceleration bytes, respectively. The integrator subtracts each from its matching speed.",
+      "refs": [
+        "08C0EA",
+        "08C0EC",
+        "08C241",
+        "02D7C6",
+        "02D7DC"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Player contact damage, six for the shell and two for incoming pieces.",
+      "refs": [
+        "08C09A",
+        "08C0C2"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health, nine for the shell and two for a piece.",
+      "refs": [
+        "08C09E",
+        "08C0C4",
+        "08C110"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver selection. The free-record helper supplies three and the attached initializer changes it to two.",
+      "refs": [
+        "02D8FC",
+        "08C0A8"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Independent blink or settle countdown. A zero reached in settle schedules release on the following pass.",
+      "refs": [
+        "08C194",
+        "08C1F5",
+        "08C22E",
+        "08C250"
+      ]
+    },
+    {
+      "base": "Projectile direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Owner direct-page offset in mirrored low WRAM, written using TDC. The attached and incoming branches read it as a word index.",
+      "refs": [
+        "07ED2D",
+        "07EDB4",
+        "08C133",
+        "08C153",
+        "08C209"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "+$C2F5",
+      "size": 16,
+      "meaning": "Four signed X,Y word pairs, stride four bytes. Order is lower right, lower left, upper right, upper left. Magnitudes are 288 pixels.",
+      "refs": [
+        "07EDA4",
+        "07EDAD"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "+$C305",
+      "size": 4,
+      "meaning": "One vector index per corner, in order $1C, $04, $14, $0C.",
+      "refs": [
+        "07ED8D"
+      ]
+    },
+    {
+      "base": "ROM bank $06",
+      "offset": "+$E18E",
+      "size": 4,
+      "meaning": "Signed vector pair at base plus four times the selected index. Only rows $04, $0C, $14 and $1C were needed here. Each component has magnitude $0169 before tripling.",
+      "refs": [
+        "08C0CF",
+        "08C0D9"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FA81",
+      "width": 2,
+      "target": "00FBD4",
+      "use": "00DD24",
+      "meaning": "Event $29 at $FA2F plus $52.",
+      "bank": "00"
+    },
+    {
+      "at": "00F8FE",
+      "width": 2,
+      "target": "00F998",
+      "use": "00DCBD",
+      "meaning": "Projectile $13 at $F8D8 plus $26.",
+      "bank": "00"
+    },
+    {
+      "at": "07E9F5",
+      "width": 2,
+      "target": "07EA01",
+      "use": "07E9F1",
+      "meaning": "Body initialization at byte displacement $00.",
+      "bank": "07"
+    },
+    {
+      "at": "07E9F7",
+      "width": 2,
+      "target": "07EA90",
+      "use": "07E9F1",
+      "meaning": "Body active at byte displacement $02.",
+      "bank": "07"
+    },
+    {
+      "at": "07E9F9",
+      "width": 2,
+      "target": "07EAE2",
+      "use": "07E9F1",
+      "meaning": "Body finalization at byte displacement $04.",
+      "bank": "07"
+    },
+    {
+      "at": "08C076",
+      "width": 2,
+      "target": "08C082",
+      "use": "08C072",
+      "meaning": "Initialize role at byte displacement $00.",
+      "bank": "08"
+    },
+    {
+      "at": "08C078",
+      "width": 2,
+      "target": "08C11B",
+      "use": "08C072",
+      "meaning": "Active at byte displacement $02.",
+      "bank": "08"
+    },
+    {
+      "at": "08C07A",
+      "width": 2,
+      "target": "08C12D",
+      "use": "08C072",
+      "meaning": "Release at byte displacement $04.",
+      "bank": "08"
+    },
+    {
+      "at": "08C07C",
+      "width": 2,
+      "target": "08C0F9",
+      "use": "08C072",
+      "meaning": "Alternate countdown at byte displacement $06.",
+      "bank": "08"
+    },
+    {
+      "at": "08C07E",
+      "width": 2,
+      "target": "08C106",
+      "use": "08C072",
+      "meaning": "Resume at byte displacement $08.",
+      "bank": "08"
+    },
+    {
+      "at": "08C080",
+      "width": 2,
+      "target": "08C10C",
+      "use": "08C072",
+      "meaning": "Alternate HP test at byte displacement $0A.",
+      "bank": "08"
+    },
+    {
+      "at": "08C094",
+      "width": 2,
+      "target": "08C098",
+      "use": "08C090",
+      "meaning": "Attached receiver at byte displacement $00.",
+      "bank": "08"
+    },
+    {
+      "at": "08C096",
+      "width": 2,
+      "target": "08C0C0",
+      "use": "08C090",
+      "meaning": "Incoming shard at byte displacement $02.",
+      "bank": "08"
+    },
+    {
+      "at": "08C121",
+      "width": 2,
+      "target": "08C149",
+      "use": "08C11D",
+      "meaning": "Attached at byte displacement $00.",
+      "bank": "08"
+    },
+    {
+      "at": "08C123",
+      "width": 2,
+      "target": "08C1AC",
+      "use": "08C11D",
+      "meaning": "Debris at byte displacement $02.",
+      "bank": "08"
+    },
+    {
+      "at": "08C125",
+      "width": 2,
+      "target": "08C1D5",
+      "use": "08C11D",
+      "meaning": "Spike blink at byte displacement $04.",
+      "bank": "08"
+    },
+    {
+      "at": "08C127",
+      "width": 2,
+      "target": "08C1FF",
+      "use": "08C11D",
+      "meaning": "Incoming at byte displacement $06.",
+      "bank": "08"
+    },
+    {
+      "at": "08C129",
+      "width": 2,
+      "target": "08C24C",
+      "use": "08C11D",
+      "meaning": "Settle at byte displacement $08.",
+      "bank": "08"
+    },
+    {
+      "at": "08C12B",
+      "width": 2,
+      "target": "08C25B",
+      "use": "08C11D",
+      "meaning": "Detached at byte displacement $0A.",
+      "bank": "08"
+    },
+    {
+      "at": "07EAE0",
+      "width": 2,
+      "target": "07ECAB",
+      "use": "07EAA6",
+      "meaning": "Body substate $0C uses the seventh word.",
+      "bank": "07"
+    },
+    {
+      "at": "00D9BC",
+      "width": 2,
+      "target": "00DC59",
+      "use": "00D9BB",
+      "meaning": "A shell or shard already in the ordinary projectile pool runs here before the parent.",
+      "bank": "00"
+    },
+    {
+      "at": "00D9D6",
+      "width": 2,
+      "target": "00DCC0",
+      "use": "00D9D5",
+      "meaning": "A projectile created in this body pass missed the preceding ordinary projectile scan.",
+      "bank": "00"
+    },
+    {
+      "at": "00FBD5",
+      "width": 3,
+      "target": "07E9EF",
+      "use": "00FBD4",
+      "meaning": "Long call selected by $29. The following RTS returns to the enemy scan."
+    },
+    {
+      "at": "00F999",
+      "width": 3,
+      "target": "08C070",
+      "use": "00F998",
+      "meaning": "Long call selected by $13. A later role byte distinguishes the children."
+    },
+    {
+      "at": "07EA28",
+      "width": 2,
+      "target": "07ECFE",
+      "use": "07EA27",
+      "meaning": "Attempt the same allocator used for a later replacement.",
+      "bank": "07"
+    },
+    {
+      "at": "07ECB8",
+      "width": 2,
+      "target": "07ECFE",
+      "use": "07ECB7",
+      "meaning": "Later phases request the replacement shell even if returning pieces are still present.",
+      "bank": "07"
+    },
+    {
+      "at": "07ECE6",
+      "width": 2,
+      "target": "07ED6E",
+      "use": "07ECE5",
+      "meaning": "Try corner zero.",
+      "bank": "07"
+    },
+    {
+      "at": "07ECEB",
+      "width": 2,
+      "target": "07ED6E",
+      "use": "07ECEA",
+      "meaning": "Try corner one even if zero failed.",
+      "bank": "07"
+    },
+    {
+      "at": "07ECF0",
+      "width": 2,
+      "target": "07ED6E",
+      "use": "07ECEF",
+      "meaning": "Try corner two regardless of preceding allocation results.",
+      "bank": "07"
+    },
+    {
+      "at": "07ECF5",
+      "width": 2,
+      "target": "07ED6E",
+      "use": "07ECF4",
+      "meaning": "Try corner three.",
+      "bank": "07"
+    },
+    {
+      "at": "07ED01",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "07ED00",
+      "meaning": "The search returns Z set for success with a word index."
+    },
+    {
+      "at": "07ED71",
+      "width": 3,
+      "target": "02D8DE",
+      "use": "07ED70",
+      "meaning": "Search independently with a fresh scan for every Y index."
+    },
+    {
+      "at": "08C145",
+      "width": 3,
+      "target": "02D933",
+      "use": "08C144",
+      "meaning": "Release the child record after the optional owner writes."
+    },
+    {
+      "at": "08C204",
+      "width": 3,
+      "target": "02D7C2",
+      "use": "08C203",
+      "meaning": "Integrate once. Incoming acceleration is zero."
+    },
+    {
+      "at": "08C264",
+      "width": 3,
+      "target": "02D7C2",
+      "use": "08C263",
+      "meaning": "Integrate falling motion without checking player contact."
+    }
+  ],
+  "gaps": [
+    "The 66-movement result assumes no owner displacement, no restricted pass and no interrupted update. The existing slot-pressure test advances shards directly, including fourteen settle calls before the separate body loop. That verifies occupancy but does not demonstrate the interleaved count of three.",
+    "The original shell release at $08:C12D writes through the saved owner offset when its substate is zero without rereading owner status. DeVouxShell.OnDeath checks a live, nonretiring owner outside spikes. Whether a stale owner can survive to that release in a real encounter is open.",
+    "The native fall and rebound paths can preload 48 before debris release restarts it. With native slots, DeVoux.ExposeCore holds Timer at zero until StartRebuild. Compare intermediate state before release even if the later countdown agrees.",
+    "The original makes four independent shard attempts. DeVouxShard.SpawnAround returns on the first failure. For an unchanged full pool later attempts would also fail. No difference in resulting shard count is asserted.",
+    "The live cause of alternate projectile modes 6, 8 and 10, simultaneous weapon interactions, and exact managed scheduling were not tested. This review covers static local code and checked table arithmetic only."
+  ]
+}

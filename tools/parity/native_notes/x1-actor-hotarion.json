@@ -1,0 +1,1717 @@
+{
+  "id": "x1-actor-hotarion",
+  "game": "X1",
+  "title": "Hotarion admission, light buffers and trail lifetime",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The regular $37 controller counts other occupied regular slots and separately arbitrates two window pairs. It chooses its facing once and advances six pixels per flight update. The trail is an independent small $30 object. On the first outside update the normal and closing light calls each publish a buffer, switching twice. Later zero-health updates still run flight and trail logic before closing. Ten type 3 rows in the checked stage 06 package have ID $37 and parameter zero. They use the original_object route and the X1 roster includes Hotarion. Placements do not establish live activation order. Reservation $40 programs channels seven and six, while $80 uses five and four. Each publication refreshes a 20-byte working list with two indirect edge buffers, then toggles the low selector bit even after failed entry. Each edge list resolves to the copied base, base plus 112 and base plus 224.",
+  "sources": [
+    "docs/enemies/native/review/X1-Hotarion.md",
+    "docs/enemies/native/hotarion-controller.md",
+    "docs/enemies/native/hotarion-controller-source.json",
+    "XSharpShared/Engine/Enemies/X1/X1HotarionControl.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/Hotarion.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/HotarionLightMask.cs",
+    "XSharp.Enemies.X1/Roster.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/06.xlevel",
+    "XSharp.Tests/X1HotarionReviewTests.cs",
+    "XSharp.Tests/X1HotarionControlTests.cs",
+    "docs/parity/native-code/x1/x1-sting-chameleon.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D556",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Regular actor dispatch after the byte-width setup.",
+      "notes": {
+        "80D556": "Read the current slot ID.",
+        "80D558": "Double $37 to $6E.",
+        "80D55A": "Select the program-bank word at $80:F8F3 plus $6E."
+      }
+    },
+    {
+      "at": "80FADA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bridge regular ID $37 into bank $87.",
+      "notes": {
+        "80FADA": "Call the body with the selected actor as direct page.",
+        "80FADE": "Return to the regular scan."
+      }
+    },
+    {
+      "at": "87A45F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch before testing health, including during closure.",
+      "notes": {
+        "87A45F": "Use the phase byte as an even offset.",
+        "87A461": "Select admission or flight.",
+        "87A464": "Read the early-exit latch. A rejected claim leaves word indices but uses only byte A after return.",
+        "87A466": "Accepted claims continue to health processing.",
+        "87A468": "Skip contact and all window work on rejection."
+      }
+    },
+    {
+      "at": "87A46B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "An already depleted body bypasses the one-time hit effects.",
+      "notes": {
+        "87A46D": "Existing zero health skips the weapon scanner, explosion and item roll.",
+        "87A46F": "Run the shared weapon scan.",
+        "87A473": "No accepted hit enters the normal contact path.",
+        "87A477": "Test the low seven health bits.",
+        "87A479": "Remaining health also continues normally.",
+        "87A47B": "Request the common destruction effect on this lethal transition.",
+        "87A481": "Select drop row one.",
+        "87A487": "Leave zero health for later closing updates.",
+        "87A489": "Collapse and rasterize before the light service.",
+        "87A48C": "One light call on this path.",
+        "87A494": "Wait until the inset is exactly 240.",
+        "87A496": "Release this window pair.",
+        "87A499": "Release the placement and clear the regular slot. Returns with word indices."
+      }
+    },
+    {
+      "at": "87A49D",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Normalize the deletion result.",
+      "notes": {
+        "87A49D": "Restore byte indices after linked-slot retirement."
+      }
+    },
+    {
+      "at": "87A49F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Closing return.",
+      "notes": {
+        "87A49F": "Bypass the normal path."
+      }
+    },
+    {
+      "at": "87A4A1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Nonfatal hit continuation.",
+      "notes": {
+        "87A4A1": "The branch lands at the ordinary contact call."
+      }
+    },
+    {
+      "at": "87A4A3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "The first out-of-bounds pass publishes twice without repeating movement.",
+      "notes": {
+        "87A4A3": "Check body contact.",
+        "87A4A7": "Publish before the camera test.",
+        "87A4AB": "Run the shared presentation pass.",
+        "87A4AF": "The shared test retains relative X from -64 through 319 and Y from -64 through 287 using biased word comparisons.",
+        "87A4B3": "Carry clear keeps the body active.",
+        "87A4B7": "Outside sets health to zero without weapon-death effects.",
+        "87A4B9": "Apply one collapse step and rasterize.",
+        "87A4BC": "Publish a second time in the same update.",
+        "87A4C4": "Leave the slot until the inset reaches $F0.",
+        "87A4C6": "Clear the window reservation.",
+        "87A4C9": "Release the linked slot."
+      }
+    },
+    {
+      "at": "87A4CD",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the regular object veneer.",
+      "notes": {
+        "87A4CD": "No width-sensitive operands. Direct deletion or rejection can leave word indices."
+      }
+    },
+    {
+      "at": "87A4D2",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Two admission tests precede selection of the window pair.",
+      "notes": {
+        "87A4D2": "The shared initializer sets phase two and clears motion.",
+        "87A4D6": "Reset the rejection latch.",
+        "87A4D8": "Count other occupied same-ID slots in bytes of a word list.",
+        "87A4DE": "Y ranges from zero to 28 for the fourteen other slots. Four bytes mean two matches, sufficient to reject.",
+        "87A4E5": "The non-equal case proceeds. An exact $C0 rejects.",
+        "87A4E8": "Release this claim, returning word indices."
+      }
+    },
+    {
+      "at": "87A4EC",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Reject admission after clearing the slot.",
+      "notes": {
+        "87A4EE": "Set the latch so the outer body does no more work.",
+        "87A4F0": "Use the same RTS as successful setup."
+      }
+    },
+    {
+      "at": "87A4F3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve pair $40 on the default path and branch to pair $80 for an exact prior mask of $40.",
+      "notes": {
+        "87A4F8": "The sole exact $40 case selects the other pair.",
+        "87A4FC": "Record the first mask in the actor.",
+        "87A501": "OR it into the current ownership byte.",
+        "87A504": "Continue into common setup."
+      }
+    },
+    {
+      "at": "87A507",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the second pair or continue shared setup, then choose direction once.",
+      "notes": {
+        "87A509": "Use pair $80 when the prior value was exactly $40.",
+        "87A50E": "Commit the combined mask.",
+        "87A513": "Set health to two.",
+        "87A517": "Weapon response row one.",
+        "87A51B": "Contact damage two.",
+        "87A51F": "Set presentation index four.",
+        "87A523": "Three flight updates until the first attempt.",
+        "87A525": "Discard the placement byte.",
+        "87A527": "Compare integer player X with actor X to choose facing.",
+        "87A52F": "Facing bit six selects positive motion.",
+        "87A536": "Store -1536 in 1/256 pixel units.",
+        "87A53B": "Use +32 for entry.",
+        "87A53D": "Clear the vertical window origin word.",
+        "87A543": "Use +24 for the vertex.",
+        "87A547": "Initialize radius to twelve.",
+        "87A549": "Join common descriptor setup."
+      }
+    },
+    {
+      "at": "87A54C",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Positive motion parameters and shared contact setup.",
+      "notes": {
+        "87A551": "Store +1536 in 1/256 pixel units.",
+        "87A556": "Entry offset is -32.",
+        "87A55C": "Vertex offset byte $E8 is zero-extended to 232 by the light code.",
+        "87A560": "Direction flag one replaces the source parameter.",
+        "87A567": "Store contact descriptor offset $D0C6.",
+        "87A569": "Clear both bytes of the alternating-buffer selector.",
+        "87A570": "An empty mask bypasses port setup.",
+        "87A574": "A single first pair disables the opposite window.",
+        "87A578": "A single second pair disables the first window.",
+        "87A57A": "Leave both windows alone for the combined mask."
+      }
+    },
+    {
+      "at": "87A57D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Mask $80 disables the first window.",
+      "notes": {
+        "87A57F": "Write $FF to the left boundary.",
+        "87A582": "Write zero to the right boundary.",
+        "87A585": "Join selector setup."
+      }
+    },
+    {
+      "at": "87A588",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Mask $40 disables the second window.",
+      "notes": {
+        "87A58A": "Write $FF to its left boundary.",
+        "87A58D": "Write zero to its right boundary.",
+        "87A592": "Initialize selector zero."
+      }
+    },
+    {
+      "at": "87A596",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Admission return.",
+      "notes": {
+        "87A596": "A rejected claim can arrive with word indices. RTS has no width-dependent operand."
+      }
+    },
+    {
+      "at": "87A597",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "After setup, move once and count every flight update toward the trail.",
+      "notes": {
+        "87A597": "Apply only horizontal velocity, including while health is zero.",
+        "87A59B": "Advance body animation once.",
+        "87A5A2": "Save the decremented trail timer.",
+        "87A5A4": "A nonzero count skips emission.",
+        "87A5A6": "Attempt to reserve one small slot.",
+        "87A5AB": "Reload three even when there was no slot."
+      }
+    },
+    {
+      "at": "84A1D0",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the admission count over the regular pool.",
+      "notes": {
+        "84A1D2": "Initialize the list length to zero.",
+        "84A1DB": "A zero first word means free.",
+        "84A1E2": "Compare the candidate ID with this actor.",
+        "84A1E6": "Ignore a different ID.",
+        "84A1E9": "Store a matching slot address in scratch.",
+        "84A1ED": "Save the caller direct page.",
+        "84A1F3": "Exclude the caller from the list length.",
+        "84A1F5": "Two increments per accepted address.",
+        "84A1F9": "Stride $40 from $0E68.",
+        "84A200": "Stop before $1228 after fifteen slots.",
+        "84A202": "Return the byte offset in byte Y."
+      }
+    },
+    {
+      "at": "87A974",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Obtain a small slot and mirror the horizontal trail offset.",
+      "notes": {
+        "87A974": "Use a word index for the 32-byte records.",
+        "87A976": "Search the small pool.",
+        "87A97A": "A full pool bypasses all writes and reaches width restoration.",
+        "87A97C": "Activate the vacant record.",
+        "87A981": "Install small actor $30.",
+        "87A986": "Copy facing and flags.",
+        "87A98D": "Use the resource entry read at $7F:8255.",
+        "87A992": "Copy the parent assembly.",
+        "87A997": "Pass selector one in the child parameter.",
+        "87A99E": "Test body bit six.",
+        "87A9A8": "Leftward motion puts the trail 16 pixels to the right.",
+        "87A9AB": "Join vertical setup."
+      }
+    },
+    {
+      "at": "87A9AE",
+      "count": 21,
+      "m": 8,
+      "x": 16,
+      "role": "Finish the independent trail record. No parent link is written.",
+      "notes": {
+        "87A9B6": "Rightward motion puts the trail 16 pixels to the left.",
+        "87A9C1": "Copy the integer body Y plus 13.",
+        "87A9C7": "Clear horizontal speed.",
+        "87A9CD": "Initial upward speed is 256 in 1/256 pixel units.",
+        "87A9D4": "Lifetime begins at 30.",
+        "87A9D9": "Gravity decrement is 16.",
+        "87A9DC": "Restore byte widths for both success and failure."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Find a free word in the 31-slot small pool.",
+      "notes": {
+        "8282D3": "Widen A and indices.",
+        "8282D5": "First record.",
+        "8282DB": "Zero first word branches to the success exit.",
+        "8282DF": "Stride is 32.",
+        "8282E6": "Stop before $1D08.",
+        "8282EA": "Return nonzero on failure, retaining word X."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared allocation success.",
+      "notes": {
+        "82833B": "Set Z and narrow A without narrowing the slot pointer."
+      }
+    },
+    {
+      "at": "80D367",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary small-slot dispatch after activity and width checks.",
+      "notes": {
+        "80D369": "Clear the high draw flag before stepping the slot.",
+        "80D36B": "Read the small ID.",
+        "80D36D": "Double $30 to obtain $60.",
+        "80D36F": "Program-bank word at $F3CF plus $60 points to the trail veneer."
+      }
+    },
+    {
+      "at": "80F53B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small-ID $30 entry.",
+      "notes": {
+        "80F53B": "Long call to the trail update.",
+        "80F53F": "Resume the small-object pass."
+      }
+    },
+    {
+      "at": "88EA33",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "A trail advances at most 29 times and only tests visibility on alternating updates.",
+      "notes": {
+        "88EA35": "Skip initialization for an established trail.",
+        "88EA37": "Mark setup complete.",
+        "88EA3B": "Use the incoming selector byte.",
+        "88EA41": "Initialize the toggle to one.",
+        "88EA43": "Decrement on the first update too.",
+        "88EA45": "At zero retire without another motion update.",
+        "88EA47": "Advance the child animation.",
+        "88EA4B": "Apply gravity before displacement.",
+        "88EA53": "Toggle bit zero. The first update writes zero.",
+        "88EA55": "Alternating zero skips the presentation test.",
+        "88EA57": "Try presentation only on the other updates.",
+        "88EA5D": "A nonzero result at +$0E retains the trail.",
+        "88EA5F": "Clear the slot directly without a linked placement release."
+      }
+    },
+    {
+      "at": "88EA63",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retained trail return.",
+      "notes": {
+        "88EA63": "Resume the small-ID veneer."
+      }
+    },
+    {
+      "at": "87A5AE",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "An entry attempt refreshes one pair of inactive HDMA descriptors.",
+      "notes": {
+        "87A5B0": "Nonzero phases reuse the installed channels.",
+        "87A5B2": "Save the data bank before copying the two channel descriptors.",
+        "87A5B3": "Use word count and indices.",
+        "87A5B7": "Mask the actor field to a byte.",
+        "87A5BD": "The second pair uses its own template.",
+        "87A5BF": "Source $86:D0CA consists of two seven-byte channel descriptors.",
+        "87A5C2": "Install in the first two slots at $00:0AA1.",
+        "87A5C8": "MVN copies A plus one, here 14 bytes, from $86 to $00.",
+        "87A5CB": "Rejoin the restore sequence."
+      }
+    },
+    {
+      "at": "87A5CE",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Install the second pair, or rejoin the first-pair path.",
+      "notes": {
+        "87A5CE": "Second template starts at $86:D0D8.",
+        "87A5D1": "Use the next two seven-byte descriptors at $00:0AAF.",
+        "87A5D7": "Copy 14 bytes.",
+        "87A5DA": "Normalize both widths.",
+        "87A5DC": "Restore DB before calling the phase handler.",
+        "87A5DD": "Nonzero phases enter directly here, bypassing the template copy."
+      }
+    },
+    {
+      "at": "87A5E6",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Run one light phase, then publish the first pair with its zero buffer selected.",
+      "notes": {
+        "87A5E6": "Reload the phase after any block move.",
+        "87A5E8": "Use offsets zero, two or four. Even a rejected entry returns to the copy sequence.",
+        "87A5EB": "Preserve DB across the publication copies.",
+        "87A5F0": "Other lane uses a different working list.",
+        "87A5F4": "Read both bytes of the selector cleared at initialization.",
+        "87A5F6": "Nonzero selector chooses the other pair of edge buffers.",
+        "87A601": "Copy 20 bytes from $86:D0E6 to the working list at $00:0B22.",
+        "87A60D": "Copy 225 bytes from $7F:D000 to $7F:D1FE.",
+        "87A619": "Copy 225 bytes from $7F:D0FF to $7F:D2FD.",
+        "87A61C": "Finish this lane."
+      }
+    },
+    {
+      "at": "87A61E",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "First pair, alternate buffer.",
+      "notes": {
+        "87A627": "Replace the same 20-byte list with the template at $86:D0FA.",
+        "87A633": "Publish the left edge at $7F:D3FC.",
+        "87A63F": "Publish the right edge at $7F:D4FB.",
+        "87A644": "Converge on the buffer toggle."
+      }
+    },
+    {
+      "at": "87A647",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Second pair, zero buffer.",
+      "notes": {
+        "87A64B": "Test the same word-sized selector for this actor.",
+        "87A656": "Copy the template at $86:D10E to $00:0B36.",
+        "87A662": "Publish the left edge at $7F:D5FA.",
+        "87A66E": "Publish the right edge at $7F:D6F9.",
+        "87A671": "Join the shared toggle."
+      }
+    },
+    {
+      "at": "87A673",
+      "count": 12,
+      "m": 16,
+      "x": 16,
+      "role": "Second pair, alternate buffer.",
+      "notes": {
+        "87A67C": "Copy the template at $86:D122 to $00:0B36.",
+        "87A688": "Publish the left edge at $7F:D7F8.",
+        "87A694": "Publish the right edge at $7F:D8F7."
+      }
+    },
+    {
+      "at": "87A697",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "One toggle per light call, independent of whether a new image was rasterized.",
+      "notes": {
+        "87A697": "Normalize widths. The first pair already narrowed them at $87:A642.",
+        "87A69B": "Toggle bit zero.",
+        "87A69D": "Write the low byte only. Two invocations in the same body update restore the previous selector.",
+        "87A69F": "Restore the original DB after MVN changed it."
+      }
+    },
+    {
+      "at": "87A94F",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release the first pair at the terminal inset.",
+      "notes": {
+        "87A953": "Use the alternate pair for any reservation other than $40.",
+        "87A955": "Disable channel seven.",
+        "87A958": "Disable channel six.",
+        "87A95B": "Continue to global ownership cleanup."
+      }
+    },
+    {
+      "at": "87A95E",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Release second-pair descriptors and clear only this actor mask.",
+      "notes": {
+        "87A95E": "Disable channel five.",
+        "87A961": "Disable channel four.",
+        "87A966": "Clear only the bits in the reservation byte using TRB.",
+        "87A96C": "Skip the shadow reset when any shared bit remains set.",
+        "87A970": "Clear the $00C9 shadow. No direct write to $2130 is made here."
+      }
+    },
+    {
+      "at": "808281",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Shared HDMA descriptor scan starts with channel seven.",
+      "notes": {
+        "808281": "Force byte widths before walking descriptor offsets.",
+        "808283": "Clear the projected enable mask.",
+        "808287": "Initial register offset $70 selects channel seven.",
+        "80828C": "A nonzero descriptor flag enables programming.",
+        "80828E": "Inactive slots inject a clear bit.",
+        "80828F": "Bypass channel writes."
+      }
+    },
+    {
+      "at": "808291",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Separate seven-byte descriptor stride from the sixteen-byte register stride.",
+      "notes": {
+        "808294": "Copy the mode byte into this channel.",
+        "80829A": "The four Hotarion records target $26, $27, $28 and $29 respectively.",
+        "8082A0": "Load the HDMA list address low byte.",
+        "8082A6": "Load the list address high byte.",
+        "8082AC": "Set the list bank to zero for these descriptors.",
+        "8082B2": "Set their indirect source bank to $7F.",
+        "8082B5": "Contribute a set bit to the mask.",
+        "8082B6": "Shift in one channel flag.",
+        "8082BA": "Advance seven bytes per descriptor.",
+        "8082BF": "Step back one hardware channel.",
+        "8082C2": "Process channels seven through one.",
+        "8082C5": "Leave channel zero disabled in this mask."
+      }
+    },
+    {
+      "at": "80840A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The display-side pass publishes the working list only when a channel is enabled.",
+      "notes": {
+        "80840C": "Write the channel mask to HDMA enable.",
+        "80840F": "With no channels the entire list copy is skipped.",
+        "808413": "Working source at $00:0B22.",
+        "808416": "The destination at $00:0AD2 is referenced by the channel descriptors.",
+        "80841C": "Copy 80 bytes in all, including the two 20-byte Hotarion regions when present.",
+        "80841F": "Restore byte widths."
+      }
+    },
+    {
+      "at": "87A6A1",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Light entry tests an unsigned horizontal strip only after the command request.",
+      "notes": {
+        "87A6A3": "Issue the entry request on every phase-zero call, including failed attempts.",
+        "87A6AC": "Apply the signed direction-dependent offset to integer body X.",
+        "87A6AF": "Subtract the left camera coordinate.",
+        "87A6B5": "Require the wrapped result in 0..255. Relative body X is -32..223 going left, 32..287 going right.",
+        "87A6B7": "Failure leaves phase zero and returns to publication without refreshing the edge scratch."
+      }
+    },
+    {
+      "at": "87A6BA",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Enable the first descriptor pair after a successful entry.",
+      "notes": {
+        "87A6BE": "Advance to phase two.",
+        "87A6C4": "Reservation $80 selects the other pair.",
+        "87A6C6": "Enable the left-edge descriptor.",
+        "87A6C9": "Enable the right-edge descriptor.",
+        "87A6CC": "Continue with the initial geometry."
+      }
+    },
+    {
+      "at": "87A6CF",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Enable the second pair if needed and initialize screen-relative geometry.",
+      "notes": {
+        "87A6CF": "Enable the left edge of the second pair.",
+        "87A6D2": "Enable its right edge.",
+        "87A6D5": "Clear the close-mode flag on every successful phase-zero entry.",
+        "87A6D7": "Reset the top clipping flag.",
+        "87A6E1": "Zero-extend the direction-dependent vertex byte.",
+        "87A6EB": "Vertex is integer X plus 24 or 232 minus camera left.",
+        "87A6F7": "Top is integer Y minus camera top minus 24.",
+        "87A6F9": "A nonnegative signed top clears both clip counters.",
+        "87A6FE": "A negative top stores the word one at +$39.",
+        "87A704": "Compute current minus previous camera Y.",
+        "87A707": "Negative camera movement uses adjustment one.",
+        "87A709": "Entry uses the nonnegative delta as-is.",
+        "87A70C": "Continue to clipping arithmetic."
+      }
+    },
+    {
+      "at": "87A70F",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Derive the negative-top clipping count at entry.",
+      "notes": {
+        "87A712": "One is the fallback for negative camera movement.",
+        "87A71A": "Subtract the low top byte from 255.",
+        "87A720": "Store the low byte after adding the camera adjustment.",
+        "87A722": "Join common initialization."
+      }
+    },
+    {
+      "at": "87A725",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Set initial height and produce the first contour.",
+      "notes": {
+        "87A727": "Clear the word at +$38.",
+        "87A729": "Clear the overlapping word at +$39.",
+        "87A72B": "Both clipped and unclipped paths use byte stores from here.",
+        "87A72F": "Set absolute scratch byte four to two.",
+        "87A732": "The initial radius is zero.",
+        "87A734": "Reset the inset to zero.",
+        "87A738": "Set height to 49 rows.",
+        "87A73A": "Initialize the rasterizer countdown.",
+        "87A73D": "Tail-call the rasterizer, returning through the light dispatch."
+      }
+    },
+    {
+      "at": "87A740",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Phase two promotes to active without recomputing the contour.",
+      "notes": {
+        "87A742": "Select phase four for subsequent calls.",
+        "87A746": "Write $20 to the shared shadow.",
+        "87A749": "Apply the same value directly to $2130.",
+        "87A74C": "Return to publication without another raster call."
+      }
+    },
+    {
+      "at": "87A74D",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Active light always updates the vertex, including while closing.",
+      "notes": {
+        "87A755": "Isolate the low byte of the offset next to the inset.",
+        "87A75F": "Recompute the camera-relative vertex.",
+        "87A769": "Direction other than one follows the left case.",
+        "87A770": "Retain the word when bit 15 of vertex minus $0200 is set.",
+        "87A775": "Otherwise substitute 255 for the right-facing geometry.",
+        "87A777": "Merge both directions."
+      }
+    },
+    {
+      "at": "87A77A",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Clamp the other direction and skip the unused local code fragment.",
+      "notes": {
+        "87A77F": "Keep the value when bit 15 of vertex minus one is clear.",
+        "87A784": "Otherwise clamp to zero.",
+        "87A786": "Unconditionally continue at $87:A792."
+      }
+    },
+    {
+      "at": "87A792",
+      "count": 29,
+      "m": 16,
+      "x": 8,
+      "role": "Rebuild the active contour unless the collapse step already prepared its geometry.",
+      "notes": {
+        "87A796": "A nonzero close flag preserves the current radius.",
+        "87A79A": "A normal refresh starts at radius twelve.",
+        "87A7A0": "Copy the height into the row countdown.",
+        "87A7A5": "Set scratch byte four to two.",
+        "87A7AA": "Closing skips the camera-relative top calculation but still rasterizes.",
+        "87A7B8": "Recompute top from body and camera.",
+        "87A7BA": "Nonnegative top goes to clearing.",
+        "87A7BF": "Mark a clipped top.",
+        "87A7C8": "A negative camera delta uses one.",
+        "87A7CA": "A nonnegative delta is incremented here, unlike the phase-zero calculation.",
+        "87A7CB": "Keep the adjusted delta in scratch.",
+        "87A7CE": "Proceed to the clipped row count."
+      }
+    },
+    {
+      "at": "87A7D1",
+      "count": 10,
+      "m": 16,
+      "x": 8,
+      "role": "Active refresh with clipped top.",
+      "notes": {
+        "87A7D4": "Use one for negative motion.",
+        "87A7E2": "Clip count is 255 minus low top plus adjusted camera delta, modulo 256.",
+        "87A7E4": "Proceed to rasterization."
+      }
+    },
+    {
+      "at": "87A7E7",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Unclipped reset and shared active return.",
+      "notes": {
+        "87A7E9": "Clear the clipping count and flag.",
+        "87A7EB": "Clear the high flag byte as well.",
+        "87A7ED": "Normalize A for both clipping routes and the closing shortcut.",
+        "87A7EF": "Rasterize using prepared geometry."
+      }
+    },
+    {
+      "at": "87A8DA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Contract the top and prepare any remaining clipping before changing height.",
+      "notes": {
+        "87A8DE": "Once height equals one, stop shifting and clear clipping.",
+        "87A8E8": "Advance top by three rows.",
+        "87A8EA": "Nonnegative top skips the camera adjustment.",
+        "87A8F3": "Use one when bit 15 of the camera delta is set.",
+        "87A8F6": "Save nonnegative delta plus one.",
+        "87A8F9": "Proceed to clipping."
+      }
+    },
+    {
+      "at": "87A8FC",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Adjust negative-top clipping during closure.",
+      "notes": {
+        "87A8FF": "Store the fallback one.",
+        "87A90D": "Recompute the byte clipping count.",
+        "87A911": "Set the clipping flag.",
+        "87A913": "Continue to contraction."
+      }
+    },
+    {
+      "at": "87A916",
+      "count": 28,
+      "m": 16,
+      "x": 8,
+      "role": "Close by height first, then by inset. Rasterize before every subsequent light dispatch.",
+      "notes": {
+        "87A916": "Height-one and nonnegative-top paths converge with possibly different A widths.",
+        "87A918": "Clear clipping count.",
+        "87A91A": "Clear clipping flag.",
+        "87A91E": "Set closing mode.",
+        "87A920": "Reset the curve radius.",
+        "87A927": "Subtract six from the height as a byte.",
+        "87A929": "Set the scratch countdown to that result.",
+        "87A92E": "If bit seven of the new height minus one is clear, keep this height without moving the inset.",
+        "87A932": "Clamp to a one-row minimum.",
+        "87A934": "Update the scratch countdown too.",
+        "87A93C": "Increase the inset by 24 on each clamped step.",
+        "87A940": "Only an exact inset of 240 forces final blanking.",
+        "87A947": "Move top to 232.",
+        "87A94B": "Always rasterize here. Phase four also rasterizes again inside the following publication."
+      }
+    },
+    {
+      "at": "87A7F3",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Blank-prefix early return.",
+      "notes": {
+        "87A7F3": "Restore byte widths if the initial pair fill has already reached the bottom."
+      }
+    },
+    {
+      "at": "87A7F6",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the run counter and write the initial blank prefix in pairs.",
+      "notes": {
+        "87A7F6": "Use byte Y for the first lookup.",
+        "87A7F8": "Read the first run byte using the usual DB=$86. The first subsequent reload reads index zero again.",
+        "87A7FB": "Save the count in the actor.",
+        "87A7FD": "Widen both the offset and loop registers.",
+        "87A804": "A nonzero clipping word bypasses the prefix.",
+        "87A809": "Blank two consecutive left bytes before checking the top.",
+        "87A810": "Blank the corresponding right bytes, 255 addresses later.",
+        "87A818": "Repeat in pairs while the unsigned row remains below top.",
+        "87A81D": "Use the sign bit of X minus 232 for the early exit.",
+        "87A81F": "Continue with the contour without clipping."
+      }
+    },
+    {
+      "at": "87A822",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Apply the clipped prefix before each contour row.",
+      "notes": {
+        "87A822": "Normalize word A on first entry and on the byte-mode loop backs.",
+        "87A826": "An unclipped row skips the countdown.",
+        "87A82C": "A zero clip count also preserves the current row.",
+        "87A82E": "Decrement before placing the row.",
+        "87A830": "Only the transition to zero resets the row.",
+        "87A832": "Restart the output at row zero."
+      }
+    },
+    {
+      "at": "87A835",
+      "count": 27,
+      "m": 16,
+      "x": 16,
+      "role": "Rightward contour and run-length advance.",
+      "notes": {
+        "87A835": "Normalize to byte A while retaining word indices.",
+        "87A83B": "A direction other than one mirrors the calculations.",
+        "87A842": "Right edge receives low vertex minus radius, wrapping at eight bits.",
+        "87A84B": "Left edge receives the inset.",
+        "87A851": "Closing holds the current radius.",
+        "87A855": "A remaining run only decrements its counter.",
+        "87A857": "Reload from the DB-relative contour control bytes at $D136 + Y.",
+        "87A85E": "A negative byte result after subtracting five takes the decreasing-radius branch.",
+        "87A865": "Otherwise keep the count minus five.",
+        "87A867": "Increase radius by one.",
+        "87A869": "Advance the table cursor on reload.",
+        "87A86A": "Join the common row count."
+      }
+    },
+    {
+      "at": "87A86D",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Rightward decreasing-radius reload.",
+      "notes": {
+        "87A86D": "Decrease the byte radius.",
+        "87A86F": "Advance to the next table byte.",
+        "87A870": "Finish the row."
+      }
+    },
+    {
+      "at": "87A873",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Rightward repeat.",
+      "notes": {
+        "87A873": "Consume one run unit without advancing Y.",
+        "87A875": "Finish the row."
+      }
+    },
+    {
+      "at": "87A878",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Leftward contour uses the same run rules with the edge roles exchanged.",
+      "notes": {
+        "87A87D": "Left edge receives low vertex plus radius.",
+        "87A886": "Right edge receives 255 minus inset.",
+        "87A88C": "Closing bypasses curve updates.",
+        "87A890": "An existing run goes directly to the decrement.",
+        "87A892": "Fetch the next control byte.",
+        "87A899": "Use the same byte sign test after comparison with five.",
+        "87A8A0": "Store the adjusted count.",
+        "87A8A2": "Increase the radius.",
+        "87A8A4": "Advance the table cursor.",
+        "87A8A5": "Finish the row."
+      }
+    },
+    {
+      "at": "87A8A8",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Leftward decreasing-radius reload.",
+      "notes": {
+        "87A8A8": "Decrease the radius.",
+        "87A8AA": "Advance the table cursor.",
+        "87A8AB": "Finish the row."
+      }
+    },
+    {
+      "at": "87A8AE",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Common edge loop termination.",
+      "notes": {
+        "87A8AE": "Only the leftward repeat branch consumes the run here.",
+        "87A8B0": "Advance the row for either direction.",
+        "87A8B1": "Decrement the byte countdown in absolute scratch.",
+        "87A8B4": "A zero count still requires the clipping test.",
+        "87A8B6": "Continue when the count remains nonzero."
+      }
+    },
+    {
+      "at": "87A8B9",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Both counters must finish together.",
+      "notes": {
+        "87A8BB": "Zero remaining clip enters final blanking.",
+        "87A8BD": "Otherwise continue even after the row countdown reached zero. The next byte decrement wraps."
+      }
+    },
+    {
+      "at": "87A8C0",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Blank the tail in pairs, with the bound checked after each pair.",
+      "notes": {
+        "87A8C0": "Use word A for the blank values.",
+        "87A8C5": "Write two left entries as $FF.",
+        "87A8CC": "Write two right entries as zero.",
+        "87A8D5": "Repeat until the row cursor is at least 232 unsigned.",
+        "87A8D7": "Restore byte widths before returning."
+      }
+    },
+    {
+      "at": "808421",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Display-side return after list selection.",
+      "notes": {
+        "808421": "A zero enable mask also reaches this point directly.",
+        "808423": "Restore the display-control shadow.",
+        "808426": "Continue at the common screen-mask path."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Body state table offset zero or two. The shared initializer selects two.",
+      "refs": [
+        "87A45F",
+        "87A461",
+        "87A4D2"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Direction for the light code replaces the placement subtype. Zero is left and one is right.",
+      "refs": [
+        "87A525",
+        "87A560",
+        "87A761",
+        "87A837"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel units. The two setup values are -1536 and +1536.",
+      "refs": [
+        "87A536",
+        "87A551",
+        "87A597"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$1C",
+      "size": 1,
+      "meaning": "Early exit flag. Rejection sets it to one after releasing the slot.",
+      "refs": [
+        "87A464",
+        "87A4D6",
+        "87A4EE"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial health two. Zero bypasses weapon effects on subsequent closing updates.",
+      "refs": [
+        "87A513",
+        "87A46B",
+        "87A487",
+        "87A4B7"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Three flight updates per trail attempt. Reload is unconditional after the allocation call.",
+      "refs": [
+        "87A523",
+        "87A59F",
+        "87A5A2",
+        "87A5AB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "Raw shared ownership mask. Equality with $C0 rejects. Equality with $40 selects $80. Other admitted values select $40 and preserve existing bits.",
+      "refs": [
+        "87A4E0",
+        "87A4F3",
+        "87A501",
+        "87A50E",
+        "87A56D",
+        "87A966",
+        "87A969"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$2D",
+      "size": 1,
+      "meaning": "This actor owns pair $40 or $80 until the terminal release step.",
+      "refs": [
+        "87A4FC",
+        "87A509",
+        "87A5B5",
+        "87A5EC",
+        "87A6C0",
+        "87A94F",
+        "87A964"
+      ]
+    },
+    {
+      "base": "Small trail slot $1928 + $20 times slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Lifetime in small-object updates. At most 29 include movement.",
+      "refs": [
+        "87A9D4",
+        "88EA43"
+      ]
+    },
+    {
+      "base": "Small trail slot $1928 + $20 times slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Selector one on entry, then parity bit for alternating visibility.",
+      "refs": [
+        "87A997",
+        "88EA39",
+        "88EA41",
+        "88EA53"
+      ]
+    },
+    {
+      "base": "Small trail slot $1928 + $20 times slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Initial signed upward velocity +256. The first gravity step leaves +240.",
+      "refs": [
+        "87A9CD",
+        "88EA4B"
+      ]
+    },
+    {
+      "base": "Small trail slot $1928 + $20 times slot",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Gravity step of 16 velocity units.",
+      "refs": [
+        "87A9D9",
+        "88EA4B"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Light state byte. Valid table offsets are zero, two and four. The word list ends before code at $87:A5E6.",
+      "refs": [
+        "87A5AE",
+        "87A5E6",
+        "87A5E8",
+        "87A6BE",
+        "87A742"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$2B",
+      "size": 2,
+      "meaning": "Both bytes start clear. Each upload reads a word, selects its zero or nonzero buffer set, then toggles the low bit of the first byte.",
+      "refs": [
+        "87A569",
+        "87A5F4",
+        "87A649",
+        "87A699",
+        "87A69D"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0AA1",
+      "size": 28,
+      "meaning": "First four channel descriptors, seven bytes each. The two pairs begin at $0AA1 and $0AAF. Offset zero enables a channel, one is its mode, two the port, three through five its list address and six the indirect bank.",
+      "refs": [
+        "87A5C8",
+        "87A5D7",
+        "87A955",
+        "87A958",
+        "87A95E",
+        "87A961",
+        "808289",
+        "8082B2"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0B22",
+      "size": 40,
+      "meaning": "Two 20-byte working lists at $0B22 and $0B36, copied into $0AD2 and $0AE6 within a larger transfer. Each contains two ten-byte records, one per window boundary.",
+      "refs": [
+        "87A601",
+        "87A627",
+        "87A656",
+        "87A67C",
+        "808413",
+        "808416",
+        "80841C"
+      ]
+    },
+    {
+      "base": "Control data in bank $86",
+      "offset": "$D0CA",
+      "size": 28,
+      "meaning": "Pair templates, 14 bytes each. The first two channels use table pointers $00:0AD2 and $00:0ADC. The second pair uses $00:0AE6 and $00:0AF0. Their initial activation bytes are zero.",
+      "refs": [
+        "87A5BF",
+        "87A5C8",
+        "87A5CE",
+        "87A5D7"
+      ]
+    },
+    {
+      "base": "Control data in bank $86",
+      "offset": "$D0E6",
+      "size": 80,
+      "meaning": "Four 20-byte alternatives for the two pairs and two buffer choices. Each 10-byte edge list has three headers and little-endian indirect addresses at offsets one, four and seven. Those addresses advance by $70 and $E0 from the copied edge base. Byte nine is zero.",
+      "refs": [
+        "87A601",
+        "87A627",
+        "87A656",
+        "87A67C"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F, extent including gaps",
+      "offset": "$D1FE",
+      "size": 2010,
+      "meaning": "Eight 225-byte edge payloads with a $FF-byte stride, ending at $D9D7 inclusive. The four left/right base pairs are D1FE/D2FD, D3FC/D4FB, D5FA/D6F9 and D7F8/D8F7.",
+      "refs": [
+        "87A60D",
+        "87A619",
+        "87A633",
+        "87A63F",
+        "87A662",
+        "87A66E",
+        "87A688",
+        "87A694"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00C9",
+      "size": 1,
+      "meaning": "Shadow control value. The terminal release clears this only if the global ownership byte becomes zero.",
+      "refs": [
+        "87A746",
+        "87A970"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Zero selects normal curve updates. One freezes the curve and the vertical geometry during contraction. Successful phase-zero entry clears it.",
+      "refs": [
+        "87A6D5",
+        "87A794",
+        "87A7A8",
+        "87A91E"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned vertex bias, 24 when moving left and 232 when moving right.",
+      "refs": [
+        "87A543",
+        "87A55C",
+        "87A6DF",
+        "87A753"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Inset in pixels. Reset on entry and advanced in steps of 24 during the final one-row closure. Equality with 240 releases the pair.",
+      "refs": [
+        "87A734",
+        "87A93C",
+        "87A490",
+        "87A4C0",
+        "87A849",
+        "87A884"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Vertex in screen coordinates, with direction-dependent clamp tests. The rasterizer uses the low byte.",
+      "refs": [
+        "87A6EB",
+        "87A75F",
+        "87A775",
+        "87A784",
+        "87A83D",
+        "87A878"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Signed top row, ordinarily body Y minus camera top minus 24. During closure it advances independently by three while height is above one.",
+      "refs": [
+        "87A6F7",
+        "87A7B8",
+        "87A8E8",
+        "87A947"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Clipped prefix count modulo 256. Initial entry and active refresh differ by one when the camera delta is nonnegative.",
+      "refs": [
+        "87A720",
+        "87A7E2",
+        "87A90D",
+        "87A918"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Word tested for a top above the screen. Entry and refresh perform word stores, contraction uses the low byte.",
+      "refs": [
+        "87A6FE",
+        "87A729",
+        "87A7BF",
+        "87A911",
+        "87A91A",
+        "87A802",
+        "87A824"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Contour height in rows. Starting at 49, eight decrements reach one. Ten further clamped decrements reach the terminal inset if no reinitialization occurs.",
+      "refs": [
+        "87A738",
+        "87A79C",
+        "87A8DA",
+        "87A927",
+        "87A932"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Signed horizontal entry bias in pixels, +32 leftward or -32 rightward. The biased screen coordinate must be below 256 unsigned.",
+      "refs": [
+        "87A53B",
+        "87A556",
+        "87A6AC",
+        "87A6B2"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Radius byte. Its initial value is zero on entry and twelve on an active refresh. In closing mode the radius is zero and both run updates are bypassed.",
+      "refs": [
+        "87A732",
+        "87A79A",
+        "87A920",
+        "87A840",
+        "87A87B"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$3F",
+      "size": 1,
+      "meaning": "Run countdown assigned from $86:D136. Y remains zero at the first seed fetch and advances only after a reload.",
+      "refs": [
+        "87A7FB",
+        "87A85A",
+        "87A873",
+        "87A895",
+        "87A8AE"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0002",
+      "size": 1,
+      "meaning": "Transient row countdown loaded from actor height. Termination also requires a zero clip count.",
+      "refs": [
+        "87A73A",
+        "87A7A0",
+        "87A929",
+        "87A934",
+        "87A8B1",
+        "87A8B9"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F, per row",
+      "offset": "$D000 and $D0FF",
+      "size": 1,
+      "meaning": "Each output row consists of one left and one right byte stored 255 addresses apart. The rasterizer writes the shared scratch region before the light dispatcher copies selected spans into dedicated buffers.",
+      "refs": [
+        "87A809",
+        "87A810",
+        "87A842",
+        "87A84B",
+        "87A87D",
+        "87A886",
+        "87A60D",
+        "87A619"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer horizontal coordinate used to enter the active strip, position the vertex and place a trail.",
+      "refs": [
+        "87A6A9",
+        "87A6DB",
+        "87A74F",
+        "87A9A2",
+        "87A9B0"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer vertical coordinate sampled on light entry, active refresh and trail emission.",
+      "refs": [
+        "87A6ED",
+        "87A7AE",
+        "87A9BB"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Horizontal facing is bit six. Setup reads it once for flight and the trail copies the flags and mirrors its offset.",
+      "refs": [
+        "87A52B",
+        "87A52D",
+        "87A984",
+        "87A986",
+        "87A99A",
+        "87A99C"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon response index one. The adjacent health and contact-damage bytes each start at two.",
+      "refs": [
+        "87A517"
+      ]
+    },
+    {
+      "base": "Hotarion direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact descriptor offset $D0C6 within the normal data bank. It precedes the channel templates at $86:D0CA.",
+      "refs": [
+        "87A564",
+        "87A567"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E50",
+      "size": 2,
+      "meaning": "Camera top in integer pixels. The vertical clipping calculation subtracts $1E6C from this word to derive the camera change.",
+      "refs": [
+        "87A6F0",
+        "87A700",
+        "87A704",
+        "87A7C1",
+        "87A7C5",
+        "87A8EC",
+        "87A8F0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F961",
+      "width": 2,
+      "bank": "80",
+      "target": "80FADA",
+      "use": "80D55A",
+      "meaning": "Regular actor $37, 64-byte slot."
+    },
+    {
+      "at": "80FADB",
+      "width": 3,
+      "bank": "87",
+      "target": "87A45F",
+      "use": "80FADA",
+      "meaning": "Hotarion long entry."
+    },
+    {
+      "at": "87A4CE",
+      "width": 2,
+      "bank": "87",
+      "target": "87A4D2",
+      "use": "87A461",
+      "meaning": "Phase zero initializes and checks availability."
+    },
+    {
+      "at": "87A4D0",
+      "width": 2,
+      "bank": "87",
+      "target": "87A597",
+      "use": "87A461",
+      "meaning": "Phase two moves and attempts trails."
+    },
+    {
+      "at": "87A470",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "87A46F",
+      "meaning": "Weapon overlap pass."
+    },
+    {
+      "at": "87A47C",
+      "width": 3,
+      "bank": "84",
+      "target": "84A4AB",
+      "use": "87A47B",
+      "meaning": "Shared destruction effect."
+    },
+    {
+      "at": "87A482",
+      "width": 3,
+      "bank": "84",
+      "target": "84A37F",
+      "use": "87A481",
+      "meaning": "Drop row selection."
+    },
+    {
+      "at": "87A48A",
+      "width": 2,
+      "bank": "87",
+      "target": "87A8DA",
+      "use": "87A489",
+      "meaning": "Closing step for zero health."
+    },
+    {
+      "at": "87A48D",
+      "width": 3,
+      "bank": "87",
+      "target": "87A5AE",
+      "use": "87A48C",
+      "meaning": "Publish after closure."
+    },
+    {
+      "at": "87A497",
+      "width": 2,
+      "bank": "87",
+      "target": "87A94F",
+      "use": "87A496",
+      "meaning": "Release windows at the terminal inset."
+    },
+    {
+      "at": "87A49A",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "87A499",
+      "meaning": "Rearm the placement."
+    },
+    {
+      "at": "87A4A8",
+      "width": 3,
+      "bank": "87",
+      "target": "87A5AE",
+      "use": "87A4A7",
+      "meaning": "Normal publication."
+    },
+    {
+      "at": "87A4B0",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "87A4AF",
+      "meaning": "Extended camera bounds."
+    },
+    {
+      "at": "87A4BA",
+      "width": 2,
+      "bank": "87",
+      "target": "87A8DA",
+      "use": "87A4B9",
+      "meaning": "First outside closure."
+    },
+    {
+      "at": "87A4BD",
+      "width": 3,
+      "bank": "87",
+      "target": "87A5AE",
+      "use": "87A4BC",
+      "meaning": "Second publication at the retirement edge."
+    },
+    {
+      "at": "87A4D9",
+      "width": 3,
+      "bank": "84",
+      "target": "84A1D0",
+      "use": "87A4D8",
+      "meaning": "Same-ID count excluding the current body."
+    },
+    {
+      "at": "87A528",
+      "width": 3,
+      "bank": "87",
+      "target": "879ED4",
+      "use": "87A527",
+      "meaning": "Initial integer facing comparison."
+    },
+    {
+      "at": "87A5A7",
+      "width": 2,
+      "bank": "87",
+      "target": "87A974",
+      "use": "87A5A6",
+      "meaning": "Cosmetic trail emission."
+    },
+    {
+      "at": "87A977",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "87A976",
+      "meaning": "Small-object allocation."
+    },
+    {
+      "at": "80F42F",
+      "width": 2,
+      "bank": "80",
+      "target": "80F53B",
+      "use": "80D36F",
+      "meaning": "Small-ID $30 dispatch word."
+    },
+    {
+      "at": "80F53C",
+      "width": 3,
+      "bank": "88",
+      "target": "88EA33",
+      "use": "80F53B",
+      "meaning": "Independent trail controller."
+    },
+    {
+      "at": "88EA4C",
+      "width": 3,
+      "bank": "82",
+      "target": "8281E8",
+      "use": "88EA4B",
+      "meaning": "Gravity and displacement for the independent trail."
+    },
+    {
+      "at": "88EA60",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "88EA5F",
+      "meaning": "Clear this unlinked small object."
+    },
+    {
+      "at": "87A5E0",
+      "width": 2,
+      "bank": "87",
+      "target": "87A6A1",
+      "use": "87A5E8",
+      "meaning": "Offset zero tests entry."
+    },
+    {
+      "at": "87A5E2",
+      "width": 2,
+      "bank": "87",
+      "target": "87A740",
+      "use": "87A5E8",
+      "meaning": "Offset two activates the color-window control."
+    },
+    {
+      "at": "87A5E4",
+      "width": 2,
+      "bank": "87",
+      "target": "87A74D",
+      "use": "87A5E8",
+      "meaning": "Offset four refreshes the light geometry."
+    },
+    {
+      "at": "87A73E",
+      "width": 2,
+      "bank": "87",
+      "target": "87A7F6",
+      "use": "87A73D",
+      "meaning": "Common edge generator called by the phase or collapse step."
+    },
+    {
+      "at": "87A7F0",
+      "width": 2,
+      "bank": "87",
+      "target": "87A7F6",
+      "use": "87A7EF",
+      "meaning": "Common edge generator called by the phase or collapse step."
+    },
+    {
+      "at": "87A94C",
+      "width": 2,
+      "bank": "87",
+      "target": "87A7F6",
+      "use": "87A94B",
+      "meaning": "Common edge generator called by the phase or collapse step."
+    }
+  ],
+  "gaps": [
+    "Static review only. No stage execution, live contention, pixel timing or color-math comparison. The controller tests cover retirement and isolated geometry, not global scheduling.",
+    "The adapter defaults ConcurrentLimit to two and counts other live entities. The original tests occupied regular words of the same ID before testing the entire $1F2C byte against $C0. The adapter has no shared register reservation gate. Its small-effect limit also depends on original slot mode.",
+    "The managed overlay combines active windows per entity, up to 232 rows. Native publication copies 225 bytes per edge into one of four buffer pairs. The visible effect of this structural difference remains unmeasured.",
+    "X1HotarionControl.Collapse changes geometry without immediately calling Rasterize. Native $87:A94B always calls it, including before phase zero retries or phase two activation. In particular phase two publishes that fresh contraction, while the shared C# code can retain the prior edge arrays. No complete video sequence was compared.",
+    "The unconditional jump at $87:A786 skips $87:A789..A791. The three reachable light dispatch entries use offsets zero, two and four. No incoming control path to that skipped range is asserted here.",
+    "The contour lookup uses the ordinary DB=$86 convention. The raster loop does not check an explicit lookup length or enforce the host guard of 512 iterations. No claim is made about externally supplied or corrupted states.",
+    "The display-side conditional target $80:8421 is included to show the disabled-mask path. Subsequent shared screen-mask work beyond $80:844D is outside the controller review."
+  ]
+}

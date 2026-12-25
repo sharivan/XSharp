@@ -1,0 +1,1603 @@
+{
+  "id": "x3-actor-notor-banger",
+  "game": "X3",
+  "title": "Notor Banger volley interruption and launch offsets",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Enemy $08 uses independent body, effect and projectile records. Each of 57 type-three placements in 15 X3 event streams matched a unique seven-byte record in bank $3C. Stages 00, 01, 02, 03, 04, 08 and 09 contain 55, with two more in the alternate stage 11 package stream. Parameter counts are 42 zero, 12 one and three $80. Byte dispatch and explicit REP and SEP switches establish the widths. The shot offset at +$39 is a word. A refused smoke request leaves that word unchanged. Shell placement uses all 16 bits but its later vector selection consumes only the low byte. Only integer coordinates are copied into either new slot. Neither launch writes a parent pointer.",
+  "sources": [
+    "docs/enemies/native/review/X3-NotorBanger.md",
+    "XSharp.Enemies.X3/Enemies/Functional/NotorBanger.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3ProjectileSlots.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3MovementTrail.cs",
+    "XSharp/Engine/Entities/SnesObjectPoolController.cs",
+    "XSharp.Tests/X3NotorBangerReviewTests.cs",
+    "XSharp.Tests/X3NotorBangerCombatTests.cs",
+    "docs/parity/native-code/x3/x3-proximity.md"
+  ],
+  "blocks": [
+    {
+      "at": "00D9BB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Unmasked projectile pass.",
+      "notes": {
+        "00D9BB": "Process existing projectile slots before this update reaches enemy bodies."
+      }
+    },
+    {
+      "at": "00D9D5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Unmasked enemy pass.",
+      "notes": {
+        "00D9D5": "Body dispatch can allocate a shell after the ordinary projectile pass."
+      }
+    },
+    {
+      "at": "00DA20",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Unmasked small-effect pass.",
+      "notes": {
+        "00DA20": "A new smoke effect can be visited later in the same update."
+      }
+    },
+    {
+      "at": "00DB07",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select the small-effect veneer.",
+      "notes": {
+        "00DB09": "First slot $1818.",
+        "00DB0D": "Select byte widths.",
+        "00DB11": "Skip empty slots.",
+        "00DB15": "Clear the high submission bit.",
+        "00DB1B": "ID $10 uses byte offset $20 into this word table."
+      }
+    },
+    {
+      "at": "00DCA9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select the shell veneer.",
+      "notes": {
+        "00DCAD": "Save old integer position before motion.",
+        "00DCB7": "Clear only bit 7 of +$0E. A previous $81 leaves $01.",
+        "00DCBB": "Double projectile ID two.",
+        "00DCBD": "Dispatch via $00:F8DC."
+      }
+    },
+    {
+      "at": "00DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Iterate the enemy records.",
+      "notes": {
+        "00DCC2": "First slot $0D18.",
+        "00DCC6": "Force byte A and indexes after choosing D.",
+        "00DCCA": "Skip zero activity.",
+        "00DCCC": "Snapshot position before dispatch.",
+        "00DCD2": "A changed mask redirects the loop.",
+        "00DCDD": "Step $40 through 15 records below $10D8."
+      }
+    },
+    {
+      "at": "00DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select the enemy veneer.",
+      "notes": {
+        "00DD14": "Save old integer X and Y at +$22 and +$24.",
+        "00DD1E": "Clear submission bit 7.",
+        "00DD22": "Double ID $08 to byte offset $10.",
+        "00DD24": "Use the word at $00:FA3F."
+      }
+    },
+    {
+      "at": "00DF34",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Dispatch a camera-admitted record.",
+      "notes": {
+        "00DF36": "Mask the low type nibble of the event record in bank $3C.",
+        "00DF3B": "Double type three to select the body pool."
+      }
+    },
+    {
+      "at": "00DF3F",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "Populate a body record without clearing its tail.",
+      "notes": {
+        "00DF3F": "Exit on allocation failure. Success leaves a word slot index in X.",
+        "00DF4A": "Mark the source in WRAM.",
+        "00DF53": "Copy integer Y.",
+        "00DF5F": "Copy ID.",
+        "00DF65": "Copy the placement parameter.",
+        "00DF6B": "Copy integer X, masking high flags from the next source byte.",
+        "00DF75": "Set activity.",
+        "00DF7C": "Attach the source marker pointer. No blanket slot clear occurs."
+      }
+    },
+    {
+      "at": "00F5FF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small effect $10 veneer.",
+      "notes": {
+        "00F5FF": "Call the bank $02 effect entry."
+      }
+    },
+    {
+      "at": "00F943",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile $02 veneer.",
+      "notes": {
+        "00F943": "Call the bank $04 shell controller."
+      }
+    },
+    {
+      "at": "00FB2F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $08 veneer.",
+      "notes": {
+        "00FB2F": "Call the bank $07 controller."
+      }
+    },
+    {
+      "at": "02D832",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Choose the allocator.",
+      "notes": {
+        "02D834": "Program-bank vector at offset six for body events."
+      }
+    },
+    {
+      "at": "02D859",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search the small-effect pool.",
+      "notes": {
+        "02D85E": "Test the first word of each 32-byte slot.",
+        "02D861": "Zero selects the shared success exit.",
+        "02D86C": "Forty slots cover [$1818,$1D18).",
+        "02D870": "On failure return Z clear with byte A."
+      }
+    },
+    {
+      "at": "02D8A7",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Allocate an enemy body for a type three event.",
+      "notes": {
+        "02D8AC": "Only the first word determines whether a body slot is free.",
+        "02D8AF": "A free record is returned without clearing its payload.",
+        "02D8BA": "Advance by 64 below $10D8.",
+        "02D8BE": "Failure returns Z clear."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free body or effect slot.",
+      "notes": {
+        "02D8C1": "Set M and Z, leaving the slot address in word X."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Scan the independent projectile pool.",
+      "notes": {
+        "02D8E3": "Only test the activity and mode word.",
+        "02D8E6": "A zero word branches to receiver initialization.",
+        "02D8F1": "Eight 64-byte slots cover [$1318,$1518).",
+        "02D8F5": "Failure returns Z clear."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Seed the projectile receiver.",
+      "notes": {
+        "02D8FC": "Store default receiver three before the shell controller installs receiver two.",
+        "02D8FF": "Set Z to report success."
+      }
+    },
+    {
+      "at": "02D917",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm an optional body marker before resetting a slot.",
+      "notes": {
+        "02D91D": "Zero marker offset bypasses the WRAM store.",
+        "02D923": "Select bank $7E.",
+        "02D924": "Clear the pointed-to byte.",
+        "02D927": "Restore the bank before resetting the record."
+      }
+    },
+    {
+      "at": "02D928",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Reset the body or smoke record.",
+      "notes": {
+        "02D92A": "Clear the first two words and +$0E..+$0F. The body path has word indexes, direct smoke entry has byte indexes. No operand uses the indexes.",
+        "02D92E": "This is the last clear. +$39..+$3A remain untouched."
+      }
+    },
+    {
+      "at": "02D933",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the projectile record.",
+      "notes": {
+        "02D935": "Clear activity, mode, action and substate.",
+        "02D939": "Reset submission and script flags.",
+        "02D93B": "Also clear +$2C..+$2D. Fractions at +$04 and +$07 survive these stores."
+      }
+    },
+    {
+      "at": "02DA99",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Classify range with unsigned wrapped arithmetic.",
+      "notes": {
+        "02DAA0": "Keep the low radius byte as a word.",
+        "02DAAB": "Subtract body integer X from player integer X.",
+        "02DAAE": "Add the radius modulo 65536.",
+        "02DAB4": "Unsigned result at least twice the radius returns carry set.",
+        "02DAB6": "Smaller results return carry clear."
+      }
+    },
+    {
+      "at": "02DAD5",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore flags on an inside result.",
+      "notes": {
+        "02DAD5": "Restore caller widths before setting the result."
+      }
+    },
+    {
+      "at": "02DAD6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Report inside the range.",
+      "notes": {
+        "02DAD6": "Explicitly return clear carry."
+      }
+    },
+    {
+      "at": "02DAD8",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Restore flags on an outside result.",
+      "notes": {
+        "02DAD8": "Restore caller widths."
+      }
+    },
+    {
+      "at": "02DAD9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Report outside the range.",
+      "notes": {
+        "02DAD9": "Explicitly return set carry."
+      }
+    },
+    {
+      "at": "02E13F",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Face by the sign bit of the wrapped difference.",
+      "notes": {
+        "02E146": "Subtract body integer X from player integer X as a word.",
+        "02E14A": "SEP preserves N. A nonnegative result including zero faces right.",
+        "02E14E": "A negative result clears bit 6.",
+        "02E150": "Join status restore."
+      }
+    },
+    {
+      "at": "02E152",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Set right-facing and restore status.",
+      "notes": {
+        "02E154": "Set bit 6 only.",
+        "02E156": "Restore the caller widths."
+      }
+    },
+    {
+      "at": "02E157",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return the facing update.",
+      "notes": {
+        "02E157": "The result is in +$11."
+      }
+    },
+    {
+      "at": "02E15C",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Derive the enemy record from the one-based ID.",
+      "notes": {
+        "02E15E": "Clear +$30 and +$31 only.",
+        "02E165": "Convert the low ID byte to a zero-based ordinal.",
+        "02E16C": "Add the original ordinal to four times itself. ID eight yields offset 35.",
+        "02E173": "Clear three motion words.",
+        "02E17D": "Enter mode two.",
+        "02E17F": "Read contact damage from record byte two.",
+        "02E184": "Read HP from byte three.",
+        "02E189": "Read receiver from byte four.",
+        "02E18E": "Byte zero selects the assembly.",
+        "02E193": "Zero-extend byte one into the resource index via XBA.",
+        "02E19B": "Read the resource and flags from parallel WRAM arrays.",
+        "02E1A7": "Clear +$10. No write to the muzzle word appears in this initializer.",
+        "02E1A9": "Return with both widths eight."
+      }
+    },
+    {
+      "at": "02F263",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Observe effect mode written by the muzzle routine.",
+      "notes": {
+        "02F265": "Mode one bypasses the alternate parameter-driven initializer."
+      }
+    },
+    {
+      "at": "02F2A7",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select stationary smoke substate.",
+      "notes": {
+        "02F2A9": "Use the zero word offset initialized by the body."
+      }
+    },
+    {
+      "at": "02F2CE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Inspect the previous script marker before advancing.",
+      "notes": {
+        "02F2D0": "Without bit 7 advance and submit.",
+        "02F2D2": "Otherwise free the effect record immediately."
+      }
+    },
+    {
+      "at": "02F2D6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance smoke without displacement.",
+      "notes": {
+        "02F2D6": "Step the script.",
+        "02F2DA": "Submit without calling a position integrator."
+      }
+    },
+    {
+      "at": "04B94A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Advance a script without touching the actor shot latch.",
+      "notes": {
+        "04B94E": "Decrement its byte timer.",
+        "04B950": "A positive or wrapped result retains all marker bits.",
+        "04B955": "Use bank $3F.",
+        "04B95A": "Each control step occupies three bytes.",
+        "04B95F": "A clear bit 7 selects the following step.",
+        "04B963": "A terminal step instead consumes its relative link.",
+        "04B965": "Install the resulting cursor."
+      }
+    },
+    {
+      "at": "04B967",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Select a script and install its first timer and flags.",
+      "notes": {
+        "04B96B": "Save the requested selector in absolute scratch.",
+        "04B97C": "Read the low word of the assembly pointer at three times the assembly number.",
+        "04B984": "Read the bank of that same pointer.",
+        "04B989": "Switch DB for the relative selector table.",
+        "04B992": "Double the low selector byte for a word offset.",
+        "04B994": "For assembly four, selectors eight and nine read relative words at $3F:829C and $3F:829E.",
+        "04B998": "Install the step cursor.",
+        "04B99E": "Set the countdown from byte zero.",
+        "04B9A4": "Install flags from byte one. Neither script selection nor ordinary stepping clears +$38.",
+        "04B9AF": "Restore DB.",
+        "04B9B0": "Restore caller status."
+      }
+    },
+    {
+      "at": "04B9B1",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the controller.",
+      "notes": {
+        "04B9B1": "The reviewed controller calls use byte A and indexes."
+      }
+    },
+    {
+      "at": "04EA85",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the projectile from its own direct page.",
+      "notes": {
+        "04EA87": "Use +$01 as an even offset into a separate six-word table."
+      }
+    },
+    {
+      "at": "04EA96",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Consume only the low saved byte before reusing the word for acceleration.",
+      "notes": {
+        "04EA96": "Force byte indexes even when A becomes a word.",
+        "04EA9D": "Install the paired shell boxes at $06:D133.",
+        "04EA9F": "Y receives one byte from +$1E. Unlike body position lookup, this cannot use +$1F.",
+        "04EAA1": "Read signed horizontal speed at $06:D13D + Y.",
+        "04EAA6": "Read signed upward speed at $06:D13F + Y.",
+        "04EAAF": "Replace the low index byte with gravity $40.",
+        "04EAB1": "Discard the high index byte by clearing horizontal acceleration.",
+        "04EAB7": "Receiver two replaces allocator default three.",
+        "04EABB": "Replace submission selector six with four.",
+        "04EABF": "Set contact damage two.",
+        "04EAC3": "Set one HP.",
+        "04EAC7": "Select script $0B.",
+        "04EACD": "Enter flight. Initialization does not move or submit the shell."
+      }
+    },
+    {
+      "at": "04EAD0",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Timed shell reaction.",
+      "notes": {
+        "04EAD2": "A negative reaction byte skips countdown.",
+        "04EAD6": "Nonzero after decrement takes the ordinary flight path.",
+        "04EAD8": "Otherwise tail-call the reaction service."
+      }
+    },
+    {
+      "at": "04EADC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Resume shell flight.",
+      "notes": {
+        "04EADE": "Restore ordinary mode two.",
+        "04EAE0": "Fall back into flight by branch."
+      }
+    },
+    {
+      "at": "04EAE2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Forward the external reaction.",
+      "notes": {
+        "04EAE2": "Use the same external entry as the body."
+      }
+    },
+    {
+      "at": "04EAE6",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Separate lifetime, physical contact and submission.",
+      "notes": {
+        "04EAE6": "Test the old origin against the extended camera window.",
+        "04EAEA": "Outside the margin use silent removal.",
+        "04EAEC": "Integrate with gravity before terrain.",
+        "04EAF0": "Resolve contact flags.",
+        "04EAF8": "Any low-nibble terrain flag selects impact.",
+        "04EAFA": "Check weapons before player contact.",
+        "04EAFE": "Any nonzero result selects impact.",
+        "04EB00": "Check player or vehicle.",
+        "04EB04": "A nonzero result selects impact.",
+        "04EB06": "Only the survivor submits its new position."
+      }
+    },
+    {
+      "at": "04EB0A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Mark an impact.",
+      "notes": {
+        "04EB0A": "Clear the removal discriminator.",
+        "04EB0C": "Select mode four."
+      }
+    },
+    {
+      "at": "04EB0E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Mark a silent exit or join the common retirement request.",
+      "notes": {
+        "04EB10": "Store four as the silent exit discriminator.",
+        "04EB14": "Both paths defer handling until the next dispatch."
+      }
+    },
+    {
+      "at": "04EB17",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Run the explosion once if pending.",
+      "notes": {
+        "04EB19": "Nonzero discriminator skips the effect.",
+        "04EB1B": "Request the explosion.",
+        "04EB1F": "A subsequent visit frees the shell."
+      }
+    },
+    {
+      "at": "04EB22",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the projectile record.",
+      "notes": {
+        "04EB22": "Tail-call the projectile reset routine."
+      }
+    },
+    {
+      "at": "07879F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch outer body mode.",
+      "notes": {
+        "07879F": "Raw even offset from +$01.",
+        "0787A1": "Six local words cover offsets zero through ten."
+      }
+    },
+    {
+      "at": "0787B0",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the weapon body.",
+      "notes": {
+        "0787B0": "The common initializer sets mode two and loads the five-byte enemy record.",
+        "0787BB": "Snapshot object graphics set $1F18.",
+        "0787BF": "Zero both acceleration bytes.",
+        "0787C1": "Choose initial direction from integer X.",
+        "0787C7": "Remember display flags.",
+        "0787CB": "Clear the shot latch. This is a byte store and leaves +$39 and +$3A alone.",
+        "0787CF": "Arm a 30-update idle.",
+        "0787D6": "Set bank $06 box offset $BCDD and clear both velocity words.",
+        "0787DE": "Begin with action zero.",
+        "0787E2": "Store the next action, two, at +$03.",
+        "0787E6": "Select script zero and return through the shared helper."
+      }
+    },
+    {
+      "at": "0787EA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Reaction mode six.",
+      "notes": {
+        "0787EC": "A negative +$33 bypasses timer decrement.",
+        "0787F0": "A nonzero result after decrement continues the normal body update.",
+        "0787F2": "Otherwise transfer to shared reaction processing."
+      }
+    },
+    {
+      "at": "0787F6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Return from reaction.",
+      "notes": {
+        "0787F8": "Restore mode two.",
+        "0787FA": "Clear +$30.",
+        "0787FC": "Resume normal processing immediately."
+      }
+    },
+    {
+      "at": "0787FE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "External reaction path.",
+      "notes": {
+        "0787FE": "Use the shared routine at $02:DDF6."
+      }
+    },
+    {
+      "at": "078802",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Submit before action, then check contacts before advancing the script.",
+      "notes": {
+        "078804": "Merge the saved flags into +$11.",
+        "078806": "Submit the current position.",
+        "07880C": "Zero submission diverts to the offscreen test.",
+        "078810": "Select one of five local actions.",
+        "078813": "Weapon pass runs even when the action fired a shell.",
+        "078817": "A zero result branches directly to player contact.",
+        "078819": "A negative result selects death, skipping player contact and script advancement.",
+        "07881D": "Other nonzero results clear bits $0E.",
+        "07881F": "Try player or vehicle contact.",
+        "078823": "Advance the script on a surviving body."
+      }
+    },
+    {
+      "at": "078827",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select lethal removal.",
+      "notes": {
+        "078829": "Mode four with a zero +$02 runs the effects path next."
+      }
+    },
+    {
+      "at": "07882E",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Suspend or remove an offscreen body.",
+      "notes": {
+        "078830": "Parameter bit 7 clear selects silent removal.",
+        "078837": "Retain only while the saved object set matches.",
+        "078839": "Suspension bypasses action, contacts and script advancement."
+      }
+    },
+    {
+      "at": "07883A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule silent retirement.",
+      "notes": {
+        "07883C": "Select mode four.",
+        "078840": "A nonzero +$02 bypasses death effects."
+      }
+    },
+    {
+      "at": "07884D",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Aim and snapshot the range.",
+      "notes": {
+        "07884D": "Face the player before decrementing the idle timer.",
+        "078857": "Early visits still check ground support.",
+        "07885B": "Move +$03 into the action byte.",
+        "07885F": "Default to far.",
+        "078863": "Test radius 64 against the wrapped integer difference.",
+        "078867": "Carry set keeps far.",
+        "07886B": "Inside [-64,64) select near.",
+        "078870": "Select script one or two.",
+        "078874": "End through the support helper."
+      }
+    },
+    {
+      "at": "078877",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Arm a volley at the preparation marker.",
+      "notes": {
+        "078879": "A clear bit 7 keeps waiting.",
+        "07887D": "Switch to action four.",
+        "07887F": "Clear timer +$35 only.",
+        "078883": "Set the count to three without clearing +$38.",
+        "07888A": "Select script eight or nine. Both start with six ticks of bit 6 set.",
+        "07888E": "Check support after selecting the script."
+      }
+    },
+    {
+      "at": "078891",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Admit a shot only on an unconsumed fire marker.",
+      "notes": {
+        "078893": "Terminal bit 7 wins over bit 6.",
+        "078897": "No fire marker takes the support path.",
+        "07889B": "An existing shot latch suppresses a second launch.",
+        "07889D": "Set the latch before either allocation, including when both pools are full.",
+        "0788A1": "Issue the command before spawning.",
+        "0788A5": "Try the smoke effect first.",
+        "0788A8": "Tail-call the shell builder. Its RTS returns to the weapon pass, skipping the support probe."
+      }
+    },
+    {
+      "at": "0788AB",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a latched shot at a terminal marker.",
+      "notes": {
+        "0788AD": "Only a count already zero selects recovery.",
+        "0788B1": "No latch leaves the count unchanged.",
+        "0788B3": "Clear the latch.",
+        "0788B5": "Decrement the shot count.",
+        "0788B7": "Probe support even on the decrement from one to zero."
+      }
+    },
+    {
+      "at": "0788B9",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Leave the volley.",
+      "notes": {
+        "0788B9": "Clear the latch on the ordinary exit.",
+        "0788BD": "Select action six.",
+        "0788C4": "Select script three or four.",
+        "0788C8": "Converge on the ground check."
+      }
+    },
+    {
+      "at": "0788CB",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the optional jump.",
+      "notes": {
+        "0788CD": "Wait for the terminal marker.",
+        "0788D3": "Parameter bit zero clear chooses the longer rest.",
+        "0788D7": "Select the jump dispatcher.",
+        "0788D9": "Set jump phase zero.",
+        "0788DB": "Check support first, which can replace the takeoff phase."
+      }
+    },
+    {
+      "at": "0788DD",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Recover without a jump.",
+      "notes": {
+        "0788DF": "Rest for 90 visits.",
+        "0788E5": "Record preparation as the next action.",
+        "0788E9": "Return to idle script zero.",
+        "0788ED": "Always check the ground."
+      }
+    },
+    {
+      "at": "0788F0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch jump phase as a second byte offset.",
+      "notes": {
+        "0788F2": "Use four bank $07 words indexed by +$03."
+      }
+    },
+    {
+      "at": "0788FD",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Choose takeoff velocity from facing bit 6.",
+      "notes": {
+        "0788FD": "Refresh direction at launch.",
+        "078903": "Save facing flags.",
+        "078909": "REP changes width without changing the bit test. Clear takes the negative X branch.",
+        "07890E": "Set X speed to +512 subpixels per update.",
+        "078910": "Join vertical setup."
+      }
+    },
+    {
+      "at": "078912",
+      "count": 12,
+      "m": 16,
+      "x": 8,
+      "role": "Initialize jump movement without integrating.",
+      "notes": {
+        "078915": "Negative X speed is -512 subpixels per update.",
+        "07891A": "Store +1024 vertical subpixels, positive up.",
+        "078920": "Gravity is 64 subpixels per update squared.",
+        "078924": "Advance to phase two.",
+        "078928": "Choose script five. No displacement in this branch."
+      }
+    },
+    {
+      "at": "07892D",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Test the rising script before applying motion.",
+      "notes": {
+        "07892F": "While the terminal flag is clear, run the shared motion path.",
+        "078933": "Otherwise set phase four.",
+        "078937": "Select script six and return without moving on this visit."
+      }
+    },
+    {
+      "at": "07893C",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate first, then resolve contact flags in priority order.",
+      "notes": {
+        "07893C": "Apply acceleration and integrate fixed-point position.",
+        "078940": "Resolve terrain contact.",
+        "078948": "Floor wins over ceiling and sides.",
+        "07894C": "Ceiling takes priority over either side.",
+        "078950": "Either side selects X stop.",
+        "078952": "No contact keeps the motion state."
+      }
+    },
+    {
+      "at": "078954",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Land and clear all six motion bytes.",
+      "notes": {
+        "078956": "Zero both velocity words.",
+        "07895A": "This word store clears both acceleration bytes too.",
+        "078960": "Enter phase six without changing +$38.",
+        "078964": "Select landing script seven.",
+        "078968": "Return to action dispatch."
+      }
+    },
+    {
+      "at": "07896A",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Stop vertical speed at the ceiling.",
+      "notes": {
+        "07896A": "Clear both vertical bytes, retaining acceleration.",
+        "07896E": "Skip side handling."
+      }
+    },
+    {
+      "at": "078970",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Stop horizontal speed at a side wall.",
+      "notes": {
+        "078970": "Clear both horizontal bytes.",
+        "078974": "Return from movement."
+      }
+    },
+    {
+      "at": "078975",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "On the landing marker, schedule another aim phase.",
+      "notes": {
+        "078977": "While bit 7 is clear remain landed.",
+        "07897B": "Restore 30 idle visits.",
+        "07897D": "Reset action but leave the shot latch unchanged.",
+        "078981": "Set the next action to two.",
+        "078985": "Select idle script zero."
+      }
+    },
+    {
+      "at": "07898A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Separate a silent release from the first defeat update.",
+      "notes": {
+        "07898C": "A nonzero action takes the direct slot-release path.",
+        "07898E": "Mark the death pass consumed before any allocation.",
+        "078990": "Index the drop override with shared $1F2F.",
+        "078996": "Zero selects row two.",
+        "078999": "Override one selects row seven.",
+        "07899D": "Other values select row eight."
+      }
+    },
+    {
+      "at": "07899F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Use the first override.",
+      "notes": {
+        "0789A1": "Join the drop call with row seven."
+      }
+    },
+    {
+      "at": "0789A3",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Roll once before four independent effect calls.",
+      "notes": {
+        "0789A5": "Roll the selected drop before requesting fragments.",
+        "0789AB": "Set scratch parameters two and $2B.",
+        "0789B5": "First selector $0C.",
+        "0789BB": "Next selector $0D.",
+        "0789C1": "Next selector $0E.",
+        "0789C7": "Final selector $0F.",
+        "0789CB": "Tail-call the explosion helper."
+      }
+    },
+    {
+      "at": "0789D0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the body on the next removal pass.",
+      "notes": {
+        "0789D0": "The marker-clear path frees the record without clearing the saved muzzle word."
+      }
+    },
+    {
+      "at": "0789D4",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Probe support with a partial velocity reset on failure.",
+      "notes": {
+        "0789D4": "Check terrain without first applying acceleration.",
+        "0789DC": "Bit 2 set preserves the current action.",
+        "0789E0": "Load gravity for the next motion pass.",
+        "0789E2": "Byte A clears only low X velocity.",
+        "0789E4": "Clear only high vertical velocity.",
+        "0789E6": "Repeat the low X store.",
+        "0789E8": "Repeat the high Y store. Neither +$1B nor +$1C is written here.",
+        "0789EC": "Select the jump dispatcher without touching shot latch +$38.",
+        "0789F0": "Enter phase four directly.",
+        "0789F4": "Set script six. Integration starts later."
+      }
+    },
+    {
+      "at": "0789F9",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Construct the shell using the saved word even after smoke rejection.",
+      "notes": {
+        "0789F9": "Select word indexes. A remains a byte for allocation and flag stores.",
+        "0789FB": "Search the eight projectile slots.",
+        "0789FF": "A full pool skips shell initialization, with the body latch already set.",
+        "078A01": "Activate the new record.",
+        "078A06": "Install projectile ID two.",
+        "078A09": "Absolute scratch $0001 is cleared. This instruction has no X index.",
+        "078A0E": "Copy body resource and assembly bytes.",
+        "078A18": "Copy the current flags separately from the cached muzzle.",
+        "078A1D": "Initial submission selector six is overwritten at shell initialization.",
+        "078A22": "Read both +$39 and +$3A as a 16-bit Y. No mask precedes the two table reads.",
+        "078A27": "Signed X offset at $06:BCE7 + Y.",
+        "078A2A": "Write only integer X at child +$05.",
+        "078A30": "Signed Y offset from the second word of the same row.",
+        "078A33": "Write only integer Y at child +$08.",
+        "078A37": "Copy the entire offset into the shell at +$1E..+$1F.",
+        "078A3A": "Restore byte widths on success or failure."
+      }
+    },
+    {
+      "at": "078A3D",
+      "count": 44,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate smoke and compute the muzzle table byte offset only on success.",
+      "notes": {
+        "078A3E": "Byte A and word indexes.",
+        "078A40": "Search the effect pool before computing the index.",
+        "078A44": "Failure jumps to PLP without writing the cached muzzle word.",
+        "078A46": "Activate the selected effect record.",
+        "078A4B": "ID $10 selects the small-effect handler.",
+        "078A50": "Set mode one so default initialization is skipped.",
+        "078A53": "Substate zero selects stationary smoke.",
+        "078A63": "Assign assembly $17.",
+        "078A6B": "Start the 16-bit row ordinal at zero.",
+        "078A72": "If facing right add two.",
+        "078A78": "Near range adds one.",
+        "078A7B": "Widen A before scaling the ordinal by four bytes.",
+        "078A80": "Write a word, including the zero high byte. Defined offsets are 0, 4, 8 and 12.",
+        "078A86": "Add the signed integer X offset.",
+        "078A89": "Leave the effect X fraction untouched.",
+        "078A8F": "Add the signed integer Y offset.",
+        "078A92": "Leave the effect Y fraction untouched.",
+        "078A97": "Switch D from the body to the effect record."
+      }
+    },
+    {
+      "at": "078A98",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Initialize smoke animation and restore the body direct page.",
+      "notes": {
+        "078A98": "Both widths were words at entry. Narrow both for script selection.",
+        "078A9C": "Select script zero on the effect itself.",
+        "078AA0": "Restore D only on successful allocation."
+      }
+    },
+    {
+      "at": "078AA1",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Restore caller flags on either allocation outcome.",
+      "notes": {
+        "078AA1": "Failure arrives with byte A and word indexes. Success already has byte indexes. PLP is width independent."
+      }
+    },
+    {
+      "at": "078AA2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the shell request.",
+      "notes": {
+        "078AA2": "Both paths resume with byte registers."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer mode, even byte offset zero through ten. Four selects removal.",
+      "refs": [
+        "07879F",
+        "078829",
+        "07883C"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action offset 0..8 in ordinary mode. Zero versus nonzero selects defeat versus silent removal in mode four.",
+      "refs": [
+        "07880E",
+        "07882B",
+        "078840",
+        "07898A"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Next action two during idle. Jump phase offset zero through six while action eight runs.",
+      "refs": [
+        "0787E2",
+        "078859",
+        "0788F0",
+        "078960",
+        "078981"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Parameter bit zero requests a jump and bit seven permits offscreen suspension. Other bits do not affect either test.",
+      "refs": [
+        "00DF65",
+        "07882E",
+        "078830",
+        "0788CF",
+        "0788D1"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current script flags. Bit seven is tested before shot bit six.",
+      "refs": [
+        "078891",
+        "078893",
+        "078895",
+        "04B9A4"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Facing is bit 6, copied to the shell independently of the saved offset.",
+      "refs": [
+        "02E14E",
+        "02E154",
+        "078A16",
+        "078A18",
+        "078A70"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Two signed Q8 words. Positive vertical speed is upward. Failed support clears only the low X and high Y bytes twice. Landing clears both whole words.",
+      "refs": [
+        "07890E",
+        "07891A",
+        "078956",
+        "078958",
+        "0789E2",
+        "0789E4",
+        "0789E6",
+        "0789E8"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Vertical and horizontal acceleration bytes. Jump and unsupported descent write gravity 64.",
+      "refs": [
+        "078920",
+        "07895A",
+        "0789E0"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Idle counter, initially 30, then 90 without jumping or 30 after a landing.",
+      "refs": [
+        "0787CF",
+        "078855",
+        "0788DF",
+        "07897B"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Near flag latched at aim expiry. Zero means far, one means near.",
+      "refs": [
+        "07885F",
+        "07886B",
+        "078A76"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Volley count loaded with three. A latched terminal consumes one, but a later terminal is required to see zero.",
+      "refs": [
+        "078883",
+        "0788AB",
+        "0788B5"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Shot latch, set before allocation. Support loss and landing do not clear it. A latched terminal consumes it even when spawning failed.",
+      "refs": [
+        "0787CB",
+        "078899",
+        "07889D",
+        "0788B3",
+        "0788B9"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Saved muzzle byte offset. Smoke success writes a word. Failure skips that write. The shell builder reads the whole word.",
+      "refs": [
+        "078A80",
+        "078A44",
+        "078A22"
+      ]
+    },
+    {
+      "base": "Enemy direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Object set captured at initialization for the bit-seven suspension policy.",
+      "refs": [
+        "0787BB",
+        "078835"
+      ]
+    },
+    {
+      "base": "Shell direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Initially the parent muzzle word. Only the low byte indexes launch vectors. Initialization replaces both bytes with gravity 64 and horizontal acceleration zero.",
+      "refs": [
+        "078A37",
+        "04EA9F",
+        "04EAAF",
+        "04EAB1"
+      ]
+    },
+    {
+      "base": "Shell direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Receiver seeded as three on allocation and replaced with two during initialization.",
+      "refs": [
+        "02D8FC",
+        "04EAB7"
+      ]
+    },
+    {
+      "base": "Shell direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Removal discriminator. Impact starts at zero and increments after an explosion. Leaving the lifetime region stores four to skip it.",
+      "refs": [
+        "04EB0A",
+        "04EB10",
+        "04EB17",
+        "04EB1F"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$E2B1",
+      "size": 5,
+      "meaning": "ID eight record at $E28E + 5 * 7. Assembly four, resource two, contact damage two, HP nine, receiver three.",
+      "refs": [
+        "02E16C",
+        "02E17F",
+        "02E184",
+        "02E189",
+        "02E18E",
+        "02E193"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$BCE7",
+      "size": 16,
+      "meaning": "Four signed pixel-offset pairs at stride four. Left far (-16,-25), left near (0,-30), right far (16,-25), right near (0,-30). These are the offsets constructed by successful smoke requests.",
+      "refs": [
+        "078A27",
+        "078A30",
+        "078A86",
+        "078A8F"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$D13D",
+      "size": 16,
+      "meaning": "Four signed Q8 launch pairs at the same offsets, in subpixels per update. Left far (-768,768), left near (-160,1536), right far (768,768), right near (160,1536).",
+      "refs": [
+        "04EAA1",
+        "04EAA6"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FA3F",
+      "width": 2,
+      "bank": "00",
+      "target": "00FB2F",
+      "use": "00DD24",
+      "meaning": "Enemy ID $08."
+    },
+    {
+      "at": "00FB30",
+      "width": 3,
+      "bank": "07",
+      "target": "07879F",
+      "use": "00FB2F",
+      "meaning": "Long call to the body."
+    },
+    {
+      "at": "00F8DC",
+      "width": 2,
+      "bank": "00",
+      "target": "00F943",
+      "use": "00DCBD",
+      "meaning": "Projectile ID $02."
+    },
+    {
+      "at": "00F944",
+      "width": 3,
+      "bank": "04",
+      "target": "04EA85",
+      "use": "00F943",
+      "meaning": "Long call to the shell."
+    },
+    {
+      "at": "00F547",
+      "width": 2,
+      "bank": "00",
+      "target": "00F5FF",
+      "use": "00DB1B",
+      "meaning": "Small effect ID $10."
+    },
+    {
+      "at": "00F600",
+      "width": 3,
+      "bank": "02",
+      "target": "02F263",
+      "use": "00F5FF",
+      "meaning": "Long call to the effect handler."
+    },
+    {
+      "at": "0787A4",
+      "width": 2,
+      "bank": "07",
+      "target": "0787B0",
+      "use": "0787A1",
+      "meaning": "Initialize."
+    },
+    {
+      "at": "0787A6",
+      "width": 2,
+      "bank": "07",
+      "target": "078802",
+      "use": "0787A1",
+      "meaning": "Ordinary update."
+    },
+    {
+      "at": "0787A8",
+      "width": 2,
+      "bank": "07",
+      "target": "07898A",
+      "use": "0787A1",
+      "meaning": "Death or silent retirement."
+    },
+    {
+      "at": "0787AA",
+      "width": 2,
+      "bank": "07",
+      "target": "0787EA",
+      "use": "0787A1",
+      "meaning": "Timed reaction."
+    },
+    {
+      "at": "0787AC",
+      "width": 2,
+      "bank": "07",
+      "target": "0787F6",
+      "use": "0787A1",
+      "meaning": "Resume ordinary update."
+    },
+    {
+      "at": "0787AE",
+      "width": 2,
+      "bank": "07",
+      "target": "0787FE",
+      "use": "0787A1",
+      "meaning": "External reaction."
+    },
+    {
+      "at": "078843",
+      "width": 2,
+      "bank": "07",
+      "target": "07884D",
+      "use": "078810",
+      "meaning": "Aim."
+    },
+    {
+      "at": "078845",
+      "width": 2,
+      "bank": "07",
+      "target": "078877",
+      "use": "078810",
+      "meaning": "Prepare."
+    },
+    {
+      "at": "078847",
+      "width": 2,
+      "bank": "07",
+      "target": "078891",
+      "use": "078810",
+      "meaning": "Fire."
+    },
+    {
+      "at": "078849",
+      "width": 2,
+      "bank": "07",
+      "target": "0788CB",
+      "use": "078810",
+      "meaning": "Recover."
+    },
+    {
+      "at": "07884B",
+      "width": 2,
+      "bank": "07",
+      "target": "0788F0",
+      "use": "078810",
+      "meaning": "Jump or drop."
+    },
+    {
+      "at": "0788F5",
+      "width": 2,
+      "bank": "07",
+      "target": "0788FD",
+      "use": "0788F2",
+      "meaning": "Take off."
+    },
+    {
+      "at": "0788F7",
+      "width": 2,
+      "bank": "07",
+      "target": "07892D",
+      "use": "0788F2",
+      "meaning": "Rise or switch script."
+    },
+    {
+      "at": "0788F9",
+      "width": 2,
+      "bank": "07",
+      "target": "07893C",
+      "use": "0788F2",
+      "meaning": "Apply motion."
+    },
+    {
+      "at": "0788FB",
+      "width": 2,
+      "bank": "07",
+      "target": "078975",
+      "use": "0788F2",
+      "meaning": "Land and wait."
+    },
+    {
+      "at": "02F2AC",
+      "width": 2,
+      "bank": "02",
+      "target": "02F2CE",
+      "use": "02F2A9",
+      "meaning": "Effect $10 substate zero."
+    },
+    {
+      "at": "0788A6",
+      "width": 2,
+      "bank": "07",
+      "target": "078A3D",
+      "use": "0788A5",
+      "meaning": "Local smoke request."
+    },
+    {
+      "at": "0788A9",
+      "width": 2,
+      "bank": "07",
+      "target": "0789F9",
+      "use": "0788A8",
+      "meaning": "Tail jump to the independent shell request."
+    },
+    {
+      "at": "078A41",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "078A40",
+      "meaning": "Long call searching 40 effects."
+    },
+    {
+      "at": "0789FC",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "0789FB",
+      "meaning": "Long call searching eight shells."
+    },
+    {
+      "at": "04EA8A",
+      "width": 2,
+      "bank": "04",
+      "target": "04EA96",
+      "use": "04EA87",
+      "meaning": "Load vector."
+    },
+    {
+      "at": "04EA8C",
+      "width": 2,
+      "bank": "04",
+      "target": "04EAE6",
+      "use": "04EA87",
+      "meaning": "Fly."
+    },
+    {
+      "at": "04EA8E",
+      "width": 2,
+      "bank": "04",
+      "target": "04EB17",
+      "use": "04EA87",
+      "meaning": "Retire or explode."
+    },
+    {
+      "at": "04EA90",
+      "width": 2,
+      "bank": "04",
+      "target": "04EAD0",
+      "use": "04EA87",
+      "meaning": "Timed reaction."
+    },
+    {
+      "at": "04EA92",
+      "width": 2,
+      "bank": "04",
+      "target": "04EADC",
+      "use": "04EA87",
+      "meaning": "Resume flight."
+    },
+    {
+      "at": "04EA94",
+      "width": 2,
+      "bank": "04",
+      "target": "04EAE2",
+      "use": "04EA87",
+      "meaning": "External reaction."
+    },
+    {
+      "at": "02D83D",
+      "width": 2,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "02D834",
+      "meaning": "Body allocator for type three."
+    },
+    {
+      "at": "3F800C",
+      "width": 3,
+      "bank": "3F",
+      "target": "3F828C",
+      "use": "04B97C",
+      "meaning": "Assembly four control pointer. The low word and the bank at $3F:800E are read separately."
+    }
+  ],
+  "gaps": [
+    "Potential interruption discrepancy. Both firing scripts begin with bit 6 set for six ticks. Lose support on the visit after a shot, before the terminal marker. The local drop, landing, idle and preparation paths leave +$38 set. If no other writer intervenes, the next volley suppresses its first launch and consumes one count at the terminal. NotorBanger.cs instead clears fired when arming. The existing support-loss test stops before another volley. This is a static branch prediction, not a live reproduction.",
+    "Managed muzzleIndex is a byte reset at spawn. The reviewed native release, allocation, event import and body initialization stores leave +$39..+$3A untouched. No uninterrupted trace proves which residue a reused slot contains at its first failed smoke request. Successful smoke always writes a valid zero-high-byte offset.",
+    "HoldGround clears both velocity words in C#. Native byte stores leave +$1B and +$1C untouched. Ordinary stationary velocities start at zero. No reachable nonzero residual case or visible error is asserted.",
+    "Static code and metadata checks only. Live event admission, external reaction behavior, mixed contact ordering and original actor timing remain unverified."
+  ]
+}

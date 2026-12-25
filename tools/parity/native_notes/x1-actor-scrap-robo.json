@@ -1,0 +1,1779 @@
+{
+  "id": "x1-actor-scrap-robo",
+  "game": "X1",
+  "title": "Passenger stun round and rescue actor allocation",
+  "summary": "For X1 USA 1.0 the packet behind the ScrapRobo placeholder selects the intro passenger, actor $32. Its action $18 launches an enemy round $16 at the end of a retreat. Action $1A instead waits for the dialogue sign bit to clear and then requests regular actor $33. Both allocations are one-shot attempts. The passenger changes its action or step even if the relevant pool is full. The active paths do not establish a separate patrol, beam or scrap-pile controller. The support controller at $88:A382 has a separate stage-nine admission rule. Its ordinary charge can request weapon $1C from a third pool. That request stores the support slot address in the weapon. The two projectile directories resolve to different controllers at $81:B3D9 for the stun round and $81:A5AC for the rescue weapon. IntroArmorCombat.Retreat agrees on the random horizontal gate, the landing integration and the firing offset. IntroRescueMotion uses a fixed rightward rescue offset for its authored route, while the native support request also has a leftward branch.",
+  "sources": [
+    "docs/enemies/native/review/X1-ScrapRobo.md",
+    "XSharp.Tests/X1ScrapRoboReviewTests.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/ScrapRobo.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroArmorCombat.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroArmorEncounter.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroRescue.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/IntroRescueMotion.cs",
+    "docs/parity/x1-intro/rescue-shot.md",
+    "docs/parity/x1-intro/vile-poses.md",
+    "tools/parity/x1_vile_poses.py",
+    "docs/parity/x1-intro/README.md"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Startup establishes the data bank used by the reviewed record lookups.",
+      "notes": {
+        "80801B": "The two-byte immediate form supplies bank $86.",
+        "80801E": "Load DB from the stack. Later bank-relative reads assume the normal gameplay bank has been retained or restored."
+      }
+    },
+    {
+      "at": "80D439",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Player weapons use a third bank-$80 directory, distinct from regular actors and enemy projectiles.",
+      "notes": {
+        "80D43D": "Snapshot weapon X.",
+        "80D441": "Snapshot weapon Y.",
+        "80D443": "Return to byte A.",
+        "80D447": "Clear the submission bit.",
+        "80D449": "Read the weapon ID.",
+        "80D44B": "Double the byte ID.",
+        "80D44D": "Weapon $1C indexes the word at $80:F6DD."
+      }
+    },
+    {
+      "at": "80D4E9",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy projectile dispatcher uses a separate table from regular actors.",
+      "notes": {
+        "80D4ED": "Save projectile X.",
+        "80D4F1": "Save projectile Y.",
+        "80D4F3": "Use byte A for the selector.",
+        "80D4F7": "Clear the prior submission bit.",
+        "80D4F9": "Load projectile ID.",
+        "80D4FB": "Double the selector for the two-byte table.",
+        "80D4FD": "Selector $16 reads $80:F7BF."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Normal enemy dispatch in bank $80. The outer actor loop supplies byte indices.",
+      "notes": {
+        "80D54A": "Save integer actor X.",
+        "80D54E": "Save integer actor Y.",
+        "80D550": "Return to byte A before reading flags and ID.",
+        "80D554": "Clear the previous submission flag.",
+        "80D556": "Read the actor selector.",
+        "80D558": "Double it to a byte displacement.",
+        "80D55A": "Use the word at $F8F3 plus the doubled selector in the current program bank."
+      }
+    },
+    {
+      "at": "80F76D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rescue weapon veneer.",
+      "notes": {
+        "80F76D": "Call the weapon controller.",
+        "80F771": "Return to the weapon loop."
+      }
+    },
+    {
+      "at": "80F862",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy round veneer.",
+      "notes": {
+        "80F862": "Enter the controller for the passenger round.",
+        "80F866": "Return through the projectile pass."
+      }
+    },
+    {
+      "at": "80FAC1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Passenger veneer.",
+      "notes": {
+        "80FAC1": "Select the controller used by the packet attached to the placeholder.",
+        "80FAC5": "Return through the actor loop."
+      }
+    },
+    {
+      "at": "80FAC6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Support actor veneer.",
+      "notes": {
+        "80FAC6": "Enter the controller for ID $33.",
+        "80FACA": "Return through the actor loop."
+      }
+    },
+    {
+      "at": "81A5AC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The rescue weapon dispatches before its common service.",
+      "notes": {
+        "81A5AC": "Read the weapon phase offset.",
+        "81A5AE": "Dispatch through a bank-$81 word. The five words end at $A5C0.",
+        "81A5B1": "Run the shared service after the selected phase returns."
+      }
+    },
+    {
+      "at": "81A5C0",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "The rescue weapon initializes with a horizontal speed of five pixels per integration.",
+      "notes": {
+        "81A5C2": "Enter phase two.",
+        "81A5C4": "Clear the local resource byte.",
+        "81A5C8": "Extract the source attribute bits 1 through 3.",
+        "81A5CB": "Add two and preserve the result in scratch.",
+        "81A5D2": "Preserve all other original bits before merging the incremented value.",
+        "81A5D7": "Write the recombined attribute.",
+        "81A5D9": "Clear +$30.",
+        "81A5DD": "Initialize +$10 to $FF.",
+        "81A5DF": "Widen A for the parameter and velocity words.",
+        "81A5E4": "Store $C03A at +$20.",
+        "81A5E9": "Store $AAF3 at +$31.",
+        "81A5EE": "Word BIT beginning at +$10 samples bit 6 of +$11 as V.",
+        "81A5F0": "Set V keeps positive $0500.",
+        "81A5F2": "Otherwise select negative $0500.",
+        "81A5F5": "Store signed horizontal velocity.",
+        "81A5F7": "Start with zero vertical velocity.",
+        "81A5F9": "Restore byte A.",
+        "81A5FB": "Call the submission helper.",
+        "81A601": "Select group $0E.",
+        "81A605": "Initialize sequence zero."
+      }
+    },
+    {
+      "at": "81B3D9",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "The enemy round has a different first dispatch. This prefix stops before its targeting call.",
+      "notes": {
+        "81B3D9": "Read the enemy projectile phase.",
+        "81B3DB": "Any nonzero phase enters the active lifetime check.",
+        "81B3DD": "Initial phase zero becomes one.",
+        "81B3DF": "Clear +$30.",
+        "81B3E5": "Copy the byte from the first resource array.",
+        "81B3E9": "Retain only the facing bit from the passenger-supplied byte.",
+        "81B3EF": "Merge the second array byte into the projectile attribute.",
+        "81B3F1": "Reset +$12 and +$26.",
+        "81B3F7": "Set +$27 to one."
+      }
+    },
+    {
+      "at": "81B444",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "The active enemy round checks lifetime before substate processing.",
+      "notes": {
+        "81B444": "Test camera bounds on the previous position.",
+        "81B448": "Carry clear selects the active substate.",
+        "81B44A": "Outside the window tail-transfer to projectile cleanup."
+      }
+    },
+    {
+      "at": "81B44E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Active enemy round dispatch.",
+      "notes": {
+        "81B44E": "Read the projectile substate.",
+        "81B450": "Select the bank-$81 handler by byte displacement.",
+        "81B453": "Tail-call the display helper after it returns."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Both regular actors use the common initializer before their individual overrides.",
+      "notes": {
+        "82827F": "Store phase two.",
+        "828283": "Initialize byte +$28 to three.",
+        "828285": "Read the regular enemy ID.",
+        "828287": "Records are one-based.",
+        "828288": "Double ID minus one to index pairs at DB:$A5E4.",
+        "82828A": "Read the first byte for the selected actor.",
+        "82828D": "Store the group byte.",
+        "82828F": "Read the second byte as a resource index.",
+        "828293": "Use that byte to select the first WRAM array entry.",
+        "828297": "Save the resulting byte in +$18.",
+        "828299": "Use the same index in the second array.",
+        "82829D": "Save the resulting attribute in +$11.",
+        "82829F": "Reset +$30.",
+        "8282A1": "Clear the three word fields that start at +$1A, +$1C and +$1E.",
+        "8282A9": "Restore byte A."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Regular actor allocator.",
+      "notes": {
+        "828321": "Use 16-bit A and indices.",
+        "828323": "Start at $0E68.",
+        "828326": "Read the entire leading word.",
+        "828329": "A zero word succeeds.",
+        "82832D": "Advance by $40 bytes.",
+        "828331": "Exclusive end $1228 gives fifteen candidates through $11E8.",
+        "828334": "Continue while below the bound.",
+        "828336": "Narrow A only.",
+        "828338": "Return one with Z clear on exhaustion."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared success return for all three allocation loops.",
+      "notes": {
+        "82833B": "SEP sets M and Z together while keeping word X.",
+        "82833D": "Return the free address in X without initializing the record."
+      }
+    },
+    {
+      "at": "82833E",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Player weapon allocator.",
+      "notes": {
+        "82833E": "Use word widths.",
+        "828340": "Begin at $1228.",
+        "828346": "A zero leading word takes the shared success return.",
+        "82834A": "Advance by $40.",
+        "82834E": "The exclusive limit $1428 gives eight slots through $13E8.",
+        "828351": "Continue below the limit.",
+        "828353": "Narrow A only.",
+        "828355": "Failure returns one with Z clear."
+      }
+    },
+    {
+      "at": "828358",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy projectile allocator.",
+      "notes": {
+        "828358": "Use word widths.",
+        "82835A": "Begin at $1428.",
+        "828360": "A zero leading word takes the shared success return.",
+        "828364": "Advance by $40.",
+        "828368": "The exclusive limit $1628 gives eight slots through $15E8.",
+        "82836B": "Continue below the limit.",
+        "82836D": "Narrow A only.",
+        "82836F": "Failure returns one with Z clear."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Direct entry into shared cleanup without a linked-address operation.",
+      "notes": {
+        "828398": "Widen A.",
+        "82839A": "Clear status and phase.",
+        "82839C": "Clear the action and step bytes.",
+        "82839E": "Clear +$0E and +$0F only. Coordinates remain in the retired slot.",
+        "8283A0": "Restore byte A."
+      }
+    },
+    {
+      "at": "8386F1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Commit passenger action.",
+      "notes": {
+        "8386F1": "Store the requested action.",
+        "8386F3": "Reset its local step to zero."
+      }
+    },
+    {
+      "at": "83CF70",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Passenger phase selection.",
+      "notes": {
+        "83CF70": "Read a byte offset from the passenger direct page.",
+        "83CF72": "Dispatch through bank $83. The three phase words precede the first handler."
+      }
+    },
+    {
+      "at": "83CF7B",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $32 initialization follows the common setup with passenger-specific values.",
+      "notes": {
+        "83CF7B": "Select group $52 and resource index $49 from the pair at $86:A646.",
+        "83CF81": "Set +$12 to four.",
+        "83CF83": "Start with facing zero.",
+        "83CF85": "Clear airborne state.",
+        "83CF89": "Set +$26 to two.",
+        "83CF8D": "Initialize +$27 and +$3B to $7F.",
+        "83CF93": "Set +$28 to three.",
+        "83CF95": "Clear +$10 and +$32.",
+        "83CF99": "Widen A for the parameter and movement words.",
+        "83CF9E": "Store $CF3B in the actor record.",
+        "83CFA0": "Reset both words at +$36 and +$38.",
+        "83CFA7": "Set +$1E to $0040.",
+        "83CFA9": "Return to byte A before exiting."
+      }
+    },
+    {
+      "at": "83CFAC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Start of the active phase through action dispatch.",
+      "notes": {
+        "83CFAC": "Read the active resource attribute at $7F:8349.",
+        "83CFB2": "Combine it with the passenger facing byte.",
+        "83CFB4": "Use the action directly as a byte displacement.",
+        "83CFB6": "The terminal stun and rescue paths select distinct handlers. The subsequent hit pass lies outside these actions."
+      }
+    },
+    {
+      "at": "83D3C5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Action $18 selects a retreat substep.",
+      "notes": {
+        "83D3C5": "Read the byte substep.",
+        "83D3C7": "Use the three consecutive words for steps zero, two and four."
+      }
+    },
+    {
+      "at": "83D3D0",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Start the retreat. Horizontal motion uses one random test and the facing bit.",
+      "notes": {
+        "83D3D2": "Select step two.",
+        "83D3D4": "Store two in the airborne byte as well.",
+        "83D3D6": "Use 16-bit A and indices for random testing and velocities.",
+        "83D3D8": "Default horizontal velocity to zero.",
+        "83D3DB": "The generator preserves X and restores both widths.",
+        "83D3E2": "If the low three result bits are zero, retain zero horizontal speed.",
+        "83D3E4": "Otherwise start at positive 376 subpixels.",
+        "83D3E7": "With word A, BIT at +$32 puts bit 6 of +$33 in V.",
+        "83D3E9": "Clear facing bit retains positive speed.",
+        "83D3EB": "Set facing bit gives -376 subpixels.",
+        "83D3EE": "Save the horizontal word.",
+        "83D3F3": "Save upward speed $0553, or 1363 subpixels.",
+        "83D3F5": "Restore byte widths.",
+        "83D3F9": "Initialize sequence three."
+      }
+    },
+    {
+      "at": "83D3FE",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Landing commits the next substep before the shared movement call.",
+      "notes": {
+        "83D400": "Test contact bit 2.",
+        "83D402": "Without it, skip the landing transition.",
+        "83D406": "Select step four.",
+        "83D408": "Clear the airborne byte.",
+        "83D40C": "Select sequence $0F.",
+        "83D410": "The movement call runs even on the contact update."
+      }
+    },
+    {
+      "at": "83D415",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The terminal flag is sampled before advancing the sequence.",
+      "notes": {
+        "83D417": "Bit 7 clear goes to the animation tick only.",
+        "83D419": "Request a single enemy round.",
+        "83D41C": "Select action four without testing allocation success.",
+        "83D41E": "The setter resets +$03 on both success and exhaustion."
+      }
+    },
+    {
+      "at": "83D421",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Nonterminal firing pose.",
+      "notes": {
+        "83D421": "Tick the animation and return without testing its new flags until another dispatch."
+      }
+    },
+    {
+      "at": "83D426",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Capture action $1A has six substep words.",
+      "notes": {
+        "83D426": "Read the substep byte.",
+        "83D428": "Indirect jump in bank $83. Offsets $00 through $0A are used in steps of two."
+      }
+    },
+    {
+      "at": "83D437",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize capture relative to the player.",
+      "notes": {
+        "83D439": "Enter step two.",
+        "83D43B": "Widen both registers and clear carry.",
+        "83D440": "Subtract 128 from player X.",
+        "83D443": "Write the same left scroll to both horizontal limits.",
+        "83D446": "The second limit fixes the requested range to a point.",
+        "83D450": "Form player X plus 32.",
+        "83D455": "If this target is at or right of the passenger retain +376.",
+        "83D457": "Otherwise choose -376.",
+        "83D45A": "Write the horizontal speed word.",
+        "83D45C": "Restore byte widths.",
+        "83D460": "Set the wait to 120 updates.",
+        "83D464": "Select sequence two."
+      }
+    },
+    {
+      "at": "83D469",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "At wait expiry recompute facing from the current target.",
+      "notes": {
+        "83D469": "Decrement the wait byte.",
+        "83D46B": "Nonzero returns without moving.",
+        "83D46F": "Enter step four.",
+        "83D471": "Widen A while X remains a byte.",
+        "83D47D": "Target at or right of the passenger keeps $40, otherwise use zero.",
+        "83D481": "Write facing independently of the previously selected speed.",
+        "83D487": "Select sequence zero."
+      }
+    },
+    {
+      "at": "83D48C",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "The approach accepts a sixteen-pixel horizontal interval.",
+      "notes": {
+        "83D491": "Compute the target at player X plus 32.",
+        "83D495": "Subtract passenger X.",
+        "83D498": "Bias by eight.",
+        "83D4A0": "Unsigned values at least sixteen keep approaching. Accepted target minus passenger X is -8 through +7.",
+        "83D4A2": "Clear facing on entry to the capture pose.",
+        "83D4A6": "Select step six.",
+        "83D4AA": "Write two to +$12.",
+        "83D4AE": "Select sequence $14."
+      }
+    },
+    {
+      "at": "83D4B3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Continue advancing while outside the accepted interval.",
+      "notes": {
+        "83D4B3": "Integrate X.",
+        "83D4B7": "Advance the animation.",
+        "83D4BF": "Zero low marker bits skip the optional command.",
+        "83D4C3": "Submit the marker-dependent command."
+      }
+    },
+    {
+      "at": "83D4C8",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Capture tests the newly advanced flags, in contrast to the earlier stun action.",
+      "notes": {
+        "83D4C8": "Advance the animation first.",
+        "83D4CC": "Byte BIT takes N and V from the flag byte.",
+        "83D4CE": "A clear terminal bit selects the attachment check.",
+        "83D4D2": "Commit step eight before opening dialogue.",
+        "83D4D8": "Call the supporting command service.",
+        "83D4DE": "Start a five-byte argument set stored at even scratch offsets.",
+        "83D4F2": "The final parameter is one.",
+        "83D4F5": "Request the dialogue service.",
+        "83D4F9": "Tail-call the separate actor $3C request."
+      }
+    },
+    {
+      "at": "83D4FC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Nonterminal pose may attach the player.",
+      "notes": {
+        "83D4FC": "V still reflects bit 6 of +$0F. Clear skips attachment.",
+        "83D4FE": "Call the player-state helper.",
+        "83D502": "Apply the indexed position offsets."
+      }
+    },
+    {
+      "at": "83D506",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Step eight waits for the dialogue sign bit. Step ten reuses the final return.",
+      "notes": {
+        "83D509": "Remain in step eight while bit 7 of $1F2C is set.",
+        "83D50D": "Select the passive step $0A before requesting the supporting actor.",
+        "83D50F": "Make one allocation attempt. No success test follows.",
+        "83D512": "Return directly on the next step $0A dispatch."
+      }
+    },
+    {
+      "at": "83D6E3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four cleanup.",
+      "notes": {
+        "83D6E3": "Tail-transfer to the local slot clear routine."
+      }
+    },
+    {
+      "at": "83D716",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Shared action-selection suffix. The incoming X is the previously selected action.",
+      "notes": {
+        "83D716": "Read the player health byte.",
+        "83D719": "Ignore the top bit.",
+        "83D71D": "Four or more preserves the proposed action.",
+        "83D71F": "Health below four substitutes action $18.",
+        "83D722": "Commit the action and reset its substep."
+      }
+    },
+    {
+      "at": "83D725",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy projectile request.",
+      "notes": {
+        "83D725": "Scan eight slots. Both outcomes leave byte A, word X and a result in Z."
+      }
+    },
+    {
+      "at": "83D729",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "On success write only the projectile status, ID, facing and integer coordinates.",
+      "notes": {
+        "83D729": "Z clear skips all writes on exhaustion.",
+        "83D72B": "Claim the zero leading byte.",
+        "83D730": "Set projectile selector $16.",
+        "83D735": "Pass the facing byte from parent +$33.",
+        "83D738": "Use 16-bit A and clear carry.",
+        "83D73D": "Word BIT reads bit 6 of +$33 into V.",
+        "83D73F": "Set V keeps +22 pixels.",
+        "83D741": "Otherwise use -22 pixels.",
+        "83D744": "Add the signed offset to the parent X word.",
+        "83D746": "Write child integer X without touching fraction +$04.",
+        "83D74C": "Add -30 pixels to the parent Y word.",
+        "83D74F": "Write child integer Y without touching fraction +$07."
+      }
+    },
+    {
+      "at": "83D752",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return from the projectile attempt. The success path has word A, failure has byte A.",
+      "notes": {
+        "83D752": "Normalize both widths before returning to the unconditional action change."
+      }
+    },
+    {
+      "at": "83D760",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Use the low two marker bits as a byte offset, without doubling them.",
+      "notes": {
+        "83D760": "Widen A and clear carry.",
+        "83D764": "Limit the offset to zero through three.",
+        "83D768": "Load the horizontal magnitude from DB:$D016 + X.",
+        "83D76B": "Keep only its low byte.",
+        "83D770": "Test bit 6 of parent +$33 through word BIT. A set bit retains positive X.",
+        "83D775": "Complete negation for the opposite facing.",
+        "83D778": "Write player integer X.",
+        "83D77B": "Take the next byte for Y.",
+        "83D781": "Clear carry before adding the vertical magnitude.",
+        "83D784": "Write player integer Y, retaining both fractions."
+      }
+    },
+    {
+      "at": "83D78A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Support actor request.",
+      "notes": {
+        "83D78A": "Search the regular actor pool, returning 16-bit X."
+      }
+    },
+    {
+      "at": "83D78E",
+      "count": 10,
+      "m": 8,
+      "x": 16,
+      "role": "On success publish the support actor off the left edge.",
+      "notes": {
+        "83D78E": "On exhaustion skip every child write.",
+        "83D790": "Mark the slot active.",
+        "83D795": "Set ID $33 independently of the passenger facing byte at the same numeric offset.",
+        "83D798": "Widen A and clear carry.",
+        "83D79A": "Read the actual camera left.",
+        "83D79D": "Add -48 modulo 65536.",
+        "83D7A0": "Write integer X.",
+        "83D7A6": "Write the constant integer Y of 431. Neither coordinate fraction nor a parent link is written."
+      }
+    },
+    {
+      "at": "83D7A9",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Support return merges word A on success and byte A on failure.",
+      "notes": {
+        "83D7A9": "Restore both widths with SEP before the caller returns."
+      }
+    },
+    {
+      "at": "83D846",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Dialogue entry issues a distinct regular actor allocation.",
+      "notes": {
+        "83D846": "Search the regular pool. Both outcomes return word X."
+      }
+    },
+    {
+      "at": "83D84A",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Issue object $3C with subtype one at the start of the dialogue wait.",
+      "notes": {
+        "83D84A": "Failure skips the writes.",
+        "83D84C": "Claim the slot.",
+        "83D851": "Write ID $3C.",
+        "83D856": "Set its subtype to one.",
+        "83D859": "Restore byte indices."
+      }
+    },
+    {
+      "at": "84A061",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "A passenger grip marker changes the player state before the coordinate writes.",
+      "notes": {
+        "84A063": "Select player state $30.",
+        "84A066": "Clear the player substate.",
+        "84A069": "Mirror the state in $0BD8.",
+        "84A06C": "Also publish it to $0C16."
+      }
+    },
+    {
+      "at": "84A070",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Support completion can request a separate player state.",
+      "notes": {
+        "84A072": "Select player state $32.",
+        "84A075": "Clear its substate.",
+        "84A078": "Mirror state $32 in $0C16."
+      }
+    },
+    {
+      "at": "88A382",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Support actor phase dispatch and shared tail.",
+      "notes": {
+        "88A382": "Load the phase byte from the support slot.",
+        "88A384": "Use a word at $88:A394 plus the phase. Four words precede the first state.",
+        "88A387": "Every returning phase rejoins this service, including the two cleanup phases.",
+        "88A38D": "Clear the upper two attribute bits.",
+        "88A38F": "Merge the current facing byte.",
+        "88A391": "Write the resulting actor attribute."
+      }
+    },
+    {
+      "at": "88A39C",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Actor $33 initializes a distinct resource pair and tests a stage-specific alternate route.",
+      "notes": {
+        "88A39C": "Common setup writes phase two and selects the pair $53, $51 at $86:A648.",
+        "88A3A2": "Set +$10 to $51.",
+        "88A3A4": "Clear the inherited +$18 byte.",
+        "88A3A8": "Set +$12 to four.",
+        "88A3AC": "Initialize facing to $40.",
+        "88A3AE": "Reset +$2F.",
+        "88A3B2": "Set +$27 to $7F.",
+        "88A3B4": "Clear +$3B and +$17.",
+        "88A3B8": "Widen A for word setup.",
+        "88A3BD": "Store the parameter $D01A.",
+        "88A3C2": "Initialize the word at +$31 to $A96E.",
+        "88A3C7": "Set +$1E to $0040.",
+        "88A3C9": "Restore byte A.",
+        "88A3D0": "Stage indices other than nine return with phase two and no explicit action write here.",
+        "88A3D7": "On stage nine, $00D3 equal to $0A selects action $0C without testing or setting the latch.",
+        "88A3DC": "A clear bit 7 takes the latch-setting path.",
+        "88A3E0": "If bit 7 was already set and $00D3 differed from $0A, select phase four for cleanup on a later dispatch."
+      }
+    },
+    {
+      "at": "88A3E3",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Stage-nine latch path and shared initialization return.",
+      "notes": {
+        "88A3E5": "Set only bit 7 of $1F7C.",
+        "88A3E8": "The direct $00D3 match also enters here.",
+        "88A3EA": "Select support action $0C.",
+        "88A3EC": "Return to the shared actor tail."
+      }
+    },
+    {
+      "at": "88A3ED",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Support phase two dispatches by action.",
+      "notes": {
+        "88A3ED": "Read the support action byte.",
+        "88A3EF": "Use the eight words from $88:A3FB through $88:A40A. The paths below cover action zero and entry to $0C.",
+        "88A3F2": "Submit the support actor after its action.",
+        "88A3F6": "Run the common post-action service before returning."
+      }
+    },
+    {
+      "at": "88A51C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate action $0C has a nested step table.",
+      "notes": {
+        "88A51C": "Read the alternate step byte.",
+        "88A51E": "Step zero enters $88:A527. Later alternate steps are outside the rescue trace."
+      }
+    },
+    {
+      "at": "88A527",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Stage-nine alternate entry with a zero step.",
+      "notes": {
+        "88A529": "Advance to step two.",
+        "88A52B": "Use word A for the movement and coordinate writes.",
+        "88A530": "Set the vertical word to signed $F800, or -2048.",
+        "88A535": "Set the player integer X to 96 pixels.",
+        "88A538": "Restore byte A.",
+        "88A53A": "Clear the actor facing byte.",
+        "88A53E": "Select sequence $0E."
+      }
+    },
+    {
+      "at": "88A567",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Support charge state samples flags before the animation tick.",
+      "notes": {
+        "88A569": "A nonzero step skips sequence initialization.",
+        "88A56B": "Set the initial step to one.",
+        "88A56F": "Start sequence three.",
+        "88A576": "The low flag bit gates an optional command.",
+        "88A57A": "Call the command service.",
+        "88A57E": "Load N and V from the current animation flags.",
+        "88A580": "A clear terminal bit permits the separate shot-marker test.",
+        "88A584": "At the terminal record clear bit zero of +$3B.",
+        "88A586": "Sample bit 6 of +$3B, independent of the earlier animation marker.",
+        "88A588": "If clear select action $0A.",
+        "88A58A": "Invoke the player service on the bit-set path.",
+        "88A590": "Select action six and reset its step."
+      }
+    },
+    {
+      "at": "88A593",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Other charge completion path.",
+      "notes": {
+        "88A595": "Select action $0A and reset its step when bit 6 of +$3B is clear."
+      }
+    },
+    {
+      "at": "88A598",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Only a nonterminal record with flag bit 6 set requests the support shot.",
+      "notes": {
+        "88A598": "V comes from BIT +$0F. Clear skips the request.",
+        "88A59C": "Set bit zero of support +$3B before testing weapon capacity.",
+        "88A5A0": "Invoke the control service.",
+        "88A5A4": "Attempt one player weapon allocation for this marker.",
+        "88A5A7": "Advance the sequence whether capacity was available or not."
+      }
+    },
+    {
+      "at": "88A73A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Support phase four retirement.",
+      "notes": {
+        "88A73A": "Clear slot words through the common routine. The local RTS rejoins the support tail."
+      }
+    },
+    {
+      "at": "88A73F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Support phase six retirement.",
+      "notes": {
+        "88A73F": "Call the same slot clear from a separate entry."
+      }
+    },
+    {
+      "at": "88A744",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Support shot uses the player weapon pool.",
+      "notes": {
+        "88A744": "The scan returns byte A and word X on both outcomes."
+      }
+    },
+    {
+      "at": "88A748",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "A successful rescue shot carries an explicit link to the support actor.",
+      "notes": {
+        "88A748": "Z clear skips all weapon writes.",
+        "88A74A": "Increment status to one.",
+        "88A74F": "Write weapon ID $1C.",
+        "88A754": "Copy the full attribute from +$11, unlike the passenger shot that copies +$33.",
+        "88A757": "Widen A and clear carry.",
+        "88A75C": "Word BIT samples bit 6 of support +$33 as V.",
+        "88A75E": "A set bit retains positive 22 pixels.",
+        "88A760": "A clear bit uses negative 22 pixels.",
+        "88A765": "Write the horizontal pixel word after adding support X.",
+        "88A76B": "Subtract three from support Y.",
+        "88A76E": "Write the vertical pixel word.",
+        "88A771": "Copy the current 16-bit direct page into A.",
+        "88A772": "Store the support record address in the weapon at +$0C."
+      }
+    },
+    {
+      "at": "88A775",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful requests reach this instruction with word A and failures with byte A.",
+      "notes": {
+        "88A775": "Restore byte widths on both exits."
+      }
+    },
+    {
+      "at": "88A78E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Set the next support action.",
+      "notes": {
+        "88A78E": "Write the next selector.",
+        "88A790": "Clear its substep."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Passenger direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Byte offset into the action word table. Action $18 retreats and fires. Action $1A runs the capture handoff.",
+      "refs": [
+        "83CFB4",
+        "83CFB6",
+        "8386F1"
+      ]
+    },
+    {
+      "base": "Passenger direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action-local offset in bytes. Capture step $0A is a passive return even if no actor slot was free.",
+      "refs": [
+        "83D3C5",
+        "83D426",
+        "83D4D2",
+        "83D50D",
+        "83D512"
+      ]
+    },
+    {
+      "base": "Passenger direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags. Bit 7 ends the current pose. On the capture path bit 6 gates attachment, and bits 0 through 1 select offsets.",
+      "refs": [
+        "83D415",
+        "83D4CC",
+        "83D4FC",
+        "83D762",
+        "83D764"
+      ]
+    },
+    {
+      "base": "Passenger direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Facing bit 6. Word BIT starting at +$32 places this bit in V. The value also supplies the projectile attribute.",
+      "refs": [
+        "83D3E7",
+        "83D481",
+        "83D733",
+        "83D73D",
+        "83D76E"
+      ]
+    },
+    {
+      "base": "Passenger direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal speed in 1/256 pixel per update. The retreat and approach can both select a magnitude of 376.",
+      "refs": [
+        "83D3EE",
+        "83D45A"
+      ]
+    },
+    {
+      "base": "Passenger direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward launch speed $0553, or 1363 subpixels.",
+      "refs": [
+        "83D3F3"
+      ]
+    },
+    {
+      "base": "Passenger direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Capture countdown, initialized to 120 and decremented only in step two.",
+      "refs": [
+        "83D460",
+        "83D469"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BCF",
+      "size": 1,
+      "meaning": "Low seven health bits below four override the action candidate with $18.",
+      "refs": [
+        "83D716",
+        "83D719",
+        "83D71B",
+        "83D71F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F2C",
+      "size": 1,
+      "meaning": "Dialogue wait byte. Only its high bit gates actor $33. A nonzero value with bit 7 clear is sufficient to proceed.",
+      "refs": [
+        "83D506",
+        "83D509"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1E5E",
+      "size": 4,
+      "meaning": "Minimum and maximum requested horizontal scroll words set to player X minus 128. The support actor uses actual scroll.",
+      "refs": [
+        "83D443",
+        "83D446",
+        "83D79A"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAD",
+      "size": 2,
+      "meaning": "Player integer X. Used to pin the camera and aim the approach. Attachment changes the pixel word only.",
+      "refs": [
+        "83D43D",
+        "83D44C",
+        "83D475",
+        "83D48E",
+        "83D778"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y updated on attachment.",
+      "refs": [
+        "83D784"
+      ]
+    },
+    {
+      "base": "Enemy projectile in X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy projectile $16 dispatches separately from both the regular actors and player weapons.",
+      "refs": [
+        "83D730",
+        "80D4F9",
+        "80D4FD"
+      ]
+    },
+    {
+      "base": "Enemy projectile in X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X equals passenger X plus 22 when facing bit 6 is set, otherwise minus 22.",
+      "refs": [
+        "83D73D",
+        "83D744",
+        "83D746"
+      ]
+    },
+    {
+      "base": "Enemy projectile in X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y equals passenger Y minus 30. Neither fraction is overwritten by this request.",
+      "refs": [
+        "83D749",
+        "83D74C",
+        "83D74F"
+      ]
+    },
+    {
+      "base": "Regular child in X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "The two requests in the capture chain select $3C and $33 on different updates.",
+      "refs": [
+        "83D851",
+        "83D795"
+      ]
+    },
+    {
+      "base": "Regular child in X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "For actor $33 only, use camera left minus 48 as the horizontal pixel word.",
+      "refs": [
+        "83D79A",
+        "83D79D",
+        "83D7A0"
+      ]
+    },
+    {
+      "base": "Regular child in X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "For actor $33 only, write the fixed integer Y $01AF.",
+      "refs": [
+        "83D7A3",
+        "83D7A6"
+      ]
+    },
+    {
+      "base": "Regular actor initializers",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase byte. Common setup writes two. On stage nine support initialization can override this with four.",
+      "refs": [
+        "82827F",
+        "83CF70",
+        "88A382",
+        "88A3E0"
+      ]
+    },
+    {
+      "base": "Bank $86 actor pairs",
+      "offset": "$A5E4 + 2 * (ID - 1)",
+      "size": 2,
+      "meaning": "First byte selects a group and second byte indexes two WRAM arrays. With startup DB $86, IDs $32 and $33 resolve to distinct pairs at $A646 and $A648.",
+      "refs": [
+        "80801E",
+        "828285",
+        "828287",
+        "828288",
+        "82828A",
+        "82828F"
+      ]
+    },
+    {
+      "base": "Support direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte. Zero selects the rescue charge. Stage nine has paths that select $0C. The allocator tests only +$00 and +$01, so a fresh zero action is a separate precondition.",
+      "refs": [
+        "88A3EA",
+        "88A3ED",
+        "88A3EF",
+        "88A78E"
+      ]
+    },
+    {
+      "base": "Support direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Charge step zero initializes the sequence. The action setter clears the step.",
+      "refs": [
+        "88A567",
+        "88A56B",
+        "88A790"
+      ]
+    },
+    {
+      "base": "Support direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Current animation flags. Bit 7 controls completion and takes priority over bit 6, the support shot marker.",
+      "refs": [
+        "88A57E",
+        "88A580",
+        "88A598"
+      ]
+    },
+    {
+      "base": "Support direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Facing byte initialized to $40. Its bit 6 determines the shot direction, and the tail merges it into +$11.",
+      "refs": [
+        "88A3AC",
+        "88A38F",
+        "88A391",
+        "88A75C"
+      ]
+    },
+    {
+      "base": "Support direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Bit zero set before the weapon request and cleared on charge completion. Bit 6 separately selects action $06 or $0A at completion.",
+      "refs": [
+        "88A3B4",
+        "88A584",
+        "88A586",
+        "88A588",
+        "88A59C"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7A",
+      "size": 1,
+      "meaning": "Stage index. Only nine enters the alternate initialization branch.",
+      "refs": [
+        "88A3CB",
+        "88A3CE",
+        "88A3D0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00D3",
+      "size": 1,
+      "meaning": "Value $0A bypasses the stage-nine latch check and selects support action $0C.",
+      "refs": [
+        "88A3D2",
+        "88A3D5",
+        "88A3D7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F7C",
+      "size": 1,
+      "meaning": "Stage-nine bit 7 latch when $00D3 is not $0A. An already set bit selects cleanup. A clear bit is set before entering the alternate action.",
+      "refs": [
+        "88A3D9",
+        "88A3DC",
+        "88A3E0",
+        "88A3E5"
+      ]
+    },
+    {
+      "base": "Regular enemy, weapon or projectile record",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "The pool scans use the leading word as the availability test and stride by $40. Successful callers increment only the status byte.",
+      "refs": [
+        "828326",
+        "828343",
+        "82835D",
+        "83D72B",
+        "83D790",
+        "88A74A"
+      ]
+    },
+    {
+      "base": "Player weapon in X",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Weapon $1C belongs to the player weapon pool.",
+      "refs": [
+        "88A74D",
+        "88A74F",
+        "80D449",
+        "80D44D"
+      ]
+    },
+    {
+      "base": "Player weapon in X",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Direct-page address of the support actor, stored as a word on weapon creation. Neither passenger allocation writes this link.",
+      "refs": [
+        "88A771",
+        "88A772"
+      ]
+    },
+    {
+      "base": "Player weapon in X",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Horizontal pixel word equals support X plus or minus 22, selected by facing.",
+      "refs": [
+        "88A75C",
+        "88A763",
+        "88A765"
+      ]
+    },
+    {
+      "base": "Player weapon in X",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Vertical pixel word equals support Y minus three.",
+      "refs": [
+        "88A768",
+        "88A76B",
+        "88A76E"
+      ]
+    },
+    {
+      "base": "Player weapon direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity. Weapon $1C initializes to plus or minus five pixels per integration based on the high attribute facing bit.",
+      "refs": [
+        "81A5EE",
+        "81A5F0",
+        "81A5F2",
+        "81A5F5"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BAA",
+      "size": 2,
+      "meaning": "Two separate bytes for player main state and substate. The grip path selects $30 and the conditional support path selects $32. Both reset the substate.",
+      "refs": [
+        "84A063",
+        "84A066",
+        "84A072",
+        "84A075"
+      ]
+    },
+    {
+      "base": "Enemy projectile direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "At publication the matched leading word had zero phase. Initialization increments it once. Subsequent nonzero phases enter the active camera test.",
+      "refs": [
+        "82835D",
+        "83D72B",
+        "81B3D9",
+        "81B3DB",
+        "81B3DD",
+        "81B444"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F6DD",
+      "width": 2,
+      "bank": "80",
+      "target": "80F76D",
+      "use": "80D44D",
+      "meaning": "Weapon $1C selects the bank-$80 word at $F6A5 + $38."
+    },
+    {
+      "at": "80F76E",
+      "width": 3,
+      "bank": "81",
+      "target": "81A5AC",
+      "use": "80F76D",
+      "meaning": "Phase dispatcher for player weapon $1C."
+    },
+    {
+      "at": "80F7BF",
+      "width": 2,
+      "bank": "80",
+      "target": "80F862",
+      "use": "80D4FD",
+      "meaning": "Enemy projectile $16 uses $F793 + 2 * $16 in bank $80."
+    },
+    {
+      "at": "80F863",
+      "width": 3,
+      "bank": "81",
+      "target": "81B3D9",
+      "use": "80F862",
+      "meaning": "The $16 projectile reaches the stun controller documented in the intro review."
+    },
+    {
+      "at": "80F957",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAC1",
+      "use": "80D55A",
+      "meaning": "Actor $32 indexes byte $64 of the regular enemy table."
+    },
+    {
+      "at": "80F959",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAC6",
+      "use": "80D55A",
+      "meaning": "Actor $33 indexes byte $66 of the same directory."
+    },
+    {
+      "at": "80FAC2",
+      "width": 3,
+      "bank": "83",
+      "target": "83CF70",
+      "use": "80FAC1",
+      "meaning": "Long call to the passenger controller for ID $32."
+    },
+    {
+      "at": "80FAC7",
+      "width": 3,
+      "bank": "88",
+      "target": "88A382",
+      "use": "80FAC6",
+      "meaning": "Separate bank-$88 controller for the requested support actor."
+    },
+    {
+      "at": "81A5B6",
+      "width": 2,
+      "bank": "81",
+      "target": "81A5C0",
+      "use": "81A5AE",
+      "meaning": "Weapon phase zero selects the initializer."
+    },
+    {
+      "at": "83CF75",
+      "width": 2,
+      "bank": "83",
+      "target": "83CF7B",
+      "use": "83CF72",
+      "meaning": "Phase zero initializes the passenger."
+    },
+    {
+      "at": "83CF77",
+      "width": 2,
+      "bank": "83",
+      "target": "83CFAC",
+      "use": "83CF72",
+      "meaning": "Phase two dispatches its active action."
+    },
+    {
+      "at": "83CF79",
+      "width": 2,
+      "bank": "83",
+      "target": "83D6E3",
+      "use": "83CF72",
+      "meaning": "Phase four discards the slot."
+    },
+    {
+      "at": "83CF7C",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "83CF7B",
+      "meaning": "Shared initialization using regular actor ID $32."
+    },
+    {
+      "at": "83D054",
+      "width": 2,
+      "bank": "83",
+      "target": "83D3C5",
+      "use": "83CFB6",
+      "meaning": "Passenger action $18 selects retreat and stun fire."
+    },
+    {
+      "at": "83D056",
+      "width": 2,
+      "bank": "83",
+      "target": "83D426",
+      "use": "83CFB6",
+      "meaning": "Passenger action $1A selects capture and rescue."
+    },
+    {
+      "at": "83D3CA",
+      "width": 2,
+      "bank": "83",
+      "target": "83D3D0",
+      "use": "83D3C7",
+      "meaning": "Step zero initializes launch velocities."
+    },
+    {
+      "at": "83D3CC",
+      "width": 2,
+      "bank": "83",
+      "target": "83D3FE",
+      "use": "83D3C7",
+      "meaning": "Step two waits for floor contact."
+    },
+    {
+      "at": "83D3CE",
+      "width": 2,
+      "bank": "83",
+      "target": "83D415",
+      "use": "83D3C7",
+      "meaning": "Step four waits for the terminal animation flag."
+    },
+    {
+      "at": "83D3DC",
+      "width": 3,
+      "bank": "84",
+      "target": "849086",
+      "use": "83D3DB",
+      "meaning": "One generator call for the horizontal choice."
+    },
+    {
+      "at": "83D411",
+      "width": 3,
+      "bank": "82",
+      "target": "828174",
+      "use": "83D410",
+      "meaning": "Shared movement helper also called on the landing update."
+    },
+    {
+      "at": "83D41A",
+      "width": 2,
+      "bank": "83",
+      "target": "83D725",
+      "use": "83D419",
+      "meaning": "Fire the passenger stun round through the enemy projectile pool."
+    },
+    {
+      "at": "83D41F",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D41E",
+      "meaning": "Return to action four even if the projectile request failed."
+    },
+    {
+      "at": "83D42B",
+      "width": 2,
+      "bank": "83",
+      "target": "83D437",
+      "use": "83D428",
+      "meaning": "Pin the camera and choose approach velocity."
+    },
+    {
+      "at": "83D42D",
+      "width": 2,
+      "bank": "83",
+      "target": "83D469",
+      "use": "83D428",
+      "meaning": "Count down the initial wait."
+    },
+    {
+      "at": "83D42F",
+      "width": 2,
+      "bank": "83",
+      "target": "83D48C",
+      "use": "83D428",
+      "meaning": "Approach the player."
+    },
+    {
+      "at": "83D431",
+      "width": 2,
+      "bank": "83",
+      "target": "83D4C8",
+      "use": "83D428",
+      "meaning": "Consume capture markers and request dialogue."
+    },
+    {
+      "at": "83D433",
+      "width": 2,
+      "bank": "83",
+      "target": "83D506",
+      "use": "83D428",
+      "meaning": "Wait for dialogue before requesting actor $33."
+    },
+    {
+      "at": "83D435",
+      "width": 2,
+      "bank": "83",
+      "target": "83D512",
+      "use": "83D428",
+      "meaning": "Passive return after that single request."
+    },
+    {
+      "at": "83D4FA",
+      "width": 2,
+      "bank": "83",
+      "target": "83D846",
+      "use": "83D4F9",
+      "meaning": "A distinct actor request on the transition to the dialogue wait."
+    },
+    {
+      "at": "83D4FF",
+      "width": 3,
+      "bank": "84",
+      "target": "84A061",
+      "use": "83D4FE",
+      "meaning": "Grip marker requests player state $30."
+    },
+    {
+      "at": "83D503",
+      "width": 2,
+      "bank": "83",
+      "target": "83D760",
+      "use": "83D502",
+      "meaning": "Player attachment coordinate helper."
+    },
+    {
+      "at": "83D510",
+      "width": 2,
+      "bank": "83",
+      "target": "83D78A",
+      "use": "83D50F",
+      "meaning": "Regular actor $33 request after the sign bit clears."
+    },
+    {
+      "at": "83D6E4",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "83D6E3",
+      "meaning": "Clear the passenger slot and return through the long call frame."
+    },
+    {
+      "at": "83D723",
+      "width": 2,
+      "bank": "83",
+      "target": "8386F1",
+      "use": "83D722",
+      "meaning": "Shared action setter in bank $83."
+    },
+    {
+      "at": "83D726",
+      "width": 3,
+      "bank": "82",
+      "target": "828358",
+      "use": "83D725",
+      "meaning": "Allocate from the enemy projectile pool at $1428."
+    },
+    {
+      "at": "83D78B",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "83D78A",
+      "meaning": "Allocate a regular actor, distinct from the projectile pool."
+    },
+    {
+      "at": "83D847",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "83D846",
+      "meaning": "Regular actor allocation before the dialogue wait."
+    },
+    {
+      "at": "88A394",
+      "width": 2,
+      "bank": "88",
+      "target": "88A39C",
+      "use": "88A384",
+      "meaning": "Initialize actor $33."
+    },
+    {
+      "at": "88A396",
+      "width": 2,
+      "bank": "88",
+      "target": "88A3ED",
+      "use": "88A384",
+      "meaning": "Dispatch an active support action."
+    },
+    {
+      "at": "88A398",
+      "width": 2,
+      "bank": "88",
+      "target": "88A73A",
+      "use": "88A384",
+      "meaning": "Phase four clears the slot."
+    },
+    {
+      "at": "88A39A",
+      "width": 2,
+      "bank": "88",
+      "target": "88A73F",
+      "use": "88A384",
+      "meaning": "Phase six reaches an equivalent clear through a separate entry."
+    },
+    {
+      "at": "88A39D",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "88A39C",
+      "meaning": "Shared initialization with regular actor ID $33."
+    },
+    {
+      "at": "88A3FB",
+      "width": 2,
+      "bank": "88",
+      "target": "88A567",
+      "use": "88A3EF",
+      "meaning": "Support action zero is the charge and shot handler when the slot enters with +$02 clear."
+    },
+    {
+      "at": "88A407",
+      "width": 2,
+      "bank": "88",
+      "target": "88A51C",
+      "use": "88A3EF",
+      "meaning": "Support action $0C enters the alternate stage-nine sequence."
+    },
+    {
+      "at": "88A521",
+      "width": 2,
+      "bank": "88",
+      "target": "88A527",
+      "use": "88A51E",
+      "meaning": "Alternate step zero in program bank $88."
+    },
+    {
+      "at": "88A58B",
+      "width": 3,
+      "bank": "84",
+      "target": "84A070",
+      "use": "88A58A",
+      "meaning": "Player request reached with support +$3B bit 6 set at charge completion."
+    },
+    {
+      "at": "88A591",
+      "width": 2,
+      "bank": "88",
+      "target": "88A78E",
+      "use": "88A590",
+      "meaning": "Charge completion with support +$3B bit 6 set."
+    },
+    {
+      "at": "88A596",
+      "width": 2,
+      "bank": "88",
+      "target": "88A78E",
+      "use": "88A595",
+      "meaning": "Charge completion with support +$3B bit 6 clear."
+    },
+    {
+      "at": "88A5A5",
+      "width": 2,
+      "bank": "88",
+      "target": "88A744",
+      "use": "88A5A4",
+      "meaning": "Support shot producer, separate from the passenger round."
+    },
+    {
+      "at": "88A73B",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "88A73A",
+      "meaning": "Clear active state after the stage-nine latch selected phase four."
+    },
+    {
+      "at": "88A740",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "88A73F",
+      "meaning": "Clear the support slot on phase six."
+    },
+    {
+      "at": "88A745",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "use": "88A744",
+      "meaning": "Search the player weapon pool at $1228."
+    }
+  ],
+  "gaps": [
+    "There is no confirmed independent ScrapRobo parent, placement or native controller in this trace. X1ScrapRoboReviewTests checks the generic placeholder and the absence of child bindings. The dormant patrol and beam settings do not identify the two request routines.",
+    "The local failure policy differs. Native actor $32 commits step $0A before asking for actor $33 and returns without a retry on exhaustion. IntroRescue.cs calls Kill() on the carrier when TryReserveUntilDeath for the ally fails, before constructing IntroRescueMotion. The effect of later systems on either outcome has not been tested.",
+    "This is a static ROM and C# comparison. The existing intro captures do not establish full-pool behavior, all actor transitions or other revisions.",
+    "The enemy round is traced through the start of initialization and its active dispatch, not its targeting math or attachment controller. The support actor review stops after the charge and alternate-route entry. The stage-nine branch does not establish how that actor was created on that stage."
+  ]
+}

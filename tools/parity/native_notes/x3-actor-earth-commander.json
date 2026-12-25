@@ -1,0 +1,1715 @@
+{
+  "id": "x3-actor-earth-commander",
+  "game": "X3",
+  "title": "Earth Commander rotor loss, landing probes and wall reversal",
+  "summary": "USA X3 SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The normal enemy pass routes ID $06 to $07:995D. The primary X3 level packages contain 14 type 3 placements of this ID, two in 00, six in 03, four in 04 and two in 05, all with subtype zero. These are spawn records only. The body tests its terrain twice around the post-rotor movement step. A floor before but absent after the step can select the blast path while still falling. Landing seeds signed speed from integer X and defers wall reversal until the run routine. A repeat side contact during the three intervening protected updates flags a blast on the following run dispatch. These findings are static.",
+  "sources": [
+    "docs/enemies/native/review/X3-EarthCommander.md",
+    "docs/enemies/native/conversion-progress.json",
+    "docs/enemies/native/projectile-source.json",
+    "XSharp.Enemies.X3/Enemies/Functional/EarthCommander.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/EarthCommanderParts.cs",
+    "XSharp.Tests/X3EarthCommanderReviewTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/00.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/03.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/04.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/05.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "80DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "The normal enemy pass snapshots integer position before dispatch.",
+      "notes": {
+        "80DD10": "Enter from $80:DCCC with byte indexes and D in the $0D18 to $10D7 pool, stride $40.",
+        "80DD14": "Save X before movement.",
+        "80DD18": "Save Y before movement.",
+        "80DD1A": "Restore byte A.",
+        "80DD1E": "Clear submission bit seven.",
+        "80DD22": "Double the ID for a bank-local pointer.",
+        "80DD24": "Event $06 selects the word at $80:FA3B."
+      }
+    },
+    {
+      "at": "80FB25",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "ID $06 veneer.",
+      "notes": {
+        "80FB25": "Enter the Earth Commander body with D unchanged.",
+        "80FB29": "Return to the enemy scheduler."
+      }
+    },
+    {
+      "at": "07995D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select a body mode by its even offset.",
+      "notes": {
+        "07995D": "Set byte accumulator and indexes.",
+        "07995F": "Read the primary mode.",
+        "079961": "Index six bank $07 words, offsets zero through $0A.",
+        "079964": "Long return after the selected helper. No new operands depend on exit widths."
+      }
+    },
+    {
+      "at": "079971",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the body and attempt the rotor once.",
+      "notes": {
+        "079971": "The standard initializer uses a five-byte record for ID minus one. ID $06 selects $06:E2A7 with contact two, HP five and receiver three.",
+        "079977": "Record the body category.",
+        "079979": "Clear phase and timers. This routine does not clear +$3C.",
+        "079983": "Set the flag that suppresses extra floor lookahead.",
+        "079987": "Seed eight countdown ticks before the first regular pair.",
+        "079989": "Derive horizontal facing from integer X.",
+        "07998F": "Retain the resulting attribute byte.",
+        "079993": "Initialize the first selector.",
+        "07999C": "Native +$00D0 moves up by 208/256 pixel.",
+        "07999E": "Clear all of horizontal speed.",
+        "0799A2": "Save integer home Y.",
+        "0799A7": "Use the collision descriptor at DB=$06, address $BCD3.",
+        "0799AB": "Begin in hover with a clear direction latch.",
+        "0799AF": "Attempt allocation without checking the result here."
+      }
+    },
+    {
+      "at": "0799B3",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Mode $06 branches into the active loop or the shared service.",
+      "notes": {
+        "0799B5": "A negative +$33 skips the countdown.",
+        "0799B7": "Otherwise decrement +$30.",
+        "0799B9": "Run active behavior while the counter remains nonzero.",
+        "0799BB": "Use the common service after expiration or a negative flag."
+      }
+    },
+    {
+      "at": "0799C0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Mode $08 resumes activity.",
+      "notes": {
+        "0799C2": "Restore mode two.",
+        "0799C4": "Continue in the active loop immediately."
+      }
+    },
+    {
+      "at": "0799C6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Mode $0A maintains the link before shared stun handling.",
+      "notes": {
+        "0799C6": "The rotor copy also runs during this mode.",
+        "0799C9": "Invoke the shared drill recovery service."
+      }
+    },
+    {
+      "at": "0799CE",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Active update orders movement, volley timing, contact and submission.",
+      "notes": {
+        "0799D0": "Merge saved body attributes.",
+        "0799D4": "Choose hover, sweep, fall or run using even offsets.",
+        "0799D7": "The regular volley helper runs after the selected state, including a queued run exit.",
+        "0799DA": "Advance the pose.",
+        "0799DE": "Check weapons after movement updates +$2F. This order lets a landing admit projectile ID $12 immediately.",
+        "0799E2": "A zero result still permits player contact.",
+        "0799E4": "A negative result jumps straight to defeat.",
+        "0799E8": "Clear mask $0E on the nonzero surviving path.",
+        "0799EA": "Check player contact.",
+        "0799EE": "Submit the body.",
+        "0799F4": "A nonzero result keeps the current state.",
+        "0799F8": "A miss sets mode four and substate four for release only."
+      }
+    },
+    {
+      "at": "0799FD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Weapon defeat.",
+      "notes": {
+        "0799FF": "Queue mode four.",
+        "079A01": "Zero selects the full fragment path."
+      }
+    },
+    {
+      "at": "079A0C",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Hover integrates before deciding whether to turn.",
+      "notes": {
+        "079A0C": "Move by current signed velocities.",
+        "079A10": "Test integer home Y minus current Y.",
+        "079A13": "Remain in hover while that difference lies in [-48,48).",
+        "079A19": "Negative native VY skips the player test.",
+        "079A1D": "Y=$40 tests integer player X minus body X in [-64,64).",
+        "079A21": "Outside the window, only reverse vertical motion.",
+        "079A29": "A nonnegative body-minus-player difference chooses the opposite sweep.",
+        "079A2F": "Use vector eight if the body is left of the player."
+      }
+    },
+    {
+      "at": "079A31",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Choose sweep direction and synchronize the rotor.",
+      "notes": {
+        "079A33": "Set the reverse traversal latch.",
+        "079A37": "Store vector index $18 or $08.",
+        "079A3B": "Set the initial delay to six.",
+        "079A3F": "Enter the sweep.",
+        "079A41": "Widen A on all turn paths.",
+        "079A49": "Negate the entire signed VY word.",
+        "079A4B": "All branches converge to byte A before the two rotor calls.",
+        "079A4D": "Refresh the linked integer position.",
+        "079A50": "Only then test the linked mode."
+      }
+    },
+    {
+      "at": "079A54",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "The sweep consumes the previous velocity before loading its next vector.",
+      "notes": {
+        "079A56": "A nonzero phase enters braking, waiting or rising.",
+        "079A58": "Integrate before replacing either velocity.",
+        "079A60": "Vector index times four is the byte offset.",
+        "079A63": "With DB=$06 select signed VX at $E20E plus offset.",
+        "079A66": "Store signed horizontal speed.",
+        "079A68": "Read the adjacent native positive-up VY.",
+        "079A6B": "Store signed vertical speed.",
+        "079A71": "A nonzero delay only decrements.",
+        "079A75": "Use the descending traversal for a nonzero direction latch.",
+        "079A79": "Advance the index while A retains its previous value.",
+        "079A7D": "Old index $10 ends this half.",
+        "079A7F": "Switch traversal direction.",
+        "079A81": "Join the brake preparation."
+      }
+    },
+    {
+      "at": "079A83",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Traverse the vector list in reverse.",
+      "notes": {
+        "079A85": "Wrap zero to $1F.",
+        "079A87": "Decrement before testing the previous index.",
+        "079A8B": "Keep stepping unless the old index was $10.",
+        "079A8D": "Restore forward traversal.",
+        "079A8F": "Prepare braking."
+      }
+    },
+    {
+      "at": "079A91",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse traversal wraps at zero.",
+      "notes": {
+        "079A93": "Select the last of 32 vector records.",
+        "079A95": "Reset the delay."
+      }
+    },
+    {
+      "at": "079A97",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Set up the wait counter and reset the vector timer.",
+      "notes": {
+        "079A99": "Seed 40 for the later wait.",
+        "079A9B": "Enter brake phase one.",
+        "079A9F": "Six decrements plus the zero test give seven updates per vector.",
+        "079AA1": "Continue to the common rotor checks."
+      }
+    },
+    {
+      "at": "079AA3",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Delay path.",
+      "notes": {
+        "079AA3": "Decrement without advancing the vector index.",
+        "079AA5": "Continue to rotor handling."
+      }
+    },
+    {
+      "at": "079AA7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Brake while native VY is negative.",
+      "notes": {
+        "079AAB": "Phase three rises.",
+        "079AAF": "Phase two waits.",
+        "079AB1": "Apply +$10 native vertical acceleration before integration.",
+        "079AB6": "Remain in braking while the high byte is negative.",
+        "079AB8": "Nonnegative speed starts the wait.",
+        "079ABA": "Join the rotor checks."
+      }
+    },
+    {
+      "at": "079ABC",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait until a separate zero observation.",
+      "notes": {
+        "079ABE": "A positive counter takes the decrement path.",
+        "079AC0": "After all 40 decrements enter phase three.",
+        "079AC2": "The first rise update occurs on the next call."
+      }
+    },
+    {
+      "at": "079AC4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Rise until the velocity reaches the restart threshold.",
+      "notes": {
+        "079AC4": "Apply the same signed acceleration step.",
+        "079AD0": "Continue below $01D0 in the reachable speed range.",
+        "079AD4": "Reset the vector index to zero.",
+        "079AD8": "Restore the six-count delay.",
+        "079ADA": "Return to the table-driven sweep.",
+        "079ADC": "Synchronize the rotor."
+      }
+    },
+    {
+      "at": "079ADE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Wait decrement and common flight tail.",
+      "notes": {
+        "079ADE": "Only the nonzero wait path decrements +$38.",
+        "079AE0": "Copy the integer position before testing the rotor.",
+        "079AE3": "A linked mode four ends flight."
+      }
+    },
+    {
+      "at": "079AE7",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The first falling state distinguishes terrain before and after the movement step.",
+      "notes": {
+        "079AE7": "Probe the old support, select gravity and integrate.",
+        "079AEA": "Run terrain resolution again at the new position.",
+        "079AF2": "A final floor hit enters the landing code immediately.",
+        "079AF6": "If support existed before movement but is gone now, queue the blast path.",
+        "079AFA": "Keep zero extra floor reach on a continued fall.",
+        "079AFC": "Return without entering the run."
+      }
+    },
+    {
+      "at": "079AFE",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Landing seeds motion and returns before testing the wall flag.",
+      "notes": {
+        "079B03": "Default to positive $0020 in signed 8.8.",
+        "079B08": "Subtract the player's integer coordinate. Neither fraction participates.",
+        "079B0B": "An integer position left of the player retains positive speed.",
+        "079B10": "Equality or a greater integer X chooses -$0020.",
+        "079B14": "Clear the two vertical speed bytes.",
+        "079B18": "Enable the extra floor probe distance.",
+        "079B1C": "Enter run substate six. No wall check occurs in this branch."
+      }
+    },
+    {
+      "at": "079B1F",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Run checks the previous wall result, timeout and height before any movement.",
+      "notes": {
+        "079B21": "A marked repeat impact exits before decrementing either counter.",
+        "079B23": "A clear lock skips decrement.",
+        "079B25": "Decrease the lock before checking this update's new contact.",
+        "079B27": "Subtract one from the 80-count run limit.",
+        "079B2A": "Zero skips movement, permitting at most 79 moving run calls.",
+        "079B2C": "Test integer home Y minus current Y.",
+        "079B2F": "Exit outside [-128,128).",
+        "079B31": "Accelerate signed X before the terrain step.",
+        "079B34": "Perform the first terrain probe and integrate.",
+        "079B37": "Refresh contact flags after movement.",
+        "079B3F": "Floor and nonfloor paths both call the wall response.",
+        "079B41": "Apply wall response while airborne.",
+        "079B46": "Disable extra floor reach for the next probe.",
+        "079B48": "Return through the common exit."
+      }
+    },
+    {
+      "at": "079B4A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded run contacts.",
+      "notes": {
+        "079B4A": "Check wall flags before clearing VY.",
+        "079B4D": "Zero both speed bytes.",
+        "079B51": "Allow the wider floor probe.",
+        "079B53": "Keep the run active."
+      }
+    },
+    {
+      "at": "079B55",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Deferred blast request.",
+      "notes": {
+        "079B57": "Select primary mode four.",
+        "079B5B": "Substate two skips fragments and enters the blast on the next body dispatch.",
+        "079B5D": "Return to the active caller, which still executes its volley and contact tail."
+      }
+    },
+    {
+      "at": "079B5E",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Death dispatch distinguishes full defeat, blast only and release only.",
+      "notes": {
+        "079B62": "Substate four goes directly to slot retirement.",
+        "079B66": "Substate two skips fragment requests.",
+        "079B6A": "Set the shared fragment arguments.",
+        "079B74": "Request the first fragment.",
+        "079B7A": "Repeat the first selector.",
+        "079B80": "Request the second selector.",
+        "079B86": "Repeat it for four independent requests total.",
+        "079B8C": "Queue release for the next dispatch.",
+        "079B8E": "Request the shared blast.",
+        "079B92": "Return without freeing the record in this path."
+      }
+    },
+    {
+      "at": "079B94",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the body slot.",
+      "notes": {
+        "079B94": "Release through the source-marker aware helper, which returns M8 and X16."
+      }
+    },
+    {
+      "at": "079B98",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Shared exit.",
+      "notes": {
+        "079B98": "RTS is width-independent. Release arrives with X16 and the blast path with byte indexes."
+      }
+    },
+    {
+      "at": "079BA8",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Capture support before selecting gravity.",
+      "notes": {
+        "079BAB": "Clear vertical and horizontal acceleration bytes.",
+        "079BB1": "Assume support and remember it in the former angle field.",
+        "079BB3": "Resolve terrain ahead of integration.",
+        "079BBB": "An existing floor keeps both accelerations at zero.",
+        "079BBF": "Otherwise subtract $40 from native VY in the integrator.",
+        "079BC1": "Remember that the pre-step floor test failed.",
+        "079BC3": "Integrate velocity after applying acceleration.",
+        "079BC7": "Restore the incoming byte widths."
+      }
+    },
+    {
+      "at": "079BC8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from integration.",
+      "notes": {
+        "079BC8": "The fall and run callers now recheck terrain."
+      }
+    },
+    {
+      "at": "079BF4",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate positive or zero horizontal speed.",
+      "notes": {
+        "079BF9": "Branch by the sign of the entire 8.8 word.",
+        "079BFC": "Add 32 subpixels per update.",
+        "079C02": "Below $0200 keep the sum.",
+        "079C07": "Cap the positive result at two pixels per update."
+      }
+    },
+    {
+      "at": "079C09",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Accelerate negative horizontal speed.",
+      "notes": {
+        "079C0A": "Subtract 32 subpixels.",
+        "079C10": "Unsigned results at least $FE00 are within the negative cap here.",
+        "079C15": "Write the clamped word from either path.",
+        "079C17": "Restore the caller's status."
+      }
+    },
+    {
+      "at": "079C18",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after acceleration.",
+      "notes": {
+        "079C18": "The next body call is the pre-movement terrain helper."
+      }
+    },
+    {
+      "at": "079C19",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Mark a repeated wall impact during the nonzero cooldown.",
+      "notes": {
+        "079C1E": "Test either wall bit in the current contact byte.",
+        "079C20": "No side contact preserves velocity.",
+        "079C24": "Zero lock permits a fresh reversal.",
+        "079C28": "A repeat sets bit seven while preserving the remaining delay.",
+        "079C2A": "Return without reversing. The next run call reads the marked byte as negative."
+      }
+    },
+    {
+      "at": "079C2C",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse facing and horizontal speed.",
+      "notes": {
+        "079C2E": "Set four. The next three run calls decrement to three, two and one before the wall test.",
+        "079C32": "Toggle horizontal facing only.",
+        "079C34": "Store both live and saved attributes.",
+        "079C38": "Negate both speed bytes together.",
+        "079C40": "Write the reversed velocity.",
+        "079C42": "PLP also serves the M8 early exits and restores the byte caller."
+      }
+    },
+    {
+      "at": "079C43",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Wall response exit.",
+      "notes": {
+        "079C43": "Return with the caller's widths."
+      }
+    },
+    {
+      "at": "079C7D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Test the countdown before run movement.",
+      "notes": {
+        "079C80": "Decrease the remaining time first.",
+        "079C82": "A transition from one to zero sets carry through the shared exit.",
+        "079C84": "Otherwise clear carry."
+      }
+    },
+    {
+      "at": "079C86",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The run height check uses a biased unsigned comparison.",
+      "notes": {
+        "079C8C": "Subtract the current integer Y from the home word.",
+        "079C8F": "Bias by 128 pixels.",
+        "079C95": "An unsigned value of 256 or more rejects the movement.",
+        "079C97": "Restore the caller. The countdown can also enter this PLP in byte mode."
+      }
+    },
+    {
+      "at": "079C98",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Successful run gates.",
+      "notes": {
+        "079C98": "Clear carry to permit the next test or movement."
+      }
+    },
+    {
+      "at": "079C9A",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "A run gate failed.",
+      "notes": {
+        "079C9A": "Restore status from the height test or the byte-mode timer."
+      }
+    },
+    {
+      "at": "079C9B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Run stop signal.",
+      "notes": {
+        "079C9B": "Return carry set."
+      }
+    },
+    {
+      "at": "079C9D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The hover gate uses the same subtraction with a narrower interval.",
+      "notes": {
+        "079CA3": "Subtract current integer Y after movement.",
+        "079CA6": "Add 48 pixels.",
+        "079CAC": "Reject values at or above 96 after biasing.",
+        "079CAE": "Restore status before reporting success."
+      }
+    },
+    {
+      "at": "079CAF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Hover continues.",
+      "notes": {
+        "079CAF": "Carry clear permits another unmodified hover step."
+      }
+    },
+    {
+      "at": "079CB1",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Hover hit an edge.",
+      "notes": {
+        "079CB1": "Restore status first."
+      }
+    },
+    {
+      "at": "079CB2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Turn signal.",
+      "notes": {
+        "079CB2": "Carry set enters the velocity-reversal path."
+      }
+    },
+    {
+      "at": "079CB4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt one rotor allocation.",
+      "notes": {
+        "079CB4": "Save caller widths.",
+        "079CB5": "Find a projectile slot. Both results return byte A with word indexes."
+      }
+    },
+    {
+      "at": "079CB9",
+      "count": 23,
+      "m": 8,
+      "x": 16,
+      "role": "Create a bidirectional body and rotor link only after successful allocation.",
+      "notes": {
+        "079CB9": "Failure branches to the saved-status return without writing body +$3C.",
+        "079CBB": "Use words for integer positions and links.",
+        "079CBF": "Copy integer Y.",
+        "079CC4": "Copy integer X.",
+        "079CC8": "Store the body's direct page in rotor +$3E.",
+        "079CCB": "Store the rotor slot address in body +$3C.",
+        "079CD1": "Set projectile ID three.",
+        "079CD4": "Activate the slot and clear its three mode bytes.",
+        "079CE2": "Copy the actor resource index.",
+        "079CE7": "Copy the body attributes.",
+        "079CEC": "Copy the remaining resource byte.",
+        "079CEF": "Restore the parent widths."
+      }
+    },
+    {
+      "at": "079CF0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Rotor allocation exit.",
+      "notes": {
+        "079CF0": "The initializer does not branch on a returned result."
+      }
+    },
+    {
+      "at": "079BE3",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Copy the two integer coordinates through the saved rotor link.",
+      "notes": {
+        "079BE6": "Use +$3C directly, without a validity or ownership test.",
+        "079BEA": "Leave rotor Y fraction at +$07 intact.",
+        "079BEF": "Leave rotor X fraction at +$04 intact.",
+        "079BF2": "Restore caller widths."
+      }
+    },
+    {
+      "at": "079BF3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Link-copy return.",
+      "notes": {
+        "079BF3": "Both active flight and drill recovery use this helper."
+      }
+    },
+    {
+      "at": "079C44",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Switch from flight to fall when the linked rotor enters mode four.",
+      "notes": {
+        "079C47": "Widen indexes only for the slot address.",
+        "079C4B": "Read the linked primary mode, without testing its ID or reverse link.",
+        "079C50": "Only mode four ends flight.",
+        "079C52": "Use that same four as the body movement substate.",
+        "079C54": "Raise contact damage from two to three.",
+        "079C56": "Resolve facing from the player and actor integer X words.",
+        "079C5C": "Reverse the resulting direction.",
+        "079C60": "Cache the flipped attribute byte.",
+        "079C62": "A is eight bits. Clear the low VX byte only, retaining the signed high byte.",
+        "079C64": "Reset the wall delay and pre-step support scratch.",
+        "079C68": "Attempt the rotating pair while the old rotor may still occupy a slot.",
+        "079C6D": "Start the run budget at 80. Falling does not decrement it.",
+        "079C71": "Submit the shared feedback request even if no arc was allocated.",
+        "079C77": "Select the falling pose.",
+        "079C7B": "Restore the incoming byte widths."
+      }
+    },
+    {
+      "at": "079C7C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Rotor test exit.",
+      "notes": {
+        "079C7C": "Return to the flight tail."
+      }
+    },
+    {
+      "at": "079BC9",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "The regular pair timer is tested before decrement.",
+      "notes": {
+        "079BCE": "Nonzero countdown bypasses firing.",
+        "079BD0": "Attempt two allocations independently.",
+        "079BD5": "Submit the request regardless of availability.",
+        "079BDB": "Reload 23 for a 24-call cycle.",
+        "079BDD": "Skip decrement on the firing call."
+      }
+    },
+    {
+      "at": "079BDF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary timer tick.",
+      "notes": {
+        "079BDF": "Count down to zero.",
+        "079BE1": "Restore the caller's status."
+      }
+    },
+    {
+      "at": "079BE2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the active loop.",
+      "notes": {
+        "079BE2": "Continue with animation and contact."
+      }
+    },
+    {
+      "at": "079CF1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Regular pair begins with variant zero.",
+      "notes": {
+        "079CF4": "Clear the scratch variant.",
+        "079CF7": "The first attempt leaves byte A and word indexes."
+      }
+    },
+    {
+      "at": "079CFA",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Regular pair attempts variant one even when the first attempt failed.",
+      "notes": {
+        "079CFC": "Load the other side into scratch.",
+        "079CFF": "Call the same allocator.",
+        "079D02": "Restore the regular caller's byte widths."
+      }
+    },
+    {
+      "at": "079D03",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Regular pair return.",
+      "notes": {
+        "079D03": "No free-slot count is returned."
+      }
+    },
+    {
+      "at": "079D04",
+      "count": 9,
+      "m": 8,
+      "x": 16,
+      "role": "Rotating pair uses the same independent allocation helper with bit seven set.",
+      "notes": {
+        "079D09": "Store variant $80.",
+        "079D0C": "Try the first member.",
+        "079D11": "Store variant $81.",
+        "079D14": "Try the second member independently.",
+        "079D17": "Restore the rotor-loss caller's M8 and X16."
+      }
+    },
+    {
+      "at": "079D18",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Rotating pair return.",
+      "notes": {
+        "079D18": "Continue the rotor-loss transition."
+      }
+    },
+    {
+      "at": "079D19",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common arc slot request.",
+      "notes": {
+        "079D19": "The first regular request arrives with X8, later calls can have X16. The allocator normalizes both widths internally."
+      }
+    },
+    {
+      "at": "079D1D",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "Set up the allocated child with an owner link and variant-specific facing.",
+      "notes": {
+        "079D1D": "A failed request reaches RTS without writing the child.",
+        "079D2C": "Save the body direct page in projectile +$3E.",
+        "079D33": "Select projectile four.",
+        "079D36": "Activate the child.",
+        "079D3C": "Copy the full variant byte.",
+        "079D3F": "Reset all three child mode bytes.",
+        "079D4A": "Copy the resource bytes from the owner.",
+        "079D54": "Copy the facing and other attributes.",
+        "079D5C": "Odd variants keep the owner facing.",
+        "079D62": "Even variants store the toggled horizontal facing.",
+        "079D23": "Copy the integer Y coordinate.",
+        "079D28": "Copy the integer X coordinate."
+      }
+    },
+    {
+      "at": "02D8DE",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Shared projectile pool search.",
+      "notes": {
+        "02D8DE": "Force both widths to 16.",
+        "02D8E0": "The first slot is $1318.",
+        "02D8E6": "A zero header word is available.",
+        "02D8EA": "Step by $40 bytes.",
+        "02D8F1": "The exclusive limit $1518 permits eight records.",
+        "02D8F3": "Restore only byte A.",
+        "02D8F5": "Nonzero means exhaustion."
+      }
+    },
+    {
+      "at": "02D8F8",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Return an available projectile index.",
+      "notes": {
+        "02D8F8": "Keep X wide.",
+        "02D8FC": "Initialize the child receiver byte to three.",
+        "02D8FF": "Set Z for success."
+      }
+    },
+    {
+      "at": "04C0F7",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "The body calls this service twice on both falling and running steps.",
+      "notes": {
+        "04C0F7": "Preserve caller status and direct page.",
+        "04C0FB": "Use the word at body +$20, here $BCD3.",
+        "04C0FD": "A zero descriptor skips both axes.",
+        "04C100": "Transfer the body address from D to X.",
+        "04C104": "Set D to zero for solver scratch.",
+        "04C105": "Clear the shared contact scratch word.",
+        "04C109": "Preserve the adjacent byte while clearing +$2B.",
+        "04C10E": "Resolve horizontal motion first.",
+        "04C111": "Then check the vertical direction or stationary support.",
+        "04C114": "Restore the body direct page.",
+        "04C115": "Restore entry widths. The stationary early exit can arrive with M8/X8."
+      }
+    },
+    {
+      "at": "04C116",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Terrain return.",
+      "notes": {
+        "04C116": "These body callers regain byte A and byte indexes."
+      }
+    },
+    {
+      "at": "04C1E5",
+      "count": 18,
+      "m": 16,
+      "x": 16,
+      "role": "Use the descriptor side extent only after an integer X change.",
+      "notes": {
+        "04C1EA": "Subtract the integer X saved by the normal enemy scheduler.",
+        "04C1EC": "Keep the displacement in solver scratch.",
+        "04C1F0": "An unchanged integer X skips all side probes even with nonzero VX.",
+        "04C1F2": "Body descriptor $06:BCD3 uses zero X and Y center offsets.",
+        "04C1F9": "Optionally mirror the center, which is zero for this body.",
+        "04C200": "Choose the side using bit seven of the displacement low byte.",
+        "04C203": "Subtract the eight-pixel side extent for motion left.",
+        "04C206": "Continue at the side sample."
+      }
+    },
+    {
+      "at": "04C208",
+      "count": 26,
+      "m": 8,
+      "x": 16,
+      "role": "The side probe order is center, four above and four below.",
+      "notes": {
+        "04C209": "Add eight pixels for motion right.",
+        "04C20C": "Store signed horizontal offset at actor +$29.",
+        "04C211": "Start with Y offset zero.",
+        "04C213": "Check the leading edge center.",
+        "04C216": "Stop after a nonzero material response.",
+        "04C21E": "Subtract half-height eight.",
+        "04C222": "Add the inset four, giving -4.",
+        "04C225": "Store the second sample height.",
+        "04C227": "Probe the upper side point.",
+        "04C22A": "Stop on a nonzero response.",
+        "04C236": "The last offset is half-height minus inset, or +4.",
+        "04C239": "Save the lower side offset.",
+        "04C23B": "Check the lower side point.",
+        "04C23E": "Restore both word widths before the vertical solver."
+      }
+    },
+    {
+      "at": "04C117",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Stationary vertical state.",
+      "notes": {
+        "04C119": "Zero scratch $14 still allows a support probe.",
+        "04C11B": "Otherwise take the short return with byte widths."
+      }
+    },
+    {
+      "at": "04C11E",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the no-integer-Y-change case from native VY.",
+      "notes": {
+        "04C120": "Zero speed selects the stationary check.",
+        "04C122": "Positive native velocity selects the ceiling route.",
+        "04C124": "Negative native velocity checks the floor."
+      }
+    },
+    {
+      "at": "04C126",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Classify the integer Y delta.",
+      "notes": {
+        "04C128": "Compare against scheduler snapshot +$24.",
+        "04C12A": "When Y did not change, consult velocity.",
+        "04C12C": "An increasing integer Y selects floor handling."
+      }
+    },
+    {
+      "at": "04C17B",
+      "count": 50,
+      "m": 16,
+      "x": 16,
+      "role": "The floor probe uses +$2F to distinguish falling and grounded reach.",
+      "notes": {
+        "04C17D": "Default to four extra vertical pixels.",
+        "04C183": "A zero global $1F2E keeps four.",
+        "04C185": "A nonzero global raises the extension to six.",
+        "04C18A": "A zero body +$2F permits this extension.",
+        "04C18C": "A nonzero body +$2F removes the extension entirely.",
+        "04C192": "Keep the extension in scratch and mark the first probe with bit seven.",
+        "04C19A": "The body has center Y zero and half-height eight.",
+        "04C19D": "Save nominal bottom offset eight.",
+        "04C1A4": "Mirror the center as needed.",
+        "04C1A9": "Store center X offset zero.",
+        "04C1AB": "First sample the bottom center.",
+        "04C1AE": "Stop on the first nonzero result.",
+        "04C1B4": "Clear the center marker for both outer probes.",
+        "04C1BD": "Use the same optional center mirroring.",
+        "04C1C3": "Subtract eight to get the left edge.",
+        "04C1C6": "Store signed X offset -8.",
+        "04C1C8": "Test the left bottom corner.",
+        "04C1CB": "Stop on a nonzero result.",
+        "04C1D4": "Apply facing to the center offset before adding the right extent.",
+        "04C1DA": "Add eight for the right edge.",
+        "04C1DD": "Store signed X offset +8.",
+        "04C1DF": "Check the right bottom corner last.",
+        "04C1E2": "Restore word widths for the caller."
+      }
+    },
+    {
+      "at": "04C4F7",
+      "count": 45,
+      "m": 8,
+      "x": 16,
+      "role": "Apply the lookahead to the terrain read, then restore the true bottom offset.",
+      "notes": {
+        "04C4F9": "Save the original +$2A.",
+        "04C4FC": "Discard the first-probe marker bit.",
+        "04C501": "Temporarily use +8, +12 or +14 for this body's bottom sample.",
+        "04C503": "Query the material at the extended probe.",
+        "04C506": "Record the material at body +$2E.",
+        "04C50A": "The low six material bits select a two-byte dispatch index.",
+        "04C512": "Save the doubled offset.",
+        "04C514": "Save the actor base before indexing the handler table.",
+        "04C517": "Restore the nominal +8 before resolving the material.",
+        "04C51F": "Clear the floor bit before this sample.",
+        "04C527": "Store the unextended vertical offset in scratch.",
+        "04C529": "A nonnegative offset needs no sign extension.",
+        "04C52F": "Snapshot the current integer position for resolution.",
+        "04C533": "Save integer Y.",
+        "04C537": "Call the selected material routine in bank $04.",
+        "04C53A": "A zero result takes the miss path.",
+        "04C53C": "Restore X to the actor base on success.",
+        "04C542": "Set bit two in the contact byte read by Earth Commander.",
+        "04C544": "Continue the common contact response.",
+        "04C547": "Apply the common coordinate restore rule.",
+        "04C54A": "A successful probe returns one to skip the later samples."
+      }
+    },
+    {
+      "at": "04C54D",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Floor miss path.",
+      "notes": {
+        "04C54D": "Restore the actor base.",
+        "04C54F": "Use the same coordinate restore service before returning."
+      }
+    },
+    {
+      "at": "079B99",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Acceleration used during both brake and rise phases.",
+      "notes": {
+        "079B9E": "Set the positive native Y increment to $10.",
+        "079BA0": "Zero the horizontal increment.",
+        "079BA2": "Update native vertical speed before integrating the step.",
+        "079BA6": "Restore caller status."
+      }
+    },
+    {
+      "at": "079BA7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Flight acceleration return.",
+      "notes": {
+        "079BA7": "The caller tests the updated vertical velocity."
+      }
+    },
+    {
+      "at": "04CB74",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "The same +$2F flag controls the ID $12 branch of the shared weapon scan.",
+      "notes": {
+        "04CB74": "Use word indexes and keep the caller's byte accumulator.",
+        "04CB7A": "Keep the low seven HP bits.",
+        "04CB7C": "Reject a zero-HP target.",
+        "04CB80": "Skip during the target's nonzero damage timer.",
+        "04CB84": "Test the previous submission before the new one at $07:99EE.",
+        "04CB86": "Begin with the first weapon record.",
+        "04CB8E": "Skip empty records.",
+        "04CB93": "Skip records with nonzero +$30.",
+        "04CB9A": "Other IDs follow separate filters.",
+        "04CB9C": "Read the body's current flag, not the weapon's.",
+        "04CB9E": "A nonzero flag advances to the next record before overlap testing.",
+        "04CBA0": "A clear flag permits the ordinary overlap test."
+      }
+    },
+    {
+      "at": "04CBB3",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Advance one weapon record and test the exclusive end.",
+      "notes": {
+        "04CBB3": "Widen A and clear carry.",
+        "04CBB6": "Weapon stride is $40.",
+        "04CBBD": "Scan nine records from $10D8 to below $1318, then return zero."
+      }
+    },
+    {
+      "at": "04CBBF",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "No eligible weapon result.",
+      "notes": {
+        "04CBBF": "Normalize to byte widths for both loop exhaustion and early rejection.",
+        "04CBC1": "A zero result continues toward the player check."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Earth Commander direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even mode offset. Zero initializes, two runs active behavior, four retires and $0A keeps the rotor linked during drill recovery.",
+      "refs": [
+        "07995F",
+        "0799C2",
+        "0799F8",
+        "0799FF",
+        "079B57"
+      ]
+    },
+    {
+      "base": "Earth Commander direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active substates 0 hover, 2 sweep, 4 fall, 6 run. In mode four these values instead select fragment defeat, blast or release.",
+      "refs": [
+        "0799D2",
+        "079A3F",
+        "079C52",
+        "079B1C",
+        "079B5B",
+        "079B5E"
+      ]
+    },
+    {
+      "base": "Earth Commander direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Sweep traversal latch, clear for increasing vector indices and nonzero for decreasing indices.",
+      "refs": [
+        "0799AD",
+        "079A33",
+        "079A73",
+        "079A7F",
+        "079A8D"
+      ]
+    },
+    {
+      "base": "Earth Commander direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed. The rotor-loss transition clears only the low byte. A new landing overwrites the word and a wall flip negates it.",
+      "refs": [
+        "079A66",
+        "079C62",
+        "079B03",
+        "079B10",
+        "079C40"
+      ]
+    },
+    {
+      "base": "Earth Commander direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Native signed 8.8 vertical speed, positive upward. The managed velocity uses the opposite Y convention.",
+      "refs": [
+        "07999C",
+        "079A49",
+        "079A6B",
+        "079B14",
+        "079B4D"
+      ]
+    },
+    {
+      "base": "Earth Commander direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor word $BCD3 under DB=$06. At offsets +5 and +6 the center is zero, +7 and +8 give extents eight, and +9 gives side inset four.",
+      "refs": [
+        "0799A7",
+        "04C0FB",
+        "04C1F2",
+        "04C203",
+        "04C21E",
+        "04C222",
+        "04C19A"
+      ]
+    },
+    {
+      "base": "Earth Commander direct page",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Integer X and Y snapshots from the normal scheduler. Terrain decisions compare the current integer coordinates with these words.",
+      "refs": [
+        "80DD14",
+        "80DD18",
+        "04C1EA",
+        "04C128"
+      ]
+    },
+    {
+      "base": "Earth Commander direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Contact bits 0 and 1 identify side contact. Bit 2 marks floor support and is recomputed before and after integration.",
+      "refs": [
+        "04C10C",
+        "04C51F",
+        "04C542",
+        "079BB7",
+        "079AEE",
+        "079B3B",
+        "079C1C"
+      ]
+    },
+    {
+      "base": "Earth Commander direct page",
+      "offset": "+$2F",
+      "size": 1,
+      "meaning": "Nonzero suppresses the additional four or six pixels of floor sampling and excludes weapon record ID $12. Landing or a grounded run clears it before the weapon scan.",
+      "refs": [
+        "079983",
+        "079B18",
+        "079B46",
+        "079B51",
+        "04C188",
+        "04CB9C"
+      ]
+    },
+    {
+      "base": "Earth Commander direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Flight phase 0 through 3. Reused as run reversal delay. A second contact with a positive remaining delay sets its sign bit.",
+      "refs": [
+        "079A54",
+        "079A9B",
+        "079ADA",
+        "079C64",
+        "079B25",
+        "079C28",
+        "079C2E"
+      ]
+    },
+    {
+      "base": "Earth Commander direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Sweep vector index. Post-rotor movement instead writes one for initial floor support and zero for its absence.",
+      "refs": [
+        "079A37",
+        "079A5C",
+        "079C66",
+        "079BB1",
+        "079BC1",
+        "079AF4"
+      ]
+    },
+    {
+      "base": "Earth Commander direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Flight vector timer. Zero advances the index and reloads six.",
+      "refs": [
+        "079A3B",
+        "079A6F",
+        "079A9F",
+        "079AA3"
+      ]
+    },
+    {
+      "base": "Earth Commander direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Flight wait of 40, replaced by the run limit of 80 on rotor loss. The run gate decrements before movement.",
+      "refs": [
+        "079A99",
+        "079ADE",
+        "079C6D",
+        "079C80"
+      ]
+    },
+    {
+      "base": "Earth Commander direct page",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Volley countdown. Starts at eight and reloads to 23 after the zero test.",
+      "refs": [
+        "079987",
+        "079BCC",
+        "079BDB",
+        "079BDF"
+      ]
+    },
+    {
+      "base": "Earth Commander direct page",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Home integer Y used for two asymmetric height windows.",
+      "refs": [
+        "0799A2",
+        "079C89",
+        "079CA0"
+      ]
+    },
+    {
+      "base": "Earth Commander direct page",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Word slot address of the rotor in the $1318 projectile pool. The flight copy and mode read use it directly.",
+      "refs": [
+        "079CCB",
+        "079BE6",
+        "079C49"
+      ]
+    },
+    {
+      "base": "Projectile record, stride $40",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Reverse reference to the owning body. It is copied from D when the rotor or arc is created.",
+      "refs": [
+        "079CC8",
+        "079D2C"
+      ]
+    },
+    {
+      "base": "Flight vectors $06:E20E",
+      "offset": "+$00",
+      "size": 4,
+      "meaning": "Each vector stores signed words VX then VY. All 32 pairs match the C# quadrant reconstruction after converting vertical sign. The code indexes the table by four times the angle.",
+      "refs": [
+        "079A60",
+        "079A63",
+        "079A68"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "use": "80DD24",
+      "at": "80FA3B",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB25",
+      "meaning": "ID $06 is byte offset $0C in the enemy table."
+    },
+    {
+      "use": "80FB25",
+      "at": "80FB26",
+      "width": 3,
+      "bank": "07",
+      "target": "07995D",
+      "meaning": "Long body entry."
+    },
+    {
+      "use": "079961",
+      "at": "079965",
+      "width": 2,
+      "bank": "07",
+      "target": "079971",
+      "meaning": "Initialize body."
+    },
+    {
+      "use": "079961",
+      "at": "079967",
+      "width": 2,
+      "bank": "07",
+      "target": "0799CE",
+      "meaning": "Run active behavior."
+    },
+    {
+      "use": "079961",
+      "at": "079969",
+      "width": 2,
+      "bank": "07",
+      "target": "079B5E",
+      "meaning": "Process defeat or release."
+    },
+    {
+      "use": "079961",
+      "at": "07996B",
+      "width": 2,
+      "bank": "07",
+      "target": "0799B3",
+      "meaning": "Conditional countdown."
+    },
+    {
+      "use": "079961",
+      "at": "07996D",
+      "width": 2,
+      "bank": "07",
+      "target": "0799C0",
+      "meaning": "Resume active behavior."
+    },
+    {
+      "use": "079961",
+      "at": "07996F",
+      "width": 2,
+      "bank": "07",
+      "target": "0799C6",
+      "meaning": "Maintain rotor during drill recovery."
+    },
+    {
+      "use": "0799D4",
+      "at": "079A04",
+      "width": 2,
+      "bank": "07",
+      "target": "079A0C",
+      "meaning": "Hover and gate the sweep."
+    },
+    {
+      "use": "0799D4",
+      "at": "079A06",
+      "width": 2,
+      "bank": "07",
+      "target": "079A54",
+      "meaning": "Traverse the vector table."
+    },
+    {
+      "use": "0799D4",
+      "at": "079A08",
+      "width": 2,
+      "bank": "07",
+      "target": "079AE7",
+      "meaning": "Detect the first floor."
+    },
+    {
+      "use": "0799D4",
+      "at": "079A0A",
+      "width": 2,
+      "bank": "07",
+      "target": "079B1F",
+      "meaning": "Run with wall and timeout checks."
+    },
+    {
+      "use": "079AE7",
+      "at": "079AE8",
+      "width": 2,
+      "bank": "07",
+      "target": "079BA8",
+      "meaning": "Fall calls the shared pre-probe and integrator."
+    },
+    {
+      "use": "079AEA",
+      "at": "079AEB",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "meaning": "The post-step probe supplies the landing flag."
+    },
+    {
+      "use": "079B27",
+      "at": "079B28",
+      "width": 2,
+      "bank": "07",
+      "target": "079C7D",
+      "meaning": "Run timer gate."
+    },
+    {
+      "use": "079B2C",
+      "at": "079B2D",
+      "width": 2,
+      "bank": "07",
+      "target": "079C86",
+      "meaning": "Run height gate."
+    },
+    {
+      "use": "079B31",
+      "at": "079B32",
+      "width": 2,
+      "bank": "07",
+      "target": "079BF4",
+      "meaning": "Signed horizontal acceleration."
+    },
+    {
+      "use": "079B34",
+      "at": "079B35",
+      "width": 2,
+      "bank": "07",
+      "target": "079BA8",
+      "meaning": "Run shares the pre-probe helper."
+    },
+    {
+      "use": "079B37",
+      "at": "079B38",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "meaning": "Run checks terrain a second time."
+    },
+    {
+      "use": "079B41",
+      "at": "079B42",
+      "width": 2,
+      "bank": "07",
+      "target": "079C19",
+      "meaning": "Handle side contact without a floor."
+    },
+    {
+      "use": "079B4A",
+      "at": "079B4B",
+      "width": 2,
+      "bank": "07",
+      "target": "079C19",
+      "meaning": "Handle side contact with a floor."
+    },
+    {
+      "use": "079BB3",
+      "at": "079BB4",
+      "width": 3,
+      "bank": "04",
+      "target": "04C0F7",
+      "meaning": "The first probe determines whether to apply gravity."
+    },
+    {
+      "use": "079A10",
+      "at": "079A11",
+      "width": 2,
+      "bank": "07",
+      "target": "079C9D",
+      "meaning": "Hover displacement gate."
+    },
+    {
+      "use": "0799AF",
+      "at": "0799B0",
+      "width": 2,
+      "bank": "07",
+      "target": "079CB4",
+      "meaning": "Initialize the independent rotor before any arc request."
+    },
+    {
+      "use": "079CB5",
+      "at": "079CB6",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "meaning": "Rotor competes for the projectile pool."
+    },
+    {
+      "use": "079A4D",
+      "at": "079A4E",
+      "width": 2,
+      "bank": "07",
+      "target": "079BE3",
+      "meaning": "Hover refreshes rotor coordinates."
+    },
+    {
+      "use": "079AE0",
+      "at": "079AE1",
+      "width": 2,
+      "bank": "07",
+      "target": "079BE3",
+      "meaning": "Sweep refreshes rotor coordinates."
+    },
+    {
+      "use": "0799C6",
+      "at": "0799C7",
+      "width": 2,
+      "bank": "07",
+      "target": "079BE3",
+      "meaning": "Stun mode also uses the same link."
+    },
+    {
+      "use": "079A50",
+      "at": "079A51",
+      "width": 2,
+      "bank": "07",
+      "target": "079C44",
+      "meaning": "Hover checks rotor mode after copying position."
+    },
+    {
+      "use": "079AE3",
+      "at": "079AE4",
+      "width": 2,
+      "bank": "07",
+      "target": "079C44",
+      "meaning": "Sweep checks the same rotor mode."
+    },
+    {
+      "use": "079C68",
+      "at": "079C69",
+      "width": 2,
+      "bank": "07",
+      "target": "079D04",
+      "meaning": "Rotor loss triggers variants $80 and $81."
+    },
+    {
+      "use": "0799D7",
+      "at": "0799D8",
+      "width": 2,
+      "bank": "07",
+      "target": "079BC9",
+      "meaning": "Regular pair timer runs after the motion routine."
+    },
+    {
+      "use": "079BD0",
+      "at": "079BD1",
+      "width": 2,
+      "bank": "07",
+      "target": "079CF1",
+      "meaning": "Regular pair requests variants zero and one."
+    },
+    {
+      "use": "079CF7",
+      "at": "079CF8",
+      "width": 2,
+      "bank": "07",
+      "target": "079D19",
+      "meaning": "First regular arc request."
+    },
+    {
+      "use": "079D14",
+      "at": "079D15",
+      "width": 2,
+      "bank": "07",
+      "target": "079D19",
+      "meaning": "Second rotating arc request."
+    },
+    {
+      "use": "079D19",
+      "at": "079D1A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "meaning": "Every arc requests an independent projectile slot."
+    },
+    {
+      "use": "04C10E",
+      "at": "04C10F",
+      "width": 2,
+      "bank": "04",
+      "target": "04C1E5",
+      "meaning": "The horizontal test reads the scheduler's previous integer X."
+    },
+    {
+      "use": "04C111",
+      "at": "04C112",
+      "width": 2,
+      "bank": "04",
+      "target": "04C126",
+      "meaning": "Vertical classification follows horizontal processing."
+    },
+    {
+      "use": "04C1AB",
+      "at": "04C1AC",
+      "width": 2,
+      "bank": "04",
+      "target": "04C4F7",
+      "meaning": "Center floor probe."
+    },
+    {
+      "use": "04C1C8",
+      "at": "04C1C9",
+      "width": 2,
+      "bank": "04",
+      "target": "04C4F7",
+      "meaning": "Left floor probe."
+    },
+    {
+      "use": "04C1DF",
+      "at": "04C1E0",
+      "width": 2,
+      "bank": "04",
+      "target": "04C4F7",
+      "meaning": "Right floor probe."
+    },
+    {
+      "use": "079AB1",
+      "at": "079AB2",
+      "width": 2,
+      "bank": "07",
+      "target": "079B99",
+      "meaning": "Brake acceleration."
+    },
+    {
+      "use": "079AC4",
+      "at": "079AC5",
+      "width": 2,
+      "bank": "07",
+      "target": "079B99",
+      "meaning": "Rise acceleration."
+    },
+    {
+      "use": "0799DE",
+      "at": "0799DF",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "meaning": "The weapon gate reads +$2F after movement and before submission."
+    }
+  ],
+  "gaps": [
+    "EarthCommander.MoveOnGround compares full positions on landing. At body X=100.25 and player X=100.75, the managed test chooses +32 subpixels per update. The native integer comparison sees a tie and chooses -32. Reachability of this pair was not tested.",
+    "MoveOnGround can check BlockedLeft or BlockedRight immediately after changing Fall to Run. Native +$02=$04 returns after landing without calling the wall helper. The C# method also has no explicit fall-exit test for a floor hit before movement followed by a miss. A corner or ledge replay would be needed to measure either effect.",
+    "A failed rotor allocation leaves +$3C untouched in this initializer. Later flight code copies to the indexed slot and tests only its mode. XSharp uses a typed reference. The actual previous slot contents on allocation failure are unresolved.",
+    "No live input, controller test or frame comparison was run. The general terrain material handlers, alternate scheduler passes, projectile internals and special attack linkage were not revalidated."
+  ]
+}

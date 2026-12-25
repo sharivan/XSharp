@@ -1,0 +1,2082 @@
+{
+  "title": "Slidame body ownership and the two attachment paths",
+  "summary": "X2 USA 637079014421563283CDED6AEAA0604597B2E33C. Enemy $04 claims a shared stage byte and reserves two small slots. Small $03 follows the body. Small $05 tests body phase $06 after the enemy pass and constructs both $06 sides. The $03 field uses a third pool. Bank $06 data is interpreted using the actor convention and checked against the existing placement and encounter packet. A one-sided trail allocation failure can be masked away by the body before field creation. SlidameSideDevice.cs retains a separate allocationStopped flag.",
+  "sources": [
+    "docs/enemies/native/review/X2-Slidame.md",
+    "docs/enemies/native/slidame-encounter-source.json",
+    "XSharp.Enemies.X2/Enemies/Functional/Slidame.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/SlidameSideDevice.cs",
+    "XSharp.Tests/X2SlidameReviewTests.cs"
+  ],
+  "gaps": [
+    "A discriminating test would leave one free small slot before simultaneous trail requests. With one failure, side flags (0,1) become (0,0) at the next anchored body update. If no later flag is set, both sides can reach the field allocator. In SlidameSideDevice.cs the failure sets allocationStopped and ClearFieldStop changes only FieldStopped. The failed side would skip ReleaseFields. This conditional difference has no live confirmation.",
+    "The existing forced-position Intro trace records activation at 1877, arrival at 1982 and 105 moves. Both sides start at phase zero on 1982 at (6512,415) and (6542,415), enter phase two on 1983, wait on 2016, return on 2056 and finish on 2195. The six field slots match the 3/3 lists. No new live run was performed.",
+    "Slidame.cs uses relative placement distances, a vertical rise and a Y arrival test. The ROM reads absolute anchors and checks both axes. The supplied placements share X with their anchors. Off-axis movement and additional stage 09 runs need separate evidence.",
+    "Slidame.cs creates the pair directly after the exit test and checks entity capacity. This controller does not expose the two small attachments or the shared claim. A second body or one free small slot would distinguish the native rejection and rollback paths.",
+    "The native side and field constructors do not branch on allocator failure at the call sites, while SlidameSideDevice.cs guards field capacity. Whether those shortages occur during normal play is unresolved. Side phase AND and OR tests agree with the C# waiting and finished checks on the archived trace only.",
+    "No stage-wide initialization of the shared byte is assumed. The selected paths do not resolve all field behavior or ownership after slot reuse.",
+    "Existing controlled damage evidence used a synthetic overlap. The rising hit has three subtype-six and two subtype-seven fragments at frame 1899. The anchored hit has three subtype-six fragments on 2071 and one subtype-seven per side on 2106. These observations do not test a full pool.",
+    "All 33 existing source-span hashes match the pinned image. The seven bytes immediately before the dispatch table at $01AE16 could clear the stage claim and jump to the body-release service. No covered edge reaches $01AE0F, so the fragment is excluded from the executable paths above."
+  ],
+  "id": "x2-actor-slidame",
+  "game": "X2",
+  "blocks": [
+    {
+      "at": "01AD40",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Body dispatch with an even phase byte.",
+      "notes": {
+        "01AD42": "Restore the saved flag subset.",
+        "01AD46": "The index is already a byte offset. Recheck activity after dispatch."
+      }
+    },
+    {
+      "at": "01AE26",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Reject a second body.",
+      "notes": {
+        "01AE29": "Only a zero stage byte reaches the claim. A duplicate takes the general slot release and never clears the existing claim."
+      }
+    },
+    {
+      "at": "01AE30",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Claim the stage and select the fixed destination.",
+      "notes": {
+        "01AE30": "Set the shared byte to one before the first reservation.",
+        "01AE47": "Set category $04.",
+        "01AE5F": "The low subtype times four reaches the table through byte X.",
+        "01AE60": "Bank $06 has absolute X,Y words from $06BEF5. The five placements resolve to (6528,410), (1408,3338), (896,2466), (640,1442) and (1920,258). Both words are masked to even pixels.",
+        "01AE72": "Reset the companion transition byte.",
+        "01AE7B": "The allocator returns a word index with Z set for success."
+      }
+    },
+    {
+      "at": "01AE7F",
+      "count": 42,
+      "m": 8,
+      "x": 16,
+      "role": "Reserve both small slots before publishing their links.",
+      "notes": {
+        "01AE84": "Occupy the first slot so the second search skips it.",
+        "01AE95": "Type $03 goes to the saved first slot.",
+        "01AEB2": "Store D as the first owner word after copying integer coordinates.",
+        "01AEBF": "Type $05 goes to the second slot.",
+        "01AEDC": "Both small slots refer to the same body.",
+        "01AEE5": "Run the wait condition immediately."
+      }
+    },
+    {
+      "at": "01AEE7",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "Handle small allocation failure.",
+      "notes": {
+        "01AEEA": "Undo the first reservation only when the second fails.",
+        "01AEEF": "Both failures increment the transition byte, release the body and clear the claim."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search the forty small slots.",
+      "notes": {
+        "00DA9C": "A zero header word identifies a free slot.",
+        "00DAA7": "Step $20 from $1818 up to exclusive $1D18. Exhaustion returns A equal to one."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search the fifteen enemy slots.",
+      "notes": {
+        "00DAEA": "Test the full header word at stride $40 from $0D18 to exclusive $10D8."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared allocator success return.",
+      "notes": {
+        "00DAFF": "Set Z and narrow A. X still contains a sixteen-bit slot address."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Body release can clear a separate occupancy byte.",
+      "notes": {
+        "00DB51": "If +$0C is zero, skip the bank $7E write.",
+        "00DB58": "Clear one byte at the owner-supplied offset."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Clear slot header and status.",
+      "notes": {
+        "00DB5E": "Clear three words. The owner link at +$1E survives. The routine preserves either incoming index width."
+      }
+    },
+    {
+      "at": "00D008",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Normal small-slot pass.",
+      "notes": {
+        "00D00D": "D identifies the active record.",
+        "00D01C": "Double the small type, then call the bank zero table."
+      }
+    },
+    {
+      "at": "00D221",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy dispatch.",
+      "notes": {
+        "00D225": "Double the enemy ID and jump through the separate word table."
+      }
+    },
+    {
+      "at": "00FC76",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $04 body entry.",
+      "notes": {
+        "00FC76": "Pass the selected slot in D to bank $01."
+      }
+    },
+    {
+      "at": "00FC80",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy $06 side entry.",
+      "notes": {
+        "00FC80": "Pass the selected slot in D to bank $01."
+      }
+    },
+    {
+      "at": "00F6EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small $03 follower entry.",
+      "notes": {
+        "00F6EA": "Pass the selected slot in D to bank $01."
+      }
+    },
+    {
+      "at": "00F6F4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small $05 spawner entry.",
+      "notes": {
+        "00F6F4": "Pass the selected slot in D to bank $01."
+      }
+    },
+    {
+      "at": "01AEFA",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Player proximity enables motion.",
+      "notes": {
+        "01AF0B": "Reject absolute integer X distance at least 96.",
+        "01AF1C": "Reject absolute integer Y distance at least 64.",
+        "01AF26": "The direction word temporarily overlaps the future left pointer at +$39.",
+        "01AF36": "Select motion state $04."
+      }
+    },
+    {
+      "at": "01AF38",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Wait continuation.",
+      "notes": {
+        "01AF3E": "Check the encounter window even on the activation tick."
+      }
+    },
+    {
+      "at": "01AF41",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Moving body selects direction again.",
+      "notes": {
+        "01AF41": "The helper returns a word accumulator."
+      }
+    },
+    {
+      "at": "01AF44",
+      "count": 17,
+      "m": 16,
+      "x": 8,
+      "role": "Move and test the destination.",
+      "notes": {
+        "01AF48": "Index a four-byte vector by direction, now in 0..15.",
+        "01AF5B": "Integrate before checking for arrival.",
+        "01AF66": "Snap only on Z. Otherwise route to the same window check."
+      }
+    },
+    {
+      "at": "01AF6B",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Arrival precedes validation of the encounter window.",
+      "notes": {
+        "01AF6B": "Zero both fractions and copy the stored integer destination.",
+        "01AF81": "Phase $06 can still be replaced by $0C in the next routine."
+      }
+    },
+    {
+      "at": "01B0B5",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of sixteen vectors.",
+      "notes": {
+        "01B0CB": "Pass current and target X,Y pairs as four scratch words.",
+        "01B0D0": "Mask the incremented result to five bits then halve it."
+      }
+    },
+    {
+      "at": "01B0D5",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Two-axis arrival test.",
+      "notes": {
+        "01B0E5": "Reject absolute X delta of four or more.",
+        "01B0F2": "For a near X, Z now reflects a Y delta below four. SEP preserves Z."
+      }
+    },
+    {
+      "at": "01B002",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Moving away.",
+      "notes": {
+        "01B006": "When carry is set, take the release signal path."
+      }
+    },
+    {
+      "at": "01B013",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Signal the attachments.",
+      "notes": {
+        "01B017": "Advance a normal claim from one to two and enter state $0A."
+      }
+    },
+    {
+      "at": "01B09E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Final motion.",
+      "notes": {
+        "01B0A2": "This carry test can retire the body."
+      }
+    },
+    {
+      "at": "01B0AD",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Release the claim.",
+      "notes": {
+        "01B0B1": "Clear the stage latch after the slot release."
+      }
+    },
+    {
+      "at": "01ADF3",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Body tail.",
+      "notes": {
+        "01ADFD": "The low seven health bits must be nonzero.",
+        "01AE04": "Suppress both tail services when the latch equals two."
+      }
+    },
+    {
+      "at": "01AE0E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the body.",
+      "notes": {
+        "01AE0E": "Return before the later services."
+      }
+    },
+    {
+      "at": "01B158",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "The side reads its own owner link.",
+      "notes": {
+        "01B15E": "Dispatch the side phase before owner checks.",
+        "01B175": "Look up the body through the side word at +$33.",
+        "01B18A": "Owner phase $0A or higher takes the same path as an absent owner."
+      }
+    },
+    {
+      "at": "00DA22",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy initialization.",
+      "notes": {
+        "00DA24": "Start the body at phase $02.",
+        "00DA2C": "The setup index uses ID minus one, unlike the dispatch index.",
+        "00DA48": "Clear three words of movement data."
+      }
+    },
+    {
+      "at": "01E6BE",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Small $03 sees release before dispatch.",
+      "notes": {
+        "01E6C5": "Release clears activity and phase. Execution still reaches the phase-zero handler.",
+        "01E6D4": "Copy owner flags before checking this slot again.",
+        "01E6DA": "Setting phase two alone does not reactivate a cleared slot."
+      }
+    },
+    {
+      "at": "01E6E0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Small $03 inactive return.",
+      "notes": {
+        "01E6E0": "No tail service."
+      }
+    },
+    {
+      "at": "01E6E5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Small $03 initializes and falls through.",
+      "notes": {
+        "01E6F5": "The first pass immediately reaches owner validation."
+      }
+    },
+    {
+      "at": "01E6F7",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Small $03 follows the body.",
+      "notes": {
+        "01E6FE": "The owner must still be active.",
+        "01E705": "Require enemy ID $04.",
+        "01E70C": "Also require nonzero health in bits 0 through 6.",
+        "01E713": "Copy both integer coordinates. Fractions are excluded."
+      }
+    },
+    {
+      "at": "01E721",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Small $03 removal.",
+      "notes": {
+        "01E723": "Enter the common header clear directly, skipping the occupancy write."
+      }
+    },
+    {
+      "at": "01E812",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Small $05 handles release after dispatch.",
+      "notes": {
+        "01E814": "Some states return with a word index. Until REP or SEP selects the index width, only byte A is used.",
+        "01E81E": "Test the stage signal after the state handler.",
+        "01E833": "The common tail is reached for owner phase $04 or unsigned phase at least $08."
+      }
+    },
+    {
+      "at": "01E83D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small $05 tail.",
+      "notes": {
+        "01E83F": "Same service as small $03."
+      }
+    },
+    {
+      "at": "01E843",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Small $05 quiet return.",
+      "notes": {
+        "01E843": "Inactive slots skip the tail."
+      }
+    },
+    {
+      "at": "01E84A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Small $05 initialization.",
+      "notes": {
+        "01E858": "Clear the local phase marker then enter phase two."
+      }
+    },
+    {
+      "at": "01E85E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Activity check.",
+      "notes": {
+        "01E867": "On failure take the long branch to the shared $05 release."
+      }
+    },
+    {
+      "at": "01E86A",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Type $04 check.",
+      "notes": {
+        "01E871": "On failure take the long branch to the shared $05 release."
+      }
+    },
+    {
+      "at": "01E874",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Nonzero masked health check.",
+      "notes": {
+        "01E87B": "On failure take the long branch to the shared $05 release."
+      }
+    },
+    {
+      "at": "01E89A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Activity after spawning check.",
+      "notes": {
+        "01E8A7": "On failure take the long branch to the shared $05 release."
+      }
+    },
+    {
+      "at": "01E8AA",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Type after spawning check.",
+      "notes": {
+        "01E8B1": "On failure take the long branch to the shared $05 release."
+      }
+    },
+    {
+      "at": "01E8B4",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Masked health after spawning check.",
+      "notes": {
+        "01E8BB": "On failure take the long branch to the shared $05 release."
+      }
+    },
+    {
+      "at": "01E87E",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Small $05 copies coordinates before deciding to spawn.",
+      "notes": {
+        "01E88C": "Read the owner phase, distinct from the attachment phase.",
+        "01E891": "Only phase $06 reaches the pair constructor."
+      }
+    },
+    {
+      "at": "01E8BE",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Small $05 continues following.",
+      "notes": {
+        "01E8C3": "Phase four refreshes both coordinates without repeating either allocation."
+      }
+    },
+    {
+      "at": "01E8D1",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Latch the one-time side request.",
+      "notes": {
+        "01E8D5": "Move to phase four before calling the enemy allocator."
+      }
+    },
+    {
+      "at": "01E8DB",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Create the left side.",
+      "notes": {
+        "01E8DB": "Increment the returned header without testing Z here.",
+        "01E8F6": "Place subtype zero at body X minus 16 and Y plus 5.",
+        "01E8FC": "Give the body its first side address and store the body address in the side.",
+        "01E906": "Request another enemy slot."
+      }
+    },
+    {
+      "at": "01E90A",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Create the right side.",
+      "notes": {
+        "01E90A": "Again no local allocation failure branch.",
+        "01E91E": "Place subtype two at body X plus 14 and Y plus 5.",
+        "01E92D": "Publish the second pointer and backlink.",
+        "01E935": "Return with A narrow and both indexes wide."
+      }
+    },
+    {
+      "at": "01E938",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Small $05 removal.",
+      "notes": {
+        "01E93A": "Clear the current header and status."
+      }
+    },
+    {
+      "at": "01AF86",
+      "count": 50,
+      "m": 8,
+      "x": 8,
+      "role": "Anchored body combines side bytes.",
+      "notes": {
+        "01AFA2": "Increment +$3E when the bitwise AND of both side phases equals four.",
+        "01AFB6": "Keep both low flags only when both have bit zero set. A left/right pair of (0,1) is reduced to (0,0), even when the right flag signaled trail shortage.",
+        "01AFD8": "Test the bitwise OR for exactly eight. Both (8,8) and (0,8) satisfy the expression. Reachability of mixed values is unproven.",
+        "01AFDE": "Advance to phase eight and choose a departing vector."
+      }
+    },
+    {
+      "at": "01B01B",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Reset decision before the spawner can see the final body phase.",
+      "notes": {
+        "01B024": "Out of bounds selects $0C and clears the list cursor.",
+        "01B02D": "Any nonzero high byte keeps the existing vector."
+      }
+    },
+    {
+      "at": "01B0F8",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Unsigned encounter-window comparisons.",
+      "notes": {
+        "01B107": "Compare the low word of anchor X minus camera X plus 128 with 512. Carry indicates exit.",
+        "01B110": "Five documented subtypes use heights 528, 592, 656, 672 and 736.",
+        "01B125": "Compare the low word of anchor Y minus player Y plus height with 224 plus twice the height."
+      }
+    },
+    {
+      "at": "01AFFB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue after evaluating side flags.",
+      "notes": {
+        "01AFFF": "Check bounds whether departure was selected or not."
+      }
+    },
+    {
+      "at": "01AD4E",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "A separate path can select $0A after the health check.",
+      "notes": {
+        "01AD5C": "Any nonzero masked health skips this sequence.",
+        "01AD78": "An anchored body skips the last two helper calls.",
+        "01AD8E": "Set phase $0A without incrementing $1F5E here."
+      }
+    },
+    {
+      "at": "01AD90",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Body contact gate reads the pair.",
+      "notes": {
+        "01AD9C": "The OR need only be nonzero, but both records must still have ID $06.",
+        "01ADB5": "At least one player contact bit is needed.",
+        "01ADCB": "Player state $02 with substate $26, $28 or $2A can bypass the two-contact requirement.",
+        "01ADE8": "Skip the final action if both side low flags are set."
+      }
+    },
+    {
+      "at": "01B051",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Consume one terrain command per reset step.",
+      "notes": {
+        "01B060": "Five $06BB99-relative word offsets lead to $06BBA3, $06BBF4, $06BC9A, $06BD63 and $06BE2C with 16, 33, 40, 40 and 40 commands.",
+        "01B06B": "The leading $FF ends the list without consuming a record.",
+        "01B082": "Call with a byte and two little-endian coordinate words, then add five to the cursor."
+      }
+    },
+    {
+      "at": "01B099",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "End the reset list.",
+      "notes": {
+        "01B09B": "Switch to phase $0E."
+      }
+    },
+    {
+      "at": "01B1DE",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "The side initializes from its owner.",
+      "notes": {
+        "01B1F4": "Take four times the body subtype plus the side subtype, then mask the index to eight bits.",
+        "01B203": "Add the body X word to the offset. This ADC also uses carry from the earlier index addition.",
+        "01B211": "Subtype zero or two indexes a word of outward speed."
+      }
+    },
+    {
+      "at": "01B248",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Check for the normal stop condition.",
+      "notes": {
+        "01B24C": "Result $3B skips directly to the wait setup."
+      }
+    },
+    {
+      "at": "01B252",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Small-slot shortage stops outward motion early.",
+      "notes": {
+        "01B252": "Increment +$37 on trail shortage. A starting zero becomes one. The body can clear this bit on its next anchored update."
+      }
+    },
+    {
+      "at": "01B254",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the waiting state.",
+      "notes": {
+        "01B263": "Save the partial interval plus one.",
+        "01B267": "Set a forty-update hold."
+      }
+    },
+    {
+      "at": "01B26B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Count outward steps.",
+      "notes": {
+        "01B273": "Every fourth applicable step requests a small slot."
+      }
+    },
+    {
+      "at": "01B279",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Create a type $07 record when space allows.",
+      "notes": {
+        "01B279": "Slot shortage goes to the early stop, without increasing the child count.",
+        "01B296": "The new record receives the incremented ordinal."
+      }
+    },
+    {
+      "at": "01B2D0",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Wait until the pair is ready.",
+      "notes": {
+        "01B2D9": "The body readiness byte must be nonzero before decrementing the hold.",
+        "01B2E1": "Switch to phase six and select the slower inward vector.",
+        "01B2FC": "The initial return interval is four times the saved partial count plus one.",
+        "01B2FE": "Invoke the field helper. The tail can enter with either index width."
+      }
+    },
+    {
+      "at": "01B326",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Process one inward step.",
+      "notes": {
+        "01B328": "Zero outstanding records selects phase eight without another displacement.",
+        "01B330": "When an interval expires, consume one record and reset the interval to sixteen.",
+        "01B336": "Even the last consuming step integrates motion."
+      }
+    },
+    {
+      "at": "01B33F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the return.",
+      "notes": {
+        "01B347": "The body combines this $08 phase with its peer."
+      }
+    },
+    {
+      "at": "01B34A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "A finished side observes departure.",
+      "notes": {
+        "01B355": "Only owner phase $08 selects side phase $0C."
+      }
+    },
+    {
+      "at": "01B35C",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Wait for owner departure.",
+      "notes": {
+        "01B35C": "Keep phase eight."
+      }
+    },
+    {
+      "at": "01B361",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0A flag transfer.",
+      "notes": {
+        "01B369": "Propagate bit seven to bit zero when set."
+      }
+    },
+    {
+      "at": "01B22E",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Prime the outward cadence.",
+      "notes": {
+        "01B244": "Start at three. The first unobstructed outward update requests a trail slot.",
+        "01B246": "Begin with zero accepted trails."
+      }
+    },
+    {
+      "at": "01B299",
+      "count": 20,
+      "m": 8,
+      "x": 16,
+      "role": "Attach the small trail to its side.",
+      "notes": {
+        "01B29C": "The trail links directly to the side that created it.",
+        "01B29F": "Clear both fractions with overlapping word stores and replace the integer positions.",
+        "01B2BB": "Copy the movement words and reset the side interval.",
+        "01B2A8": "Subtype zero adds eight pixels and subtype two subtracts six."
+      }
+    },
+    {
+      "at": "01B2C7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Move one outward step.",
+      "notes": {
+        "01B2C7": "The ordinary no-spawn path and successful trail creation both advance here."
+      }
+    },
+    {
+      "at": "01B2CB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Outward tail.",
+      "notes": {
+        "01B2CB": "Stopping skips the displacement. This common tail accepts either index width."
+      }
+    },
+    {
+      "at": "01B306",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Return flag and clock test.",
+      "notes": {
+        "01B30A": "Bit zero bypasses the frame-based notification. Motion continues at $01B326."
+      }
+    },
+    {
+      "at": "01B320",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate notification.",
+      "notes": {
+        "01B322": "Rejoin the same inward step."
+      }
+    },
+    {
+      "at": "01B370",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0C can stay alive.",
+      "notes": {
+        "01B383": "Retain the side only while its owner has ID four and remains active.",
+        "01B38F": "Owner reset phase $0C forces release."
+      }
+    },
+    {
+      "at": "01B394",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Remove the side.",
+      "notes": {
+        "01B396": "Clear the header without releasing an independent occupancy byte."
+      }
+    },
+    {
+      "at": "01B39B",
+      "count": 53,
+      "m": 8,
+      "x": 8,
+      "role": "Start the independent field records.",
+      "notes": {
+        "01B3B4": "Load a relative word at $06BF3D indexed by twice the sum of double the body subtype and half the side subtype.",
+        "01B3BC": "The first list byte initializes the record count.",
+        "01B3C1": "The current whole flag controls creation. A previously cleared shortage bit no longer blocks the loop.",
+        "01B3CC": "This type $03 uses a different pool from the small $03 follower.",
+        "01B400": "Store the side address, followed by the separate body address at +$29.",
+        "01B3C7": "The normal path increments the header immediately after the allocator. No failure test is visible here."
+      }
+    },
+    {
+      "at": "00F6FE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small $07 entry.",
+      "notes": {
+        "00F6FE": "Invoke the trail handler with D still pointing at the trail."
+      }
+    },
+    {
+      "at": "01B410",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Consume the field count.",
+      "notes": {
+        "01B418": "An initially positive count allocates one record per iteration. None of the ten observed lists start at zero."
+      }
+    },
+    {
+      "at": "01B41D",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Round field X down on the right side.",
+      "notes": {
+        "01B425": "For side subtype zero branch to upward rounding instead.",
+        "01B42A": "Mask the low nibble for the right side."
+      }
+    },
+    {
+      "at": "01B431",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return after right alignment.",
+      "notes": {
+        "01B431": "Caller status has been restored."
+      }
+    },
+    {
+      "at": "01B432",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Round field X up on the left side.",
+      "notes": {
+        "01B438": "Already aligned positions skip the adjustment.",
+        "01B43E": "Otherwise add sixteen and mask to the grid."
+      }
+    },
+    {
+      "at": "00DA7D",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search the sixteen field slots.",
+      "notes": {
+        "00DA82": "Test the header at stride $30 from $1518 up to exclusive $1818."
+      }
+    },
+    {
+      "at": "01E940",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "The small $07 trail tracks its own ordinal.",
+      "notes": {
+        "01E94B": "Read the owning side through the trail backlink.",
+        "01E955": "Compare the side dismantling counter to the stored child ordinal."
+      }
+    },
+    {
+      "at": "01E990",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Small $07 first state and follow test.",
+      "notes": {
+        "01E9A0": "Start at phase two and inspect the owner in the same call.",
+        "01E9B7": "Compare the live child count to this ordinal unless the side has reached its wait."
+      }
+    },
+    {
+      "at": "01B447",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Left alignment exit.",
+      "notes": {
+        "01B447": "Restore caller flags."
+      }
+    },
+    {
+      "at": "01B448",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return after left alignment.",
+      "notes": {
+        "01B448": "Return to the field loop."
+      }
+    },
+    {
+      "at": "01E967",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Trail tail.",
+      "notes": {
+        "01E969": "Matching the dismantling ordinal selects phase $0A."
+      }
+    },
+    {
+      "at": "01E971",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Trail or owner inactive.",
+      "notes": {
+        "01E973": "Both failures clear this trail."
+      }
+    },
+    {
+      "at": "01E9BB",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Trail wait.",
+      "notes": {
+        "01E9BF": "Advance to phase four."
+      }
+    },
+    {
+      "at": "01E9C2",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Trail displacement.",
+      "notes": {
+        "01E9C4": "Only the matching current child advances on this path."
+      }
+    },
+    {
+      "at": "00CEE4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the enemy pass.",
+      "notes": {
+        "00CEE7": "Zero selects the ordinary pass."
+      }
+    },
+    {
+      "at": "00CEEE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Normal enemy pass precedes the small pass.",
+      "notes": {
+        "00CEEE": "The body can reach $06 here, before the separate small-object pass executes.",
+        "00CEF4": "When zero continue at $00CF10."
+      }
+    },
+    {
+      "at": "00CF10",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Later select the small-slot pass.",
+      "notes": {
+        "00CF32": "Zero selects the ordinary small-slot call."
+      }
+    },
+    {
+      "at": "00CF39",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the small records.",
+      "notes": {
+        "00CF39": "A newly created pair of enemies must await a later enemy pass."
+      }
+    },
+    {
+      "at": "00D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Visit enemy slots in ascending order.",
+      "notes": {
+        "00D1C6": "Set D to the current slot. Each iteration then narrows the registers.",
+        "00D1CD": "Invoke the snapshot and dispatch helper only for active slots.",
+        "00D1DE": "The next slot is $40 bytes later."
+      }
+    },
+    {
+      "at": "00D211",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot enemy coordinates.",
+      "notes": {
+        "00D215": "Copy both integer words before dispatch."
+      }
+    },
+    {
+      "at": "01B194",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Begin dismantling a side.",
+      "notes": {
+        "01B194": "The first owner rejection can arrive with wide X. This entry uses no index operand.",
+        "01B19E": "The first increment gives one, bypassing the ordinal comparison until a multiple of four."
+      }
+    },
+    {
+      "at": "01B1A0",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the dismantling ordinal every fourth update.",
+      "notes": {
+        "01B1A2": "Compare before incrementing. Equality triggers teardown of the side itself.",
+        "01B1AE": "On this path phase $0A has run with byte indexes. The earlier wide-X first step cannot reach this load.",
+        "01B1B8": "Advance the ordinal on both paths."
+      }
+    },
+    {
+      "at": "01B1BA",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Side tail tests the current body phase.",
+      "notes": {
+        "01B1C5": "The common tail accepts body phases six and ten."
+      }
+    },
+    {
+      "at": "01B1CF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Side return.",
+      "notes": {
+        "01B1CF": "Exit without the tail."
+      }
+    },
+    {
+      "at": "01B12B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Request a small fragment slot.",
+      "notes": {
+        "01B12E": "Save status and invoke the small allocator."
+      }
+    },
+    {
+      "at": "01B132",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the fragment on success.",
+      "notes": {
+        "01B132": "Failure skips every fragment store.",
+        "01B144": "Type $2B receives the requested subtype with bit seven set.",
+        "01B156": "Restore entry status on success and failure."
+      }
+    },
+    {
+      "at": "01B157",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Fragment helper return.",
+      "notes": {
+        "01B157": "Return to the body or side."
+      }
+    },
+    {
+      "at": "01E983",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Trail breaking phase.",
+      "notes": {
+        "01E989": "Keep the record until bit seven of the event byte becomes set."
+      }
+    },
+    {
+      "at": "01E9CF",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Watch the side return.",
+      "notes": {
+        "01E9DA": "Only side phase six moves this trail from waiting to the return queue."
+      }
+    },
+    {
+      "at": "01E9EB",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the matching trail ordinal.",
+      "notes": {
+        "01E9F6": "Only a count matching this ordinal selects movement.",
+        "01E9FA": "Read signed 8.8 speed from $06E7D5, +128 for left and -128 for right."
+      }
+    },
+    {
+      "at": "01EA0D",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the selected trail.",
+      "notes": {
+        "01EA16": "Release when the live count differs.",
+        "01EA1D": "A nonzero dismantling timer suppresses displacement."
+      }
+    },
+    {
+      "at": "01EA28",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "Release a consumed trail.",
+      "notes": {
+        "01EA2A": "Clear the slot header."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Stage low RAM",
+      "offset": "$1F5E",
+      "size": 1,
+      "meaning": "Body claim. Zero allows a new owner, one is claimed, two signals release to both small attachments.",
+      "refs": [
+        "01AE26",
+        "01AE30",
+        "01AEF6",
+        "01B017",
+        "01E6BE",
+        "01E817",
+        "01B0B1"
+      ]
+    },
+    {
+      "base": "Stage low RAM",
+      "offset": "$1F5D",
+      "size": 1,
+      "meaning": "Local to this encounter, reset after the claim and incremented on reservation failure or window exit. This use gives no cross-stage invariant.",
+      "refs": [
+        "01AE72",
+        "01AEEF",
+        "01B026"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase offset $00 through $0E. Both departure and a separate health path can reach $0A.",
+      "refs": [
+        "01AD44",
+        "01AD8E",
+        "01AF81",
+        "01B015",
+        "01B024",
+        "01B09B"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement subtype. The five known placements use values zero through four. There is no local bounds check before the anchor lookup.",
+      "refs": [
+        "01AE58",
+        "01B053",
+        "01B109",
+        "01B1F4"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Set to one. The low seven bits must remain nonzero for either small attachment to keep following.",
+      "refs": [
+        "01AE3F",
+        "01E707",
+        "01E874",
+        "01E8B4"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$33",
+      "size": 4,
+      "meaning": "Even absolute integer anchor words X and Y, read from bank $06 at stride four.",
+      "refs": [
+        "01AE66",
+        "01AE6E",
+        "01B0DA",
+        "01B0EA"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Temporary direction word during approach. Its high byte shares storage with the later first side address.",
+      "refs": [
+        "01AF26",
+        "01AF44",
+        "01E8FC"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Left $06 side slot address written through the $05 owner link.",
+      "refs": [
+        "01E8FC",
+        "01AF96",
+        "01AD92"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$3B",
+      "size": 2,
+      "meaning": "Right $06 side slot address. Both body-side references are low RAM words.",
+      "refs": [
+        "01E92D",
+        "01AF9B",
+        "01AD97"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Byte cursor into the subtype reset list. Incremented five times per command.",
+      "refs": [
+        "01B020",
+        "01B05A",
+        "01B086",
+        "01B08E"
+      ]
+    },
+    {
+      "base": "Body",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Pair readiness counter. The body increments it when the phase AND equals four. Both sides test it for zero.",
+      "refs": [
+        "01AEE1",
+        "01AFA6",
+        "01B2D4"
+      ]
+    },
+    {
+      "base": "Small $03 and $05",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Body direct-page address, written with TDC. The owner checks use activity, ID and health.",
+      "refs": [
+        "01AEB2",
+        "01AEDC",
+        "01E6F9",
+        "01E860",
+        "01E8A0"
+      ]
+    },
+    {
+      "base": "Small $05",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase four excludes repeat side creation. The initial phase falls through to phase two.",
+      "refs": [
+        "01E812",
+        "01E85C",
+        "01E8D5"
+      ]
+    },
+    {
+      "base": "Side $06",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Body backlink copied from the small $05 owner word.",
+      "refs": [
+        "01E901",
+        "01E932",
+        "01B175",
+        "01B2D2",
+        "01B34C"
+      ]
+    },
+    {
+      "base": "Side $06",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Bit zero can be set on a failed small-slot request. The body clears both low flags if either is absent.",
+      "refs": [
+        "01B1EA",
+        "01B252",
+        "01AFAC",
+        "01AFBF",
+        "01AFC9"
+      ]
+    },
+    {
+      "base": "Side $06",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Outward interval counter, then waiting and return countdown.",
+      "refs": [
+        "01B26D",
+        "01B267",
+        "01B2DB",
+        "01B2FC",
+        "01B334"
+      ]
+    },
+    {
+      "base": "Side $06",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Number of accepted $07 children, consumed one at a time during the return.",
+      "refs": [
+        "01B27B",
+        "01B294",
+        "01B326",
+        "01B330"
+      ]
+    },
+    {
+      "base": "Side $06",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Saved outward partial interval plus one.",
+      "refs": [
+        "01B263",
+        "01B2F6"
+      ]
+    },
+    {
+      "base": "Side $06",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Byte offset zero for the left and two for the right. The outward speeds are -512 and +512 in units of 1/256 pixel per update, reversed at magnitude 128 on return.",
+      "refs": [
+        "01E8E3",
+        "01E914",
+        "01B20F",
+        "01B2E9"
+      ]
+    },
+    {
+      "base": "Side $06",
+      "offset": "+$3D",
+      "size": 2,
+      "meaning": "Integer target X based on the body X and the subtype table. Of ten indexed offsets only variant two left (+16) and variant four right (-32) are nonzero.",
+      "refs": [
+        "01B200",
+        "01B203",
+        "01B206"
+      ]
+    },
+    {
+      "base": "Small $07",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "The owning side address copied from D. The child's ordinal at +$03 follows the side count.",
+      "refs": [
+        "01B29C",
+        "01B296"
+      ]
+    },
+    {
+      "base": "Field $03",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Side address, distinct from the body link.",
+      "refs": [
+        "01B400"
+      ]
+    },
+    {
+      "base": "Field $03",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Body address copied from the side backlink.",
+      "refs": [
+        "01B403",
+        "01B405"
+      ]
+    },
+    {
+      "base": "Field table",
+      "offset": "$06BF3D",
+      "size": 20,
+      "meaning": "Ten relative little-endian word offsets, one per variant and side. A count prefix precedes six-byte records with subtype, flags and signed X,Y offsets. Counts in left and right pairs are 3/3, 4/4, 5/5, 5/5 and 5/6.",
+      "refs": [
+        "01B3B4",
+        "01B3B9",
+        "01B3D6",
+        "01B3DD",
+        "01B3EA",
+        "01B3F4"
+      ]
+    },
+    {
+      "base": "Side $06",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Countdown initialized from the field list length before the flag test.",
+      "refs": [
+        "01B3BC",
+        "01B418"
+      ]
+    },
+    {
+      "base": "Side $06",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Dismantling counter. Low two bits gate the four-update cadence. Bit seven is set before final teardown.",
+      "refs": [
+        "01B1EC",
+        "01B194",
+        "01B19C",
+        "01B1A8",
+        "01EA18"
+      ]
+    },
+    {
+      "base": "Side $06",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Dismantling ordinal matched by the small $07 trail. The fourth-update comparison happens before INC.",
+      "refs": [
+        "01B1EE",
+        "01B1A0",
+        "01B1B8",
+        "01E952"
+      ]
+    },
+    {
+      "base": "Small $07",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "One-based creation ordinal for outward movement, return and dismantling.",
+      "refs": [
+        "01B296",
+        "01E955",
+        "01E9B7",
+        "01E9F2",
+        "01EA14"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "01AE16",
+      "width": 2,
+      "bank": "01",
+      "target": "01AE26",
+      "use": "01AD46",
+      "meaning": "Claim."
+    },
+    {
+      "at": "01AE18",
+      "width": 2,
+      "bank": "01",
+      "target": "01AEFA",
+      "use": "01AD46",
+      "meaning": "Wait."
+    },
+    {
+      "at": "01AE1A",
+      "width": 2,
+      "bank": "01",
+      "target": "01AF41",
+      "use": "01AD46",
+      "meaning": "Move."
+    },
+    {
+      "at": "01AE1C",
+      "width": 2,
+      "bank": "01",
+      "target": "01AF86",
+      "use": "01AD46",
+      "meaning": "Coordinate the pair."
+    },
+    {
+      "at": "01AE1E",
+      "width": 2,
+      "bank": "01",
+      "target": "01B002",
+      "use": "01AD46",
+      "meaning": "Depart."
+    },
+    {
+      "at": "01AE20",
+      "width": 2,
+      "bank": "01",
+      "target": "01B01B",
+      "use": "01AD46",
+      "meaning": "Check the window."
+    },
+    {
+      "at": "01AE22",
+      "width": 2,
+      "bank": "01",
+      "target": "01B051",
+      "use": "01AD46",
+      "meaning": "Consume the reset list."
+    },
+    {
+      "at": "01AE24",
+      "width": 2,
+      "bank": "01",
+      "target": "01B09E",
+      "use": "01AD46",
+      "meaning": "Retire."
+    },
+    {
+      "at": "00FB96",
+      "width": 2,
+      "bank": "00",
+      "target": "00FC76",
+      "use": "00D225",
+      "meaning": "Enemy $04 body."
+    },
+    {
+      "at": "00FC77",
+      "width": 3,
+      "bank": "01",
+      "target": "01AD40",
+      "use": "00FC76",
+      "meaning": "Enemy $04 body controller."
+    },
+    {
+      "at": "00FB9A",
+      "width": 2,
+      "bank": "00",
+      "target": "00FC80",
+      "use": "00D225",
+      "meaning": "Enemy $06 side."
+    },
+    {
+      "at": "00FC81",
+      "width": 3,
+      "bank": "01",
+      "target": "01B158",
+      "use": "00FC80",
+      "meaning": "Enemy $06 side controller."
+    },
+    {
+      "at": "00F659",
+      "width": 2,
+      "bank": "00",
+      "target": "00F6EA",
+      "use": "00D01C",
+      "meaning": "Small $03 follower."
+    },
+    {
+      "at": "00F6EB",
+      "width": 3,
+      "bank": "01",
+      "target": "01E6BE",
+      "use": "00F6EA",
+      "meaning": "Small $03 follower controller."
+    },
+    {
+      "at": "00F65D",
+      "width": 2,
+      "bank": "00",
+      "target": "00F6F4",
+      "use": "00D01C",
+      "meaning": "Small $05 spawner."
+    },
+    {
+      "at": "00F6F5",
+      "width": 3,
+      "bank": "01",
+      "target": "01E812",
+      "use": "00F6F4",
+      "meaning": "Small $05 spawner controller."
+    },
+    {
+      "at": "01AE34",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "01AE33",
+      "meaning": "Initialize phase two."
+    },
+    {
+      "at": "01AE7C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "01AE7B",
+      "meaning": "Request small slot one."
+    },
+    {
+      "at": "01AE88",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "01AE87",
+      "meaning": "Request small slot two."
+    },
+    {
+      "at": "01AEF3",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "01AEF2",
+      "meaning": "Release on reservation failure."
+    },
+    {
+      "at": "01B0AE",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "01B0AD",
+      "meaning": "Release after reset."
+    },
+    {
+      "at": "01AE2C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "01AE2B",
+      "meaning": "Reject a duplicate body."
+    },
+    {
+      "at": "01AF24",
+      "width": 2,
+      "bank": "01",
+      "target": "01B0B5",
+      "use": "01AF23",
+      "meaning": "Initial direction."
+    },
+    {
+      "at": "01AF42",
+      "width": 2,
+      "bank": "01",
+      "target": "01B0B5",
+      "use": "01AF41",
+      "meaning": "Direction during motion."
+    },
+    {
+      "at": "01AF64",
+      "width": 2,
+      "bank": "01",
+      "target": "01B0D5",
+      "use": "01AF63",
+      "meaning": "Arrival test."
+    },
+    {
+      "at": "01AF84",
+      "width": 2,
+      "bank": "01",
+      "target": "01B01B",
+      "use": "01AF83",
+      "meaning": "Recheck after arrival."
+    },
+    {
+      "at": "01E6E1",
+      "width": 2,
+      "bank": "01",
+      "target": "01E6E5",
+      "use": "01E6CA",
+      "meaning": "Initialize $03."
+    },
+    {
+      "at": "01E6E3",
+      "width": 2,
+      "bank": "01",
+      "target": "01E6F7",
+      "use": "01E6CA",
+      "meaning": "Track the owner."
+    },
+    {
+      "at": "01E844",
+      "width": 2,
+      "bank": "01",
+      "target": "01E84A",
+      "use": "01E814",
+      "meaning": "Initialize $05."
+    },
+    {
+      "at": "01E846",
+      "width": 2,
+      "bank": "01",
+      "target": "01E85E",
+      "use": "01E814",
+      "meaning": "Wait for body phase six."
+    },
+    {
+      "at": "01E848",
+      "width": 2,
+      "bank": "01",
+      "target": "01E89A",
+      "use": "01E814",
+      "meaning": "Track without spawning again."
+    },
+    {
+      "at": "01E8D8",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "01E8D7",
+      "meaning": "Left slot."
+    },
+    {
+      "at": "01E907",
+      "width": 3,
+      "bank": "00",
+      "target": "00DAE5",
+      "use": "01E906",
+      "meaning": "Right slot."
+    },
+    {
+      "at": "01E724",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01E723",
+      "meaning": "Clear $03."
+    },
+    {
+      "at": "01E93B",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01E93A",
+      "meaning": "Clear $05."
+    },
+    {
+      "at": "01E6C6",
+      "width": 2,
+      "bank": "01",
+      "target": "01E721",
+      "use": "01E6C5",
+      "meaning": "Pre-dispatch release."
+    },
+    {
+      "at": "01E81F",
+      "width": 2,
+      "bank": "01",
+      "target": "01E938",
+      "use": "01E81E",
+      "meaning": "Post-dispatch release."
+    },
+    {
+      "at": "01B01C",
+      "width": 2,
+      "bank": "01",
+      "target": "01B0F8",
+      "use": "01B01B",
+      "meaning": "Return the window test in carry."
+    },
+    {
+      "at": "01B1D0",
+      "width": 2,
+      "bank": "01",
+      "target": "01B1DE",
+      "use": "01B15E",
+      "meaning": "Setup."
+    },
+    {
+      "at": "01B1D2",
+      "width": 2,
+      "bank": "01",
+      "target": "01B248",
+      "use": "01B15E",
+      "meaning": "Outward motion."
+    },
+    {
+      "at": "01B1D4",
+      "width": 2,
+      "bank": "01",
+      "target": "01B2D0",
+      "use": "01B15E",
+      "meaning": "Wait."
+    },
+    {
+      "at": "01B1D6",
+      "width": 2,
+      "bank": "01",
+      "target": "01B306",
+      "use": "01B15E",
+      "meaning": "Return."
+    },
+    {
+      "at": "01B1D8",
+      "width": 2,
+      "bank": "01",
+      "target": "01B34A",
+      "use": "01B15E",
+      "meaning": "Await departure."
+    },
+    {
+      "at": "01B1DA",
+      "width": 2,
+      "bank": "01",
+      "target": "01B361",
+      "use": "01B15E",
+      "meaning": "Flag transfer."
+    },
+    {
+      "at": "01B1DC",
+      "width": 2,
+      "bank": "01",
+      "target": "01B370",
+      "use": "01B15E",
+      "meaning": "Final owner check."
+    },
+    {
+      "at": "00F661",
+      "width": 2,
+      "bank": "00",
+      "target": "00F6FE",
+      "use": "00D01C",
+      "meaning": "Small $07 dispatch."
+    },
+    {
+      "at": "00F6FF",
+      "width": 3,
+      "bank": "01",
+      "target": "01E940",
+      "use": "00F6FE",
+      "meaning": "Trail controller."
+    },
+    {
+      "at": "01B276",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "01B275",
+      "meaning": "Reserve an outward trail."
+    },
+    {
+      "at": "01B2FF",
+      "width": 2,
+      "bank": "01",
+      "target": "01B39B",
+      "use": "01B2FE",
+      "meaning": "Spawn field records."
+    },
+    {
+      "at": "01B3C4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA7D",
+      "use": "01B3C3",
+      "meaning": "Allocate a field."
+    },
+    {
+      "at": "01B397",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "01B396",
+      "meaning": "Release the side."
+    },
+    {
+      "at": "01B409",
+      "width": 2,
+      "bank": "01",
+      "target": "01B41D",
+      "use": "01B408",
+      "meaning": "Round field X for this side."
+    },
+    {
+      "at": "01E977",
+      "width": 2,
+      "bank": "01",
+      "target": "01E990",
+      "use": "01E942",
+      "meaning": "Trail initialization."
+    },
+    {
+      "at": "01E979",
+      "width": 2,
+      "bank": "01",
+      "target": "01E9A4",
+      "use": "01E942",
+      "meaning": "Trail follow test."
+    },
+    {
+      "at": "00CEEF",
+      "width": 2,
+      "bank": "00",
+      "target": "00D1C1",
+      "use": "00CEEE",
+      "meaning": "Normal enemy pass."
+    },
+    {
+      "at": "00CF3A",
+      "width": 2,
+      "bank": "00",
+      "target": "00D008",
+      "use": "00CF39",
+      "meaning": "Normal small pass."
+    },
+    {
+      "at": "00D1CE",
+      "width": 2,
+      "bank": "00",
+      "target": "00D211",
+      "use": "00D1CD",
+      "meaning": "Select active enemies."
+    },
+    {
+      "at": "01B1B1",
+      "width": 3,
+      "bank": "01",
+      "target": "01B12B",
+      "use": "01B1B0",
+      "meaning": "One subtype-seven request per dismantled side."
+    },
+    {
+      "at": "01B12F",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "01B12E",
+      "meaning": "Reserve one small fragment slot."
+    },
+    {
+      "at": "01E97B",
+      "width": 2,
+      "bank": "01",
+      "target": "01E9CF",
+      "use": "01E942",
+      "meaning": "Trail wait."
+    },
+    {
+      "at": "01E97D",
+      "width": 2,
+      "bank": "01",
+      "target": "01E9EB",
+      "use": "01E942",
+      "meaning": "Return queue."
+    },
+    {
+      "at": "01E97F",
+      "width": 2,
+      "bank": "01",
+      "target": "01EA0D",
+      "use": "01E942",
+      "meaning": "Inward travel."
+    },
+    {
+      "at": "01E981",
+      "width": 2,
+      "bank": "01",
+      "target": "01E983",
+      "use": "01E942",
+      "meaning": "Breaking phase."
+    }
+  ]
+}

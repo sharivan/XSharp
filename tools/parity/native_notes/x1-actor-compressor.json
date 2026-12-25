@@ -1,0 +1,1054 @@
+{
+  "id": "x1-actor-compressor",
+  "game": "X1",
+  "title": "Compressor pressure, plate carry and impact support",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Enemy $39 uses five even states. Its two interactions with $2A have different selection rules. Waiting accepts any active $2A within 40 integer X pixels with mask $02 clear at +$0F, independently of Y. On terrain impact a different helper returns the first eligible overlapping enemy in slot order. Only if that first ID is $2A does the Compressor subtract six pixels from its own integer Y. Neither scan establishes a persistent child link. The final plate contact can also carry the player by integer motion before terrain correction. Stage 04 has four type 3 placements at X 4576, 4818, 4978 and 5232, all Y 263 and subtype zero. The packaged entities are original_object records with ID 57. There are no direct type 3 placements of $2A in that stream. Nearby type 2 selector $1C instances can allocate it dynamically. These facts establish code and placement, not a witnessed overlap.",
+  "sources": [
+    "docs/enemies/native/review/X1-Compressor.md",
+    "docs/enemies/native/compressor-source.json",
+    "XSharp.Enemies.X1/Enemies/Functional/Compressor.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/CompressorMotion.cs",
+    "XSharp.Enemies.X1/Roster.cs",
+    "XSharp.Tests/X1CompressorReviewTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/04.xlevel",
+    "docs/levels/native-event-handlers-source.json",
+    "docs/levels/type2-runtime-coverage.md"
+  ],
+  "blocks": [
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot integer coordinates and dispatch a 64-byte enemy record.",
+      "notes": {
+        "80D546": "The ordinary pass widens A before saving prior positions.",
+        "80D54A": "Previous integer X is later read by the carry helper.",
+        "80D54E": "Save integer Y alongside it.",
+        "80D550": "Select byte A. Indexes are bytes on entry from the enemy pass.",
+        "80D554": "Clear bit 7 of the activity field before the controller.",
+        "80D558": "Double ID $39 to $72.",
+        "80D55A": "The program-bank word at $80:F8F3+$72 selects $80:FAE4."
+      }
+    },
+    {
+      "at": "80FAE4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the Compressor body.",
+      "notes": {
+        "80FAE4": "Long operand targets the controller in bank $83. D is still the enemy record."
+      }
+    },
+    {
+      "at": "80FAE8",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the enemy pass.",
+      "notes": {
+        "80FAE8": "The live path normally returns with byte indexes. The retirement path can leave X wide. RTS has no width-dependent operands."
+      }
+    },
+    {
+      "at": "83E1BC",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the current phase, check both weapon boxes and test lifetime at a shifted Y.",
+      "notes": {
+        "83E1BC": "Load a byte offset, not an ordinal. Valid observed values are $00, $02, $04, $06 and $08.",
+        "83E1BE": "Call through five little-endian words in program bank $83. The caller resumes here after each state.",
+        "83E1C6": "Select the column descriptor at DB:$D160.",
+        "83E1CA": "Check weapon interaction for the column first.",
+        "83E1D3": "Replace the descriptor with the plate at DB:$D156.",
+        "83E1D7": "Run the same weapon check again with the plate.",
+        "83E1E3": "Temporarily add 48 pixels to integer Y. Its fraction remains untouched.",
+        "83E1E7": "Update visibility with the shifted origin.",
+        "83E1EB": "Check the wider lifetime window at that same origin.",
+        "83E1EF": "Carry clear takes the live path and reverses the temporary shift.",
+        "83E1F1": "Carry set releases the record and, if present, the WRAM reservation.",
+        "83E1F5": "The retired branch skips restoring Y and reaches RTL directly."
+      }
+    },
+    {
+      "at": "83E1F8",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the logical origin of a retained Compressor.",
+      "notes": {
+        "83E200": "Undo the 48-pixel shift by a word store.",
+        "83E204": "Shared long return. The displayed widths describe the retained path."
+      }
+    },
+    {
+      "at": "83E20F",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the wait state, motion and origin.",
+      "notes": {
+        "83E20F": "The common initializer writes phase two and clears initial motion.",
+        "83E215": "Set health to one, then clear the selector at +$28.",
+        "83E21B": "Set contact damage to four.",
+        "83E21F": "Write control byte four to +$12.",
+        "83E223": "The first descent has a one-count movement gate.",
+        "83E227": "Set the tremor clock to decimal 20.",
+        "83E22E": "Initial signed upward velocity is -512 units, or two pixels downward.",
+        "83E236": "Store placement Y minus 17 as the home threshold.",
+        "83E238": "Use that same integer Y for the logical origin.",
+        "83E23C": "Remember integer home X before the low-byte shake.",
+        "83E242": "Set acceleration to 80 units per enabled descent update.",
+        "83E246": "Select the initial animation."
+      }
+    },
+    {
+      "at": "83E24B",
+      "count": 34,
+      "m": 8,
+      "x": 8,
+      "role": "Waiting first searches the whole enemy bank for a qualifying pressure actor.",
+      "notes": {
+        "83E24F": "Save Compressor integer X at absolute scratch $0000.",
+        "83E254": "Save its integer Y at $0004 for the later player fallback.",
+        "83E258": "Preserve the original direct page at $0002.",
+        "83E25E": "Point D at the candidate record, initially $0E68.",
+        "83E263": "Skip a zero activity byte.",
+        "83E269": "Require candidate enemy ID $2A.",
+        "83E26D": "Use mask $02, the second least significant bit, not mask $04.",
+        "83E271": "Reject a candidate with that bit set. This scan has no descriptor, Y, health or +$30 gate.",
+        "83E278": "Subtract the saved Compressor X from candidate X as a 16-bit word.",
+        "83E27B": "Carry means no borrow. Otherwise take the magnitude with complement plus one.",
+        "83E284": "Reject distance 40 or larger. Distance 39 passes.",
+        "83E289": "Restore Compressor D before changing its state.",
+        "83E28E": "Set phase four without testing player position.",
+        "83E290": "Still run the common contact pass on the request visit."
+      }
+    },
+    {
+      "at": "83E293",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the pressure scan or apply the independent player gate.",
+      "notes": {
+        "83E293": "Unify byte and word rejection paths with 16-bit A and clear carry.",
+        "83E296": "Advance candidate D by $40 bytes.",
+        "83E29C": "Loop below $1228 exclusive, covering 15 records through $11E8.",
+        "83E2A3": "Restore the Compressor before the player check.",
+        "83E2A8": "Compute player X minus saved Compressor X.",
+        "83E2AB": "Branch on unsigned borrow rather than the sign of the difference.",
+        "83E2B4": "At 32 pixels or farther skip activation.",
+        "83E2BA": "Compare player Y with the saved logical Y.",
+        "83E2BD": "A player above the logical origin cannot trigger this fallback.",
+        "83E2C3": "Equality on Y qualifies and requests tremor.",
+        "83E2C5": "Restore byte A for all paths including a successful pressure request.",
+        "83E2C7": "Call column and plate resolution even when the state did not change."
+      }
+    },
+    {
+      "at": "83E2CB",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Count down the tremor and prepare the odd displacement.",
+      "notes": {
+        "83E2CB": "Predecrement before selecting parity.",
+        "83E2CD": "Zero changes state without another X change.",
+        "83E2D3": "Even values choose the opposite displacement.",
+        "83E2D7": "Odd values store two for the byte subtraction."
+      }
+    },
+    {
+      "at": "83E2DD",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Apply a displacement only to the low integer X byte.",
+      "notes": {
+        "83E2DF": "Even values store $FE, equivalent to subtracting -2.",
+        "83E2E5": "Both signs share the same byte subtraction.",
+        "83E2E8": "The page byte and subpixel fraction are not part of the write.",
+        "83E2EA": "Continue to contact resolution."
+      }
+    },
+    {
+      "at": "83E2ED",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Set descent for the next dispatch while retaining ordinary contact now.",
+      "notes": {
+        "83E2EF": "Set phase six. No descent integration occurs here.",
+        "83E2F3": "Reload the next tremor clock to 20.",
+        "83E2F5": "This is still the ordinary two-shape pass."
+      }
+    },
+    {
+      "at": "83E2F9",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Descent resolves contacts and reverses a shallow plate push before testing support.",
+      "notes": {
+        "83E2F9": "Both shape checks precede even a delayed movement update.",
+        "83E304": "Skip reversal for unsigned vertical depth >= 8.",
+        "83E309": "A negative signed vertical displacement also skips it.",
+        "83E311": "The immediate load does not change carry from CMP. This is not a descriptor store.",
+        "83E314": "Preserve depths zero through three.",
+        "83E319": "Clamp larger admitted depths to three.",
+        "83E325": "Subtract the bounded depth from integer player Y.",
+        "83E32F": "Bit 2 of the saved player contact byte is sufficient for the next check.",
+        "83E336": "Otherwise require bit 2 of the other player contact byte.",
+        "83E338": "Recheck contact through the shared damage gate. Calling it is not proof of health loss.",
+        "83E33C": "Join the movement clock path."
+      }
+    },
+    {
+      "at": "83E33F",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Advance descent, carry the player and evaluate impact support.",
+      "notes": {
+        "83E343": "A nonzero countdown suppresses movement and impact testing while still restoring X and advancing animation.",
+        "83E347": "Reload a one-count interval for continuous descent.",
+        "83E349": "Apply acceleration and integrate the Compressor position.",
+        "83E34F": "Mask out the $80 seed. The plate check is the last writer of the contact latch.",
+        "83E351": "No low-bit result skips carry.",
+        "83E353": "Carry by integer displacement before the terrain solver changes the final position.",
+        "83E357": "Resolve terrain with the current plate descriptor.",
+        "83E35F": "Zero in +$2E keeps descent running.",
+        "83E363": "Request a camera response with argument $10.",
+        "83E369": "Send the impact control request once before entering the hold.",
+        "83E36F": "Select phase eight.",
+        "83E373": "Load 44 for the first return countdown.",
+        "83E377": "Select impact animation one.",
+        "83E37B": "Scan for the first eligible overlapping enemy. Unlike the pressure test, this helper is not restricted to $2A.",
+        "83E37F": "Z set skips adjustment, including no match.",
+        "83E383": "A different first overlapping enemy prevents the adjustment, even if a later $2A would overlap.",
+        "83E38D": "Subtract exactly six integer pixels from the Compressor only for returned ID $2A.",
+        "83E38F": "Unify both adjustment outcomes in word A.",
+        "83E394": "Set signed upward speed $0180, or 1.5 pixels per motion update.",
+        "83E398": "Finish through the normal descent tail."
+      }
+    },
+    {
+      "at": "83E39B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Finish every descent visit.",
+      "notes": {
+        "83E39F": "Restore integer home X even when no movement was allowed.",
+        "83E3A3": "Advance animation once."
+      }
+    },
+    {
+      "at": "83E3A8",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Hold, then rise until the integer position passes home.",
+      "notes": {
+        "83E3A8": "Resolve both shapes while held as well as while rising.",
+        "83E3AD": "Skip movement while the decremented count is nonzero.",
+        "83E3B1": "After the first expiration, move every visit.",
+        "83E3B5": "Request selector zero before the upward move.",
+        "83E3B9": "Integrate signed vertical speed without the descent acceleration.",
+        "83E3C3": "Test N from the 16-bit comparison. Equality continues the rise. No snap to the home coordinate occurs.",
+        "83E3C8": "Restore initial downward speed on crossing.",
+        "83E3CE": "Return to waiting.",
+        "83E3D2": "Leave 32 in the movement clock. Wait and tremor do not decrement it, so it delays the next descent.",
+        "83E3D8": "Restore integer home X on all branches.",
+        "83E3DC": "Advance the current animation."
+      }
+    },
+    {
+      "at": "83E3E1",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the column and plate in order, resetting the carry latch between them.",
+      "notes": {
+        "83E3E6": "Column center is (0,-20) with half extents (13,54).",
+        "83E3EC": "Seed +$2C with $80 before the first call.",
+        "83E3EE": "Resolve column against the player.",
+        "83E3F7": "Plate center is (0,+48) with half extents (30,16).",
+        "83E3FD": "Discard the column result in +$2C, retaining any prior player position changes.",
+        "83E3FF": "Resolve the plate last. The descent gate tests this result."
+      }
+    },
+    {
+      "at": "849B7E",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Impact support returns the first qualifying overlap, not a filtered search for $2A.",
+      "notes": {
+        "849B7E": "Widen indexes only. The accumulator remains a byte for flags and IDs.",
+        "849B84": "Strip bit 7 from the current health byte in place.",
+        "849B86": "No remaining health exits with Z set.",
+        "849B8A": "Nonzero self +$30 also suppresses this search.",
+        "849B8E": "Self +$0E must be nonzero.",
+        "849B90": "Start at the lowest main enemy slot.",
+        "849B96": "Resave current D for each iteration, since overlap uses scratch space.",
+        "849B9E": "Exclude the calling slot by address.",
+        "849BA3": "Require nonzero candidate activity.",
+        "849BA8": "Reject a candidate with nonzero +$30. The waiting scan used +$0F instead.",
+        "849BAA": "Test actual overlap. The current shape after player resolution is the plate.",
+        "849BAE": "On a miss, advance the slot. No ID has yet been tested.",
+        "849BB0": "Read the first overlapping enemy ID into A, establishing Z for the caller.",
+        "849BB3": "Expose the matching 16-bit slot address in scratch $0000. This store preserves Z.",
+        "849BB6": "Narrow indexes. SEP #$10 does not overwrite the Z result of the ID load.",
+        "849BB8": "Return immediately. A first ID zero would return Z set without continuing the search."
+      }
+    },
+    {
+      "at": "849BB9",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Advance the impact search and force no-match status.",
+      "notes": {
+        "849BB9": "Set word A and clear carry.",
+        "849BBC": "Move one $40-byte record.",
+        "849BC3": "Continue while the next address is below $1228.",
+        "849BC5": "Force byte A and indexes and set Z. The caller must test Z before interpreting A."
+      }
+    },
+    {
+      "at": "849C0E",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Require a nonzero current descriptor for shared overlap.",
+      "notes": {
+        "849C0F": "Use the 16-bit descriptor in the current record.",
+        "849C11": "A nonzero descriptor continues to the other record.",
+        "849C14": "An absent descriptor returns carry clear."
+      }
+    },
+    {
+      "at": "849C16",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Require a second descriptor on the candidate.",
+      "notes": {
+        "849C16": "Read the candidate word with the 16-bit slot address.",
+        "849C19": "Only a pair of nonzero descriptors can enter the geometry path.",
+        "849C1C": "A missing candidate descriptor is a miss."
+      }
+    },
+    {
+      "at": "82D7D0",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Select the player for the common contact pass.",
+      "notes": {
+        "82D7D0": "Preserve the incoming CPU status.",
+        "82D7DA": "Skip when the low seven bits of player health are zero.",
+        "82D7DF": "Test the current shape against player record $0BA8.",
+        "82D7E3": "Carry set enters depth resolution. A missing overlap bypasses it.",
+        "82D7E5": "The early return restores the saved status."
+      }
+    },
+    {
+      "at": "82D7E6",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the skipped player test.",
+      "notes": {
+        "82D7E6": "This call entered in byte mode."
+      }
+    },
+    {
+      "at": "82D7E7",
+      "count": 25,
+      "m": 8,
+      "x": 16,
+      "role": "Use horizontal pushout for inclusive vertical depth of eight or more.",
+      "notes": {
+        "82D7F0": "Save the difference between current and previous integer player X.",
+        "82D7F9": "Depth below eight uses the vertical branch.",
+        "82D804": "Limit unsigned horizontal depth to seven before decrementing.",
+        "82D809": "Leave one pixel of the inclusive depth, so maximum motion is six.",
+        "82D80D": "Keep positive motion for nonnegative signed overlap. Otherwise negate and select contact bit zero.",
+        "82D81A": "Write the displaced integer X.",
+        "82D81E": "OR the selected horizontal contact into the player contact word.",
+        "82D821": "Skip vertical resolution."
+      }
+    },
+    {
+      "at": "82D823",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Above-plate contact marks the caller for potential carry.",
+      "notes": {
+        "82D829": "A nonnegative signed displacement instead selects the underside.",
+        "82D82E": "Set bit zero of the caller latch by a word TSB. The $80 seed is retained.",
+        "82D830": "Mark floor contact with bit 2.",
+        "82D839": "Limit depth to three before subtracting one.",
+        "82D83E": "The resulting upward correction is zero to two pixels.",
+        "82D843": "Join the common player Y write."
+      }
+    },
+    {
+      "at": "82D845",
+      "count": 3,
+      "m": 16,
+      "x": 16,
+      "role": "The Compressor seed bypasses the generic underside damage branch.",
+      "notes": {
+        "82D847": "Read the byte set to $80 before both calls.",
+        "82D849": "Its sign bit routes directly to the bounded downward adjustment at $82:D85B."
+      }
+    },
+    {
+      "at": "82D85B",
+      "count": 11,
+      "m": 8,
+      "x": 16,
+      "role": "Apply the bounded vertical correction and contact mask.",
+      "notes": {
+        "82D863": "An underside depth below four is used as is.",
+        "82D865": "Cap greater depths at three without the top-side decrement.",
+        "82D86C": "Adjust player integer Y. Descent can undo this movement in the caller.",
+        "82D870": "Record the contact direction in the player contact word.",
+        "82D873": "Restore caller flags and register widths."
+      }
+    },
+    {
+      "at": "82D874",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from contact resolution.",
+      "notes": {
+        "82D874": "Return in byte mode to the Compressor."
+      }
+    },
+    {
+      "at": "82C70E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Carry the player by integer deltas before terrain resolution.",
+      "notes": {
+        "82C714": "Subtract previous integer X from the moving actor X.",
+        "82C71A": "Add the signed difference to player integer X.",
+        "82C720": "Compute the corresponding integer Y delta.",
+        "82C726": "Apply that displacement to player Y. No fraction is copied and no plate geometry is tested again.",
+        "82C72B": "Restore the saved caller status."
+      }
+    },
+    {
+      "at": "82C72C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to the terrain call.",
+      "notes": {
+        "82C72C": "The next instruction on this path is $83:E357."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Set retirement carry using camera-relative coordinates.",
+      "notes": {
+        "82807A": "Compare the 16-bit modular result (X - camera X + 64) against 384.",
+        "82807D": "At or beyond the unsigned bound, retain set carry without testing Y.",
+        "828089": "Otherwise compare (temporary Y - camera Y + 64) against 352. Temporary Y is logical Y plus 48.",
+        "82808C": "SEP restores byte A while preserving the final carry."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Release the optional reservation and clear the local slot header.",
+      "notes": {
+        "82838B": "Load the two-byte reservation offset.",
+        "82838D": "Zero skips the external clear.",
+        "828393": "Set DB=$7E temporarily.",
+        "828394": "Clear one reservation byte at $7E:offset.",
+        "828397": "Restore the prior bank.",
+        "82839A": "Clear three words spanning +$00..+$03 and +$0E..+$0F.",
+        "8283A0": "Only A is narrowed here. The tail returns with 16-bit indexes."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "The shared initializer selects the first active phase.",
+      "notes": {
+        "82827F": "Write byte state two, which dispatches to waiting.",
+        "828283": "The shared default selector three is overridden by the Compressor after initialization."
+      }
+    },
+    {
+      "at": "80F682",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "A separate type 2 event can produce the pressure actor.",
+      "notes": {
+        "80F682": "The $1C event veneer targets $83:FEA0, not the enemy $39 entry."
+      }
+    },
+    {
+      "at": "83FEA0",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Locate the emitting phase in the separate event controller.",
+      "notes": {
+        "83FEA2": "Phase two uses the second local word at $FEAA.",
+        "83FEA5": "Event lifetime processing follows the selected handler."
+      }
+    },
+    {
+      "at": "83FEB9",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Identify the parameter-zero event branch used near the Compressors.",
+      "notes": {
+        "83FEB9": "Test the player separation constraints before counting actors.",
+        "83FEBC": "A nonzero result postpones the attempt.",
+        "83FEC0": "Temporarily use ID $2A as the lookup key.",
+        "83FEC2": "The count service scans enemy slots and returns twice the number of matches in Y.",
+        "83FEC8": "Restore event ID $1C before proceeding.",
+        "83FECD": "With at most fifteen matches, byte Y >= 8 means at least four existing actors. Skip this visit.",
+        "83FED1": "Decrease the event countdown as a word.",
+        "83FED3": "Nonzero leaves the generator waiting.",
+        "83FEDA": "Other parameters select different intervals outside this excerpt.",
+        "83FEDF": "Parameter zero reloads 240 before trying allocation.",
+        "83FEE1": "Proceed to the shared spawn branch."
+      }
+    },
+    {
+      "at": "83FF06",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Ask for an enemy record from the event path.",
+      "notes": {
+        "83FF06": "Restore byte A after the word counter update.",
+        "83FF08": "Return with M=8 and X=16. Allocation can fail even after the interval is reloaded."
+      }
+    },
+    {
+      "at": "83FF0C",
+      "count": 19,
+      "m": 8,
+      "x": 16,
+      "role": "Create the independent $2A record without assigning a Compressor owner.",
+      "notes": {
+        "83FF0C": "No space skips all candidate writes.",
+        "83FF12": "Copy the event integer X into the allocated record.",
+        "83FF17": "Copy event integer Y as well.",
+        "83FF1E": "Set enemy ID $2A.",
+        "83FF21": "Activate the new record by incrementing its leading byte.",
+        "83FF25": "Use one generator call with the slot address saved on the stack.",
+        "83FF2B": "Map bit one to either zero or one.",
+        "83FF30": "Write that byte as the subtype. There is no parent pointer assignment in this path.",
+        "83FF33": "Restore byte widths before returning to the event."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Compressor D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even state byte. Zero initializes, two waits, four shakes, six descends and eight holds then rises.",
+      "refs": [
+        "83E1BC",
+        "82827F",
+        "83E28E",
+        "83E2C3",
+        "83E2EF",
+        "83E36F",
+        "83E3CE"
+      ]
+    },
+    {
+      "base": "Compressor D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. Tremor writes only the low byte. Descent and ascent restore both bytes.",
+      "refs": [
+        "83E23A",
+        "83E2E8",
+        "83E39F",
+        "83E3D8"
+      ]
+    },
+    {
+      "base": "Compressor D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer logical Y. Display and lifetime add 48. Initialization subtracts 17 and impact support can subtract six more.",
+      "refs": [
+        "83E1E3",
+        "83E200",
+        "83E238",
+        "83E38D"
+      ]
+    },
+    {
+      "base": "Compressor D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional reservation offset in WRAM bank $7E. Zero bypasses release.",
+      "refs": [
+        "82838B",
+        "828394"
+      ]
+    },
+    {
+      "base": "Compressor D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Activity field. A zero byte prevents the impact search.",
+      "refs": [
+        "849B8C",
+        "80D554"
+      ]
+    },
+    {
+      "base": "Compressor D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in units of 1/256 pixel. Starts at -512 and becomes +384 on return.",
+      "refs": [
+        "83E22E",
+        "83E394",
+        "83E3C8"
+      ]
+    },
+    {
+      "base": "Compressor D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Descent acceleration magnitude of 80 velocity units per enabled move.",
+      "refs": [
+        "83E242",
+        "83E349"
+      ]
+    },
+    {
+      "base": "Compressor D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Current descriptor address relative to DB. The two shapes are installed separately for player and weapon checks.",
+      "refs": [
+        "83E1C6",
+        "83E1D3",
+        "83E3E6",
+        "83E3F7",
+        "849C0F"
+      ]
+    },
+    {
+      "base": "Compressor D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$22",
+      "size": 4,
+      "meaning": "Previous integer X and Y words recorded by ordinary dispatch and read by the plate carry service.",
+      "refs": [
+        "80D54A",
+        "80D54E",
+        "82C714",
+        "82C720"
+      ]
+    },
+    {
+      "base": "Compressor D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health byte. The impact query writes back the low seven bits before testing.",
+      "refs": [
+        "83E215",
+        "849B84"
+      ]
+    },
+    {
+      "base": "Compressor D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Each shape starts with $80. Top contact sets bit zero. Only the plate result remains for carry.",
+      "refs": [
+        "83E3EC",
+        "83E3FD",
+        "82D82E",
+        "83E34D"
+      ]
+    },
+    {
+      "base": "Compressor D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$2E",
+      "size": 1,
+      "meaning": "Nonzero result below the body selects impact.",
+      "refs": [
+        "83E35B",
+        "83E35F"
+      ]
+    },
+    {
+      "base": "Compressor D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Adjusted home Y. Rising uses the sign of integer Y minus home.",
+      "refs": [
+        "83E236",
+        "83E3C1"
+      ]
+    },
+    {
+      "base": "Compressor D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Movement count. One for first descent, 44 on impact, one per return step and 32 after crossing home.",
+      "refs": [
+        "83E223",
+        "83E341",
+        "83E373",
+        "83E3AB",
+        "83E3B1",
+        "83E3D2"
+      ]
+    },
+    {
+      "base": "Compressor D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Saved integer home X. Shake does not rewrite it.",
+      "refs": [
+        "83E23C",
+        "83E39D",
+        "83E3D6"
+      ]
+    },
+    {
+      "base": "Compressor D=$0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Tremor clock. Odd and even values after decrement select different displacements.",
+      "refs": [
+        "83E227",
+        "83E2CB",
+        "83E2CF",
+        "83E2F3"
+      ]
+    },
+    {
+      "base": "Candidate enemy in the 15-slot bank",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Pressure tests the ID before geometry. The post-impact search reads it only after a first successful overlap.",
+      "refs": [
+        "83E265",
+        "849BB0",
+        "83FF1E"
+      ]
+    },
+    {
+      "base": "Candidate enemy in the 15-slot bank",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Mask $02 rejects pressure candidates. The impact helper omits this test.",
+      "refs": [
+        "83E26B",
+        "83E26D"
+      ]
+    },
+    {
+      "base": "Each record in the impact pair",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Must be zero for both self and candidate in the impact scan.",
+      "refs": [
+        "849B88",
+        "849BA5"
+      ]
+    },
+    {
+      "base": "Low WRAM scratch",
+      "offset": "$0002",
+      "size": 2,
+      "meaning": "Signed player contact displacement used by the descent sign check. During wait the same word holds the saved direct page.",
+      "refs": [
+        "83E258",
+        "83E2A0",
+        "83E306",
+        "82D826"
+      ]
+    },
+    {
+      "base": "Low WRAM scratch",
+      "offset": "$0006",
+      "size": 2,
+      "meaning": "Inclusive vertical overlap on valid geometry. The descent postpass clamps this to three for underside reversal.",
+      "refs": [
+        "82D7F3",
+        "82D833",
+        "83E2FE",
+        "83E319",
+        "83E322"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0BB0",
+      "size": 2,
+      "meaning": "Player integer Y can change through shallow contact, reversal and then carry.",
+      "refs": [
+        "82D86C",
+        "83E325",
+        "82C726"
+      ]
+    },
+    {
+      "base": "DB=$86, $D156 plate or $D160 column",
+      "offset": "+$00",
+      "size": 10,
+      "meaning": "Two five-byte groups. Each begins with signed offsets and unsigned half extents. Plate is 0,48,30,16 and column is 0,-20,13,54. The fifth bytes are zero.",
+      "refs": [
+        "83E3E3",
+        "83E3F4",
+        "83E1C3",
+        "83E1D0"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F965",
+      "width": 2,
+      "bank": "80",
+      "target": "80FAE4",
+      "use": "80D55A",
+      "meaning": "Enemy directory at $80:F8F3, byte offset $72 for ID $39."
+    },
+    {
+      "at": "80FAE5",
+      "width": 3,
+      "bank": "83",
+      "target": "83E1BC",
+      "use": "80FAE4",
+      "meaning": "Enemy veneer for the Compressor body."
+    },
+    {
+      "at": "83E205",
+      "width": 2,
+      "bank": "83",
+      "target": "83E20F",
+      "use": "83E1BE",
+      "meaning": "Bank $83 state table, byte offset 0 for initialize. The five words end immediately before initialization."
+    },
+    {
+      "at": "83E207",
+      "width": 2,
+      "bank": "83",
+      "target": "83E24B",
+      "use": "83E1BE",
+      "meaning": "Bank $83 state table, byte offset 2 for wait. The five words end immediately before initialization."
+    },
+    {
+      "at": "83E209",
+      "width": 2,
+      "bank": "83",
+      "target": "83E2CB",
+      "use": "83E1BE",
+      "meaning": "Bank $83 state table, byte offset 4 for tremor. The five words end immediately before initialization."
+    },
+    {
+      "at": "83E20B",
+      "width": 2,
+      "bank": "83",
+      "target": "83E2F9",
+      "use": "83E1BE",
+      "meaning": "Bank $83 state table, byte offset 6 for descent. The five words end immediately before initialization."
+    },
+    {
+      "at": "83E20D",
+      "width": 2,
+      "bank": "83",
+      "target": "83E3A8",
+      "use": "83E1BE",
+      "meaning": "Bank $83 state table, byte offset 8 for hold and return. The five words end immediately before initialization."
+    },
+    {
+      "at": "83E3E4",
+      "width": 2,
+      "bank": "86",
+      "target": "86D160",
+      "use": "83E3E3",
+      "meaning": "Column descriptor immediate stored into +$20. Assumes DB=$86."
+    },
+    {
+      "at": "83E3F5",
+      "width": 2,
+      "bank": "86",
+      "target": "86D156",
+      "use": "83E3F4",
+      "meaning": "Plate descriptor immediate stored into +$20. Assumes DB=$86."
+    },
+    {
+      "at": "83E210",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "83E20F",
+      "meaning": "Set shared defaults including initial active state."
+    },
+    {
+      "at": "83E1CB",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "83E1CA",
+      "meaning": "Column weapon check."
+    },
+    {
+      "at": "83E1D8",
+      "width": 3,
+      "bank": "84",
+      "target": "849B43",
+      "use": "83E1D7",
+      "meaning": "Plate weapon check."
+    },
+    {
+      "at": "83E1EC",
+      "width": 3,
+      "bank": "82",
+      "target": "82806E",
+      "use": "83E1EB",
+      "meaning": "Camera-relative lifetime gate."
+    },
+    {
+      "at": "83E1F2",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "83E1F1",
+      "meaning": "Release the optional reservation and clear the enemy."
+    },
+    {
+      "at": "83E2FA",
+      "width": 2,
+      "bank": "83",
+      "target": "83E3E1",
+      "use": "83E2F9",
+      "meaning": "Player resolution before the descending postpass."
+    },
+    {
+      "at": "83E3EF",
+      "width": 3,
+      "bank": "82",
+      "target": "82D7D0",
+      "use": "83E3EE",
+      "meaning": "Column pass."
+    },
+    {
+      "at": "83E400",
+      "width": 3,
+      "bank": "82",
+      "target": "82D7D0",
+      "use": "83E3FF",
+      "meaning": "Plate pass."
+    },
+    {
+      "at": "83E354",
+      "width": 3,
+      "bank": "82",
+      "target": "82C70E",
+      "use": "83E353",
+      "meaning": "Move the carried player before terrain correction."
+    },
+    {
+      "at": "83E358",
+      "width": 3,
+      "bank": "84",
+      "target": "8491BE",
+      "use": "83E357",
+      "meaning": "Terrain correction and below result."
+    },
+    {
+      "at": "83E37C",
+      "width": 3,
+      "bank": "84",
+      "target": "849B7E",
+      "use": "83E37B",
+      "meaning": "Post-impact first-overlap query."
+    },
+    {
+      "at": "849BAB",
+      "width": 3,
+      "bank": "84",
+      "target": "849C0E",
+      "use": "849BAA",
+      "meaning": "Use 16-bit X for the other enemy slot."
+    },
+    {
+      "at": "83E3BA",
+      "width": 3,
+      "bank": "82",
+      "target": "82825D",
+      "use": "83E3B9",
+      "meaning": "Fixed vertical motion on return."
+    },
+    {
+      "at": "80F683",
+      "width": 3,
+      "bank": "83",
+      "target": "83FEA0",
+      "use": "80F682",
+      "meaning": "Type 2 selector $1C, a separate pressure actor producer."
+    },
+    {
+      "at": "83FEAA",
+      "width": 2,
+      "bank": "83",
+      "target": "83FEB9",
+      "use": "83FEA2",
+      "meaning": "Second word of the producer phase table, selected at byte offset two."
+    },
+    {
+      "at": "83FEC3",
+      "width": 3,
+      "bank": "84",
+      "target": "84A1D0",
+      "use": "83FEC2",
+      "meaning": "Count existing matching enemy records."
+    },
+    {
+      "at": "83FF09",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "83FF08",
+      "meaning": "Request a slot from the main enemy bank."
+    }
+  ],
+  "gaps": [
+    "Static local review only. No emulator, native-stage trace or managed tests were run. The bank $86 descriptor reads use the game data-bank convention. The enemy dispatcher provides an eight-bit index and byte A, corroborated by the byte state immediates. Local REP and SEP instructions define the word operations. Code after shared calls uses the normal return widths for these paths.",
+    "Compressor.PressureActorPresent is a supplied Boolean. It cannot itself distinguish active slots, the mask, distance or which enemy overlaps first. CompressorMotion.Advance does not perform the six-pixel impact adjustment. The archived source describes bit 2, but the precise mask for the wait test is $02, bit 1 with zero-based numbering.",
+    "Compressor.PushPlayer uses host Landed for the descending underside check. The native branch consults two RAM bits, then calls a second overlap gate. The managed method does not itself apply the later +$22/+$24 motion delta. Whether other engine services compensate in a particular update needs a trace.",
+    "The type 2 $1C path establishes a possible producer, not an attached child or guaranteed contact. The three nearby parameter-zero placements start at X 4464, 4720 and 5072, Y 265. All are outside the strict 40-pixel wait gate of every placed Compressor at birth. Movement, successful reservation, update order and the live $2A flags must be checked. Other $1C variants and full $2A behavior are outside this review.",
+    "The plate postpass inspects scratch words without testing overlap carry again. A failed or skipped overlap need not supply a fresh signed depth pair. No claim is made that stale scratch implies actual damage. Final damage, exceptional weapon responses, camera shake timing and the complete offscreen reload sequence remain unverified."
+  ]
+}

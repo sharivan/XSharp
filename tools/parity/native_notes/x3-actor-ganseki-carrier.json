@@ -1,0 +1,1895 @@
+{
+  "id": "x3-actor-ganseki-carrier",
+  "game": "X3",
+  "title": "Ganseki Carrier links, mine release and hidden replacement movement",
+  "summary": "Static X3 USA review, SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The enemy dispatcher connects IDs $35 and $1B to separate carrier and mine controllers. A dive requests the mine, mount and exhaust in that order. The held mine checks the low byte of the owner link before owner death or release. A placed drop ($02) follows a different lifecycle from the carried drop ($82). The hidden $0C wait continues native acceleration and movement before decrementing the 120-update timer. Its replacement uses the saved integer anchor and takes one allocation attempt while the old slot remains occupied. On expiry the old substate becomes $04, so the post-dispatch $0C exemption no longer applies. The local reviews associate stage 00 with the dive and stage 10 with placed drops. These are source and regression leads, without new gameplay measurements.",
+  "sources": [
+    "docs/enemies/native/review/X3-GansekiCarrier.md",
+    "docs/enemies/native/review/X3-GansekiMine.md",
+    "XSharp.Enemies.X3/Enemies/Functional/GansekiCarrier.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/GansekiMine.cs",
+    "XSharp.Tests/X3GansekiCarrierReviewTests.cs",
+    "XSharp.Tests/X3GansekiMineReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00DD1A",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Common bank-$00 enemy dispatch. The slot is the direct page.",
+      "notes": {
+        "00DD1A": "Byte A and X are selected on the $00:DCE8 pass before $00:DCF0 calls here. This entry forces byte A again.",
+        "00DD1E": "Clear bit 7 of the prior display status.",
+        "00DD20": "Fetch the ID.",
+        "00DD22": "Double the ID into a word-table byte offset, $36 for the mine and $6A for the carrier.",
+        "00DD24": "Indexed jump uses program-bank words. The two wrappers return to the caller of this shared entry."
+      }
+    },
+    {
+      "at": "00FB8E",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Mine wrapper.",
+      "notes": {
+        "00FB8E": "Long call into bank $07.",
+        "00FB92": "Return to the common enemy scan."
+      }
+    },
+    {
+      "at": "00FC10",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Carrier wrapper.",
+      "notes": {
+        "00FC10": "Long call into bank $3C.",
+        "00FC14": "Return to the common enemy scan."
+      }
+    },
+    {
+      "at": "3CAB43",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Carrier main dispatch.",
+      "notes": {
+        "3CAB43": "Load the byte mode, already scaled by two.",
+        "3CAB45": "Call a bank-$3C handler through $AB49. Initialization, active and removal occupy offsets 0, 2 and 4.",
+        "3CAB48": "Return long after the selected handler returns short."
+      }
+    },
+    {
+      "at": "3CAB55",
+      "m": 8,
+      "x": 8,
+      "count": 30,
+      "role": "Select carrier deployment, preserving special dive anchors.",
+      "notes": {
+        "3CAB55": "The common initializer uses 5 * (ID - 1) into DBR:$E28E. With DBR $06 the carrier record starts at $06:E392. It returns M8/X8.",
+        "3CAB5B": "Set +$12 to four.",
+        "3CAB5F": "Set active mode.",
+        "3CAB61": "Reset the inner phase.",
+        "3CAB63": "Face the player using the sign of player X minus actor X.",
+        "3CAB69": "Save the resulting flags.",
+        "3CAB6D": "Set +$2F to one.",
+        "3CAB71": "Set +$37 to $80.",
+        "3CAB75": "Double the placement byte. Five observed entries precede the first routine. There is no local range guard.",
+        "3CAB77": "Call the deployment initializer.",
+        "3CAB7E": "Placement four retains both anchors established in the dive routine.",
+        "3CAB82": "Other placements clear +$1E..1F.",
+        "3CAB88": "Their +$35 word holds the original X.",
+        "3CAB8F": "Install the local descriptor word $C5B4."
+      }
+    },
+    {
+      "at": "3CAB9E",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Mine patrol differs from the dive in allocation order and failure policy.",
+      "notes": {
+        "3CAB9E": "Request the held vertical variant $82.",
+        "3CABA0": "Try to create the mine.",
+        "3CABA3": "Failure enters the empty patrol initializer.",
+        "3CABA5": "Request exhaust before the mount. This path does not test the return code.",
+        "3CABAA": "Request mount selector $08 without the dive failure test.",
+        "3CABAD": "Initialize patrol motion.",
+        "3CABB2": "Set selector zero.",
+        "3CABB6": "Use patrol state zero."
+      }
+    },
+    {
+      "at": "3CABE8",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Empty patrol fallback.",
+      "notes": {
+        "3CABE8": "Initialize movement without a payload.",
+        "3CABEB": "Request exhaust.",
+        "3CABF0": "Set selector four.",
+        "3CABF6": "Select state two."
+      }
+    },
+    {
+      "at": "3CABF9",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Dive with facing bit $40 set.",
+      "notes": {
+        "3CABFB": "Test facing before widening A.",
+        "3CABFF": "Clear bit selects the mirrored start.",
+        "3CAC03": "Save the original integer X in +$1E.",
+        "3CAC09": "Start 50 pixels to its left.",
+        "3CAC0E": "The provisional positive unit speed is overwritten before movement."
+      }
+    },
+    {
+      "at": "3CAC10",
+      "m": 16,
+      "x": 8,
+      "count": 22,
+      "role": "Mirrored dive start and shared setup.",
+      "notes": {
+        "3CAC12": "Preserve the original X on this branch too.",
+        "3CAC18": "Start 50 pixels to the right.",
+        "3CAC1D": "Store provisional X velocity for either side.",
+        "3CAC22": "Native Y velocity $FD00 moves down three pixels per update.",
+        "3CAC26": "Save the target row in +$35.",
+        "3CAC2C": "Start 144 pixels above it.",
+        "3CAC2E": "Clear the entire two-byte exhaust link.",
+        "3CAC32": "Recompute X velocity at half speed.",
+        "3CAC37": "Set selector zero.",
+        "3CAC3D": "Select dive state $0E."
+      }
+    },
+    {
+      "at": "3CB097",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Final rightward dive velocity.",
+      "notes": {
+        "3CB099": "Test the same facing bit.",
+        "3CB09D": "Clear selects -128 subpixels.",
+        "3CB0A2": "Join with +128 subpixels."
+      }
+    },
+    {
+      "at": "3CB0A4",
+      "m": 16,
+      "x": 8,
+      "count": 4,
+      "role": "Commit one signed half-pixel step.",
+      "notes": {
+        "3CB0A7": "Write $0080 or $FF80 in signed 8.8 units.",
+        "3CB0A9": "Return in byte mode."
+      }
+    },
+    {
+      "at": "3CAC70",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Active carrier update draws before movement, then handles state, damage and links.",
+      "notes": {
+        "3CAC72": "Merge saved flags into +$11.",
+        "3CAC74": "Attempt display before state movement.",
+        "3CAC7C": "Dive $0E bypasses the ordinary zero-display exit.",
+        "3CAC80": "Other states with +$0E zero take the silent exit.",
+        "3CAC84": "Dispatch through $ACAF using the even offset in +$02.",
+        "3CAC8B": "Skip collision and attachment updates if the state set mode four.",
+        "3CAC8D": "Run the damage check.",
+        "3CAC91": "Negative return selects destructive removal.",
+        "3CAC93": "Zero skips clearing bits $0E.",
+        "3CAC97": "Clear the indicated flag bits on a positive response.",
+        "3CAC99": "Update the mount after the body moves.",
+        "3CAC9C": "Run the contact pass."
+      }
+    },
+    {
+      "at": "3CACA1",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Silent removal request.",
+      "notes": {
+        "3CACA3": "Set mode four.",
+        "3CACA5": "Set a nonzero substate, suppressing the destruction path."
+      }
+    },
+    {
+      "at": "3CACA8",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Destructive removal request.",
+      "notes": {
+        "3CACAA": "Set mode four before the next body dispatch.",
+        "3CACAC": "Substate zero requests the destruction path."
+      }
+    },
+    {
+      "at": "3CACBF",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Removal entry clears the link before branching on the reason.",
+      "notes": {
+        "3CACC1": "Merge flags.",
+        "3CACC3": "Clear the low byte that a held mine tests.",
+        "3CACC5": "Also clear the high byte.",
+        "3CACC9": "Nonzero substate skips the destructive effects and goes to $3C:AD0A."
+      }
+    },
+    {
+      "at": "3CAD0A",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Distinguish a map actor from a recurring dive on removal.",
+      "notes": {
+        "3CAD0E": "Placement four bypasses source rearming.",
+        "3CAD10": "Other placements enter the source-aware cleaner."
+      }
+    },
+    {
+      "at": "3CAD15",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dive cleanup.",
+      "notes": {
+        "3CAD15": "Use the direct cleaner, skipping the source-marker store at $02:D924."
+      }
+    },
+    {
+      "at": "3CAE6E",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "The dive has five phase entries.",
+      "notes": {
+        "3CAE6E": "Read the already scaled substate.",
+        "3CAE70": "Dispatch offsets $00, $02, $04, $06 and $08 through bank $3C."
+      }
+    },
+    {
+      "at": "3CAE7E",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Select the mine variant or descend with a loaded carrier.",
+      "notes": {
+        "3CAE7E": "This reads only the low byte of the exhaust link.",
+        "3CAE80": "Nonzero skips allocation and moves the loaded body.",
+        "3CAE86": "A clear facing bit selects the left throw.",
+        "3CAE88": "A set bit selects held right $81.",
+        "3CAE8A": "Join at the mine allocation."
+      }
+    },
+    {
+      "at": "3CAE8C",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Complete loading without moving on the same dispatch.",
+      "notes": {
+        "3CAE8C": "Choose held left $80.",
+        "3CAE8E": "Request the enemy slot before either accessory.",
+        "3CAE91": "Abort on mine exhaustion.",
+        "3CAE95": "Request a projectile mount with Y=$08.",
+        "3CAE98": "Abort on mount exhaustion.",
+        "3CAE9A": "Request exhaust last.",
+        "3CAE9D": "Failure here also aborts.",
+        "3CAE9F": "A successful load immediately returns. No descent was integrated."
+      }
+    },
+    {
+      "at": "3CAEA1",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Descend first, position the payload, then test the release row.",
+      "notes": {
+        "3CAEA1": "Integrate using stored velocity without subtracting acceleration.",
+        "3CAEA5": "Copy integer coordinates into the mine.",
+        "3CAEAC": "Compare the resulting row against the original anchor.",
+        "3CAEB0": "The sign of current Y minus the anchor keeps the dive moving while the current row is numerically smaller.",
+        "3CAEB4": "Equality or a nonnegative difference schedules the throw on the next dispatch."
+      }
+    },
+    {
+      "at": "3CAEB7",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Allocation failure.",
+      "notes": {
+        "3CAEB7": "Clear only the low link byte here.",
+        "3CAEBB": "Schedule mode four.",
+        "3CAEBD": "Select silent removal. Already allocated records are not directly freed here."
+      }
+    },
+    {
+      "at": "3CAEC0",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Signal both links and reverse vertical motion.",
+      "notes": {
+        "3CAEC2": "Use the two-byte mine slot address.",
+        "3CAEC6": "Write release byte one at mine +$3B.",
+        "3CAEC9": "Switch X to the mount address.",
+        "3CAECD": "Trigger mount retraction at +$35.",
+        "3CAED2": "Run the carrier selector helper. Placement four selects two.",
+        "3CAED9": "Complement $FD00 to $02FF, with no increment.",
+        "3CAEDC": "Store upward speed 767/256. This phase does not move the body.",
+        "3CAEE2": "Enter the retraction phase."
+      }
+    },
+    {
+      "at": "3CAEE5",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Wait for a marker before ascent.",
+      "notes": {
+        "3CAEE7": "Positive or zero animation byte only advances the existing sequence.",
+        "3CAEEB": "On the sign marker start selector four.",
+        "3CAEF1": "Schedule phase six.",
+        "3CAEF3": "Advance animation on both paths."
+      }
+    },
+    {
+      "at": "3CAEF8",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Climb using the complemented velocity.",
+      "notes": {
+        "3CAEF8": "Integrate before testing distance.",
+        "3CAF01": "Subtract current Y from the saved row.",
+        "3CAF08": "Branch on the sign after comparing the word with $0100. Ordinary distances under 256 keep ascending.",
+        "3CAF0C": "Select replacement phase eight."
+      }
+    },
+    {
+      "at": "3CAF0F",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Request the successor before retiring this slot.",
+      "notes": {
+        "3CAF0F": "The caller ignores allocation failure.",
+        "3CAF14": "Enter mode four.",
+        "3CAF16": "A nonzero substate selects silent removal.",
+        "3CAF18": "Invalidate the low link byte."
+      }
+    },
+    {
+      "at": "3CAF4D",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Try a new dive at the saved integer anchor.",
+      "notes": {
+        "3CAF4F": "Search the enemy pool. The allocator returns M8/X16.",
+        "3CAF53": "Skip all writes on failure.",
+        "3CAF55": "Claim the free record.",
+        "3CAF5A": "Write carrier ID $35.",
+        "3CAF5F": "Write dive placement four.",
+        "3CAF66": "Copy saved integer X only.",
+        "3CAF6B": "Copy saved integer Y only.",
+        "3CAF70": "Explicitly return zero on success.",
+        "3CAF72": "Restore byte indexes on both paths."
+      }
+    },
+    {
+      "at": "3CAF75",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Create the held mine and establish both owner references.",
+      "notes": {
+        "3CAF77": "The enemy allocator preserves Y and returns M8/X16.",
+        "3CAF7B": "Failure leaves the two references unset.",
+        "3CAF7D": "Increment the free status byte.",
+        "3CAF82": "Store ID $1B.",
+        "3CAF86": "Store the caller-selected low byte of Y as deployment.",
+        "3CAF8D": "Copy integer X.",
+        "3CAF96": "Place integer Y 16 pixels below the carrier.",
+        "3CAF9A": "Copy the carrier direct-page address into the mine owner word.",
+        "3CAF9D": "Store the mine slot address in the carrier.",
+        "3CAFA1": "Return zero on success.",
+        "3CAFA3": "Reset X/Y width without changing the zero flag."
+      }
+    },
+    {
+      "at": "3CB178",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Loaded descent updates only the integer coordinates and selected flags.",
+      "notes": {
+        "3CB17A": "Read the full mine slot pointer.",
+        "3CB17E": "Store integer X, leaving the mine fraction at +$04 intact.",
+        "3CB187": "Store Y plus 16, preserving +$07.",
+        "3CB18C": "Reset scratch for the flag merge.",
+        "3CB191": "Keep mine bits 0 through 5.",
+        "3CB197": "Only the owner high bit is merged.",
+        "3CB19D": "Write back the flags with bit 6 cleared. Right release later toggles that bit.",
+        "3CB1A0": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "3CAFE6",
+      "m": 8,
+      "x": 8,
+      "count": 28,
+      "role": "Allocate the mount in a separate projectile pool.",
+      "notes": {
+        "3CAFE8": "$02:D8DE scans eight records of $40 bytes from $1318. Success stores three at +$28 and sets Z at $02:D8FF, returning M8/X16.",
+        "3CAFEC": "Failure skips the writes.",
+        "3CAFEE": "Claim the slot.",
+        "3CAFF3": "Set type $18.",
+        "3CAFF8": "Copy +$18.",
+        "3CAFFD": "Copy render flags.",
+        "3CB002": "Copy +$16 into the indexed record.",
+        "3CB007": "Set variant one.",
+        "3CB00B": "Copy the caller selector at +$34.",
+        "3CB012": "Set integer X.",
+        "3CB017": "Set integer Y.",
+        "3CB01B": "Store the two-byte owner at mount +$3E.",
+        "3CB01E": "Store the mount address at carrier +$3C.",
+        "3CB022": "Signal success with zero.",
+        "3CB024": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "3CB027",
+      "m": 8,
+      "x": 8,
+      "count": 28,
+      "role": "Allocate the exhaust last on a dive.",
+      "notes": {
+        "3CB029": "$02:D859 scans $20-byte slots at $1818 through $1CF8 and returns M8/X16. Every possible low address byte ends in $8, so zero can signal no exhaust.",
+        "3CB02D": "Skip on exhaustion.",
+        "3CB02F": "Claim the effect slot.",
+        "3CB034": "Write type $1E.",
+        "3CB039": "Copy +$18.",
+        "3CB03E": "Copy flags.",
+        "3CB043": "Copy +$16.",
+        "3CB048": "Set +$12 to six.",
+        "3CB04D": "Write selector $0D.",
+        "3CB054": "Copy integer X.",
+        "3CB059": "Copy integer Y.",
+        "3CB05D": "Store the owner word at effect +$1B.",
+        "3CB060": "Save the exhaust address at carrier +$3E.",
+        "3CB064": "Signal success with zero.",
+        "3CB066": "Restore byte indexes on either path."
+      }
+    },
+    {
+      "at": "07C777",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Mine main dispatch.",
+      "notes": {
+        "07C777": "Load the already scaled mode byte.",
+        "07C779": "Select the bank-$07 routine by word offset.",
+        "07C77C": "Return to the mine wrapper."
+      }
+    },
+    {
+      "at": "07C789",
+      "m": 8,
+      "x": 8,
+      "count": 29,
+      "role": "Initialize a mine and separate carried variants.",
+      "notes": {
+        "07C789": "With DBR $06, $02:E15C reads the ID $1B record at $06:E310 and selects damage 2, HP 5 and receiver $0C. It returns M8/X8.",
+        "07C78F": "Clear the shared impact byte at initialization, without checking ownership.",
+        "07C795": "Set +$12 to six.",
+        "07C79B": "Save the low seven placement bits.",
+        "07C79F": "Save the initial flags.",
+        "07C7A3": "Select active mode.",
+        "07C7A5": "Clear substate.",
+        "07C7A7": "Clear the release signal.",
+        "07C7A9": "Clear both acceleration bytes.",
+        "07C7AF": "Clear the vertical speed word.",
+        "07C7B1": "Clear the horizontal speed word.",
+        "07C7B6": "Install the descriptor word $C0CB.",
+        "07C7BC": "A clear placement high bit takes the direct deployment table.",
+        "07C7C0": "Held variants enter state eight.",
+        "07C7C4": "Start selector zero while stationary."
+      }
+    },
+    {
+      "at": "07C7C9",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Direct placement uses three entries before the first routine.",
+      "notes": {
+        "07C7C9": "Double the nonnegative deployment byte.",
+        "07C7CB": "The observed indices are zero, two and four. The code has no range test."
+      }
+    },
+    {
+      "at": "07C7D5",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Left throw used by placement zero and held release $80.",
+      "notes": {
+        "07C7D7": "Set vertical acceleration to $40.",
+        "07C7DE": "Horizontal speed is -640/256.",
+        "07C7E3": "Positive native Y speed gives an initial upward 128/256.",
+        "07C7E9": "Select the left throw. X8 is shown for direct deployment, while held release arrives X16. This block has no index-sized operands and the selector preserves status."
+      }
+    },
+    {
+      "at": "07C7EE",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Right throw used by placement one and held release $81.",
+      "notes": {
+        "07C7F0": "Set vertical acceleration to $40.",
+        "07C7F7": "Horizontal speed is +640/256.",
+        "07C7FC": "The same positive Y speed is used for both throws.",
+        "07C802": "Select the right throw. Direct deployment has byte indexes and held release has word indexes, with no width-dependent index operand here."
+      }
+    },
+    {
+      "at": "07C807",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Only placement $02 saves a replacement anchor here.",
+      "notes": {
+        "07C807": "No initial gravity increment.",
+        "07C80D": "Save integer X separately from active coordinates.",
+        "07C811": "Save integer Y.",
+        "07C813": "Clear horizontal speed.",
+        "07C818": "Set native Y to $FC00, moving down four pixels per update.",
+        "07C81E": "Select the drop state.",
+        "07C822": "Start selector zero."
+      }
+    },
+    {
+      "at": "07C83F",
+      "m": 8,
+      "x": 8,
+      "count": 28,
+      "role": "The hidden replacement phase bypasses culling and display but still integrates before its handler.",
+      "notes": {
+        "07C841": "Restore saved flag bits.",
+        "07C847": "Hidden state $0C jumps directly to motion.",
+        "07C84B": "Held state $08 bypasses the live-area test but still submits for display.",
+        "07C84D": "$02:D58A tests relative X + 64 against 384 and Y + 64 against 352 as unsigned words.",
+        "07C851": "Out-of-range mines go to the placement-dependent exit.",
+        "07C853": "Submit before movement.",
+        "07C857": "$02:D7C2 subtracts signed byte accelerations from the speed words and integrates the 16.8 position. It runs on every hidden countdown update, including expiry.",
+        "07C85D": "Dispatch state offsets $00..$0C through the seven bank-$07 words at $C8AA. X is a byte offset, not an ordinal.",
+        "07C860": "Re-read the substate after the handler.",
+        "07C864": "Only a still-hidden mine skips the entire tail. Expiry has already set +$02 to four.",
+        "07C866": "Run the weapon check.",
+        "07C86A": "Zero goes directly to the animation call.",
+        "07C86C": "Negative selects destructive removal.",
+        "07C870": "Clear bits $0E on a positive result.",
+        "07C872": "Advance the animation.",
+        "07C876": "Run the contact pass.",
+        "07C87A": "This second use of +$36 can wrap zero to $FF after expiry if the tail is reached.",
+        "07C87C": "Only a decrement to zero clears the shared byte.",
+        "07C880": "Clear the global impact byte without a per-mine ownership test."
+      }
+    },
+    {
+      "at": "07C885",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Lethal result from the active mine handler.",
+      "notes": {
+        "07C885": "Zero substate marks explosive removal for a non-replacing mine.",
+        "07C887": "Jump to the full placement test."
+      }
+    },
+    {
+      "at": "07C889",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Select silent removal or placed replacement from the complete placement byte.",
+      "notes": {
+        "07C88D": "Exactly $02 skips the shatter helper when leaving the live area. A carried drop $82 does not qualify.",
+        "07C891": "Other out-of-bounds mines mark silent removal.",
+        "07C897": "A lethal placed $02 goes through the shatter call before waiting.",
+        "07C89B": "Other placements switch to removal mode."
+      }
+    },
+    {
+      "at": "07C89E",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Start the hidden wait.",
+      "notes": {
+        "07C89E": "Request destruction effects for a lethal placed drop. Live-area exit enters below this call.",
+        "07C8A3": "Store 120 in the byte otherwise used for impact countdown.",
+        "07C8A7": "Select state $0C without resetting speeds, accelerations, fractions or the saved anchor."
+      }
+    },
+    {
+      "at": "07C8B8",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Main mode four cleans up on its own dispatch.",
+      "notes": {
+        "07C8BA": "Nonzero substate bypasses both shatter and pickup.",
+        "07C8BC": "Request shatter for destructive removal.",
+        "07C8C1": "Request drop row six.",
+        "07C8C5": "Release the old slot directly, clearing words +$00, +$02 and +$0E."
+      }
+    },
+    {
+      "at": "07CA07",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Held mine tests the owner before deciding whether it can release.",
+      "notes": {
+        "07CA09": "Read the two-byte owner address.",
+        "07CA0E": "A zero owner status selects silent cleanup.",
+        "07CA10": "Only the low byte of the owner exhaust link is read.",
+        "07CA13": "A missing link takes precedence over mode four and over the release byte.",
+        "07CA1A": "A live, linked owner in mode four also releases a mine.",
+        "07CA1E": "With no signal stay held.",
+        "07CA22": "Mask off the carried bit only for choosing the launch style.",
+        "07CA24": "Low seven bits zero take the left throw.",
+        "07CA28": "One selects the right throw.",
+        "07CA2C": "Other carried variants enable vertical acceleration without loading an initial throw speed.",
+        "07CA30": "Choose the drop phase. Position integration on this update has already happened.",
+        "07CA32": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "07CA35",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Release to the left.",
+      "notes": {
+        "07CA35": "Enter the common left throw with word indexes.",
+        "07CA38": "Join the state reset."
+      }
+    },
+    {
+      "at": "07CA3A",
+      "m": 8,
+      "x": 16,
+      "count": 7,
+      "role": "Release to the right or finish a throw.",
+      "notes": {
+        "07CA3C": "Toggle bit 6 rather than forcing it on. The carrier follow step cleared it beforehand.",
+        "07CA3E": "Store the new facing.",
+        "07CA40": "Enter the right throw with word indexes.",
+        "07CA43": "Both throws use substate zero on the next dispatch.",
+        "07CA45": "Restore byte indexes."
+      }
+    },
+    {
+      "at": "07CA48",
+      "m": 8,
+      "x": 16,
+      "count": 5,
+      "role": "Orphaned mine.",
+      "notes": {
+        "07CA48": "Return to byte indexes.",
+        "07CA4C": "Schedule mode four.",
+        "07CA4E": "The nonzero substate suppresses shatter and drop."
+      }
+    },
+    {
+      "at": "07CA51",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Rest state.",
+      "notes": {
+        "07CA51": "Return without changing velocity or state in this subroutine."
+      }
+    },
+    {
+      "at": "07CA52",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "One allocation attempt when the hidden timer expires.",
+      "notes": {
+        "07CA52": "Decrement after the common motion pass.",
+        "07CA54": "A nonzero result stays hidden and skips the tail in the caller.",
+        "07CA56": "Try to create a replacement before this record has been released.",
+        "07CA5B": "Schedule removal unconditionally, even if the pool was full.",
+        "07CA5D": "Substate four suppresses effects at the removal dispatch but no longer meets the hidden-state check in the current caller."
+      }
+    },
+    {
+      "at": "07CB0C",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Recreate from the saved anchor without copying the old fractional position.",
+      "notes": {
+        "07CB0E": "$02:D8A7 checks 15 enemy records at $0D18..$10D7 in steps of $40. Both outcomes return M8/X16.",
+        "07CB12": "If no record is free, restore byte widths without writing a replacement.",
+        "07CB14": "Increment the new slot status.",
+        "07CB19": "Assign ID $1B.",
+        "07CB1E": "Copy +$18 into the new slot.",
+        "07CB23": "This is absolute STA $0016, with no X index. It writes scratch, not the new actor field. Normal initialization later establishes +$16 at $02:E191.",
+        "07CB28": "Copy the original deployment byte.",
+        "07CB2D": "Copy saved flags to the new +$11.",
+        "07CB34": "Write the saved X word only, leaving +$04 untouched.",
+        "07CB39": "Write the saved Y word only, leaving +$07 untouched.",
+        "07CB3C": "Return with byte registers. No spawn-marker pointer transfer appears here."
+      }
+    },
+    {
+      "at": "07C8CA",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Flying collision test, up to the wall and ground branch.",
+      "notes": {
+        "07C8CA": "Resolve terrain before testing flags.",
+        "07C8D2": "A side hit wins over the floor event.",
+        "07C8D6": "If there was no side hit, bit 2 selects the landing path."
+      }
+    },
+    {
+      "at": "07C95D",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Rolling collision test, up to the support branch.",
+      "notes": {
+        "07C95D": "Resolve terrain for rolling.",
+        "07C965": "Either wall bit selects the same impact routine.",
+        "07C969": "Missing support takes the fall path."
+      }
+    },
+    {
+      "at": "07C92B",
+      "m": 8,
+      "x": 8,
+      "count": 22,
+      "role": "Wall impact uses the same timer as the replacement wait.",
+      "notes": {
+        "07C92D": "Trigger horizontal shake with argument $20.",
+        "07C933": "Set the shared byte to one.",
+        "07C939": "Load two. If the ordinary active tail completes this dispatch it decrements to one immediately.",
+        "07C93D": "Leave zero horizontal acceleration unchanged.",
+        "07C941": "Store the byte complement for a nonzero acceleration.",
+        "07C94A": "Complement the horizontal velocity word without adding one.",
+        "07C94E": "Request impact smoke before changing spin.",
+        "07C955": "Toggle the low spin bit.",
+        "07C958": "Select the new spin animation."
+      }
+    },
+    {
+      "at": "07C9A6",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Drop collision test.",
+      "notes": {
+        "07C9A6": "Resolve terrain for vertical motion.",
+        "07C9AE": "Only the floor bit selects landing. This branch does not route through the side-hit handler."
+      }
+    },
+    {
+      "at": "07C9EF",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Delayed start of a left roll.",
+      "notes": {
+        "07C9EF": "Clear the spin choice.",
+        "07C9F3": "Set horizontal acceleration $40, subtracted on the next integrated update.",
+        "07C9F7": "Clear the horizontal speed word.",
+        "07C9FD": "Select rolling state two.",
+        "07CA02": "Set the selector from spin plus one."
+      }
+    },
+    {
+      "at": "07C8D8",
+      "m": 8,
+      "x": 8,
+      "count": 15,
+      "role": "Airborne clamps after the terrain test.",
+      "notes": {
+        "07C8E0": "Keep Y when subtracting $FC00 gives a nonnegative word.",
+        "07C8E5": "Otherwise clamp the fall to four pixels.",
+        "07C8ED": "Only the positive X limit is checked in this phase.",
+        "07C8F2": "Store the positive cap."
+      }
+    },
+    {
+      "at": "07C8F7",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Flying landing uses an arithmetic shift for strong rebounds.",
+      "notes": {
+        "07C8F9": "Request vertical shake.",
+        "07C901": "Positive Y is already a magnitude.",
+        "07C904": "For negative Y decrement then complement to obtain the magnitude.",
+        "07C90A": "Below $80 enter rolling instead of rebounding.",
+        "07C90F": "Complement the original velocity without an increment.",
+        "07C912": "Prepare the carry to copy the sign through ROR.",
+        "07C916": "Store the arithmetic half of the complement.",
+        "07C91A": "Request impact debris."
+      }
+    },
+    {
+      "at": "07C91E",
+      "m": 16,
+      "x": 8,
+      "count": 7,
+      "role": "Weak landing.",
+      "notes": {
+        "07C920": "Stop accelerating vertically.",
+        "07C924": "Clear the high speed byte after the low byte.",
+        "07C928": "Enter rolling state two."
+      }
+    },
+    {
+      "at": "07C96B",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Rolling speed cap, positive side.",
+      "notes": {
+        "07C96F": "Negative speed takes the signed opposite test.",
+        "07C975": "Keep smaller positive values.",
+        "07C97A": "At equality or above store +640.",
+        "07C97E": "Stop horizontal acceleration.",
+        "07C980": "Join the byte return."
+      }
+    },
+    {
+      "at": "07C982",
+      "m": 16,
+      "x": 8,
+      "count": 9,
+      "role": "Rolling speed cap, negative side.",
+      "notes": {
+        "07C986": "A result of zero bypasses the clamp, unlike the positive equality case.",
+        "07C98B": "Clamp only below -640.",
+        "07C98F": "Stop horizontal acceleration on clamp.",
+        "07C991": "The join handles either accumulator width."
+      }
+    },
+    {
+      "at": "07C994",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Leaving support.",
+      "notes": {
+        "07C996": "Start vertical acceleration.",
+        "07C998": "Clear horizontal acceleration.",
+        "07C99F": "Give the mine a downward half-pixel speed.",
+        "07C9A3": "Enter flight."
+      }
+    },
+    {
+      "at": "07C9B1",
+      "m": 8,
+      "x": 8,
+      "count": 14,
+      "role": "First placed-drop landing.",
+      "notes": {
+        "07C9B3": "Any nonzero vertical acceleration skips this rebound. This includes the held vertical release.",
+        "07C9B7": "Request vertical shake.",
+        "07C9C2": "Halve the complemented word with logical LSR. For $FC00 the result is $01FF.",
+        "07C9C3": "Store the new upward speed.",
+        "07C9C9": "Enable acceleration for subsequent updates.",
+        "07C9CB": "Request landing debris."
+      }
+    },
+    {
+      "at": "07C9CF",
+      "m": 8,
+      "x": 8,
+      "count": 11,
+      "role": "Second placed landing or first carried landing.",
+      "notes": {
+        "07C9D1": "Clear vertical acceleration.",
+        "07C9D5": "Complete the two-byte vertical speed clear.",
+        "07C9D7": "Probe the left sample before the right.",
+        "07C9DA": "A nonzero returned acceleration selects rolling.",
+        "07C9DE": "On flat ground a clear deployment high bit takes the placed branch.",
+        "07C9E2": "A carried drop instead rests at offset $0A."
+      }
+    },
+    {
+      "at": "07C9E5",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Flat placed deployment.",
+      "notes": {
+        "07C9E7": "Select the delayed roll initialization at offset six."
+      }
+    },
+    {
+      "at": "07C9EA",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Recognized slope.",
+      "notes": {
+        "07C9EC": "Go directly to rolling state two with acceleration and spin set by the probe."
+      }
+    },
+    {
+      "at": "07CAC9",
+      "m": 8,
+      "x": 8,
+      "count": 18,
+      "role": "Slope sample order and offsets.",
+      "notes": {
+        "07CACB": "Set vertical sample offset +18.",
+        "07CACF": "Horizontal offset $F5 is -11.",
+        "07CAD1": "Sample the first point.",
+        "07CAD7": "Type one selects left roll.",
+        "07CADB": "Type two also selects left roll without testing the other point.",
+        "07CADF": "Change horizontal offset to +17.",
+        "07CAE1": "Sample the second point.",
+        "07CAE7": "Type three selects right roll.",
+        "07CAEB": "Type four also selects right roll.",
+        "07CAEF": "With neither class return zero and clear horizontal acceleration."
+      }
+    },
+    {
+      "at": "07CAF1",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Left slope choice.",
+      "notes": {
+        "07CAF3": "Set selector one.",
+        "07CAF7": "Set spin zero.",
+        "07CAFB": "Return $40 for acceleration to the left."
+      }
+    },
+    {
+      "at": "07CAFD",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Right slope choice and shared horizontal acceleration store.",
+      "notes": {
+        "07CAFF": "Set selector two.",
+        "07CB05": "Set spin one.",
+        "07CB07": "$C0 sign-extends to -64. The motion helper subtracts it, so X accelerates to the right.",
+        "07CB09": "Store the selected byte without changing the zero flag used by the caller."
+      }
+    },
+    {
+      "at": "02D7C2",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Velocity update reached even for a hidden replacement.",
+      "notes": {
+        "02D7C2": "Save incoming widths.",
+        "02D7CE": "Positive or zero vertical acceleration needs no sign extension.",
+        "02D7D0": "Sign-extend a negative byte.",
+        "02D7D3": "Compute acceleration minus old vertical velocity.",
+        "02D7D9": "Complement plus increment gives old velocity minus acceleration.",
+        "02D7E4": "Repeat the sign test on the horizontal acceleration byte.",
+        "02D7EF": "Store old X velocity minus signed horizontal acceleration.",
+        "02D7F1": "Enter the position update after its status push because this path saved status itself."
+      }
+    },
+    {
+      "at": "02D78E",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Carrier motion enters one byte before the shared integration path.",
+      "notes": {
+        "02D78E": "Save the caller status without updating either velocity."
+      }
+    },
+    {
+      "at": "02D78F",
+      "m": 16,
+      "x": 8,
+      "count": 25,
+      "role": "Integrate a 16.8 position using signed 8.8 velocities.",
+      "notes": {
+        "02D78F": "Enter from the mine with word A or the carrier with byte A. Force word A and clear carry.",
+        "02D795": "Write the X fraction and low integer byte.",
+        "02D79D": "Nonnegative X needs a zero extension byte.",
+        "02D7A2": "Propagate carry and sign to high X.",
+        "02D7A9": "Native Y subtracts velocity from position.",
+        "02D7AB": "Write the Y fraction and low integer byte.",
+        "02D7AF": "Initialize sign scratch to zero.",
+        "02D7B4": "Negative Y velocity needs an extension byte of $FF.",
+        "02D7BE": "Apply borrow and sign to high Y.",
+        "02D7C0": "Restore caller status before RTL at $02:D7C1."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy slot direct page",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Slot status. Allocation increments an empty status. The mine needs a nonzero owner status before it can observe release.",
+      "refs": [
+        "3CAF55",
+        "3CAF7D",
+        "07CA0B",
+        "07CB14"
+      ]
+    },
+    {
+      "base": "Enemy slot direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main mode as a byte offset. The pair use zero for initialization, two for active behavior and four for removal.",
+      "refs": [
+        "3CAB43",
+        "3CAB5F",
+        "3CACAA",
+        "07C777",
+        "07C7A3",
+        "07CA15",
+        "07CA5B"
+      ]
+    },
+    {
+      "base": "Enemy slot direct page",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "16.8 position X with a fraction followed by a little-endian integer. The carrier and replacement writers update the integer only.",
+      "refs": [
+        "02D795",
+        "02D7A2",
+        "3CAF8D",
+        "3CB17E",
+        "07CB34"
+      ]
+    },
+    {
+      "base": "Enemy slot direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "16.8 position Y with a leading fraction. Movement subtracts native Y velocity, including in the mine hidden phase.",
+      "refs": [
+        "02D7AB",
+        "02D7BE",
+        "3CAF96",
+        "3CB187",
+        "07CB39"
+      ]
+    },
+    {
+      "base": "Enemy slot direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy ID and dispatch index. $35 is the carrier and $1B is the mine.",
+      "refs": [
+        "00DD20",
+        "3CAF5A",
+        "3CAF82",
+        "07CB19"
+      ]
+    },
+    {
+      "base": "Enemy slot direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Carrier placement four selects a dive. Mine placements 0, 1 and 2 are direct deployments. $80, $81 and $82 set the held flag. Only exactly $02 can replace itself here.",
+      "refs": [
+        "3CAB73",
+        "3CAF5F",
+        "3CAF86",
+        "07C7BA",
+        "07C889",
+        "07C893",
+        "07CA20",
+        "07CB28"
+      ]
+    },
+    {
+      "base": "Enemy slot direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags include bit 6 for horizontal facing. Carrier follow replaces bits 6 and 7 with zero and the owner high bit, respectively. Right release toggles bit 6.",
+      "refs": [
+        "3CAB67",
+        "3CABF9",
+        "3CB18E",
+        "3CB19D",
+        "07CA3A",
+        "07CA3E"
+      ]
+    },
+    {
+      "base": "Enemy slot direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X velocity in 1/256 pixel units per update. Complement on a wall is -v - 1 modulo 65536.",
+      "refs": [
+        "3CB0A7",
+        "07C7DE",
+        "07C7F7",
+        "07C94A",
+        "02D7EF",
+        "02D793"
+      ]
+    },
+    {
+      "base": "Enemy slot direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in 1/256 pixel units per update. Dive complement converts -768 to +767.",
+      "refs": [
+        "3CAC22",
+        "3CAEDC",
+        "07C818",
+        "07C9C3",
+        "02D7D9",
+        "02D7A9"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active state table byte offset. Dive $0E also bypasses the usual visibility gate. In removal, zero requests destructive handling and nonzero is silent.",
+      "refs": [
+        "3CAC3D",
+        "3CAC78",
+        "3CAC82",
+        "3CACAC",
+        "3CACC7",
+        "3CAF16"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Dive phase byte offset. Zero covers setup and descent, two release, four retraction, six ascent and eight successor allocation.",
+      "refs": [
+        "3CAB61",
+        "3CAE6E",
+        "3CAEB4",
+        "3CAEE2",
+        "3CAEF1",
+        "3CAF0C"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Original dive X word. The dive integrates stored velocity directly without reading this word as acceleration. Other placements clear it.",
+      "refs": [
+        "3CAB80",
+        "3CAB82",
+        "3CAC03",
+        "3CAC12",
+        "3CAF64"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Original Y row for a dive, reused as the descent threshold, ascent reference and successor coordinate. Other placements store X here.",
+      "refs": [
+        "3CAB88",
+        "3CAC26",
+        "3CAEAC",
+        "3CAEFE",
+        "3CAF69"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Mine slot address. Read for integer position updates and release.",
+      "refs": [
+        "3CAF9D",
+        "3CB17A",
+        "3CAEC2"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Mount slot address in the separate $1318 projectile pool.",
+      "refs": [
+        "3CB01E",
+        "3CAEC9"
+      ]
+    },
+    {
+      "base": "Carrier direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Exhaust slot address. Only its low byte is tested as a live-link signal by the mine and dive. Removal clears both bytes.",
+      "refs": [
+        "3CAC2E",
+        "3CB060",
+        "3CAE7E",
+        "3CAEB7",
+        "3CACC3",
+        "3CACC5",
+        "07CA10"
+      ]
+    },
+    {
+      "base": "Mine direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active phase word-table offset. $00 flight, $02 rolling, $04 drop, $06 start roll, $08 held, $0A rest and $0C replacement. Mode four instead uses this field as a removal reason.",
+      "refs": [
+        "07C7C0",
+        "07C843",
+        "07C85B",
+        "07C860",
+        "07C8A7",
+        "07C8B8",
+        "07CA5D"
+      ]
+    },
+    {
+      "base": "Mine direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Signed vertical acceleration subtracted from velocity per update. Zero distinguishes the first fixed-speed drop landing. $40 means 64/256 downward acceleration.",
+      "refs": [
+        "07C807",
+        "07CA2C",
+        "07C9B1",
+        "07C9C9",
+        "07C9D1",
+        "02D7C6"
+      ]
+    },
+    {
+      "base": "Mine direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Signed horizontal acceleration subtracted from velocity. A wall complements this byte only if nonzero.",
+      "refs": [
+        "07C93B",
+        "07C941",
+        "07C9F3",
+        "07CB09",
+        "02D7DC"
+      ]
+    },
+    {
+      "base": "Mine direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed X and Y terrain sample offsets in pixels. The first pair is (-11,18) and the second is (17,18).",
+      "refs": [
+        "07CACB",
+        "07CACF",
+        "07CADF"
+      ]
+    },
+    {
+      "base": "Mine direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain contact bits. Mask $03 selects side contact and $04 selects a floor. The dropping path tests only the floor bit.",
+      "refs": [
+        "07C8CE",
+        "07C961",
+        "07C9AA"
+      ]
+    },
+    {
+      "base": "Mine direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Initially the deployment without bit 7, later used for spin. Zero selects left and one selects right.",
+      "refs": [
+        "07C79B",
+        "07C955",
+        "07C9EF",
+        "07CAF7",
+        "07CB05"
+      ]
+    },
+    {
+      "base": "Mine direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Shared byte counter. Set to two on wall contact or 120 on a placed replacement. Hidden updates normally use just the phase decrement. Expiry may also reach the active-tail decrement.",
+      "refs": [
+        "07C939",
+        "07C87A",
+        "07C8A3",
+        "07CA52"
+      ]
+    },
+    {
+      "base": "Mine direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Saved placed-drop integer X, independent of movement in the hidden phase.",
+      "refs": [
+        "07C80D",
+        "07CB32"
+      ]
+    },
+    {
+      "base": "Mine direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Saved placed-drop integer Y. Unlike carrier +$39 this is a coordinate.",
+      "refs": [
+        "07C811",
+        "07CB37"
+      ]
+    },
+    {
+      "base": "Mine direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Release signal. Cleared by mine initialization and set through the carrier pointer. Ignored if the owner status or low link byte is zero.",
+      "refs": [
+        "07C7A7",
+        "3CAEC6",
+        "07CA1C"
+      ]
+    },
+    {
+      "base": "Mine direct page",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Owner address written from the carrier direct-page register. No enemy ID or reciprocal cargo-pointer comparison occurs in the held-state gate.",
+      "refs": [
+        "3CAF9A",
+        "07CA09"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$7F:CD90",
+      "size": 1,
+      "meaning": "Shared impact flag. A wall writes one. Mine initialization or an active-tail countdown reaching zero writes zero. Other users and consumers are outside this review.",
+      "refs": [
+        "07C78F",
+        "07C933",
+        "07C880"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0016",
+      "size": 1,
+      "meaning": "Absolute scratch target of the replacement helper. The opcode lacks the X index used by the surrounding new-slot stores.",
+      "refs": [
+        "07CB23"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FA65",
+      "target": "00FB8E",
+      "use": "00DD24",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Mine ID $1B indexes the word at $FA2F + $36."
+    },
+    {
+      "at": "00FA99",
+      "target": "00FC10",
+      "use": "00DD24",
+      "width": 2,
+      "bank": "00",
+      "meaning": "Carrier ID $35 indexes the word at $FA2F + $6A."
+    },
+    {
+      "at": "3CAB49",
+      "target": "3CAB55",
+      "use": "3CAB45",
+      "width": 2,
+      "bank": "3C",
+      "meaning": "Carrier initialization."
+    },
+    {
+      "at": "3CAB4B",
+      "target": "3CAC70",
+      "use": "3CAB45",
+      "width": 2,
+      "bank": "3C",
+      "meaning": "Carrier active update."
+    },
+    {
+      "at": "3CAB4D",
+      "target": "3CACBF",
+      "use": "3CAB45",
+      "width": 2,
+      "bank": "3C",
+      "meaning": "Carrier removal."
+    },
+    {
+      "at": "3CAB94",
+      "target": "3CAB9E",
+      "use": "3CAB77",
+      "width": 2,
+      "bank": "3C",
+      "meaning": "Deployment zero starts the mine patrol."
+    },
+    {
+      "at": "3CAB9C",
+      "target": "3CABF9",
+      "use": "3CAB77",
+      "width": 2,
+      "bank": "3C",
+      "meaning": "Deployment four indexes the fifth word for the dive."
+    },
+    {
+      "at": "3CACBD",
+      "target": "3CAE6E",
+      "use": "3CAC84",
+      "width": 2,
+      "bank": "3C",
+      "meaning": "Active state $0E selects the dive subtable."
+    },
+    {
+      "at": "3CAE74",
+      "target": "3CAE7E",
+      "use": "3CAE70",
+      "width": 2,
+      "bank": "3C",
+      "meaning": "Loading or descent."
+    },
+    {
+      "at": "3CAE76",
+      "target": "3CAEC0",
+      "use": "3CAE70",
+      "width": 2,
+      "bank": "3C",
+      "meaning": "Payload release."
+    },
+    {
+      "at": "3CAE78",
+      "target": "3CAEE5",
+      "use": "3CAE70",
+      "width": 2,
+      "bank": "3C",
+      "meaning": "Retraction."
+    },
+    {
+      "at": "3CAE7A",
+      "target": "3CAEF8",
+      "use": "3CAE70",
+      "width": 2,
+      "bank": "3C",
+      "meaning": "Ascent."
+    },
+    {
+      "at": "3CAE7C",
+      "target": "3CAF0F",
+      "use": "3CAE70",
+      "width": 2,
+      "bank": "3C",
+      "meaning": "Replacement."
+    },
+    {
+      "at": "07C77D",
+      "target": "07C789",
+      "use": "07C779",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Mine initialization."
+    },
+    {
+      "at": "07C77F",
+      "target": "07C83F",
+      "use": "07C779",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Mine active update."
+    },
+    {
+      "at": "07C781",
+      "target": "07C8B8",
+      "use": "07C779",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Mine removal."
+    },
+    {
+      "at": "07C7CF",
+      "target": "07C7D5",
+      "use": "07C7CB",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Direct left throw."
+    },
+    {
+      "at": "07C7D1",
+      "target": "07C7EE",
+      "use": "07C7CB",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Direct right throw."
+    },
+    {
+      "at": "07C7D3",
+      "target": "07C807",
+      "use": "07C7CB",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Vertical placement with a saved anchor."
+    },
+    {
+      "at": "07C8AA",
+      "target": "07C8CA",
+      "use": "07C85D",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Flight."
+    },
+    {
+      "at": "07C8AC",
+      "target": "07C95D",
+      "use": "07C85D",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Rolling."
+    },
+    {
+      "at": "07C8AE",
+      "target": "07C9A6",
+      "use": "07C85D",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Drop."
+    },
+    {
+      "at": "07C8B0",
+      "target": "07C9EF",
+      "use": "07C85D",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Begin rolling."
+    },
+    {
+      "at": "07C8B2",
+      "target": "07CA07",
+      "use": "07C85D",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Held by a carrier."
+    },
+    {
+      "at": "07C8B4",
+      "target": "07CA51",
+      "use": "07C85D",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Rest."
+    },
+    {
+      "at": "07C8B6",
+      "target": "07CA52",
+      "use": "07C85D",
+      "width": 2,
+      "bank": "07",
+      "meaning": "Hidden countdown."
+    },
+    {
+      "at": "00FB8F",
+      "width": 3,
+      "bank": "07",
+      "target": "07C777",
+      "use": "00FB8E",
+      "meaning": "Mine long entry."
+    },
+    {
+      "at": "00FC11",
+      "width": 3,
+      "bank": "3C",
+      "target": "3CAB43",
+      "use": "00FC10",
+      "meaning": "Carrier long entry."
+    },
+    {
+      "at": "3CAB56",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "3CAB55",
+      "meaning": "Initialize from the five-byte enemy record."
+    },
+    {
+      "at": "3CAB64",
+      "width": 3,
+      "bank": "02",
+      "target": "02E13F",
+      "use": "3CAB63",
+      "meaning": "Select initial facing."
+    },
+    {
+      "at": "3CABA1",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CAF75",
+      "use": "3CABA0",
+      "meaning": "Patrol deployment $82."
+    },
+    {
+      "at": "3CABA6",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB027",
+      "use": "3CABA5",
+      "meaning": "Patrol exhaust request."
+    },
+    {
+      "at": "3CABAB",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CAFE6",
+      "use": "3CABAA",
+      "meaning": "Patrol mount request."
+    },
+    {
+      "at": "3CAC33",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB097",
+      "use": "3CAC32",
+      "meaning": "Replace the provisional dive X velocity."
+    },
+    {
+      "at": "3CAE8F",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CAF75",
+      "use": "3CAE8E",
+      "meaning": "Request the attached mine."
+    },
+    {
+      "at": "3CAE96",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CAFE6",
+      "use": "3CAE95",
+      "meaning": "Request a mount before exhaust."
+    },
+    {
+      "at": "3CAE9B",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB027",
+      "use": "3CAE9A",
+      "meaning": "Request exhaust for the dive."
+    },
+    {
+      "at": "3CAEA2",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "3CAEA1",
+      "meaning": "Carrier position-only motion."
+    },
+    {
+      "at": "3CAEA6",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB178",
+      "use": "3CAEA5",
+      "meaning": "Follow the carrier after motion."
+    },
+    {
+      "at": "3CAED3",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CB136",
+      "use": "3CAED2",
+      "meaning": "Select the release animation."
+    },
+    {
+      "at": "3CAEF9",
+      "width": 3,
+      "bank": "02",
+      "target": "02D78E",
+      "use": "3CAEF8",
+      "meaning": "Apply ascent speed."
+    },
+    {
+      "at": "3CAF10",
+      "width": 2,
+      "bank": "3C",
+      "target": "3CAF4D",
+      "use": "3CAF0F",
+      "meaning": "Try the next carrier."
+    },
+    {
+      "at": "3CAF50",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "3CAF4F",
+      "meaning": "Enemy pool request for successor."
+    },
+    {
+      "at": "3CAF78",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "3CAF77",
+      "meaning": "Enemy pool request for mine."
+    },
+    {
+      "at": "3CAFE9",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8DE",
+      "use": "3CAFE8",
+      "meaning": "Eight-slot projectile allocator."
+    },
+    {
+      "at": "3CB02A",
+      "width": 3,
+      "bank": "02",
+      "target": "02D859",
+      "use": "3CB029",
+      "meaning": "Small effect allocator."
+    },
+    {
+      "at": "3CAD16",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "3CAD15",
+      "meaning": "Direct slot release."
+    },
+    {
+      "at": "07C78A",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "07C789",
+      "meaning": "Initialize mine."
+    },
+    {
+      "at": "07C84E",
+      "width": 3,
+      "bank": "02",
+      "target": "02D58A",
+      "use": "07C84D",
+      "meaning": "Live-area test."
+    },
+    {
+      "at": "07C858",
+      "width": 3,
+      "bank": "02",
+      "target": "02D7C2",
+      "use": "07C857",
+      "meaning": "Accelerate and move, including while hidden."
+    },
+    {
+      "at": "07C867",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "07C866",
+      "meaning": "Weapon pass."
+    },
+    {
+      "at": "07C877",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB31",
+      "use": "07C876",
+      "meaning": "Contact pass."
+    },
+    {
+      "at": "07C89F",
+      "width": 2,
+      "bank": "07",
+      "target": "07CB3F",
+      "use": "07C89E",
+      "meaning": "Shatter before waiting."
+    },
+    {
+      "at": "07C8C6",
+      "width": 3,
+      "bank": "02",
+      "target": "02D928",
+      "use": "07C8C5",
+      "meaning": "Release the old mine."
+    },
+    {
+      "at": "07CA36",
+      "width": 2,
+      "bank": "07",
+      "target": "07C7D5",
+      "use": "07CA35",
+      "meaning": "Release left."
+    },
+    {
+      "at": "07CA41",
+      "width": 2,
+      "bank": "07",
+      "target": "07C7EE",
+      "use": "07CA40",
+      "meaning": "Release right."
+    },
+    {
+      "at": "07CA57",
+      "width": 2,
+      "bank": "07",
+      "target": "07CB0C",
+      "use": "07CA56",
+      "meaning": "One attempt after 120 decrements."
+    },
+    {
+      "at": "07CB0F",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "07CB0E",
+      "meaning": "Request a free enemy record before retiring the current one."
+    },
+    {
+      "at": "07C9D8",
+      "width": 2,
+      "bank": "07",
+      "target": "07CAC9",
+      "use": "07C9D7",
+      "meaning": "Probe slope classes in priority order."
+    },
+    {
+      "at": "07C92E",
+      "width": 3,
+      "bank": "04",
+      "target": "04D577",
+      "use": "07C92D",
+      "meaning": "Wall shake."
+    },
+    {
+      "at": "07C94F",
+      "width": 2,
+      "bank": "07",
+      "target": "07CA60",
+      "use": "07C94E",
+      "meaning": "Request smoke."
+    }
+  ],
+  "gaps": [
+    "GansekiMine.BeginReplacement zeros exposed velocity. UpdateController then counts down and returns before motion. The native phase calls $02:D7C2 first. For example, entering with native Y speed $FC00 and zero vertical acceleration would advance hidden Y by 480 pixels in 120 calls if no other state changed. This arithmetic example is not a capture. The successor still uses the saved anchor.",
+    "The managed Replace method calls Kill on expiry. The native routine writes mode and substate four and leaves the actual $02:D928 cleanup to a later mode dispatch. The existing placed-death regression checks creation after 120 updates and the restored placement, not the hidden trajectory, transient collision tail or full-pool failure.",
+    "GansekiCarrier.ReleasePayload calls the mine directly, including on lethal damage. The ROM held handler checks owner status and the low exhaust byte before reading death mode or the release latch. If its owner has already cleared the link, the mine requests silent removal. Slot execution order and reuse determine whether this distinction occurs in play.",
+    "This review follows the mine-related carrier routes, motion and replacement. Rocks, stationary gun timing, alternate damage states, final visual alignment and other consumers of $7F:CD90 are outside the traced paths. Candidate deployment indices assume normal game inputs. No movie, build or emulator run was performed."
+  ]
+}

@@ -1,0 +1,1760 @@
+{
+  "id": "x1-actor-gulpfer",
+  "game": "X1",
+  "title": "Gulpfer capture, escape and bubble ownership",
+  "summary": "X1 USA 1.0, SHA-1 449a00631208fbcc8d58209e66d0d488674b7fb1. Regular ID $1D uses six phase words. A successful mouth test sets a lock, then an animation marker changes the player state and weapon routing. The native marker path does not copy the fish position on that update. The copy occurs after movement on the next swallowed dispatch. X1GulpferControl.Advance instead calls PlaceCapturedPlayer with IntegerOrigin immediately at the marker. Native hidden-shot handling also requires a free weapon slot. The source programs and the C# integration were reviewed statically.",
+  "sources": [
+    "docs/enemies/native/review/X1-Gulpfer.md",
+    "docs/enemies/native/gulpfer-controller.md",
+    "docs/enemies/native/gulpfer-controller-source.json",
+    "docs/enemies/native/gulpfer-source.json",
+    "XSharpShared/Engine/Enemies/X1/X1GulpferControl.cs",
+    "XSharpShared/Engine/Enemies/X1/X1GulpferData.g.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/Gulpfer.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/GulpferBubble.cs",
+    "XSharp.Tests/X1GulpferReviewTests.cs",
+    "XSharp.Tests/X1GulpferControlTests.cs",
+    "XSharp.Tests/GulpferSourceTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Regular actor pass.",
+      "notes": {
+        "80D505": "Set D to the current slot, initially $0E68.",
+        "80D506": "Force byte accumulator and byte indexes.",
+        "80D50A": "Skip inactive entries.",
+        "80D50C": "Dispatch the active slot.",
+        "80D512": "Advance 64 bytes.",
+        "80D518": "Stop before $1228, giving fifteen slots."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select the regular actor.",
+      "notes": {
+        "80D54A": "Save the old integer X.",
+        "80D54E": "Save the old integer Y.",
+        "80D550": "Restore byte A.",
+        "80D554": "Clear status bit seven.",
+        "80D55A": "Double ID $1D for the word at $80:F92D."
+      }
+    },
+    {
+      "at": "80FA58",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body wrapper.",
+      "notes": {
+        "80FA58": "Call the Gulpfer handler with D still pointing at the regular actor."
+      }
+    },
+    {
+      "at": "82A33A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Run one phase, then test the camera margin.",
+      "notes": {
+        "82A33C": "Restore cached bits 1 through 3.",
+        "82A33E": "Phase is already a byte displacement.",
+        "82A340": "Select one of six words at offsets zero through ten, step two.",
+        "82A343": "Compare the updated body to the camera.",
+        "82A347": "Carry clear admits weapon handling.",
+        "82A349": "Retire through the regular slot release path."
+      }
+    },
+    {
+      "at": "82A34D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Choose hidden weapon handling.",
+      "notes": {
+        "82A34F": "No swallowed latch selects ordinary collision.",
+        "82A354": "A zero request also selects ordinary collision.",
+        "82A356": "Try a temporary player-weapon slot.",
+        "82A35A": "Continue to HP inspection even when the temporary allocation failed."
+      }
+    },
+    {
+      "at": "82A35C",
+      "count": 27,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary weapon result and lethal cleanup.",
+      "notes": {
+        "82A35C": "Test existing weapons.",
+        "82A360": "Zero bypasses the HP check and hit flash.",
+        "82A364": "Ignore bit seven of the HP byte.",
+        "82A366": "A survivor only clears display bits.",
+        "82A36A": "Enter phase ten.",
+        "82A36C": "Stop the anchored effect.",
+        "82A370": "Select death script seven.",
+        "82A376": "Request the body death sound.",
+        "82A37C": "Only a pending suspension requires restoration.",
+        "82A37E": "Restore player state and consume its random draw.",
+        "82A382": "Clear the pending flag.",
+        "82A386": "Skip unlock if the body has no lock.",
+        "82A388": "Clear the global lock. This weapon path leaves local +$3B unchanged.",
+        "82A38D": "Skip visibility restoration if the player was not swallowed.",
+        "82A391": "Restore the player display byte.",
+        "82A394": "Clear the swallowed latch.",
+        "82A396": "Clear the hidden weapon mode.",
+        "82A39B": "Mask status bits one through three."
+      }
+    },
+    {
+      "at": "82A39D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Common presentation tail.",
+      "notes": {
+        "82A39D": "Transfer directly to the display service."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Shared body initialization used here.",
+      "notes": {
+        "82827F": "Set phase two.",
+        "828283": "Set receiver row three.",
+        "82828A": "Use twice (ID minus one) to read the metadata pair.",
+        "82828D": "Store group ID.",
+        "828297": "Cache the first runtime resource byte.",
+        "82829D": "Take initial flags from the runtime lookup.",
+        "82829F": "Reset the hit gate.",
+        "8282A3": "Clear both velocity words and acceleration."
+      }
+    },
+    {
+      "at": "82A3AD",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the body and its private flags.",
+      "notes": {
+        "82A3AD": "Establish the first motion phase and receiver.",
+        "82A3B3": "Set slot byte $12 to two.",
+        "82A3B5": "Clear effect ownership.",
+        "82A3B7": "Clear lock ownership.",
+        "82A3B9": "Clear swallowed state.",
+        "82A3BB": "Clear pending state restoration.",
+        "82A3BF": "Select script zero.",
+        "82A3C5": "Set byte $2F to $FF.",
+        "82A3CB": "Save status mask $0E.",
+        "82A3CF": "Start at ten HP.",
+        "82A3D3": "Contact damage is two.",
+        "82A3DA": "Install ordinary descriptor $CB2E.",
+        "82A3DE": "Save the integer X anchor."
+      }
+    },
+    {
+      "at": "82A3E3",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Start a 30-update drift.",
+      "notes": {
+        "82A3E5": "Subsequent updates skip initialization.",
+        "82A3E7": "Mark the drift active.",
+        "82A3EE": "Unsigned equality counts as player on the right.",
+        "82A3F6": "Shift comparison carry into bit six and set it without clearing other bits.",
+        "82A3FC": "Clear comparison result selects negative velocity.",
+        "82A401": "Keep positive $0080."
+      }
+    },
+    {
+      "at": "82A403",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Leftward drift.",
+      "notes": {
+        "82A403": "Use signed -128 subpixels."
+      }
+    },
+    {
+      "at": "82A406",
+      "count": 11,
+      "m": 16,
+      "x": 8,
+      "role": "Drift and enter the first open interval.",
+      "notes": {
+        "82A406": "Store signed 8.8 velocity.",
+        "82A40C": "Initialize 30 updates.",
+        "82A40E": "Advance by half a pixel.",
+        "82A412": "Advance the animation.",
+        "82A418": "Wait until the decrement reaches zero.",
+        "82A41A": "Start the anchored effect path.",
+        "82A41D": "Perform ordinary contact even on this transition."
+      }
+    },
+    {
+      "at": "82A422",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Open-mouth dispatch.",
+      "notes": {
+        "82A424": "Use offsets zero, two and four directly."
+      }
+    },
+    {
+      "at": "82A42D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Open and count down before eligibility checks.",
+      "notes": {
+        "82A42F": "Select the waiting substate.",
+        "82A433": "Set 180 and fall through.",
+        "82A435": "Advance the script.",
+        "82A43B": "Only a nonzero post-decrement count reaches the cone test.",
+        "82A43F": "Enter roaming.",
+        "82A441": "Clear the substate.",
+        "82A443": "Restart segment counting.",
+        "82A445": "Invalidate anchored bubbles."
+      }
+    },
+    {
+      "at": "82A448",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Gate capture, otherwise use ordinary contact.",
+      "notes": {
+        "82A44E": "Either player lock or the global gate blocks suction.",
+        "82A453": "The complete player HP byte must be nonzero.",
+        "82A458": "A nonzero player display byte permits the range test.",
+        "82A45A": "Fall back to ordinary body contact."
+      }
+    },
+    {
+      "at": "82A45D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Split on unsigned player X minus body X.",
+      "notes": {
+        "82A465": "Borrow goes to the left-hand test with M16.",
+        "82A46C": "At 96 or greater carry stays set through the branch at $A481, rejecting the candidate.",
+        "82A472": "A right-hand target requires facing bit six.",
+        "82A474": "Wrong facing takes ordinary contact."
+      }
+    },
+    {
+      "at": "82A477",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Require sector six through ten on the right.",
+      "notes": {
+        "82A477": "Compute the player bearing.",
+        "82A47D": "Reject sectors below six.",
+        "82A481": "Reject eleven or above. The earlier distance branch also lands here with carry set.",
+        "82A483": "Save the sector.",
+        "82A48A": "Ground bit clear selects the second suction call site.",
+        "82A48C": "Grounded and airborne paths both call the same routine."
+      }
+    },
+    {
+      "at": "82A48E",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Require displacement -96 through -1 and sectors 22 through 26 on the left.",
+      "notes": {
+        "82A48E": "Compare the borrowed word to $FFA0, including the -96 boundary.",
+        "82A493": "Smaller unsigned results fail.",
+        "82A499": "Right-facing bodies fail.",
+        "82A49B": "Compute the bearing.",
+        "82A4A1": "Reject below 22.",
+        "82A4A5": "Reject 27 and above.",
+        "82A4A7": "Save the sector.",
+        "82A4AE": "A clear ground bit takes the alternate call site."
+      }
+    },
+    {
+      "at": "82A4B0",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Grounded suction.",
+      "notes": {
+        "82A4B0": "Apply the full negated vector.",
+        "82A4B3": "Join the mouth test."
+      }
+    },
+    {
+      "at": "82A4B5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne suction.",
+      "notes": {
+        "82A4B5": "Same vector routine as the grounded case."
+      }
+    },
+    {
+      "at": "82A4B8",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Test the smaller mouth after moving the player.",
+      "notes": {
+        "82A4BC": "Save the normal descriptor word.",
+        "82A4C0": "Temporarily substitute $CB38.",
+        "82A4C4": "X remains 16-bit for the player pointer.",
+        "82A4C7": "Test overlap with the player at $0BA8.",
+        "82A4CE": "Restore the original descriptor regardless of hit.",
+        "82A4D2": "A miss falls through to ordinary contact via the branch.",
+        "82A4D6": "Set global lock.",
+        "82A4D9": "Retain lock ownership locally.",
+        "82A4DD": "Switch to mouth capture.",
+        "82A4DF": "Invalidate the stationary bubble.",
+        "82A4E3": "Start a 16-pixel mouth offset.",
+        "82A4E6": "Clear its high byte.",
+        "82A4E9": "Try a rising bubble.",
+        "82A4EE": "Select capture script one.",
+        "82A4F2": "Record pending restoration.",
+        "82A4F4": "Suspend the player state."
+      }
+    },
+    {
+      "at": "82A4F9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary contact fallback.",
+      "notes": {
+        "82A4F9": "Call the regular body collision service."
+      }
+    },
+    {
+      "at": "82A4FE",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the pull on the script marker.",
+      "notes": {
+        "82A500": "Set both low player contact bits.",
+        "82A503": "Recompute the bearing each update.",
+        "82A507": "Save it before suction.",
+        "82A509": "Pull again without repeating the cone gate.",
+        "82A50C": "Advance capture script.",
+        "82A512": "Keep pulling while marker bit seven is clear.",
+        "82A516": "Enter swallowed phase eight.",
+        "82A518": "Start its ready substate.",
+        "82A51A": "Restore player state.",
+        "82A51E": "Clear the pending flag.",
+        "82A520": "Hide the player.",
+        "82A523": "Mark the body as swallowing.",
+        "82A527": "Enable hidden weapon input.",
+        "82A52C": "Prime 180 updates until damage.",
+        "82A533": "Install $CB3C. This path returns without copying either integer position."
+      }
+    },
+    {
+      "at": "82A538",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Check for reopening before a roaming segment.",
+      "notes": {
+        "82A53A": "A running segment skips the roll.",
+        "82A53C": "Increment the byte before testing it.",
+        "82A542": "Below eight no draw occurs.",
+        "82A544": "Draw only after reaching the counter threshold.",
+        "82A549": "A zero low bit continues roaming.",
+        "82A54B": "An odd result requests another open interval."
+      }
+    },
+    {
+      "at": "82A54F",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Start the next vector.",
+      "notes": {
+        "82A54F": "Increment again. From zero the first comparison eligible for a draw is nine, on segment attempt five.",
+        "82A553": "Set 30 movement updates.",
+        "82A555": "Compute one of 32 sectors.",
+        "82A55B": "Multiply the sector by four for two signed words.",
+        "82A55E": "A clear bit six selects right facing.",
+        "82A562": "Otherwise clear right facing.",
+        "82A564": "Join the vector reads."
+      }
+    },
+    {
+      "at": "82A566",
+      "count": 30,
+      "m": 8,
+      "x": 8,
+      "role": "Scale the vector, then gate vertical motion.",
+      "notes": {
+        "82A568": "Set facing bit six.",
+        "82A56C": "Read signed horizontal speed.",
+        "82A574": "After two logical shifts, bit 13 holds the old sign.",
+        "82A579": "Save the sign-extended quarter speed.",
+        "82A57B": "Read the paired upward speed.",
+        "82A583": "Reconstruct the signed upper bits when required.",
+        "82A588": "Save vertical velocity.",
+        "82A58C": "Activate the segment.",
+        "82A58E": "Apply the horizontal anchor rule.",
+        "82A593": "Negative upward velocity permits descent immediately.",
+        "82A597": "Probe 24 pixels above the actor.",
+        "82A599": "Zero horizontal probe offset.",
+        "82A59B": "Sample the raw terrain code.",
+        "82A5A1": "Only $0D permits the nonnegative vertical component.",
+        "82A5A3": "Otherwise integrate X alone.",
+        "82A5A7": "Join terrain resolution."
+      }
+    },
+    {
+      "at": "82A5A9",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the step before choosing a new segment.",
+      "notes": {
+        "82A5A9": "Integrate both axes.",
+        "82A5AD": "Resolve terrain.",
+        "82A5B3": "Any contact bypasses the timer decrement and ends the segment.",
+        "82A5B7": "Otherwise retain a nonexpired segment.",
+        "82A5B9": "Schedule a new vector.",
+        "82A5BB": "Advance animation.",
+        "82A5BF": "Test normal contact."
+      }
+    },
+    {
+      "at": "82A5C4",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Swallowed patrol begins with an anchor test.",
+      "notes": {
+        "82A5C4": "Advance animation before movement.",
+        "82A5C8": "Reverse at an outward bound before selecting the patrol speed.",
+        "82A5CB": "Clear player byte $0C19.",
+        "82A5D4": "Right facing selects positive half speed.",
+        "82A5D9": "Retain negative half speed."
+      }
+    },
+    {
+      "at": "82A5DB",
+      "count": 28,
+      "m": 16,
+      "x": 8,
+      "role": "Move, flip once, synchronize integer words and count swallowed damage.",
+      "notes": {
+        "82A5DE": "Store the velocity used on this update.",
+        "82A5E2": "Apply X motion.",
+        "82A5E6": "Resolve the wall.",
+        "82A5EE": "Either side contact jumps to one common flip.",
+        "82A5F2": "Without contact only a negative integer X flips.",
+        "82A5F8": "Toggle bit six without changing the just-used speed.",
+        "82A5FE": "Copy only player integer X.",
+        "82A603": "Copy only player integer Y. Fractions remain the player's.",
+        "82A60A": "Skip the periodic request until expiry.",
+        "82A60E": "Request two damage.",
+        "82A611": "Apply captured-player damage.",
+        "82A617": "Reload 180.",
+        "82A61B": "Dispatch struggle after movement and possible damage."
+      }
+    },
+    {
+      "at": "82A624",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Ready struggle gives a new jump priority.",
+      "notes": {
+        "82A626": "Set low three player status bits.",
+        "82A62E": "No configured jump press selects the directional test.",
+        "82A632": "Enter substate four.",
+        "82A636": "Start script four.",
+        "82A63A": "Subtract two body HP."
+      }
+    },
+    {
+      "at": "82A63E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Check held direction.",
+      "notes": {
+        "82A643": "Neither direction means no transition.",
+        "82A647": "Select substate two.",
+        "82A64B": "Start directional script three."
+      }
+    },
+    {
+      "at": "82A650",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Directional struggle accepts a jump before the end marker.",
+      "notes": {
+        "82A652": "Set the ordinary struggle bits.",
+        "82A65A": "No new jump continues the direction test.",
+        "82A65E": "Switch to substate four.",
+        "82A662": "Select jump struggle.",
+        "82A666": "Debit two body HP immediately."
+      }
+    },
+    {
+      "at": "82A66A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Release directional struggle.",
+      "notes": {
+        "82A66C": "Wait for marker bit seven.",
+        "82A673": "Held direction retains this substate even on a marker.",
+        "82A675": "Return to ready.",
+        "82A679": "Select script two."
+      }
+    },
+    {
+      "at": "82A67E",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Ignore further jump presses during recovery.",
+      "notes": {
+        "82A680": "A clear marker sets a different player flag.",
+        "82A682": "A completed jump clears the substate without selecting a new script."
+      }
+    },
+    {
+      "at": "82A685",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Jump recovery in progress.",
+      "notes": {
+        "82A687": "Set player status bit three."
+      }
+    },
+    {
+      "at": "82A68B",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Own death animation.",
+      "notes": {
+        "82A68B": "Advance the selected death script.",
+        "82A691": "Wait until the marker.",
+        "82A693": "Release the regular slot first. The helper returns with 16-bit indexes."
+      }
+    },
+    {
+      "at": "82A697",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Final bubble after release.",
+      "notes": {
+        "82A697": "Clear both horizontal offset bytes.",
+        "82A69A": "The high byte is also zero.",
+        "82A69D": "Try a rising bubble at the retained integer position. The allocator normalizes widths on this and the mouth call."
+      }
+    },
+    {
+      "at": "82A6A1",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Apply suction through the player's own direct page.",
+      "notes": {
+        "82A6A1": "Preserve caller flags.",
+        "82A6A8": "Multiply the saved sector by four.",
+        "82A6AE": "Save the player's horizontal speed.",
+        "82A6B3": "Save upward speed.",
+        "82A6BC": "Apply the full two's complement of the horizontal table word.",
+        "82A6C6": "Negate the paired upward speed too.",
+        "82A6C9": "Save the fish direct page.",
+        "82A6CD": "Switch D to the player record at $0BA8.",
+        "82A6CE": "Integrate the full vector using both fractional coordinates.",
+        "82A6D2": "Return D to the fish.",
+        "82A6D5": "Restore old horizontal speed unconditionally.",
+        "82A6DA": "Retain nonnegative upward speed.",
+        "82A6DF": "Replace previously negative upward speed with zero.",
+        "82A6E2": "Restore incoming byte widths."
+      }
+    },
+    {
+      "at": "82A6E3",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from suction.",
+      "notes": {
+        "82A6E3": "All reviewed callers enter with byte A and indexes."
+      }
+    },
+    {
+      "at": "82A6E4",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve an accepted jump struggle.",
+      "notes": {
+        "82A6EB": "Store the low-seven-bit HP minus two.",
+        "82A6ED": "Exact zero is lethal.",
+        "82A6EF": "Positive results skip death but still reach the status mask.",
+        "82A6F3": "Mark depleted HP with bit seven.",
+        "82A6F7": "Select phase ten.",
+        "82A6FB": "Select script six, distinct from weapon death.",
+        "82A701": "Request the body death sound.",
+        "82A707": "Only restore when pending.",
+        "82A709": "Restore suspended state.",
+        "82A70D": "Clear pending restoration.",
+        "82A711": "Test lock ownership.",
+        "82A713": "Clear global player lock.",
+        "82A716": "Unlike weapon death this path also clears the local lock.",
+        "82A71A": "Skip hidden-state cleanup when inactive.",
+        "82A71E": "Restore display.",
+        "82A721": "Disable hidden firing.",
+        "82A724": "Clear swallowed latch.",
+        "82A728": "Clear the transient status bits."
+      }
+    },
+    {
+      "at": "82A72B",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Open the mouth before trying to allocate a stationary bubble.",
+      "notes": {
+        "82A72D": "Enter phase four.",
+        "82A72F": "Clear the open substate.",
+        "82A731": "Increment the parent latch even if allocation will fail.",
+        "82A733": "Search the 32-byte effect pool and return X16."
+      }
+    },
+    {
+      "at": "82A737",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Install anchored child $17.",
+      "notes": {
+        "82A737": "Failure leaves the mouth open.",
+        "82A739": "Activate the first free slot.",
+        "82A73C": "Use subtype zero.",
+        "82A741": "Store effect ID.",
+        "82A748": "Copy only facing.",
+        "82A74F": "Copy integer X, leaving the old fraction.",
+        "82A754": "Copy integer Y.",
+        "82A758": "Store the parent direct-page address as a word.",
+        "82A75B": "Reset widths on success and failure."
+      }
+    },
+    {
+      "at": "82A75E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate a rising child.",
+      "notes": {
+        "82A75E": "Mouth entry is M8/X8 and death entry M8/X16. The first allocator instruction forces both to 16 bits."
+      }
+    },
+    {
+      "at": "82A762",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Set rising subtype and choose horizontal sign.",
+      "notes": {
+        "82A762": "A full pool skips all stores.",
+        "82A764": "Activate the slot.",
+        "82A769": "Store ID $17.",
+        "82A76E": "Select rising subtype one.",
+        "82A775": "Save the masked facing bit.",
+        "82A77A": "STA and REP preserve the zero result of AND. Set facing adds the displacement.",
+        "82A77F": "Left-facing emission subtracts it.",
+        "82A782": "Join the position stores."
+      }
+    },
+    {
+      "at": "82A784",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Finish the rising bubble link.",
+      "notes": {
+        "82A787": "Add the unsigned offset for right facing.",
+        "82A78A": "Write integer X.",
+        "82A78F": "Write integer Y.",
+        "82A793": "Store the parent address even though rising updates do not consult it.",
+        "82A796": "Return to byte widths for either allocator outcome."
+      }
+    },
+    {
+      "at": "82A799",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Compare unsigned horizontal position to the spawn anchor.",
+      "notes": {
+        "82A79E": "Subtract anchor X as a word.",
+        "82A7A0": "Borrow selects the left side, independently of sign bit 15.",
+        "82A7A5": "Less than 128 pixels right of home is in range.",
+        "82A7AD": "Only outward right-facing movement reverses."
+      }
+    },
+    {
+      "at": "82A7B0",
+      "count": 16,
+      "m": 16,
+      "x": 8,
+      "role": "Test the opposite bound and reverse both fields.",
+      "notes": {
+        "82A7B0": "Complement and increment the borrowed word to form the magnitude.",
+        "82A7B7": "Less than 128 to the left is in range.",
+        "82A7BF": "Right-facing movement on the left side is already inward.",
+        "82A7C5": "Toggle facing.",
+        "82A7CF": "Negate the signed 8.8 horizontal word."
+      }
+    },
+    {
+      "at": "82A7D1",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Normalize the anchor result.",
+      "notes": {
+        "82A7D1": "Both M16 distance exits and the M8 inward branch return byte A."
+      }
+    },
+    {
+      "at": "80D35B",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Small-effect pass.",
+      "notes": {
+        "80D360": "D addresses one effect, initially $1928.",
+        "80D361": "Narrow both widths.",
+        "80D365": "Skip inactive entries.",
+        "80D369": "Clear bit seven.",
+        "80D36F": "ID $17 selects the word at $80:F3FD.",
+        "80D375": "Advance by 32 bytes.",
+        "80D37B": "The exclusive end $1D08 gives 31 slots."
+      }
+    },
+    {
+      "at": "80F4C2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Small-effect wrapper.",
+      "notes": {
+        "80F4C2": "Long-call the bubble controller."
+      }
+    },
+    {
+      "at": "82EE62",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Bubble phase switch.",
+      "notes": {
+        "82EE64": "Offsets zero, two and four select setup, anchored and rising handlers."
+      }
+    },
+    {
+      "at": "82EE6D",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize from the effect subtype.",
+      "notes": {
+        "82EE6F": "Set phase two.",
+        "82EE73": "Set the dedicated group.",
+        "82EE79": "Cache the runtime lookup byte.",
+        "82EE7D": "Set status mask $25.",
+        "82EE81": "Choose an animation by subtype.",
+        "82EE87": "Nonzero subtype selects rising motion.",
+        "82EE8B": "Zero stays in phase two.",
+        "82EE8D": "Present without moving this update."
+      }
+    },
+    {
+      "at": "82EE91",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize rising motion.",
+      "notes": {
+        "82EE93": "Select phase four.",
+        "82EE9A": "Set upward speed to one pixel per update.",
+        "82EE9E": "Present before the first rising movement."
+      }
+    },
+    {
+      "at": "82EEA2",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Anchored lifetime is one indirect byte test.",
+      "notes": {
+        "82EEA4": "Load the 16-bit parent slot address.",
+        "82EEA6": "Read only parent offset three, with no ID or generation check.",
+        "82EEAB": "Nonzero keeps this bubble active.",
+        "82EEAD": "Clear the effect slot when the latch drops."
+      }
+    },
+    {
+      "at": "82EEB1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Anchored presentation.",
+      "notes": {
+        "82EEB1": "Advance animation without copying a new position.",
+        "82EEB5": "Present the effect."
+      }
+    },
+    {
+      "at": "82EEB9",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Rising lifetime uses water and visibility.",
+      "notes": {
+        "82EEB9": "Move up before sampling.",
+        "82EEBD": "Probe the raw terrain code.",
+        "82EEC2": "Accept $0E as well as $0D.",
+        "82EEC6": "Any other tile retires the effect.",
+        "82EEC8": "Advance animation.",
+        "82EECC": "Call presentation and inspect its result byte.",
+        "82EED2": "Zero visibility retires even in water."
+      }
+    },
+    {
+      "at": "82EED5",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Rising exit.",
+      "notes": {
+        "82EED5": "Release the small-effect record."
+      }
+    },
+    {
+      "at": "82EED9",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Sample the first layer 18 pixels above the moved bubble.",
+      "notes": {
+        "82EEDD": "Copy integer X to absolute scratch.",
+        "82EEE6": "Subtract 18 from integer Y.",
+        "82EEED": "Temporarily set D to zero.",
+        "82EEEE": "Compute the foreground map index.",
+        "82EEF2": "Read the map word from WRAM.",
+        "82EEF6": "Use that word directly as Y.",
+        "82EEFA": "Install the terrain pointer low word.",
+        "82EEFF": "Repeat the bank-source read.",
+        "82EF02": "Store the pointer bank and padding.",
+        "82EF04": "Fetch the indexed terrain word.",
+        "82EF06": "Isolate its low code byte.",
+        "82EF0B": "Restore D after returning to byte widths."
+      }
+    },
+    {
+      "at": "8282D3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Effect allocation.",
+      "notes": {
+        "8282D3": "Widen both widths regardless of the caller.",
+        "8282D8": "Test the entire first word.",
+        "8282DB": "A zero word returns X and Z set.",
+        "8282DF": "Advance 32 bytes.",
+        "8282E6": "Stop before $1D08.",
+        "8282EA": "Exhaustion clears Z with A equal to one."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Shared successful allocation exit.",
+      "notes": {
+        "82833B": "Set M and Z, keeping the word slot index."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Regular actor retirement.",
+      "notes": {
+        "828389": "Select word indexes.",
+        "82838B": "Load the optional placement link.",
+        "82838D": "Skip unlinking for zero.",
+        "828393": "Use bank $7E for the linked byte.",
+        "828394": "Clear the linked ownership byte.",
+        "828397": "Restore DBR."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Shared retirement tail.",
+      "notes": {
+        "82839A": "Clear activity and phase.",
+        "82839C": "Clear substate and the anchored-effect latch.",
+        "82839E": "Clear status and marker. Coordinates and fractions survive.",
+        "8283A0": "Narrow A only. A direct small-effect entry retains X8, while regular release retains X16."
+      }
+    },
+    {
+      "at": "849F25",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Captured damage bypasses the ordinary hurt setup.",
+      "notes": {
+        "849F25": "Save processor status.",
+        "849F28": "Skip to the common HP calculation."
+      }
+    },
+    {
+      "at": "849F3D",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the timed request.",
+      "notes": {
+        "849F40": "A zero request skips subtraction.",
+        "849F42": "Save raw damage.",
+        "849F4A": "Without armor bit two keep the request.",
+        "849F4C": "Halve it otherwise.",
+        "849F4F": "Exact even division needs no increment.",
+        "849F51": "Round an odd value up.",
+        "849F57": "Mask the current high bit before subtraction.",
+        "849F5D": "Store new player HP.",
+        "849F60": "A zero result starts death.",
+        "849F62": "Positive HP skips death.",
+        "849F64": "Clamp underflow to zero.",
+        "849F69": "Set player death state $0C.",
+        "849F6C": "Update the saved state too.",
+        "849F6F": "Clear its substate.",
+        "849F74": "Mark the HP byte high.",
+        "849F77": "Restore caller status."
+      }
+    },
+    {
+      "at": "849F78",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Timed damage return.",
+      "notes": {
+        "849F78": "The Gulpfer request returns at byte widths."
+      }
+    },
+    {
+      "at": "849DC8",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Hidden request uses a temporary weapon slot.",
+      "notes": {
+        "849DC8": "Preserve flags before widening X.",
+        "849DCD": "Search the player weapon pool.",
+        "849DD1": "Exhaustion jumps straight to status restore, bypassing damage.",
+        "849DD3": "Load the current nonzero request.",
+        "849DD7": "Repeat decrement while negative, rather than directly using the request byte.",
+        "849DD9": "Store the resulting weapon column.",
+        "849DDE": "Only column eight changes $0C20.",
+        "849DE0": "Decrement the special counter.",
+        "849DE7": "Copy the fish integer X.",
+        "849DEC": "Copy integer Y.",
+        "849DF1": "Copy the fish descriptor.",
+        "849DF8": "Copy status and facing.",
+        "849DFC": "Dispatch weapon damage with X addressing the temporary record."
+      }
+    },
+    {
+      "at": "849E00",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restore the weapon index and invoke the secondary effect service.",
+      "notes": {
+        "849E00": "Widen indexes after the damage service.",
+        "849E03": "Clear the temporary phase byte.",
+        "849E08": "Point D at the weapon record.",
+        "849E09": "Try to emit its follow-up effect.",
+        "849E0D": "Restore the body direct page.",
+        "849E0E": "Both success and allocation failure restore the original caller flags."
+      }
+    },
+    {
+      "at": "849E0F",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "End temporary request.",
+      "notes": {
+        "849E0F": "Long return to the unconditional HP test."
+      }
+    },
+    {
+      "at": "82833E",
+      "count": 13,
+      "m": 8,
+      "x": 16,
+      "role": "Search eight player-weapon records.",
+      "notes": {
+        "82833E": "Force word widths.",
+        "828343": "The whole activity and phase word must be zero.",
+        "828346": "Return the first free address.",
+        "82834A": "Stride 64 bytes.",
+        "828351": "Scan $1228 through $13E8 with exclusive bound $1428.",
+        "828355": "Failure returns byte one and Z clear."
+      }
+    },
+    {
+      "at": "849E10",
+      "count": 22,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve the resistance table row.",
+      "notes": {
+        "849E12": "Save the weapon slot address.",
+        "849E1B": "Save its byte column as a word.",
+        "849E23": "Double the body receiver byte for a word index.",
+        "849E25": "Read the offset relative to $86:EF37. Gulpfer row three gives $00A0.",
+        "849E29": "Add the weapon column before indexing the same base.",
+        "849E2F": "Initialize the high scratch status.",
+        "849E35": "Retain the selected column.",
+        "849E3A": "Initialize the low scratch status.",
+        "849E40": "Read the response byte. The checked 30 columns start at $86:EFD7."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Gulpfer direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even phase byte offset. Setup, drift, open, roam, swallowed and death occupy zero through ten.",
+      "refs": [
+        "82A33E",
+        "82827F",
+        "82A72D",
+        "82A43F",
+        "82A516",
+        "82A6F7"
+      ]
+    },
+    {
+      "base": "Gulpfer direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "State-local byte. A nonzero latch for drift and roaming, or an even offset 0, 2 or 4 for mouth and struggle tables.",
+      "refs": [
+        "82A3E7",
+        "82A422",
+        "82A4DD",
+        "82A58C",
+        "82A619",
+        "82A682"
+      ]
+    },
+    {
+      "base": "Gulpfer direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Stationary bubble lifetime flag, read indirectly by its child.",
+      "refs": [
+        "82A731",
+        "82A445",
+        "82A4DF",
+        "82A36C",
+        "82EEA6"
+      ]
+    },
+    {
+      "base": "Gulpfer direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. Anchor comparison treats it as unsigned. The patrol post-test reads the sign bit.",
+      "refs": [
+        "82A3DC",
+        "82A79B",
+        "82A5F0",
+        "82A5FC"
+      ]
+    },
+    {
+      "base": "Gulpfer direct page",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels copied without replacing the player fraction.",
+      "refs": [
+        "82A601",
+        "82A603"
+      ]
+    },
+    {
+      "base": "Gulpfer direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation marker. Bit seven triggers capture completion, struggle transitions and death completion.",
+      "refs": [
+        "82A510",
+        "82A66A",
+        "82A67E",
+        "82A68F"
+      ]
+    },
+    {
+      "base": "Gulpfer direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit six denotes right facing. Bits one through three are restored from the cached mask before phase execution.",
+      "refs": [
+        "82A33C",
+        "82A3F6",
+        "82A568",
+        "82A5F8",
+        "82A7C5"
+      ]
+    },
+    {
+      "base": "Gulpfer direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal speed, positive rightward.",
+      "refs": [
+        "82A406",
+        "82A579",
+        "82A5DE",
+        "82A7CF"
+      ]
+    },
+    {
+      "base": "Gulpfer direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward speed. A negative high byte bypasses the surface probe.",
+      "refs": [
+        "82A588",
+        "82A591",
+        "82A593"
+      ]
+    },
+    {
+      "base": "Gulpfer direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank $86 descriptor address. Ordinary $CB2E, temporary mouth $CB38 and swallowed $CB3C.",
+      "refs": [
+        "82A3DA",
+        "82A4C0",
+        "82A4CE",
+        "82A533"
+      ]
+    },
+    {
+      "base": "Gulpfer direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Low seven HP bits. Starts at ten. Struggle damage writes $80 on lethal subtraction.",
+      "refs": [
+        "82A3CF",
+        "82A364",
+        "82A6EB",
+        "82A6F3"
+      ]
+    },
+    {
+      "base": "Gulpfer direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon response row three. Twice the row indexes relative words.",
+      "refs": [
+        "828283",
+        "849E1E",
+        "849E23"
+      ]
+    },
+    {
+      "base": "Gulpfer direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain contacts. Any nonzero value ends a roaming segment. Bits zero and one affect patrol facing.",
+      "refs": [
+        "82A5B1",
+        "82A5EA",
+        "82A5EC"
+      ]
+    },
+    {
+      "base": "Gulpfer direct page",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Initial integer X anchor. Both outward thresholds include distance 128.",
+      "refs": [
+        "82A3DE",
+        "82A79E",
+        "82A7A2",
+        "82A7B4"
+      ]
+    },
+    {
+      "base": "Gulpfer direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Countdown. 30 for drift or roam, 180 for open or periodic damage.",
+      "refs": [
+        "82A40C",
+        "82A433",
+        "82A553",
+        "82A52C",
+        "82A608"
+      ]
+    },
+    {
+      "base": "Gulpfer direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Roaming attempt counter. Incremented before the threshold check and again when a segment starts.",
+      "refs": [
+        "82A443",
+        "82A53C",
+        "82A54F"
+      ]
+    },
+    {
+      "base": "Gulpfer direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Saved 32-sector bearing for the full suction vector.",
+      "refs": [
+        "82A483",
+        "82A4A7",
+        "82A507",
+        "82A6A4"
+      ]
+    },
+    {
+      "base": "Gulpfer direct page",
+      "offset": "+$37",
+      "size": 4,
+      "meaning": "Two saved player velocity words. Horizontal is restored verbatim, downward vertical is canceled.",
+      "refs": [
+        "82A6AE",
+        "82A6B3",
+        "82A6D5",
+        "82A6DF"
+      ]
+    },
+    {
+      "base": "Gulpfer direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Body owns the global capture lock.",
+      "refs": [
+        "82A4D9",
+        "82A384",
+        "82A70F",
+        "82A716"
+      ]
+    },
+    {
+      "base": "Gulpfer direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Cached status mask $0E.",
+      "refs": [
+        "82A3CB",
+        "82A33A"
+      ]
+    },
+    {
+      "base": "Gulpfer direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Swallowed latch gates temporary weapon requests and player visibility restoration.",
+      "refs": [
+        "82A523",
+        "82A34D",
+        "82A394",
+        "82A724"
+      ]
+    },
+    {
+      "base": "Gulpfer direct page",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Pending restoration after player state suspension.",
+      "refs": [
+        "82A4F2",
+        "82A51E",
+        "82A37A",
+        "82A705"
+      ]
+    },
+    {
+      "base": "Bubble direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero stays anchored, one rises. Also selects the initial script.",
+      "refs": [
+        "82A73C",
+        "82A76E",
+        "82EE7F",
+        "82EE85"
+      ]
+    },
+    {
+      "base": "Bubble direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent WRAM address captured through TDC. Anchored updates read parent +$03 without a generation check.",
+      "refs": [
+        "82A758",
+        "82A793",
+        "82EEA4",
+        "82EEA6"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$1F0D",
+      "size": 1,
+      "meaning": "Hidden weapon request. Only a nonzero request while the body latch is set reaches the temporary allocator.",
+      "refs": [
+        "82A351",
+        "82A354",
+        "849DD3"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BE3",
+      "size": 1,
+      "meaning": "Pressed logical jump in bit seven for the ready and directional states.",
+      "refs": [
+        "82A629",
+        "82A655"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$0BDF",
+      "size": 1,
+      "meaning": "Held direction mask $03.",
+      "refs": [
+        "82A63E",
+        "82A66E"
+      ]
+    },
+    {
+      "base": "ROM bank $86",
+      "offset": "$EE37",
+      "size": 128,
+      "meaning": "32 pairs of signed little-endian words with stride four, horizontal followed by upward. Roaming uses arithmetic quarters, suction uses negated full values.",
+      "refs": [
+        "82A56C",
+        "82A57B",
+        "82A6B5",
+        "82A6BF"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F92D",
+      "width": 2,
+      "bank": "80",
+      "target": "80FA58",
+      "use": "80D55A",
+      "meaning": "Regular ID $1D doubled into the body table."
+    },
+    {
+      "at": "80F3FD",
+      "width": 2,
+      "bank": "80",
+      "target": "80F4C2",
+      "use": "80D36F",
+      "meaning": "Small effect $17 doubled into the effect table."
+    },
+    {
+      "at": "82A3A1",
+      "width": 2,
+      "bank": "82",
+      "target": "82A3AD",
+      "use": "82A340",
+      "meaning": "Program bank $82 entry at byte offset 0. Initialize the body and its private flags."
+    },
+    {
+      "at": "82A3A3",
+      "width": 2,
+      "bank": "82",
+      "target": "82A3E3",
+      "use": "82A340",
+      "meaning": "Program bank $82 entry at byte offset 2. Start a 30-update drift."
+    },
+    {
+      "at": "82A3A5",
+      "width": 2,
+      "bank": "82",
+      "target": "82A422",
+      "use": "82A340",
+      "meaning": "Program bank $82 entry at byte offset 4. Open-mouth dispatch."
+    },
+    {
+      "at": "82A3A7",
+      "width": 2,
+      "bank": "82",
+      "target": "82A538",
+      "use": "82A340",
+      "meaning": "Program bank $82 entry at byte offset 6. Check for reopening before a roaming segment."
+    },
+    {
+      "at": "82A3A9",
+      "width": 2,
+      "bank": "82",
+      "target": "82A5C4",
+      "use": "82A340",
+      "meaning": "Program bank $82 entry at byte offset 8. Swallowed patrol begins with an anchor test."
+    },
+    {
+      "at": "82A3AB",
+      "width": 2,
+      "bank": "82",
+      "target": "82A68B",
+      "use": "82A340",
+      "meaning": "Program bank $82 entry at byte offset 10. Own death animation."
+    },
+    {
+      "at": "82A427",
+      "width": 2,
+      "bank": "82",
+      "target": "82A42D",
+      "use": "82A424",
+      "meaning": "Program bank $82 entry at byte offset 0. Open and count down before eligibility checks."
+    },
+    {
+      "at": "82A429",
+      "width": 2,
+      "bank": "82",
+      "target": "82A435",
+      "use": "82A424",
+      "meaning": "Program bank $82 entry at byte offset 2. Open and count down before eligibility checks."
+    },
+    {
+      "at": "82A42B",
+      "width": 2,
+      "bank": "82",
+      "target": "82A4FE",
+      "use": "82A424",
+      "meaning": "Program bank $82 entry at byte offset 4. Finish the pull on the script marker."
+    },
+    {
+      "at": "82A61E",
+      "width": 2,
+      "bank": "82",
+      "target": "82A624",
+      "use": "82A61B",
+      "meaning": "Program bank $82 entry at byte offset 0. Ready struggle gives a new jump priority."
+    },
+    {
+      "at": "82A620",
+      "width": 2,
+      "bank": "82",
+      "target": "82A650",
+      "use": "82A61B",
+      "meaning": "Program bank $82 entry at byte offset 2. Directional struggle accepts a jump before the end marker."
+    },
+    {
+      "at": "82A622",
+      "width": 2,
+      "bank": "82",
+      "target": "82A67E",
+      "use": "82A61B",
+      "meaning": "Program bank $82 entry at byte offset 4. Ignore further jump presses during recovery."
+    },
+    {
+      "at": "82EE67",
+      "width": 2,
+      "bank": "82",
+      "target": "82EE6D",
+      "use": "82EE64",
+      "meaning": "Program bank $82 entry at byte offset 0. Initialize from the effect subtype."
+    },
+    {
+      "at": "82EE69",
+      "width": 2,
+      "bank": "82",
+      "target": "82EEA2",
+      "use": "82EE64",
+      "meaning": "Program bank $82 entry at byte offset 2. Anchored lifetime is one indirect byte test."
+    },
+    {
+      "at": "82EE6B",
+      "width": 2,
+      "bank": "82",
+      "target": "82EEB9",
+      "use": "82EE64",
+      "meaning": "Program bank $82 entry at byte offset 4. Rising lifetime uses water and visibility."
+    },
+    {
+      "at": "80D50D",
+      "width": 2,
+      "bank": "80",
+      "target": "80D546",
+      "use": "80D50C",
+      "meaning": "Dispatch the active slot."
+    },
+    {
+      "at": "80FA59",
+      "width": 3,
+      "bank": "82",
+      "target": "82A33A",
+      "use": "80FA58",
+      "meaning": "Call the Gulpfer handler with D still pointing at the regular actor."
+    },
+    {
+      "at": "82A34A",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "82A349",
+      "meaning": "Retire through the regular slot release path."
+    },
+    {
+      "at": "82A357",
+      "width": 3,
+      "bank": "84",
+      "target": "849DC8",
+      "use": "82A356",
+      "meaning": "Try a temporary player-weapon slot."
+    },
+    {
+      "at": "82A3AE",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "82A3AD",
+      "meaning": "Establish the first motion phase and receiver."
+    },
+    {
+      "at": "82A41B",
+      "width": 2,
+      "bank": "82",
+      "target": "82A72B",
+      "use": "82A41A",
+      "meaning": "Start the anchored effect path."
+    },
+    {
+      "at": "82A45B",
+      "width": 2,
+      "bank": "82",
+      "target": "82A4F9",
+      "use": "82A45A",
+      "meaning": "Fall back to ordinary body contact."
+    },
+    {
+      "at": "82A475",
+      "width": 2,
+      "bank": "82",
+      "target": "82A4F9",
+      "use": "82A474",
+      "meaning": "Wrong facing takes ordinary contact."
+    },
+    {
+      "at": "82A4B1",
+      "width": 2,
+      "bank": "82",
+      "target": "82A6A1",
+      "use": "82A4B0",
+      "meaning": "Apply the full negated vector."
+    },
+    {
+      "at": "82A4B6",
+      "width": 2,
+      "bank": "82",
+      "target": "82A6A1",
+      "use": "82A4B5",
+      "meaning": "Same vector routine as the grounded case."
+    },
+    {
+      "at": "82A4EA",
+      "width": 2,
+      "bank": "82",
+      "target": "82A75E",
+      "use": "82A4E9",
+      "meaning": "Try a rising bubble."
+    },
+    {
+      "at": "82A50A",
+      "width": 2,
+      "bank": "82",
+      "target": "82A6A1",
+      "use": "82A509",
+      "meaning": "Pull again without repeating the cone gate."
+    },
+    {
+      "at": "82A54C",
+      "width": 2,
+      "bank": "82",
+      "target": "82A72B",
+      "use": "82A54B",
+      "meaning": "An odd result requests another open interval."
+    },
+    {
+      "at": "82A58F",
+      "width": 2,
+      "bank": "82",
+      "target": "82A799",
+      "use": "82A58E",
+      "meaning": "Apply the horizontal anchor rule."
+    },
+    {
+      "at": "82A5C9",
+      "width": 2,
+      "bank": "82",
+      "target": "82A799",
+      "use": "82A5C8",
+      "meaning": "Reverse at an outward bound before selecting the patrol speed."
+    },
+    {
+      "at": "82A612",
+      "width": 3,
+      "bank": "84",
+      "target": "849F25",
+      "use": "82A611",
+      "meaning": "Apply captured-player damage."
+    },
+    {
+      "at": "82A63B",
+      "width": 2,
+      "bank": "82",
+      "target": "82A6E4",
+      "use": "82A63A",
+      "meaning": "Subtract two body HP."
+    },
+    {
+      "at": "82A667",
+      "width": 2,
+      "bank": "82",
+      "target": "82A6E4",
+      "use": "82A666",
+      "meaning": "Debit two body HP immediately."
+    },
+    {
+      "at": "82A694",
+      "width": 3,
+      "bank": "82",
+      "target": "828387",
+      "use": "82A693",
+      "meaning": "Release the regular slot first. The helper returns with 16-bit indexes."
+    },
+    {
+      "at": "82A69E",
+      "width": 2,
+      "bank": "82",
+      "target": "82A75E",
+      "use": "82A69D",
+      "meaning": "Try a rising bubble at the retained integer position. The allocator normalizes widths on this and the mouth call."
+    },
+    {
+      "at": "82A734",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "82A733",
+      "meaning": "Search the 32-byte effect pool and return X16."
+    },
+    {
+      "at": "82A75F",
+      "width": 3,
+      "bank": "82",
+      "target": "8282D3",
+      "use": "82A75E",
+      "meaning": "Mouth entry is M8/X8 and death entry M8/X16. The first allocator instruction forces both to 16 bits."
+    },
+    {
+      "at": "80F4C3",
+      "width": 3,
+      "bank": "82",
+      "target": "82EE62",
+      "use": "80F4C2",
+      "meaning": "Long-call the bubble controller."
+    },
+    {
+      "at": "82EEAE",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82EEAD",
+      "meaning": "Clear the effect slot when the latch drops."
+    },
+    {
+      "at": "82EEBE",
+      "width": 2,
+      "bank": "82",
+      "target": "82EED9",
+      "use": "82EEBD",
+      "meaning": "Probe the raw terrain code."
+    },
+    {
+      "at": "82EED6",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "82EED5",
+      "meaning": "Release the small-effect record."
+    },
+    {
+      "at": "849DCE",
+      "width": 3,
+      "bank": "82",
+      "target": "82833E",
+      "use": "849DCD",
+      "meaning": "Search the player weapon pool."
+    },
+    {
+      "at": "849DFD",
+      "width": 3,
+      "bank": "84",
+      "target": "849E10",
+      "use": "849DFC",
+      "meaning": "Dispatch weapon damage with X addressing the temporary record."
+    }
+  ],
+  "gaps": [
+    "The marker-time coordinate copy is a local ordering difference. A separate player task might obscure it in a full frame. The swallowed coordinate tests cover patrol, not this transition.",
+    "Gulpfer.ReceiveCapturedWeapon forwards the initialized owner weapon. The native hidden branch separately searches eight slots and can fail before damage. This review does not align host and native allocation timing or claim a specific failed shot.",
+    "GulpferBubble.OnThink checks a live owner reference and BubbleActive. Native anchored effects check the slot byte alone. A slot reused before the effect pass could distinguish these rules. Gulpfer.EmitBubble uses rounded whole coordinates, whereas these native stores leave both fraction bytes intact.",
+    "The ordinary bank $86 and normal actor passes are assumed. The existing Octopus and Sigma placement findings are separate from the ID mapping. This is static analysis only. No new gameplay, input, camera, rendering or encounter parity check was run."
+  ]
+}

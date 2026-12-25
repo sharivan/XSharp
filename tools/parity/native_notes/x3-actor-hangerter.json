@@ -1,0 +1,1586 @@
+{
+  "id": "x3-actor-hangerter",
+  "game": "X3",
+  "title": "Hangerter, the Intro scene owner and the suspended Chimera",
+  "summary": "Static US X3 SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Stage 01 has one ordinary type 3 ID $4C, index 61 at (3744,1876), source $3C:D32C. Its fixed vehicle starts at (3744,1908). The linked hanger is created by Intro type 0 ID $16, index 77 at (6128,679), source $3C:D0AF. The item instead uses a fixed (6272,560) anchor. After the scene gates and a 60-dispatch countdown it allocates actor $62 then $4C, both subtype 1, in separate $40-byte enemy slots. The owner polls the hanger's active byte, then advances fixed-slot action $0CCA by two. The hangers share a death write to $0CCB, but only vehicle type zero follows the Chimera unlock table. Type one has its own state-4 dispatcher using $0CCA. Bank $06 is assumed for the common actor table and hitboxes, consistent with the supplied X3 review. The dispatch words below use the local program bank.",
+  "sources": [
+    "docs/enemies/native/review/X3-Hangerter.md",
+    "docs/levels/native-spatial-triggers.md",
+    "docs/parity/native-code/x3/x3-capsule.md",
+    "docs/parity/native-code/x3/x3-boss-door.md",
+    "EnemyExtractor/Data/catalog.json",
+    "XSharp.Enemies.X3/Roster.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/Hangerter.cs",
+    "XSharp/Engine/Entities/Objects/ChimeraRideArmor.cs",
+    "XSharp.Tests/X3HangerterReviewTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X3/00.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X3/01.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "00D9BE",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the item pass before scanning enemies.",
+      "notes": {
+        "00D9BE": "This byte also gates the Intro owner's first substate.",
+        "00D9C1": "Zero selects the regular item loop.",
+        "00D9C3": "Nonzero selects the restricted item loop.",
+        "00D9C6": "Both branches rejoin at the enemy-pass selector."
+      }
+    },
+    {
+      "at": "00D9C8",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish the later enemy gate from the item gate.",
+      "notes": {
+        "00D9C8": "Regular item scan.",
+        "00D9CB": "$1F27 selects the separate enemy pass.",
+        "00D9CE": "Zero branches to the regular enemy scan at $00:D9D5.",
+        "00D9D0": "The alternate enemy pass can skip controllers with a clear active high bit.",
+        "00D9D3": "Continue after the enemy pass."
+      }
+    },
+    {
+      "at": "00DAC2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the marked scene item active during restricted dispatch.",
+      "notes": {
+        "00DAC4": "The item pool begins at $1518 and advances by $30 to the exclusive bound $1818.",
+        "00DAC8": "Force byte A and indexes per item.",
+        "00DACC": "Skip an empty item.",
+        "00DACE": "A clear high bit skips the item controller in this pass.",
+        "00DAD0": "The owner sets bit 7 at $03:BBA5. Its callback enters after the position copies.",
+        "00DAD3": "Advance the item loop."
+      }
+    },
+    {
+      "at": "00DAF0",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Index the item table with twice the item ID.",
+      "notes": {
+        "00DAF4": "Save the prior integer X on a regular pass.",
+        "00DAF8": "Save the prior integer Y.",
+        "00DAFA": "Normalize A to 8. Restricted dispatch can enter with M8 here.",
+        "00DAFE": "Clear submission bit 7 before calling the item.",
+        "00DB02": "The stage 00 item ID $16 becomes offset $2C.",
+        "00DB04": "Four adjacent words point to the same scene owner."
+      }
+    },
+    {
+      "at": "00F518",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the Intro scene owner.",
+      "notes": {
+        "00F518": "Item IDs $13 through $16 share this wrapper. The stage 00 stream uses $16."
+      }
+    },
+    {
+      "at": "00DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select the enemy controller by byte ID.",
+      "notes": {
+        "00DD14": "Keep the prior integer X.",
+        "00DD18": "Keep the prior integer Y.",
+        "00DD1A": "Regular entry restores byte A. The restricted path enters here with byte A.",
+        "00DD1E": "Clear only bit 7, leaving the low submission bit available to the weapon scan.",
+        "00DD22": "ID $4C becomes $98 and $62 becomes $C4.",
+        "00DD24": "Select a bank-zero word using a byte index."
+      }
+    },
+    {
+      "at": "00FC83",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the Hangerter body.",
+      "notes": {
+        "00FC83": "Both ordinary and scene-created variants enter this long call."
+      }
+    },
+    {
+      "at": "00FCF1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the partner's controller.",
+      "notes": {
+        "00FCF1": "Placed and scene-created $62 actors share this entry, then branch on subtype."
+      }
+    },
+    {
+      "at": "05C5C9",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select one of six hanger mode words.",
+      "notes": {
+        "05C5C9": "Establish byte widths independently of the caller.",
+        "05C5CB": "Read the raw mode displacement.",
+        "05C5CD": "Even values $00..$0A address six local words. The controller supplies no range guard."
+      }
+    },
+    {
+      "at": "05C5DC",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Suppress the ordinary placement when Chimera is already acquired.",
+      "notes": {
+        "05C5DE": "Every nonzero subtype skips the ownership test.",
+        "05C5E3": "Test only bit 0. Other owned models do not suppress this hanger.",
+        "05C5E5": "Clear ownership proceeds to initialization.",
+        "05C5E7": "Plain retirement bypasses event rearming and all vehicle writes."
+      }
+    },
+    {
+      "at": "05C5EB",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the body and prepare the fixed vehicle for subtype zero.",
+      "notes": {
+        "05C5EB": "Load the five-byte stats record through the common initializer, returning M8/X8.",
+        "05C5F1": "Keep the loaded display flags for future restoration.",
+        "05C5F5": "A linked hanger branches around the entire fixed-slot initialization.",
+        "05C5F9": "Ordinary layer field is 4.",
+        "05C5FB": "Increment the fixed active byte directly. There is no allocator call or occupancy branch here.",
+        "05C5FE": "Type zero selects the Ride Armor controller.",
+        "05C601": "Clear fixed slot +$34.",
+        "05C604": "Request initial mode zero.",
+        "05C609": "Install action $2C, the suspended path.",
+        "05C60C": "Clear the vehicle action step.",
+        "05C60F": "Clear carry and widen A to compute integer coordinates.",
+        "05C616": "Place vehicle Y 32 pixels below the body.",
+        "05C61B": "Copy the hanger's integer X.",
+        "05C61E": "Join shape setup with A still wide."
+      }
+    },
+    {
+      "at": "05C620",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Preserve the linked variant's original health.",
+      "notes": {
+        "05C622": "Set the linked layer field to zero.",
+        "05C626": "Save spawn HP from +$27 for a later lethal hit."
+      }
+    },
+    {
+      "at": "05C628",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Install the native shape and enter the stationary state.",
+      "notes": {
+        "05C628": "Normalize A to 16 bits. Ordinary entry is already wide and linked entry is byte-sized.",
+        "05C62D": "Word $CC8C points to the shape in bank $06. Center (0,3) with radii (24,9).",
+        "05C633": "Mode $02 selects the active body.",
+        "05C635": "Clear the secondary byte.",
+        "05C639": "Tail-call selector zero with byte registers."
+      }
+    },
+    {
+      "at": "05C63D",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return unchanged in mode $06.",
+      "notes": {
+        "05C63D": "This mode has no local side effects."
+      }
+    },
+    {
+      "at": "05C63E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the normal body path from mode $08.",
+      "notes": {
+        "05C640": "Set +$02 to 2. This does not replace the +$01 mode.",
+        "05C642": "Resume the same checks as mode $02."
+      }
+    },
+    {
+      "at": "05C644",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Delegate mode $0A to the shared reaction service.",
+      "notes": {
+        "05C644": "The special mode calls the common service and returns. Its external writer was not identified."
+      }
+    },
+    {
+      "at": "05C649",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm only the ordinary placement on leaving the larger window.",
+      "notes": {
+        "05C64B": "Linked +$0C holds another enemy address. Bypass the ordinary row operation.",
+        "05C64D": "Compare integer positions relative to the camera with a 64-pixel margin.",
+        "05C651": "Carry clear retains X in [-64,320) and Y in [-64,288).",
+        "05C653": "Out of range clears a linked event marker through $02:D917 before freeing the body."
+      }
+    },
+    {
+      "at": "05C657",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve weapons using the previous submission before updating the display.",
+      "notes": {
+        "05C657": "Ensure byte indexes.",
+        "05C65B": "OR saved flags into +$11 without discarding other bits.",
+        "05C65D": "The weapon service reads +$0E before this dispatch submits. No ordinary player-damage call appears here.",
+        "05C661": "A zero result proceeds directly to submission.",
+        "05C663": "Negative enters the lethal test.",
+        "05C667": "A surviving hit clears mask $0E. A restored linked hit rejoins at $05:C665 with X16. These operations use no index.",
+        "05C669": "Submit in the smaller 32-pixel window.",
+        "05C66D": "Advance selector timing even when hidden. A restored linked hit can retain X16 on the hidden return."
+      }
+    },
+    {
+      "at": "05C671",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Restore health only when a lethal hit finds an active linked slot.",
+      "notes": {
+        "05C673": "Ordinary placement takes the pending-death branch directly.",
+        "05C675": "Widen X for the complete WRAM address.",
+        "05C679": "A null link takes the missing-partner path.",
+        "05C67B": "Read just the active byte. There is no type, generation or health comparison.",
+        "05C67E": "A zero byte behaves like a null link.",
+        "05C682": "Replace HP with the full saved byte, not the value immediately before this hit.",
+        "05C684": "Continue into surviving-hit handling, including normal submission and clock advancement."
+      }
+    },
+    {
+      "at": "05C686",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Post two scene requests only after losing the linked partner.",
+      "notes": {
+        "05C686": "Use word index Y = 1 as the shared argument.",
+        "05C68B": "First request. The wrapper preserves indexes and status.",
+        "05C691": "Second request with the same argument. No playback semantics are inferred."
+      }
+    },
+    {
+      "at": "05C695",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Defer destruction to the next dispatch.",
+      "notes": {
+        "05C697": "Mode $04 bypasses submission and animation now. The linked path enters X16 and ordinary entry uses X8.",
+        "05C699": "Return without releasing in this update."
+      }
+    },
+    {
+      "at": "05C69A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Signal the fixed slot before four debris attempts and the explosion.",
+      "notes": {
+        "05C69C": "Both variants write 4 to fixed slot +3. This is unconditional even if the body never created a Chimera.",
+        "05C6A1": "Supply layer value 2 for each fragment.",
+        "05C6A4": "Clear the orientation XOR byte.",
+        "05C6A9": "Request selector 1. No carry check follows.",
+        "05C6AF": "Request selector 2 regardless of the previous allocation.",
+        "05C6B5": "Request selector 3.",
+        "05C6BB": "Request selector 4. The common helper restores caller widths.",
+        "05C6BF": "Request an explosion from the remaining small slots.",
+        "05C6C3": "Plain cleanup. This path does not perform a drop roll."
+      }
+    },
+    {
+      "at": "02E158",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Allow an item to request enemy stats without changing its ID.",
+      "notes": {
+        "02E158": "Widen both registers while preserving the low byte supplied by the scene owner.",
+        "02E15A": "Skip the enemy ID load and join at the common mask."
+      }
+    },
+    {
+      "at": "02E15C",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Load the five-byte Hangerter profile.",
+      "notes": {
+        "02E15C": "Widen registers on the normal enemy entry.",
+        "02E15E": "Clear the reaction word on this entry.",
+        "02E162": "Mask the subtype out of the enemy ID word. The alternate entry uses the low input byte.",
+        "02E165": "Subtract one from $4C.",
+        "02E16C": "Two shifts plus the original index give 5 * 75 = $0177.",
+        "02E173": "Zero both speed words and the following acceleration word.",
+        "02E17D": "Set mode 2.",
+        "02E17F": "With DBR $06 the contact byte comes from $06:E407.",
+        "02E187": "Initialize HP to 5.",
+        "02E18C": "Install receiver 2.",
+        "02E191": "Install group $46.",
+        "02E193": "Use row +1 as the mapping index $49.",
+        "02E19F": "Copy the indexed mapping byte.",
+        "02E1A5": "Install the indexed flags later saved by the hanger.",
+        "02E1A7": "Clear the flags cache until the actor fills it.",
+        "02E1A9": "Return in M8/X8."
+      }
+    },
+    {
+      "at": "03BB98",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the scene owner's outer mode.",
+      "notes": {
+        "03BB9A": "Use the item's +1 byte to index three local words."
+      }
+    },
+    {
+      "at": "03BBA3",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Make the Intro item a proxy at a fixed position.",
+      "notes": {
+        "03BBA5": "Set bit 7 to remain eligible during restricted item dispatch.",
+        "03BBA9": "Load profile $4C through the alternate initializer. The item retains ID $16 at +$0A.",
+        "03BBB2": "Replace the placement's X with $1880, or 6272.",
+        "03BBB7": "Replace Y with $0230, or 560.",
+        "03BBBD": "Start selector zero.",
+        "03BBC1": "Submit the proxy before the two enemies exist."
+      }
+    },
+    {
+      "at": "03BBC5",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the nine scene steps.",
+      "notes": {
+        "03BBC7": "Use +2 directly as an even byte offset from $00 to $10."
+      }
+    },
+    {
+      "at": "03BBDC",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Gate the scene on the player and the item pass.",
+      "notes": {
+        "03BBE4": "For local stage coordinates the sign of player X minus $17DE blocks smaller X.",
+        "03BBEC": "Require player Y below $02C0 numerically.",
+        "03BBF3": "The item must also observe $1F28 nonzero.",
+        "03BBF7": "Advance +2 by two on success.",
+        "03BBF9": "Normalize A after both word-comparison exits.",
+        "03BBFB": "Reload the profile fields through $03:BD07.",
+        "03BBFE": "Advance the proxy clock.",
+        "03BC02": "Submit on both waiting and transition updates."
+      }
+    },
+    {
+      "at": "03BD07",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Refresh the proxy profile by its fixed record offset.",
+      "notes": {
+        "03BD13": "Compute 5 * ($4C - 1) independently of the item's actual ID.",
+        "03BD1C": "Join the common field loads with A8 and X16, bypassing the velocity and mode setup."
+      }
+    },
+    {
+      "at": "03BC06",
+      "count": 32,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the separate fixed-slot scene before either enemy allocation.",
+      "notes": {
+        "03BC08": "Advance to the wait for $1F28 to clear.",
+        "03BC0F": "Seed fixed-slot flags from player bits $31.",
+        "03BC12": "Decrement $0CC8. A zero byte becomes $FF, but the prior value is not checked here.",
+        "03BC17": "Select fixed-slot mode 4. This routine does not write the type at $0CD2.",
+        "03BC1A": "Clear the fixed-slot action.",
+        "03BC1D": "Clear its step.",
+        "03BC24": "Copy the proxy X.",
+        "03BC2D": "Copy the proxy Y plus 32, giving 592.",
+        "03BC39": "Merge flags with a word TSB.",
+        "03BC47": "Invoke the setup service with word registers. Its saved status is restored on return.",
+        "03BC4B": "Advance the proxy clock.",
+        "03BC4F": "Tail-call submission."
+      }
+    },
+    {
+      "at": "03BC53",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the item-pass flag to clear.",
+      "notes": {
+        "03BC56": "While nonzero, repeat the normal clock and submission tail.",
+        "03BC5A": "Advance to step 6.",
+        "03BC5E": "Set global bit 0.",
+        "03BC61": "Request the shared player transition.",
+        "03BC69": "Submit the owner."
+      }
+    },
+    {
+      "at": "03BC6D",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for a nonzero scene status.",
+      "notes": {
+        "03BC70": "Zero repeats the step.",
+        "03BC74": "Advance to 8 when $0040 is nonzero.",
+        "03BC7A": "Continue proxy submission."
+      }
+    },
+    {
+      "at": "03BC7E",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Save and replace the scene byte after status clears.",
+      "notes": {
+        "03BC81": "Nonzero continues waiting.",
+        "03BC85": "Advance to step $0A.",
+        "03BC8A": "Cache the previous $1F18 byte at owner +$26.",
+        "03BC8E": "Install value $0D.",
+        "03BC91": "Call the shared scene service.",
+        "03BC99": "Submit the owner."
+      }
+    },
+    {
+      "at": "03BC9D",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Start the countdown only once the scene status is clear.",
+      "notes": {
+        "03BCA0": "Wait if $0040 is nonzero.",
+        "03BCA4": "Enter step $0C.",
+        "03BCA8": "Set +$2B to 60. The decrement begins on the next owner update.",
+        "03BCAE": "Keep submitting the proxy."
+      }
+    },
+    {
+      "at": "03BCB2",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Count down proxy updates.",
+      "notes": {
+        "03BCB4": "Zero switches to the two allocations without another proxy submission.",
+        "03BCB6": "Advance while waiting.",
+        "03BCBA": "Submit only on nonzero countdown."
+      }
+    },
+    {
+      "at": "03BCBE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt both enemy claims in the same owner update.",
+      "notes": {
+        "03BCC0": "Advance to the hanger poll before either call.",
+        "03BCC2": "Try subtype-one actor $62 first.",
+        "03BCC5": "Try subtype-one hanger $4C without testing the first call's result.",
+        "03BCC8": "No retry transition appears here."
+      }
+    },
+    {
+      "at": "03BD21",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Find an enemy slot for the partner.",
+      "notes": {
+        "03BD23": "The allocator changes X from byte to word and returns success in Z."
+      }
+    },
+    {
+      "at": "03BD27",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Stage a partner at a camera-relative position.",
+      "notes": {
+        "03BD27": "Failure leaves the owner's +$27 unchanged.",
+        "03BD29": "Increment the slot's active byte.",
+        "03BD2E": "Write ID $62.",
+        "03BD33": "Install subtype 1, distinct from the placed subtype-zero actor.",
+        "03BD3F": "Store camera X plus 176.",
+        "03BD49": "Store camera Y plus 80.",
+        "03BD4C": "Save the 16-bit partner address at owner +$27."
+      }
+    },
+    {
+      "at": "03BD4E",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return from the first allocation.",
+      "notes": {
+        "03BD4E": "Success enters M16 and failure M8. Normalize both to M8/X8."
+      }
+    },
+    {
+      "at": "03BD51",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Search the same pool for the hanger.",
+      "notes": {
+        "03BD53": "A successful first call has already claimed its slot."
+      }
+    },
+    {
+      "at": "03BD57",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Link the second child to the first.",
+      "notes": {
+        "03BD57": "Failure does not initialize owner +$29.",
+        "03BD59": "Activate the second slot.",
+        "03BD5E": "Install ID $4C.",
+        "03BD63": "Nonzero subtype bypasses ordinary vehicle setup and offscreen rearming.",
+        "03BD6A": "Copy the proxy's integer X.",
+        "03BD6F": "Copy its integer Y.",
+        "03BD74": "Copy owner +$27 to hanger +$0C. The source is a WRAM address, not the partner's HP.",
+        "03BD77": "Save the hanger address separately at owner +$29."
+      }
+    },
+    {
+      "at": "03BD79",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Restore the item caller's widths.",
+      "notes": {
+        "03BD79": "Normalize success M16/X16 and failure M8/X16."
+      }
+    },
+    {
+      "at": "02D8A7",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate from the fifteen enemy slots.",
+      "notes": {
+        "02D8A7": "Force word A and indexes.",
+        "02D8A9": "Begin at $0D18.",
+        "02D8AF": "A zero word, covering both active and mode, signals a free slot.",
+        "02D8B3": "Advance $40 bytes.",
+        "02D8BA": "Stop at exclusive $10D8. The last base is $1098.",
+        "02D8BE": "Failure returns A = 1, Z clear, X16."
+      }
+    },
+    {
+      "at": "02D8C1",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Expose a free address without claiming it.",
+      "notes": {
+        "02D8C1": "Set Z and M8, retaining the 16-bit X address."
+      }
+    },
+    {
+      "at": "03BCC9",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the actual hanger slot to become inactive.",
+      "notes": {
+        "03BCCB": "Load the word at owner +$29. This poll has no separate null guard.",
+        "03BCD0": "A nonzero active byte keeps the owner waiting. Pending death alone does not advance the scene.",
+        "03BCD4": "Move to step $10 after observing inactivity.",
+        "03BCD9": "Two byte increments advance the fixed slot's action at $0CCA, independently of the hanger's store at $0CCB.",
+        "03BCDC": "Increment the first shared counter.",
+        "03BCDF": "Increment the second shared counter."
+      }
+    },
+    {
+      "at": "03BCE3",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the fixed slot to finish before restoring the scene.",
+      "notes": {
+        "03BCE6": "Any nonzero $0CC8 delays restoration.",
+        "03BCEA": "Schedule outer mode 4.",
+        "03BCEC": "Clear the inner step.",
+        "03BCF0": "Restore the cached scene byte.",
+        "03BCF3": "Reapply the shared service.",
+        "03BCF7": "Balance the first increment.",
+        "03BCFA": "Balance the second increment.",
+        "03BCFD": "Issue the shared player-side request.",
+        "03BD03": "Clear global bit 0 set on entry."
+      }
+    },
+    {
+      "at": "03BD7C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the owner.",
+      "notes": {
+        "03BD7C": "Outer mode 4 uses plain cleanup."
+      }
+    },
+    {
+      "at": "08B7B1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the partner's mode.",
+      "notes": {
+        "08B7B3": "The active mode uses offset 2."
+      }
+    },
+    {
+      "at": "08B7FF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Separate the placed actor from its subtype-one counterpart.",
+      "notes": {
+        "08B801": "The new subtype-one partner skips this table for $08:B808.",
+        "08B805": "Only subtype zero selects the branch at $08:B8AD through this table."
+      }
+    },
+    {
+      "at": "08B808",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Use a second table for the linked partner.",
+      "notes": {
+        "08B808": "Advance the shared flash timer.",
+        "08B80E": "Retain the current receiver during the active countdown.",
+        "08B812": "Otherwise restore the cached receiver.",
+        "08B816": "Select a separate bank-eight substate table."
+      }
+    },
+    {
+      "at": "08B8AD",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Identify an earlier conditional source of fixed-slot type one.",
+      "notes": {
+        "08B8AD": "Advance the placed partner's script.",
+        "08B8B3": "Skip setup without marker bit 6.",
+        "08B8B5": "Request a separate slot through $02:D8DE, returning M8/X16."
+      }
+    },
+    {
+      "at": "08B8B9",
+      "count": 31,
+      "m": 8,
+      "x": 16,
+      "role": "Install the alternate fixed-slot type on successful allocation.",
+      "notes": {
+        "08B8B9": "Failure bypasses all fixed-slot changes.",
+        "08B8BB": "Activate the separate object.",
+        "08B8C5": "Set ID $1C with parameter $80.",
+        "08B8D7": "Increment fixed-slot activity.",
+        "08B8DC": "Install type 1 at $0CD2. The later item initialization leaves this byte untouched.",
+        "08B8E1": "Select fixed-slot mode 2 here.",
+        "08B8E4": "Clear action.",
+        "08B8E7": "Clear step.",
+        "08B8EA": "Retain the allocated address.",
+        "08B8F0": "Retain the current direct page in the fixed record.",
+        "08B8F9": "Place the allocated object 24 pixels to the left.",
+        "08B902": "Place it four pixels down."
+      }
+    },
+    {
+      "at": "08B905",
+      "count": 8,
+      "m": 16,
+      "x": 16,
+      "role": "Normalize partner callbacks after the allocation branch.",
+      "notes": {
+        "08B905": "Success arrives M16/X16. Failure and absent marker reach this instruction with byte A.",
+        "08B909": "No end marker means submit without a substate change.",
+        "08B90D": "Advance two byte positions.",
+        "08B911": "Install the next selector.",
+        "08B915": "Submit the partner."
+      }
+    },
+    {
+      "at": "00DA3B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the fixed slot by type.",
+      "notes": {
+        "00DA3E": "Zero activity skips both types.",
+        "00DA43": "Install direct page $0CC8.",
+        "00DA46": "Double +$0A to select one of two bank-zero words.",
+        "00DA48": "Type 0 goes to Ride Armor. Type 1 goes to a different controller.",
+        "00DA4B": "Restore byte widths after dispatch."
+      }
+    },
+    {
+      "at": "00DA75",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter fixed type zero.",
+      "notes": {
+        "00DA75": "Ride Armor long call."
+      }
+    },
+    {
+      "at": "00DA7A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter fixed type one.",
+      "notes": {
+        "00DA7A": "Separate scene controller long call."
+      }
+    },
+    {
+      "at": "039403",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the Ride Armor mode.",
+      "notes": {
+        "039405": "Mode 2 selects the active controller at $03:946F."
+      }
+    },
+    {
+      "at": "0394E8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch active vehicle actions.",
+      "notes": {
+        "0394EA": "Action $2C selects the three-step suspension."
+      }
+    },
+    {
+      "at": "0395DA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the suspension step.",
+      "notes": {
+        "0395DC": "Fixed +3 supplies offsets 0, 2 or 4."
+      }
+    },
+    {
+      "at": "0395E5",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Hold the unclaimed vehicle.",
+      "notes": {
+        "0395E5": "Clear model selector.",
+        "0395E9": "Advance to step 2, whose entry is the RTS at $03:95FA.",
+        "0395ED": "Set layer field 6.",
+        "0395F2": "Install the model group.",
+        "0395F6": "Set the suspended pose."
+      }
+    },
+    {
+      "at": "0395FB",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Commit Chimera on its own vehicle update.",
+      "notes": {
+        "039600": "Install the full body shape.",
+        "039606": "Set bit 0 without clearing any other ownership bits.",
+        "03960B": "Select action $18 and reset +3 through the shared helper."
+      }
+    },
+    {
+      "at": "03A272",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Replace the ordinary vehicle action.",
+      "notes": {
+        "03A272": "Store the new action.",
+        "03A274": "Clear the action step."
+      }
+    },
+    {
+      "at": "03A822",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a different mode table for fixed type one.",
+      "notes": {
+        "03A824": "Mode 4 reaches the separate dispatcher at $03:AD0F."
+      }
+    },
+    {
+      "at": "03AD0F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Read action +2 in type-one mode 4.",
+      "notes": {
+        "03AD11": "The dispatch key is $0CCA. The unconditional $0CCB write cannot select this action by itself."
+      }
+    },
+    {
+      "at": "03AD26",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the scene slot and advance to action 2.",
+      "notes": {
+        "03AD28": "Increment the action twice.",
+        "03AD37": "Merge player flags.",
+        "03AD39": "Initialize the scene record.",
+        "03AD3C": "Clear both velocity words.",
+        "03AD46": "Set the low acceleration byte to $40.",
+        "03AD50": "Complete the shape pointer $B404.",
+        "03AD54": "Install the waiting selector.",
+        "03AD5C": "Submit."
+      }
+    },
+    {
+      "at": "03AD60",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Hold action 2 until an external change.",
+      "notes": {
+        "03AD62": "On an end marker bypass advancement. Neither branch updates +2.",
+        "03AD6C": "If the owner increments this action twice it becomes 4."
+      }
+    },
+    {
+      "at": "03AD70",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Begin action 4 on the type-one path.",
+      "notes": {
+        "03AD79": "Request player positioning using camera X plus 80.",
+        "03AD87": "Increment $0A54.",
+        "03AD8C": "Advance to action 6.",
+        "03AD90": "Switch the selector.",
+        "03AD98": "Submit without executing the Chimera ownership write."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Hangerter enemy slot, $0D18 + $40 * i, i = 0..14",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even mode displacement. Active 2 becomes pending destruction 4.",
+      "refs": [
+        "05C5CB",
+        "05C633",
+        "05C697"
+      ]
+    },
+    {
+      "base": "Hangerter enemy slot, $0D18 + $40 * i, i = 0..14",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy ID $4C. Doubled for dispatch and indexed as (ID - 1) * 5 for stats.",
+      "refs": [
+        "00DD20",
+        "03BD5E",
+        "02E160"
+      ]
+    },
+    {
+      "base": "Hangerter enemy slot, $0D18 + $40 * i, i = 0..14",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero for the placed form. Nonzero selects the linked branch.",
+      "refs": [
+        "05C5DC",
+        "05C5F3",
+        "05C649",
+        "05C671",
+        "03BD63"
+      ]
+    },
+    {
+      "base": "Hangerter enemy slot, $0D18 + $40 * i, i = 0..14",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Ordinary event backlink or linked partner WRAM address. The lethal test reads only the partner's low header byte.",
+      "refs": [
+        "03BD74",
+        "05C677",
+        "05C67B"
+      ]
+    },
+    {
+      "base": "Hangerter enemy slot, $0D18 + $40 * i, i = 0..14",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Prior submission byte. Dispatch clears bit 7 before weapon processing.",
+      "refs": [
+        "00DD1E"
+      ]
+    },
+    {
+      "base": "Hangerter enemy slot, $0D18 + $40 * i, i = 0..14",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Flags cached from +$11 at entry and merged on active updates.",
+      "refs": [
+        "05C5F1",
+        "05C659"
+      ]
+    },
+    {
+      "base": "Hangerter enemy slot, $0D18 + $40 * i, i = 0..14",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Layer 4 for ordinary or 0 for linked.",
+      "refs": [
+        "05C5F9",
+        "05C622"
+      ]
+    },
+    {
+      "base": "Hangerter enemy slot, $0D18 + $40 * i, i = 0..14",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Near shape address $CC8C, interpreted in data bank $06.",
+      "refs": [
+        "05C62D"
+      ]
+    },
+    {
+      "base": "Hangerter enemy slot, $0D18 + $40 * i, i = 0..14",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Current HP, initialized to 5 and restored from the cache on a protected lethal hit.",
+      "refs": [
+        "02E187",
+        "05C624",
+        "05C682"
+      ]
+    },
+    {
+      "base": "Hangerter enemy slot, $0D18 + $40 * i, i = 0..14",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Linked spawn health cache, independent of nonlethal damage.",
+      "refs": [
+        "05C626",
+        "05C680"
+      ]
+    },
+    {
+      "base": "Intro item slot, $1518 + $30 * i, i = 0..15",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Bit 7 allows this owner through the restricted item pass.",
+      "refs": [
+        "03BBA5",
+        "00DACA"
+      ]
+    },
+    {
+      "base": "Intro item slot, $1518 + $30 * i, i = 0..15",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even step offset in a nine-word table.",
+      "refs": [
+        "03BBC5",
+        "03BCC0",
+        "03BCD4"
+      ]
+    },
+    {
+      "base": "Intro item slot, $1518 + $30 * i, i = 0..15",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Backup of the scene byte $1F18.",
+      "refs": [
+        "03BC8A",
+        "03BCEE"
+      ]
+    },
+    {
+      "base": "Intro item slot, $1518 + $30 * i, i = 0..15",
+      "offset": "+$27",
+      "size": 2,
+      "meaning": "Address returned by the partner allocation, copied into the hanger link.",
+      "refs": [
+        "03BD4C",
+        "03BD72"
+      ]
+    },
+    {
+      "base": "Intro item slot, $1518 + $30 * i, i = 0..15",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Address returned by the hanger allocation, polled by the owner.",
+      "refs": [
+        "03BD77",
+        "03BCCB"
+      ]
+    },
+    {
+      "base": "Intro item slot, $1518 + $30 * i, i = 0..15",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Countdown in owner updates, initialized to 60.",
+      "refs": [
+        "03BCA8",
+        "03BCB2"
+      ]
+    },
+    {
+      "base": "Fixed WRAM slot $0CC8",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Fixed slot activity. The two initialization paths modify it differently.",
+      "refs": [
+        "05C5FB",
+        "03BC12",
+        "03BCE3"
+      ]
+    },
+    {
+      "base": "Fixed WRAM slot $0CC8",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer mode. Type one uses mode 4 in the Intro owner sequence.",
+      "refs": [
+        "05C604",
+        "03BC17",
+        "03A822"
+      ]
+    },
+    {
+      "base": "Fixed WRAM slot $0CC8",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Action byte selected independently of +3. The scene owner increments it twice when the hanger slot is inactive.",
+      "refs": [
+        "05C609",
+        "03BC1A",
+        "03BCD6",
+        "03BCD9",
+        "03AD0F"
+      ]
+    },
+    {
+      "base": "Fixed WRAM slot $0CC8",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Step set to 4 by either dying hanger. Ordinary action $2C uses it directly.",
+      "refs": [
+        "05C60C",
+        "05C69C",
+        "0395DA"
+      ]
+    },
+    {
+      "base": "Fixed WRAM slot $0CC8",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Fixed type. Zero selects Ride Armor and one selects the scene controller.",
+      "refs": [
+        "05C5FE",
+        "08B8DC",
+        "00DA44"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "+$1FD7",
+      "size": 1,
+      "meaning": "Model ownership bit 0. Checked at hanger initialization, committed on vehicle release.",
+      "refs": [
+        "05C5E0",
+        "039606"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "+$E405",
+      "size": 5,
+      "meaning": "Actor row at $E28E + 5 * $4B. Group $46, lookup $49, contact 1, HP 5, receiver 2.",
+      "refs": [
+        "02E17F",
+        "02E184",
+        "02E189",
+        "02E18E",
+        "02E193"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FAC7",
+      "width": 2,
+      "bank": "00",
+      "target": "00FC83",
+      "use": "00DD24",
+      "meaning": "Byte offset $98 in the program-bank word table at $FA2F. Hangerter."
+    },
+    {
+      "at": "00FAF3",
+      "width": 2,
+      "bank": "00",
+      "target": "00FCF1",
+      "use": "00DD24",
+      "meaning": "Byte offset $C4 in the program-bank word table at $FA2F. Actor $62."
+    },
+    {
+      "at": "00F4C1",
+      "width": 2,
+      "bank": "00",
+      "target": "00F518",
+      "use": "00DB04",
+      "meaning": "Byte offset $26 in the program-bank word table at $F49B. Item $13."
+    },
+    {
+      "at": "00F4C3",
+      "width": 2,
+      "bank": "00",
+      "target": "00F518",
+      "use": "00DB04",
+      "meaning": "Byte offset $28 in the program-bank word table at $F49B. Item $14."
+    },
+    {
+      "at": "00F4C5",
+      "width": 2,
+      "bank": "00",
+      "target": "00F518",
+      "use": "00DB04",
+      "meaning": "Byte offset $2A in the program-bank word table at $F49B. Item $15."
+    },
+    {
+      "at": "00F4C7",
+      "width": 2,
+      "bank": "00",
+      "target": "00F518",
+      "use": "00DB04",
+      "meaning": "Byte offset $2C in the program-bank word table at $F49B. Item $16."
+    },
+    {
+      "at": "05C5D0",
+      "width": 2,
+      "bank": "05",
+      "target": "05C5DC",
+      "use": "05C5CD",
+      "meaning": "Byte offset $00 in the program-bank word table at $C5D0. Setup."
+    },
+    {
+      "at": "05C5D2",
+      "width": 2,
+      "bank": "05",
+      "target": "05C649",
+      "use": "05C5CD",
+      "meaning": "Byte offset $02 in the program-bank word table at $C5D0. Active."
+    },
+    {
+      "at": "05C5D4",
+      "width": 2,
+      "bank": "05",
+      "target": "05C69A",
+      "use": "05C5CD",
+      "meaning": "Byte offset $04 in the program-bank word table at $C5D0. Destruction."
+    },
+    {
+      "at": "05C5D6",
+      "width": 2,
+      "bank": "05",
+      "target": "05C63D",
+      "use": "05C5CD",
+      "meaning": "Byte offset $06 in the program-bank word table at $C5D0. Return."
+    },
+    {
+      "at": "05C5D8",
+      "width": 2,
+      "bank": "05",
+      "target": "05C63E",
+      "use": "05C5CD",
+      "meaning": "Byte offset $08 in the program-bank word table at $C5D0. Alternate active entry."
+    },
+    {
+      "at": "05C5DA",
+      "width": 2,
+      "bank": "05",
+      "target": "05C644",
+      "use": "05C5CD",
+      "meaning": "Byte offset $0A in the program-bank word table at $C5D0. Shared reaction."
+    },
+    {
+      "at": "03BB9D",
+      "width": 2,
+      "bank": "03",
+      "target": "03BBA3",
+      "use": "03BB9A",
+      "meaning": "Byte offset $00 in the program-bank word table at $BB9D. Proxy setup."
+    },
+    {
+      "at": "03BB9F",
+      "width": 2,
+      "bank": "03",
+      "target": "03BBC5",
+      "use": "03BB9A",
+      "meaning": "Byte offset $02 in the program-bank word table at $BB9D. Scene steps."
+    },
+    {
+      "at": "03BBA1",
+      "width": 2,
+      "bank": "03",
+      "target": "03BD7C",
+      "use": "03BB9A",
+      "meaning": "Byte offset $04 in the program-bank word table at $BB9D. Retire."
+    },
+    {
+      "at": "03BBCA",
+      "width": 2,
+      "bank": "03",
+      "target": "03BBDC",
+      "use": "03BBC7",
+      "meaning": "Byte offset $00 in the program-bank word table at $BBCA. Admission."
+    },
+    {
+      "at": "03BBCC",
+      "width": 2,
+      "bank": "03",
+      "target": "03BC06",
+      "use": "03BBC7",
+      "meaning": "Byte offset $02 in the program-bank word table at $BBCA. Prepare slot."
+    },
+    {
+      "at": "03BBCE",
+      "width": 2,
+      "bank": "03",
+      "target": "03BC53",
+      "use": "03BBC7",
+      "meaning": "Byte offset $04 in the program-bank word table at $BBCA. Wait for pass."
+    },
+    {
+      "at": "03BBD0",
+      "width": 2,
+      "bank": "03",
+      "target": "03BC6D",
+      "use": "03BBC7",
+      "meaning": "Byte offset $06 in the program-bank word table at $BBCA. Wait for status."
+    },
+    {
+      "at": "03BBD2",
+      "width": 2,
+      "bank": "03",
+      "target": "03BC7E",
+      "use": "03BBC7",
+      "meaning": "Byte offset $08 in the program-bank word table at $BBCA. Save scene byte."
+    },
+    {
+      "at": "03BBD4",
+      "width": 2,
+      "bank": "03",
+      "target": "03BC9D",
+      "use": "03BBC7",
+      "meaning": "Byte offset $0A in the program-bank word table at $BBCA. Arm countdown."
+    },
+    {
+      "at": "03BBD6",
+      "width": 2,
+      "bank": "03",
+      "target": "03BCB2",
+      "use": "03BBC7",
+      "meaning": "Byte offset $0C in the program-bank word table at $BBCA. Claim both children."
+    },
+    {
+      "at": "03BBD8",
+      "width": 2,
+      "bank": "03",
+      "target": "03BCC9",
+      "use": "03BBC7",
+      "meaning": "Byte offset $0E in the program-bank word table at $BBCA. Poll hanger."
+    },
+    {
+      "at": "03BBDA",
+      "width": 2,
+      "bank": "03",
+      "target": "03BCE3",
+      "use": "03BBC7",
+      "meaning": "Byte offset $10 in the program-bank word table at $BBCA. Restore scene."
+    },
+    {
+      "at": "00DA71",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA75",
+      "use": "00DA48",
+      "meaning": "Byte offset $00 in the program-bank word table at $DA71. Ride Armor."
+    },
+    {
+      "at": "00DA73",
+      "width": 2,
+      "bank": "00",
+      "target": "00DA7A",
+      "use": "00DA48",
+      "meaning": "Byte offset $02 in the program-bank word table at $DA71. Alternate controller."
+    },
+    {
+      "at": "039417",
+      "width": 2,
+      "bank": "03",
+      "target": "03946F",
+      "use": "039405",
+      "meaning": "Byte offset $02 in the program-bank word table at $9415. Active armor."
+    },
+    {
+      "at": "039542",
+      "width": 2,
+      "bank": "03",
+      "target": "0395DA",
+      "use": "0394EA",
+      "meaning": "Byte offset $2C in the program-bank word table at $9516. Suspension."
+    },
+    {
+      "at": "0395DF",
+      "width": 2,
+      "bank": "03",
+      "target": "0395E5",
+      "use": "0395DC",
+      "meaning": "Byte offset $00 in the program-bank word table at $95DF. Hold setup."
+    },
+    {
+      "at": "0395E1",
+      "width": 2,
+      "bank": "03",
+      "target": "0395FA",
+      "use": "0395DC",
+      "meaning": "Byte offset $02 in the program-bank word table at $95DF. Hold."
+    },
+    {
+      "at": "0395E3",
+      "width": 2,
+      "bank": "03",
+      "target": "0395FB",
+      "use": "0395DC",
+      "meaning": "Byte offset $04 in the program-bank word table at $95DF. Release."
+    },
+    {
+      "at": "03A82B",
+      "width": 2,
+      "bank": "03",
+      "target": "03AD0F",
+      "use": "03A824",
+      "meaning": "Byte offset $04 in the program-bank word table at $A827. Scene mode."
+    },
+    {
+      "at": "03AD14",
+      "width": 2,
+      "bank": "03",
+      "target": "03AD26",
+      "use": "03AD11",
+      "meaning": "Byte offset $00 in the program-bank word table at $AD14. Setup."
+    },
+    {
+      "at": "03AD16",
+      "width": 2,
+      "bank": "03",
+      "target": "03AD60",
+      "use": "03AD11",
+      "meaning": "Byte offset $02 in the program-bank word table at $AD14. Wait."
+    },
+    {
+      "at": "03AD18",
+      "width": 2,
+      "bank": "03",
+      "target": "03AD70",
+      "use": "03AD11",
+      "meaning": "Byte offset $04 in the program-bank word table at $AD14. Resume."
+    },
+    {
+      "at": "08B7B8",
+      "width": 2,
+      "bank": "08",
+      "target": "08B7FF",
+      "use": "08B7B3",
+      "meaning": "Byte offset $02 in the program-bank word table at $B7B6. Select partner subtype."
+    },
+    {
+      "at": "08B823",
+      "width": 2,
+      "bank": "08",
+      "target": "08B8AD",
+      "use": "08B805",
+      "meaning": "Byte offset $0A in the program-bank word table at $B819. Placed partner setup branch."
+    },
+    {
+      "at": "00FC84",
+      "width": 3,
+      "bank": "05",
+      "target": "05C5C9",
+      "use": "00FC83",
+      "meaning": "Enemy body."
+    },
+    {
+      "at": "00F519",
+      "width": 3,
+      "bank": "03",
+      "target": "03BB98",
+      "use": "00F518",
+      "meaning": "Intro owner."
+    },
+    {
+      "at": "00FCF2",
+      "width": 3,
+      "bank": "08",
+      "target": "08B7B1",
+      "use": "00FCF1",
+      "meaning": "Actor $62."
+    },
+    {
+      "at": "05C5EC",
+      "width": 3,
+      "bank": "02",
+      "target": "02E15C",
+      "use": "05C5EB",
+      "meaning": "Actor profile."
+    },
+    {
+      "at": "05C65E",
+      "width": 3,
+      "bank": "04",
+      "target": "04CB74",
+      "use": "05C65D",
+      "meaning": "Weapon scan."
+    },
+    {
+      "at": "05C654",
+      "width": 3,
+      "bank": "02",
+      "target": "02D917",
+      "use": "05C653",
+      "meaning": "Rearm."
+    },
+    {
+      "at": "05C6C0",
+      "width": 3,
+      "bank": "04",
+      "target": "04D6E0",
+      "use": "05C6BF",
+      "meaning": "Explosion."
+    },
+    {
+      "at": "03BD24",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "03BD23",
+      "meaning": "First enemy claim."
+    },
+    {
+      "at": "03BD54",
+      "width": 3,
+      "bank": "02",
+      "target": "02D8A7",
+      "use": "03BD53",
+      "meaning": "Second enemy claim."
+    },
+    {
+      "at": "00DA76",
+      "width": 3,
+      "bank": "03",
+      "target": "0393ED",
+      "use": "00DA75",
+      "meaning": "Ride Armor."
+    },
+    {
+      "at": "00DA7B",
+      "width": 3,
+      "bank": "03",
+      "target": "03A822",
+      "use": "00DA7A",
+      "meaning": "Alternate controller."
+    },
+    {
+      "at": "03BCC3",
+      "width": 2,
+      "bank": "03",
+      "target": "03BD21",
+      "use": "03BCC2",
+      "meaning": "Create the linked partner."
+    },
+    {
+      "at": "03BCC6",
+      "width": 2,
+      "bank": "03",
+      "target": "03BD51",
+      "use": "03BCC5",
+      "meaning": "Create the hanger."
+    },
+    {
+      "at": "05C6AA",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9C0",
+      "use": "05C6A9",
+      "meaning": "Fragment attempt 1."
+    },
+    {
+      "at": "05C6B0",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9C0",
+      "use": "05C6AF",
+      "meaning": "Fragment attempt 2."
+    },
+    {
+      "at": "05C6B6",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9C0",
+      "use": "05C6B5",
+      "meaning": "Fragment attempt 3."
+    },
+    {
+      "at": "05C6BC",
+      "width": 3,
+      "bank": "02",
+      "target": "02D9C0",
+      "use": "05C6BB",
+      "meaning": "Fragment attempt 4."
+    }
+  ],
+  "gaps": [
+    "The stage 00 package retains the native item but has no entity at (6128,679) or (6272,560) and no original_object ID $4C. Its original_object ID $62 at (4400,1696) is the separate subtype-zero event. The nearby intro pulse at (6272,640) has another origin. The linked test supplies another Hangerter as its link. That test does not exercise the Intro owner or its paired allocations.",
+    "Hangerter.OnSpawn rejects an existing live or queued Chimera. The ordinary ROM handler increments the fixed active byte directly after the ownership check. No occupied-slot check appears there. Whether that state occurs at the actual placement is unknown. XSharp kills its owned cargo on premature removal. The native retirement helper only rearms the row and clears the hanger. Other vehicle cleanup is outside that path.",
+    "A live link means a nonzero pointer and nonzero first byte. Unlike the managed EntityReference test, the ROM does not check identity or a pending-removal property. Reuse could affect both the lethal test and the owner's poll. The normal allocation sequence requires two free enemy slots, and the caller advances even on failure. No failure or reuse was observed live.",
+    "The linked owner sets fixed-slot state 4 without writing its type. An earlier subtype-zero $62 path can install type 1. The type-one continuation is conditional on that byte surviving until dispatch. The complete prior scene, external gates, intervening slot reuse, later scene restoration and actual per-frame ordering remain unverified. No emulator, rendering, command playback or managed tests ran."
+  ]
+}

@@ -1,0 +1,801 @@
+{
+  "id": "x2-actor-blecker-spotlight",
+  "game": "X2",
+  "title": "Blecker spotlight sweep, alarm retention and slot order",
+  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. Type 3 ID $55 dispatches to $29:9975. Stage 05 contains eleven sources and eight independent type 3 ID $37 receivers, all retained in the package as original_object. The ten moving selectors $00 through $09 occur once each. The automatic placement at $29:E894 has selector $80. Initialization already falls into the scan, including a wrapped table read for $80 before its sign is tested. Successful detection increments a shared byte, suspending the local sweep counter and velocity for 129 eligible recovery updates. Moving sources have distinct presentation and retirement windows. The recovery path does not apply the broad camera retirement window. Recovery completion clears the entire alarm byte, but an exit can release the source while leaving that byte nonzero. Receivers read the current value individually in slot order. No child pointer is needed to signal a particular block.",
+  "sources": [
+    "docs/enemies/native/review/X2-BleckerSpotlight.md",
+    "docs/enemies/native/review/X2-Blecker.md",
+    "XSharp.Enemies.X2/Enemies/Functional/BleckerSpotlight.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/Blecker.cs",
+    "XSharp.Enemies.X2/Module.cs",
+    "XSharp.Tests/X2BleckerSpotlightTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/05.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "count": 4,
+      "m": 16,
+      "x": 16,
+      "role": "Reset sets the inherited data bank after a descending word copy entered with REP #$30 at $801E.",
+      "notes": {
+        "008036": "Return to byte operands and indices.",
+        "00803B": "DB becomes $06. JSL into bank $29 selects code independently."
+      }
+    },
+    {
+      "at": "00DB96",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The stream loader has installed D=0 and SEP #$30.",
+      "notes": {
+        "00DB99": "Select DB=$29 for the event stream.",
+        "00DB9A": "Read the stage ID. Double it as a byte offset.",
+        "00DBA1": "Stage 05 selects the word at $29:D3DB.",
+        "00DBA4": "The stream starts at $29:E59E. Source records are seven bytes each within their column groups."
+      }
+    },
+    {
+      "at": "00D1C1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 3 pass. Slots are visited in ascending address order.",
+      "notes": {
+        "00D1C3": "Start at $0D18.",
+        "00D1C6": "The current slot becomes the actor direct page.",
+        "00D1C7": "Normalize widths for each dispatch, including after an actor retires with X16.",
+        "00D1CB": "Skip an inactive slot.",
+        "00D1CD": "Record previous coordinates before the ID dispatch."
+      }
+    },
+    {
+      "at": "00D1D0",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "The ordinary continuation is shown after an M8/X8 return. A retirement can leave X16 until the next SEP.",
+      "notes": {
+        "00D1D3": "Nonzero $1F27 switches to the restricted pass continuation.",
+        "00D1D5": "Select word A and clear carry for the stride.",
+        "00D1D8": "Advance by 64 bytes.",
+        "00D1DB": "The exclusive end is $10D8, giving fifteen slots.",
+        "00D1DE": "An alarm write by an earlier slot is available to a later receiver in this pass."
+      }
+    },
+    {
+      "at": "00D1E3",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Restricted passes still dispatch slots with bit 7 of the active byte set.",
+      "notes": {
+        "00D1E8": "Install the restricted slot direct page.",
+        "00D1ED": "Skip an empty slot.",
+        "00D1EF": "A positive active byte skips this controller call.",
+        "00D1F1": "The negative-byte route enters the common dispatch after the coordinate backup.",
+        "00D1F4": "Continue with the next slot decision."
+      }
+    },
+    {
+      "at": "00D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve type 3 ID $55 through a program-bank word indexed by twice the ID.",
+      "notes": {
+        "00D215": "Save the integer X before controller work.",
+        "00D219": "Save the integer Y.",
+        "00D21B": "Both paths join with byte A and byte indices.",
+        "00D21F": "Clear bit 7 of the presentation byte before invoking the actor.",
+        "00D221": "Read the ID, separate from the route byte.",
+        "00D225": "$55 times two gives $AA, so the selected word is at $00:FC38. No local range check."
+      }
+    },
+    {
+      "at": "00FE03",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Short-call veneer for the alarm source.",
+      "notes": {
+        "00FE03": "Long call to the spotlight controller with the slot still in D."
+      }
+    },
+    {
+      "at": "00FE07",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Veneer return.",
+      "notes": {
+        "00FE07": "RTS is width independent. Ordinary completion returns M8/X8 and retirement can return M8/X16."
+      }
+    },
+    {
+      "at": "299975",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "The controller dispatches by a byte offset, not by route number.",
+      "notes": {
+        "299975": "Load phase $00, $02 or $04 from the actor.",
+        "299977": "Index three contiguous program-bank words. No phase bound check."
+      }
+    },
+    {
+      "at": "29997A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from the controller.",
+      "notes": {
+        "29997A": "RTL follows the local phase RTS. X may be sixteen bits after retirement."
+      }
+    },
+    {
+      "at": "299981",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Entry selects the regular phase and installs velocity, receiver and timing before scanning immediately.",
+      "notes": {
+        "299981": "The shared type 3 initializer sets +$01 to two and clears existing movement words.",
+        "299987": "Store byte offset eight for the presentation list dispatcher.",
+        "299989": "Read the unmasked subtype before any sign test.",
+        "29998D": "Discard the carry after shifting twice.",
+        "29998E": "A8 wraps 5 times the subtype modulo 256. $80 therefore gives offset $80, not zero.",
+        "299991": "Widen A only. X retains the byte offset.",
+        "299993": "Load native signed VX from DB:$D893+X. For $80 this reads $06:D913.",
+        "299996": "Save the original X velocity separately from the working value.",
+        "299998": "Write the live horizontal velocity.",
+        "29999A": "Load signed upward VY from the next word.",
+        "29999D": "Keep a separate initial Y velocity.",
+        "29999F": "Write live VY.",
+        "2999A4": "Install the centered receiver offset $D88F.",
+        "2999A6": "Narrow A before the single period byte.",
+        "2999AB": "Save the full period.",
+        "2999AE": "Logical shift divides by two with truncation for the first sweep.",
+        "2999B2": "Initialize the animation service. Its status restore permits byte input on fallthrough to $99B6."
+      }
+    },
+    {
+      "at": "2999B6",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Scan. Detection occurs after motion. The automatic source branches around motion and both tests.",
+      "notes": {
+        "2999B8": "Any negative subtype takes the automatic route. The only placed example is $80.",
+        "2999BA": "Integrate X by adding VX and Y by subtracting VY. Both fractional bytes participate.",
+        "2999BE": "Select 16-bit indices to address the player.",
+        "2999C3": "Use the player slot at $09D8 as the other receiver. A missing descriptor returns carry clear.",
+        "2999C7": "Restore byte indices without changing carry.",
+        "2999C9": "No overlap takes the decrement path.",
+        "2999CF": "Save the moved source X word.",
+        "2999D3": "Save the moved source Y word.",
+        "2999D8": "Substitute player integer X in the actor. The source fraction is unchanged.",
+        "2999DD": "Substitute player integer Y.",
+        "2999E1": "Zero both probe offsets.",
+        "2999E5": "Read the terrain code at the substituted location.",
+        "2999E9": "Save the code while restoring the source position.",
+        "2999F0": "Restore the post-movement X.",
+        "2999F4": "Restore the post-movement Y.",
+        "2999FD": "An exact unmasked code $0F suppresses detection and consumes a sweep count.",
+        "2999FF": "Increment the shared alarm as an eight-bit value. A second source can raise one to two.",
+        "299A04": "Select recovery next time this slot is dispatched.",
+        "299A06": "Clear the secondary state.",
+        "299A0A": "Set global control byte $CA to $13.",
+        "299A0D": "Clear $CB, $CC and $CD independently.",
+        "299A18": "Begin local recovery at 15.",
+        "299A1A": "Skip decrement and reversal on an alarm, even if the previous remaining count was one."
+      }
+    },
+    {
+      "at": "299A1C",
+      "count": 31,
+      "m": 8,
+      "x": 8,
+      "role": "Failed detection and common scan tail. The alarm branch joins at $9A38.",
+      "notes": {
+        "299A1C": "Decrement the local sweep countdown after a miss or excluded tile.",
+        "299A1E": "A nonzero remainder keeps the current velocity.",
+        "299A28": "Complement and increment the working VX word. The initial copy is not changed.",
+        "299A30": "Negate the working VY word too.",
+        "299A36": "Reload the full period after a reversal.",
+        "299A3A": "Automatic sources bypass animation advance, the broad camera test and the presentation attempt.",
+        "299A3C": "Advance animation before checking whether the moving slot remains in range.",
+        "299A40": "Check the broad camera window. This also runs on a moving source detection update.",
+        "299A43": "Carry set retires the source without executing a recovery clear.",
+        "299A49": "Combine global counter and route parity.",
+        "299A4D": "Only odd sums request presentation.",
+        "299A4F": "Call the separate narrow window and priority queue service.",
+        "299A58": "Compare the player integer X with $1BC0 after all scan work.",
+        "299A5D": "BPL uses bit 15 of X minus $1BC0. On stage coordinates at or above the threshold retire."
+      }
+    },
+    {
+      "at": "299A60",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Shared retirement reached from the scan tail or at the start of recovery.",
+      "notes": {
+        "299A62": "Nonnegative selectors skip the global $CB reset.",
+        "299A64": "Automatic sources clear $CB. This does not change $1F57.",
+        "299A67": "Release the slot and its placement. The helper returns M8/X16."
+      }
+    },
+    {
+      "at": "299A6B",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after placement release with word indices.",
+      "notes": {
+        "299A6B": "Return to the phase dispatcher without normalizing X."
+      }
+    },
+    {
+      "at": "299A6C",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Recovery checks exit before incrementing its own timer. It performs no sweep or alarm detection.",
+      "notes": {
+        "299A71": "Compare player X before the first possible recovery side effect.",
+        "299A76": "If the subtraction has a clear sign, retire before even the final shared clear.",
+        "299A78": "Increment the local timer. The initial $0F becomes $10.",
+        "299A7E": "At $90, exactly 129 increments after detection, jump to completion.",
+        "299A84": "Only values congruent to one modulo 32 request the system service.",
+        "299A88": "Submit a CPU-side request on recovery updates 18, 50, 82 and 114.",
+        "299A8C": "Restore the timer value after the system call.",
+        "299A8F": "Subtract 16. Normal nonterminal values $10 through $8F yield zero through 127.",
+        "299A91": "The ordinary range bypasses the negative-value correction.",
+        "299A96": "Publish the derived byte in $CB. Multiple recovering sources can write this byte in slot order.",
+        "299A99": "Continue to the presentation parity test."
+      }
+    },
+    {
+      "at": "299A9B",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Completion clears shared state without polling the other sources. Earlier recovery updates join at $9AA7.",
+      "notes": {
+        "299A9B": "Clear the entire alarm byte, not just one contribution.",
+        "299AA0": "Select scan phase for a later invocation. No immediate rescan here.",
+        "299AA2": "Reset the secondary state.",
+        "299AA4": "Reset $CB. The local timer remains $90 until the next detection.",
+        "299AA9": "Automatic sources return without presentation.",
+        "299AAF": "Combine the current global counter and route parity.",
+        "299AB3": "Even sums skip presentation.",
+        "299AB5": "Only the narrow window is checked here. No call to $9ABA and no movement during recovery."
+      }
+    },
+    {
+      "at": "299ABA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "The broad retirement window uses unsigned comparisons on wrapped 16-bit differences.",
+      "notes": {
+        "299ABF": "Subtract camera X from source X.",
+        "299AC6": "After adding 160, compare against 576. Accepted relative X is -160 through 415.",
+        "299AC9": "Out-of-range X returns carry set immediately.",
+        "299ACE": "Subtract camera Y from source Y.",
+        "299AD5": "After adding 160, compare against 544. Accepted relative Y is -160 through 383.",
+        "299AD8": "Narrow A while retaining the comparison carry."
+      }
+    },
+    {
+      "at": "00DA22",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Shared type 3 defaults on the spotlight entry path.",
+      "notes": {
+        "00DA24": "Set main phase two. The spotlight continues its own initialization after this return.",
+        "00DA28": "Set the generic slot field to three.",
+        "00DA2F": "The doubled ID minus two selects the actor metadata record.",
+        "00DA32": "Save the first record byte.",
+        "00DA37": "Use the second byte as the index into two WRAM tables.",
+        "00DA3C": "Save the first table result.",
+        "00DA42": "Save the initial flags.",
+        "00DA44": "Clear local byte +$30.",
+        "00DA48": "Clear the three word pairs at +$1A, +$1C and +$1E before the actor-specific movement load.",
+        "00DA4E": "Return with a byte accumulator."
+      }
+    },
+    {
+      "at": "08D865",
+      "count": 6,
+      "m": 8,
+      "x": 16,
+      "role": "Overlap early-out with byte A and word indices from $29:99BE.",
+      "notes": {
+        "08D866": "Read the full spotlight descriptor offset.",
+        "08D868": "A nonzero descriptor continues to the player pointer check.",
+        "08D86B": "A missing source descriptor returns carry clear."
+      }
+    },
+    {
+      "at": "08D86D",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Player descriptor check.",
+      "notes": {
+        "08D86D": "X points to the player slot. Read its receiver word.",
+        "08D870": "A nonzero descriptor reaches the shared geometry code.",
+        "08D873": "A missing player descriptor also rejects detection."
+      }
+    },
+    {
+      "at": "08D89B",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Receiver radii are read with X and Y as 16-bit offsets in the inherited data bank.",
+      "notes": {
+        "08D89B": "Place the player descriptor offset in Y.",
+        "08D89E": "Put the spotlight descriptor $D88F in X.",
+        "08D8A4": "Use D=0 for scratch.",
+        "08D8A9": "Add the spotlight half-width 16 to the horizontal player radius.",
+        "08D8AC": "Save the byte sum and zero its high byte.",
+        "08D8B4": "Repeat for the vertical radius.",
+        "08D8B7": "Save the vertical sum as a zero-extended word."
+      }
+    },
+    {
+      "at": "00D859",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "The narrow presentation test has different margins from the controller retirement test.",
+      "notes": {
+        "00D85E": "Compute source X relative to camera X.",
+        "00D865": "Unsigned X plus 32 must be below 320, giving -32 through 287.",
+        "00D868": "Horizontal failure clears presentation immediately.",
+        "00D86D": "Compute source Y relative to camera Y.",
+        "00D874": "Unsigned Y plus 16 must be below 256, giving -16 through 239.",
+        "00D877": "Passing both tests allows the list request.",
+        "00D87B": "A miss clears only the presentation byte. The source is still live."
+      }
+    },
+    {
+      "at": "00D87E",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the presentation list only after the narrow test passes.",
+      "notes": {
+        "00D882": "Mark presentation as $81 before checking list capacity.",
+        "00D886": "Read the selector installed at $29:9987.",
+        "00D888": "Offset eight is nonnegative and bypasses the negative fallback.",
+        "00D88C": "The word at $00:D897 selects $D904. This table is in code bank zero, distinct from the shape in DB=$06."
+      }
+    },
+    {
+      "at": "00D904",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Bounded presentation list for priority byte offset eight.",
+      "notes": {
+        "00D907": "Up to 32 actor addresses can be stored here.",
+        "00D909": "Full list returns without undoing the earlier $81 write.",
+        "00D90B": "Double the byte count for a word index.",
+        "00D90F": "Read the active slot direct page.",
+        "00D910": "Append this slot address at $0840 plus twice the count.",
+        "00D915": "Increase count only after a successful append."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Placement-aware retirement of a source.",
+      "notes": {
+        "00DB4D": "Use X16 for the placement offset.",
+        "00DB51": "Without a placement pointer, skip the external status write.",
+        "00DB57": "Temporarily use DB=$7E.",
+        "00DB58": "Clear the one-byte placement status.",
+        "00DB5B": "Restore the data bank.",
+        "00DB5E": "Clear the active and phase bytes together.",
+        "00DB60": "Clear the two secondary state bytes.",
+        "00DB62": "Clear +$0E and +$0F. No write reaches the shared alarm.",
+        "00DB64": "Narrow A only. The caller receives X16."
+      }
+    },
+    {
+      "at": "03A6E3",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Suspended ID $37 samples the global alarm in its own slot.",
+      "notes": {
+        "03A6E6": "A zero byte leaves the release substate unchanged.",
+        "03A6E8": "A nonzero byte increments the local substate for the next dispatch."
+      }
+    },
+    {
+      "at": "03A742",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "The firing receiver samples the same alarm before the separate reload decision.",
+      "notes": {
+        "03A745": "Zero leaves the cadence tier unchanged.",
+        "03A74B": "Stop advancing the ordinary tier at three.",
+        "03A74E": "Increase the tier on this alarm update.",
+        "03A752": "An active timer takes the existing countdown path, without changing the latched duration.",
+        "03A756": "For a new reload, DB=$06 supplies 60, 50, 40 or 30 updates at offsets zero through three.",
+        "03A759": "Latch the duration into this receiver, not the spotlight.",
+        "03A75D": "Select countdown substate two and return."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Type 3 actor pool",
+      "offset": "$0D18 + $40 * n",
+      "size": 64,
+      "meaning": "Fifteen slots, n zero through fourteen. Normal updates dispatch all nonzero active bytes in ascending order.",
+      "refs": [
+        "00D1C3",
+        "00D1C9",
+        "00D1D8",
+        "00D1DB"
+      ]
+    },
+    {
+      "base": "Spotlight direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even byte phase offset. Zero initializes, two scans, four recovers.",
+      "refs": [
+        "299975",
+        "00DA24",
+        "299A04",
+        "299AA0"
+      ]
+    },
+    {
+      "base": "Spotlight direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Type 3 ID $55 used to choose the bank-zero veneer.",
+      "refs": [
+        "00D221",
+        "00DA2A"
+      ]
+    },
+    {
+      "base": "Spotlight direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Route byte. Multiplication wraps before the sign test. Nonnegative routes scan and negative routes trigger automatically. Moving routes also alternate their presentation attempt by parity.",
+      "refs": [
+        "299989",
+        "29998E",
+        "2999B6",
+        "299A49",
+        "299AA7"
+      ]
+    },
+    {
+      "base": "Spotlight direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Placement status offset in bank $7E used by retirement if nonzero.",
+      "refs": [
+        "00DB4F",
+        "00DB58"
+      ]
+    },
+    {
+      "base": "Spotlight direct page",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Presentation flags. Bit seven is cleared on ordinary dispatch and $81 is written on a narrow-window hit before capacity is tested.",
+      "refs": [
+        "00D21F",
+        "00D87B",
+        "00D882"
+      ]
+    },
+    {
+      "base": "Spotlight direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Presentation table byte offset eight, separate from the sweep route.",
+      "refs": [
+        "299987",
+        "00D886"
+      ]
+    },
+    {
+      "base": "Spotlight direct page",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Live signed 8.8 velocity pair, X then upward Y. Both words reverse on countdown expiry and remain stored in recovery.",
+      "refs": [
+        "299998",
+        "29999F",
+        "299A28",
+        "299A30"
+      ]
+    },
+    {
+      "base": "Spotlight direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Receiver word offset $D88F in inherited DB=$06. Center offsets are zero and radii are sixteen pixels on both axes.",
+      "refs": [
+        "2999A4",
+        "08D866",
+        "08D89E"
+      ]
+    },
+    {
+      "base": "Spotlight direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Remaining missed detections before reversal. Loaded with floor of half the period, later reloaded with the full byte. A successful detection does not decrement it.",
+      "refs": [
+        "2999AE",
+        "299A1C",
+        "299A36"
+      ]
+    },
+    {
+      "base": "Spotlight direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Full period byte, independent of the remaining sweep count.",
+      "refs": [
+        "2999AB",
+        "299A34"
+      ]
+    },
+    {
+      "base": "Spotlight direct page",
+      "offset": "+$35",
+      "size": 4,
+      "meaning": "Initial VX and VY copies. The reversal logic updates the live velocity words only.",
+      "refs": [
+        "299996",
+        "29999D"
+      ]
+    },
+    {
+      "base": "Spotlight direct page",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Local recovery counter initialized to $0F and incremented until $90. The next alarm overwrites it.",
+      "refs": [
+        "299A18",
+        "299A78",
+        "299A7A"
+      ]
+    },
+    {
+      "base": "Spotlight direct page",
+      "offset": "+$3B",
+      "size": 4,
+      "meaning": "Temporary X and Y integer words used to restore the moved position after testing the player tile.",
+      "refs": [
+        "2999CF",
+        "2999D3",
+        "2999EE",
+        "2999F2"
+      ]
+    },
+    {
+      "base": "Route records in DB=$06",
+      "offset": "$D893 + 5 * i",
+      "size": 5,
+      "meaning": "Signed VX word, signed upward VY word and period byte. The ten placed moving selectors give periods 85, 74, 39, 67, 40, 58, 45, 32, 29 and 39. Only seven and eight move vertically. The automatic read is separate from these ten records.",
+      "refs": [
+        "299993",
+        "29999A",
+        "2999A8"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F57",
+      "size": 1,
+      "meaning": "Shared alarm byte incremented on each trigger and entirely cleared on a successful recovery. Both receiver reads test for zero. No owner link or decrement on retirement.",
+      "refs": [
+        "2999FF",
+        "299A9B",
+        "03A6E3",
+        "03A742"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00CA",
+      "size": 4,
+      "meaning": "Four shared control bytes. Detection writes $13 and three zeros. Recovery updates $CB with the timer minus sixteen, or zero on completion.",
+      "refs": [
+        "299A0A",
+        "299A0D",
+        "299A10",
+        "299A13",
+        "299A96",
+        "299AA4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global counter used with the route low bit to alternate the presentation request.",
+      "refs": [
+        "299A45",
+        "299AAB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$00ED",
+      "size": 1,
+      "meaning": "Count for the list selected by offset eight, capped at 32 entries.",
+      "refs": [
+        "00D904",
+        "00D915"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0840 + 2 * n",
+      "size": 2,
+      "meaning": "Word-sized actor slot address, n zero through 31. Source coordinates are not copied into this list.",
+      "refs": [
+        "00D90B",
+        "00D910"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "29D3DB",
+      "width": 2,
+      "bank": "29",
+      "target": "29E59E",
+      "use": "00DBA1",
+      "meaning": "Bank $29 word directory at $D3D1 plus stage five times two."
+    },
+    {
+      "at": "00D1CE",
+      "width": 2,
+      "bank": "00",
+      "target": "00D211",
+      "use": "00D1CD",
+      "meaning": "Ordinary actor entry with coordinate backup."
+    },
+    {
+      "at": "00FC38",
+      "width": 2,
+      "bank": "00",
+      "target": "00FE03",
+      "use": "00D225",
+      "meaning": "ID $55 selects byte offset $AA in the $FB8E program-bank table."
+    },
+    {
+      "at": "00FE04",
+      "width": 3,
+      "bank": "29",
+      "target": "299975",
+      "use": "00FE03",
+      "meaning": "Long call into the spotlight dispatcher."
+    },
+    {
+      "at": "29997B",
+      "width": 2,
+      "bank": "29",
+      "target": "299981",
+      "use": "299977",
+      "meaning": "Phase zero, first of three bank-$29 words."
+    },
+    {
+      "at": "29997D",
+      "width": 2,
+      "bank": "29",
+      "target": "2999B6",
+      "use": "299977",
+      "meaning": "Phase two, shared scan entry also reached by initialization fallthrough."
+    },
+    {
+      "at": "29997F",
+      "width": 2,
+      "bank": "29",
+      "target": "299A6C",
+      "use": "299977",
+      "meaning": "Phase four, recovery without scan motion."
+    },
+    {
+      "at": "299982",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "299981",
+      "meaning": "Shared actor setup selects phase two."
+    },
+    {
+      "at": "2999BB",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "2999BA",
+      "meaning": "Signed movement before overlap."
+    },
+    {
+      "at": "2999C4",
+      "width": 3,
+      "bank": "08",
+      "target": "08D865",
+      "use": "2999C3",
+      "meaning": "Shared receiver test with X=$09D8."
+    },
+    {
+      "at": "2999E6",
+      "width": 3,
+      "bank": "08",
+      "target": "08CB5C",
+      "use": "2999E5",
+      "meaning": "Terrain query with temporarily substituted player coordinates."
+    },
+    {
+      "at": "299A41",
+      "width": 2,
+      "bank": "29",
+      "target": "299ABA",
+      "use": "299A40",
+      "meaning": "Broad camera retirement check on scan updates."
+    },
+    {
+      "at": "299A50",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "299A4F",
+      "meaning": "Narrow-window presentation attempt during a scan."
+    },
+    {
+      "at": "299AB6",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "299AB5",
+      "meaning": "The same presentation attempt during recovery."
+    },
+    {
+      "at": "00D897",
+      "width": 2,
+      "bank": "00",
+      "target": "00D904",
+      "use": "00D88C",
+      "meaning": "Program-bank table $D88F plus eight. This selects list $0840, not the receiver at $06:D88F."
+    },
+    {
+      "at": "299A68",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "299A67",
+      "meaning": "Placement-aware release without a shared alarm reset."
+    }
+  ],
+  "gaps": [
+    "BleckerSpotlight.Create accepts 0 through 9 and $80. For $80 it assigns a default zero velocity, which the automatic-placement test expects. Native byte indexing still loads $2624 and $0004 into the velocity words and period eight from DB:$D913 on entry. The signed-selector branch then bypasses motion, so this stored-state difference alone predicts no displacement. No unplaced selector is assumed valid.",
+    "BleckerSpotlight.OnThink checks player X before every scan. The ROM checks that exit after the scan and any alarm increment, but before a recovery increment. With the automatic selector and X=$1BC0 on entry, the native scan can raise the byte and retire in the same invocation. The adapter returns before raising it. Its AlarmRaised also excludes removed sources, while the native retirement routine does not clear $1F57. The existing automatic test explicitly expects an inactive alarm after removal. A complete stage trace would be needed to establish the lifetime of the retained byte or a later external reset.",
+    "Static inspection only. The stage stream and emitted entities were checked, not executed. Ascending native slots establish conditional read-after-write ordering, not the exact live slot assignment, host iteration order, pose-dependent player hitbox or scheduling during locks. The logical adapter disables visibility. The two nested camera tests and the bounded presentation list are CPU-side evidence only. No graphics, audio output or gameplay were tested."
+  ]
+}

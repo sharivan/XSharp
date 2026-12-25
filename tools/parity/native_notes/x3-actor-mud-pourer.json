@@ -1,0 +1,1952 @@
+{
+  "id": "x3-actor-mud-pourer",
+  "game": "X3",
+  "title": "Mud Pourer ownership and vehicle contact",
+  "summary": "X3 USA SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Type 3 ID $3F reaches $07:F989. Across the 15 stage streams the only seven placements are in stage 07, matching package indices 13, 14, 24, 31, 33, 36 and 39. The two first markers at (1680,1144) and (1664,1400) share a 32-pixel column. All six warning attempts select child phase 2 immediately. Each successful allocation replaces the same $7F:CD90 word. Existing drips consult the latest referenced slot for occupancy without checking ID. Puddles instead keep a private slot address and sample +$3B after draw submission. The controller can also displace the player after a successful vehicle overlap, even with damage zero. These paths give separate regression cases for shared ownership, early retirement and contact.",
+  "sources": [
+    "docs/enemies/native/review/X3-MudPourer.md",
+    "XSharp.Enemies.X3/Enemies/Functional/MudPourer.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/MudPourerEffect.cs",
+    "XSharp.Tests/X3MudPourerReviewTests.cs",
+    "XSharp/Engine/Players/X3BusterControl.cs",
+    "docs/levels/native-spatial-triggers.md",
+    "XSharp/Engine/Entities/Objects/RideArmorStation.cs",
+    "docs/levels/entity-proximity-activation.md",
+    "XSharp.LevelSandbox/Assets/Levels/X3/07.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "00DCC0",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Regular primary slot scan.",
+      "notes": {
+        "00DCC0": "Force word A for the first address.",
+        "00DCC5": "Install the current slot in D and normalize A and indices to eight bits.",
+        "00DCCA": "Skip empty slots.",
+        "00DCCC": "Dispatch the occupied slot.",
+        "00DCD2": "A nonzero interruption flag leaves the regular loop.",
+        "00DCD7": "Advance by 64 bytes. REP at $DCD4 cleared carry.",
+        "00DCDD": "Continue below $10D8, giving fifteen slots from $0D18."
+      }
+    },
+    {
+      "at": "00DD10",
+      "m": 8,
+      "x": 8,
+      "count": 12,
+      "role": "Preserve the starting position and select the body veneer.",
+      "notes": {
+        "00DD14": "Cache integer X.",
+        "00DD18": "Cache integer Y.",
+        "00DD1E": "Clear draw bit 7 before the controller.",
+        "00DD22": "Double the byte ID in A8.",
+        "00DD24": "Program-bank table $FA2F plus $7E selects the ID $3F veneer."
+      }
+    },
+    {
+      "at": "00DB07",
+      "m": 8,
+      "x": 8,
+      "count": 19,
+      "role": "Secondary slot scan for all three effect IDs.",
+      "notes": {
+        "00DB0C": "Set D to the current record and force byte widths.",
+        "00DB11": "Zero occupancy skips dispatch.",
+        "00DB15": "Clear draw bit 7.",
+        "00DB19": "Double the effect ID.",
+        "00DB1B": "Read a word from the program-bank table at $F527 plus the byte index.",
+        "00DB21": "Add the 32-byte stride with carry cleared by REP.",
+        "00DB27": "Scan forty records at $1818 through $1CF8."
+      }
+    },
+    {
+      "at": "00FC42",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dispatch the body.",
+      "notes": {
+        "00FC42": "Long call to the body controller. The veneer returns via RTS."
+      }
+    },
+    {
+      "at": "00F618",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dispatch the warning.",
+      "notes": {
+        "00F618": "Long call to the warning controller. The veneer returns via RTS."
+      }
+    },
+    {
+      "at": "00F61D",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dispatch the puddle.",
+      "notes": {
+        "00F61D": "Long call to the puddle controller. The veneer returns via RTS."
+      }
+    },
+    {
+      "at": "00F67C",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Dispatch the fragment.",
+      "notes": {
+        "00F67C": "Long call to the fragment controller. The veneer returns via RTS."
+      }
+    },
+    {
+      "at": "07F989",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Select the outer state.",
+      "notes": {
+        "07F989": "Use +1 as a byte offset.",
+        "07F98B": "Six program-bank words cover even offsets 0 through $0A. No range check."
+      }
+    },
+    {
+      "at": "07F99B",
+      "m": 8,
+      "x": 8,
+      "count": 26,
+      "role": "Initialize the body and retain the source coordinates.",
+      "notes": {
+        "07F99B": "The common initializer uses 5 times (ID minus 1) plus $E28E. ID $3F gives $06:E3C4 and returns byte widths.",
+        "07F9A1": "Select draw mode 4.",
+        "07F9A5": "Snapshot the initial attribute byte for warnings.",
+        "07F9A9": "Set outer state 2.",
+        "07F9AB": "Select arm phase zero.",
+        "07F9AF": "Initialize selector zero. The selector service saves and restores P.",
+        "07F9B5": "Override the initial HP byte with 16.",
+        "07F9B7": "Override contact damage with zero.",
+        "07F9B9": "Clear the puddle release signal.",
+        "07F9BF": "Start the previous-Y cache at source Y.",
+        "07F9C1": "Retain source Y separately.",
+        "07F9C5": "Retain source X.",
+        "07F9CA": "Store signed $FC00. The motion helper subtracts this 8.8 value, yielding four pixels down.",
+        "07F9CF": "Install the tall contact and terrain descriptor.",
+        "07F9D3": "Return without arming on this initialization call."
+      }
+    },
+    {
+      "at": "07F9D4",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Handle auxiliary outer state 6.",
+      "notes": {
+        "07F9D6": "Bit 7 set skips the timer.",
+        "07F9DA": "A nonzero decremented timer enters the active draw check.",
+        "07F9DC": "Otherwise delegate the reaction to the common service."
+      }
+    },
+    {
+      "at": "07F9E1",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Resume the active state.",
+      "notes": {
+        "07F9E3": "Store outer state 2.",
+        "07F9E5": "Enter the draw check immediately."
+      }
+    },
+    {
+      "at": "07F9E7",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Delegate auxiliary state $0A.",
+      "notes": {
+        "07F9E7": "Call the shared service. Normal cycle transitions below do not select this state."
+      }
+    },
+    {
+      "at": "07F9EC",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Gate active processing on the current draw result.",
+      "notes": {
+        "07F9EC": "Update draw eligibility before any movement.",
+        "07F9F2": "Any nonzero +$0E reaches phase dispatch.",
+        "07F9F6": "A miss selects outer state 4 without executing its retirement yet."
+      }
+    },
+    {
+      "at": "07F9F9",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Select the active phase.",
+      "notes": {
+        "07F9F9": "Index with +2, independent of the outer state.",
+        "07F9FB": "The six words at $F9FF cover the ordinary cycle."
+      }
+    },
+    {
+      "at": "07FA0B",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Release the event marker and body slot.",
+      "notes": {
+        "07FA0B": "The rearming helper clears a linked WRAM marker, then clears the slot header and draw words. It leaves +$3B unchanged."
+      }
+    },
+    {
+      "at": "07FA10",
+      "m": 8,
+      "x": 8,
+      "count": 7,
+      "role": "Arm the six warning attempts.",
+      "notes": {
+        "07FA10": "Zero delay makes the first predecrement negative.",
+        "07FA14": "Six successful countdown values precede the negative result.",
+        "07FA16": "Start the alternation byte at zero.",
+        "07FA1A": "Enter warning phase 2."
+      }
+    },
+    {
+      "at": "07FA1D",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Run signed-byte countdowns.",
+      "notes": {
+        "07FA1F": "Return while bit 7 of the decremented delay is clear, including zero.",
+        "07FA23": "The second decrement permits counts 5 down to 0. A negative count exits the sequence.",
+        "07FA27": "Select growth.",
+        "07FA2B": "Request selector 1 only after the final empty interval."
+      }
+    },
+    {
+      "at": "07FA30",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Prepare the negative-offset warning.",
+      "notes": {
+        "07FA32": "Reload ten before the allocation attempt. The next underflow takes eleven visits.",
+        "07FA36": "A nonzero toggle selects the alternate branch.",
+        "07FA3A": "Index 1 gives the signed -8 offset.",
+        "07FA3E": "Join the common allocation with selector 5."
+      }
+    },
+    {
+      "at": "07FA40",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Prepare the positive-offset warning and join the shared call.",
+      "notes": {
+        "07FA40": "Index 0 gives +8 and selector 6.",
+        "07FA44": "Retain this selector before calling the allocator.",
+        "07FA46": "Pool exhaustion does not roll back the timer, count or alternation."
+      }
+    },
+    {
+      "at": "07FA4A",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Wait for the growth terminal flag.",
+      "notes": {
+        "07FA4A": "Advance the current animation.",
+        "07FA50": "Bit 7 clear keeps growing.",
+        "07FA54": "Select descent for the next update.",
+        "07FA58": "Change draw mode to 2.",
+        "07FA5C": "Select the falling loop."
+      }
+    },
+    {
+      "at": "07FA61",
+      "m": 8,
+      "x": 8,
+      "count": 20,
+      "role": "Move, resolve terrain, then apply contact.",
+      "notes": {
+        "07FA61": "Advance the falling loop.",
+        "07FA65": "Subtract the signed vertical speed from the fractional position.",
+        "07FA69": "Resolve terrain before checking the floor bit.",
+        "07FA71": "A clear bit 2 skips impact setup but still executes the displacement helper.",
+        "07FA73": "Attempt a puddle at the resolved location. Failure does not prevent spread.",
+        "07FA78": "Select spread.",
+        "07FA7C": "First fragment pair follows seven spread visits.",
+        "07FA7E": "Clear the warning alternation byte.",
+        "07FA82": "Select spread animation.",
+        "07FA8B": "Install the short descriptor before this same visit checks overlap.",
+        "07FA8F": "Apply the resolved integer Y difference even on the impact visit."
+      }
+    },
+    {
+      "at": "07FA93",
+      "m": 8,
+      "x": 8,
+      "count": 21,
+      "role": "Signal release and restore the source before the final spread checks.",
+      "notes": {
+        "07FA95": "Advance the spread animation.",
+        "07FA9B": "A nonterminal image skips restoration.",
+        "07FA9F": "Write 2 for the linked puddle to observe.",
+        "07FAA3": "Set phase $0A.",
+        "07FAA7": "Load 96 for the zero-tested recovery countdown.",
+        "07FAAB": "Restore selector zero.",
+        "07FAB3": "Restore source integer Y.",
+        "07FAB7": "Restore source integer X.",
+        "07FABB": "Even after reset, use the short descriptor with the now-restored position.",
+        "07FABE": "Check the fragment timer after player contact."
+      }
+    },
+    {
+      "at": "07FAC2",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Finish recovery.",
+      "notes": {
+        "07FAC6": "A nonzero decremented byte continues recovery.",
+        "07FAC8": "Reset the outer state. The next dispatch performs initialization."
+      }
+    },
+    {
+      "at": "07FACB",
+      "m": 8,
+      "x": 8,
+      "count": 49,
+      "role": "Build a warning record and publish the shared owner last.",
+      "notes": {
+        "07FACD": "The secondary allocator returns X16 and A8. Z set means success.",
+        "07FAD1": "No slot means no shared-pointer replacement.",
+        "07FAD3": "Claim the free record.",
+        "07FAD8": "Set effect ID $15.",
+        "07FADD": "Copy the owner resource byte.",
+        "07FAE2": "Copy the selector family.",
+        "07FAE7": "Use the saved attribute byte for this child.",
+        "07FAEA": "Force owner-table index zero on every warning.",
+        "07FAEF": "Copy selector 5 or 6.",
+        "07FAF4": "Set phase 2 immediately. Phase 0 owner animation checks are bypassed.",
+        "07FAF9": "Clear the hidden high accumulator byte for the transfer to Y16.",
+        "07FAFD": "Read the lifetime by full unsigned subtype with no clamp.",
+        "07FB00": "Store it in the warning timer.",
+        "07FB03": "Clear horizontal acceleration.",
+        "07FB08": "Zero the hidden high byte again.",
+        "07FB10": "Use twice the toggle masked to four bits. The normal offsets are 0 and 2.",
+        "07FB17": "Add the signed offset from the two-word table.",
+        "07FB1A": "Write integer X only.",
+        "07FB20": "Start Y 32 pixels above the source.",
+        "07FB24": "Add the same signed offset to Y.",
+        "07FB27": "The two offsets are (-8,-40) and (+8,-24).",
+        "07FB2A": "Clear horizontal speed.",
+        "07FB2E": "Publish D at one fixed long address after filling the child. No owner pointer is written into this warning slot.",
+        "07FB34": "Restore byte indices on either path."
+      }
+    },
+    {
+      "at": "07FB37",
+      "m": 8,
+      "x": 8,
+      "count": 23,
+      "role": "Build the privately linked puddle.",
+      "notes": {
+        "07FB39": "Request a secondary record.",
+        "07FB3D": "Skip all writes on failure.",
+        "07FB3F": "Claim the slot.",
+        "07FB44": "Use ID $16.",
+        "07FB49": "Copy the owner resource byte.",
+        "07FB4E": "Copy the selector family.",
+        "07FB53": "Use the current attribute byte, unlike the warning snapshot.",
+        "07FB58": "Set selector 4.",
+        "07FB68": "Store the owner direct-page address in the final two bytes of this 32-byte record.",
+        "07FB6B": "Both paths restore A8 and X8.",
+        "07FB5F": "Copy resolved integer X.",
+        "07FB64": "Copy resolved integer Y."
+      }
+    },
+    {
+      "at": "07FB6E",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Use the same displacement after either successful contact path.",
+      "notes": {
+        "07FB6E": "Contact returns zero on rejection or one on the reviewed zero-damage successes.",
+        "07FB72": "A miss still refreshes previous Y.",
+        "07FB79": "Subtract the cached integer Y from the resolved Y.",
+        "07FB7F": "Add the delta to player Y. No fractional byte is written.",
+        "07FB84": "Replace player X with the body integer X. This destination is fixed even when the other tested object was the vehicle.",
+        "07FB8D": "Cache the actual resolved Y for the next visit."
+      }
+    },
+    {
+      "at": "07FB92",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Pin player Y on spread contact.",
+      "notes": {
+        "07FB92": "Test contact using the short body descriptor.",
+        "07FB96": "A miss leaves the player untouched.",
+        "07FB9D": "Add twenty pixels, with word wraparound.",
+        "07FBA0": "Write only integer player Y. Player X is unchanged."
+      }
+    },
+    {
+      "at": "07FBA6",
+      "m": 8,
+      "x": 8,
+      "count": 24,
+      "role": "Attempt two independent fragment allocations.",
+      "notes": {
+        "07FBA8": "A nonnegative decremented count skips both attempts.",
+        "07FBAC": "Reload 16, giving 17 visits between attempts.",
+        "07FBB2": "Reuse the descent Y cache as a temporary backup.",
+        "07FBB8": "Move down 32 pixels for the two allocations.",
+        "07FBBE": "Stage draw mode 2.",
+        "07FBC3": "Stage $2B in scratch. The called entry also fixes the spawned ID at $2B.",
+        "07FBC8": "Try subtype 5. The allocator restores P before returning its carry result.",
+        "07FBCE": "Try subtype 6 regardless of the first result. A single free slot can produce only the first fragment.",
+        "07FBD6": "Restore the body Y regardless of allocation results."
+      }
+    },
+    {
+      "at": "02F65B",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Dispatch the warning effect.",
+      "notes": {
+        "02F65B": "Read the outer effect state.",
+        "02F65D": "Three words at $F661 cover initialization, update and retirement."
+      }
+    },
+    {
+      "at": "02F667",
+      "m": 8,
+      "x": 8,
+      "count": 13,
+      "role": "Initialize without moving.",
+      "notes": {
+        "02F669": "Enter active state 2.",
+        "02F66D": "Set draw mode 2.",
+        "02F671": "Use the selector copied into +$19.",
+        "02F677": "Clear X speed.",
+        "02F679": "Clear Y speed.",
+        "02F67F": "Set vertical acceleration to $40 in 8.8 subpixel units. +2 remains the phase selected by the spawner."
+      }
+    },
+    {
+      "at": "02F682",
+      "m": 8,
+      "x": 8,
+      "count": 16,
+      "role": "Resolve the shared owner afresh on every update.",
+      "notes": {
+        "02F686": "Use only the low subtype byte.",
+        "02F689": "Double the owner index for a word table.",
+        "02F68B": "Mud Pourer always reads $7F:CD90. A later successful emission can replace the address for older effects.",
+        "02F692": "Test only the low occupancy byte in the referenced slot. No identity, generation or ID check.",
+        "02F697": "Zero selects delayed retirement before any timer decrement.",
+        "02F69B": "Use +2 as an even offset. The ordinary spawned phase chooses $F6D9.",
+        "02F69E": "Run the 64-pixel margin check even after lifetime expiry.",
+        "02F6A2": "Carry set selects delayed retirement."
+      }
+    },
+    {
+      "at": "02F6A5",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Defer slot release.",
+      "notes": {
+        "02F6A7": "State 4 releases the slot on the next effect dispatch."
+      }
+    },
+    {
+      "at": "02F6AE",
+      "m": 8,
+      "x": 8,
+      "count": 17,
+      "role": "Alternate warning phase zero, bypassed by the reviewed producer.",
+      "notes": {
+        "02F6AE": "Request display before consulting owner phase.",
+        "02F6BB": "Reread the shared table using the doubled index.",
+        "02F6C2": "Fetch owner phase, not occupancy.",
+        "02F6C7": "Owner phase zero returns immediately.",
+        "02F6CB": "Owner phase 2 takes a Y toggle.",
+        "02F6CF": "Otherwise select falling phase 2."
+      }
+    },
+    {
+      "at": "02F6D2",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Toggle Y in the alternate phase.",
+      "notes": {
+        "02F6D4": "Flip integer Y bit 1.",
+        "02F6D6": "Store the toggled byte."
+      }
+    },
+    {
+      "at": "02F6D9",
+      "m": 8,
+      "x": 8,
+      "count": 5,
+      "role": "Consume the lifetime before drawing or moving.",
+      "notes": {
+        "02F6DB": "Any nonzero result continues. Unlike the body countdown, this is not a sign test.",
+        "02F6DF": "Zero selects state 4 without movement."
+      }
+    },
+    {
+      "at": "02F6E2",
+      "m": 8,
+      "x": 8,
+      "count": 6,
+      "role": "Alternate presentation before integration.",
+      "notes": {
+        "02F6E6": "Odd remaining counts skip drawing but still move.",
+        "02F6E8": "Even counts submit at the position before integration.",
+        "02F6EC": "Subtract the signed acceleration bytes from the respective speed words, then integrate. The first Y displacement is +0.25 pixels."
+      }
+    },
+    {
+      "at": "02F6F1",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Release the warning slot.",
+      "notes": {
+        "02F6F1": "Use slot-only retirement without clearing a placement marker."
+      }
+    },
+    {
+      "at": "02F6F6",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Dispatch the puddle effect.",
+      "notes": {
+        "02F6F8": "Three program-bank words dispatch by the outer byte."
+      }
+    },
+    {
+      "at": "02F702",
+      "m": 8,
+      "x": 8,
+      "count": 10,
+      "role": "Initialize the puddle.",
+      "notes": {
+        "02F704": "Use draw mode zero.",
+        "02F708": "Select update state 2.",
+        "02F70E": "Clear attribute bits 4 and 5.",
+        "02F712": "Load the selector from +$0B, set to 4 by the producer."
+      }
+    },
+    {
+      "at": "02F717",
+      "m": 8,
+      "x": 8,
+      "count": 9,
+      "role": "Submit before testing the private owner signal.",
+      "notes": {
+        "02F719": "The draw call precedes the release decision.",
+        "02F71F": "Read the private owner pointer with X16.",
+        "02F721": "Read only +$3B from that slot, without checking its occupancy.",
+        "02F728": "Exactly 2 branches directly into same-pass release. All other values retain the effect."
+      }
+    },
+    {
+      "at": "02F72B",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Retire a puddle immediately.",
+      "notes": {
+        "02F72B": "The same cleanup is reachable by outer state 4 or by a signal on state 2."
+      }
+    },
+    {
+      "at": "04CB31",
+      "m": 8,
+      "x": 8,
+      "count": 4,
+      "role": "Check controller HP before selecting a contact target.",
+      "notes": {
+        "04CB31": "Use sixteen-bit indices.",
+        "04CB35": "Nonzero HP permits the draw and global tests.",
+        "04CB37": "A zero HP byte returns through the shared zero-result path."
+      }
+    },
+    {
+      "at": "04CB3A",
+      "m": 8,
+      "x": 16,
+      "count": 12,
+      "role": "Route body contact to player or vehicle.",
+      "notes": {
+        "04CB3C": "A zero draw status rejects both tests.",
+        "04CB41": "A nonzero global gate also rejects both.",
+        "04CB46": "Nonzero $0A62 selects the alternate target.",
+        "04CB4B": "Nonzero $0A60 has the same effect. Neither byte alone proves mount status.",
+        "04CB4D": "Choose the player slot.",
+        "04CB50": "The geometric overlap routine uses the two descriptor pointers, restores indices and returns carry.",
+        "04CB54": "No player overlap returns zero.",
+        "04CB56": "Direct contact goes to the player damage gate."
+      }
+    },
+    {
+      "at": "04CB59",
+      "m": 8,
+      "x": 16,
+      "count": 8,
+      "role": "Require an active, unguarded vehicle and a real overlap.",
+      "notes": {
+        "04CB5C": "An empty vehicle slot returns zero.",
+        "04CB61": "Nonzero vehicle +$30 rejects the contact.",
+        "04CB63": "Use target slot $0CC8, not the player address.",
+        "04CB66": "Run the same signed-offset and inclusive-extent overlap test.",
+        "04CB6A": "Carry clear rejects contact.",
+        "04CB6C": "Carry set selects the alternate response even though the body damage is zero."
+      }
+    },
+    {
+      "at": "04CB6F",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Reject the contact request.",
+      "notes": {
+        "04CB6F": "Restore byte indices.",
+        "04CB71": "Return zero to the original body caller."
+      }
+    },
+    {
+      "at": "04CD6A",
+      "m": 8,
+      "x": 16,
+      "count": 4,
+      "role": "Resolve the zero-damage player path.",
+      "notes": {
+        "04CD6E": "Read body +$26, cleared by the controller.",
+        "04CD70": "Zero branches to success before player damage side effects."
+      }
+    },
+    {
+      "at": "04CD65",
+      "m": 8,
+      "x": 16,
+      "count": 3,
+      "role": "Return player contact success.",
+      "notes": {
+        "04CD65": "Restore byte indices.",
+        "04CD67": "Return one. The body branches on Z."
+      }
+    },
+    {
+      "at": "04CE8F",
+      "m": 8,
+      "x": 16,
+      "count": 11,
+      "role": "Apply the vehicle response even at zero damage.",
+      "notes": {
+        "04CE91": "Only bit 7 bypasses the response. Zero continues.",
+        "04CE93": "The tested guard was zero. Increment it to one before returning.",
+        "04CE98": "Write $79 to vehicle +$26.",
+        "04CE9D": "Read the integer body X with Y16.",
+        "04CEA2": "Unsigned body X below vehicle X clears bit 6. Equality takes the set path.",
+        "04CEA4": "Set vehicle +$33 bit 6.",
+        "04CEA7": "Join the magnitude computation."
+      }
+    },
+    {
+      "at": "04CEA9",
+      "m": 8,
+      "x": 16,
+      "count": 22,
+      "role": "Return successful vehicle contact to the player-writing caller.",
+      "notes": {
+        "04CEA9": "Clear vehicle +$33 bit 6 on the lower-X branch.",
+        "04CEB0": "Values below eight are retained. Larger nonnegative damage uses seven for the signed response only.",
+        "04CEB7": "If bit 6 is set, negate the magnitude. Both signs yield zero here.",
+        "04CEBC": "Store zero at vehicle +$3F for Mud Pourer.",
+        "04CEC2": "Discard the high bit of the vehicle HP byte before subtraction.",
+        "04CEC5": "Subtract the original damage, zero for this body.",
+        "04CEC7": "Write the masked low seven bits.",
+        "04CECA": "The zero-damage result cannot be negative.",
+        "04CECC": "Other callers can saturate a negative result to zero.",
+        "04CED1": "Set bit 5 in the absolute byte $0D14. This lies beyond a 64-byte record.",
+        "04CED4": "Restore byte indices.",
+        "04CED6": "Return one. The body next modifies the player coordinates, not the tested vehicle coordinates."
+      }
+    },
+    {
+      "at": "04CED9",
+      "m": 8,
+      "x": 16,
+      "count": 2,
+      "role": "Return on a negative damage byte.",
+      "notes": {
+        "04CED9": "Set the negative flag and byte indices. The ordinary initialization here supplies zero and bypasses this exit."
+      }
+    },
+    {
+      "at": "02D9C0",
+      "m": 8,
+      "x": 8,
+      "count": 34,
+      "role": "Construct a fragment in a free secondary slot.",
+      "notes": {
+        "02D9C5": "Store input subtype in absolute scratch.",
+        "02D9CA": "Set scratch ID $2B.",
+        "02D9CD": "Request a record with X16.",
+        "02D9D1": "Z clear selects the failure return.",
+        "02D9D5": "Activate the record.",
+        "02D9DA": "Copy the resource family.",
+        "02D9DF": "Copy the resource byte.",
+        "02D9E5": "Store draw mode 2.",
+        "02D9EB": "Store ID $2B.",
+        "02D9F1": "Store subtype 5 or 6.",
+        "02D9FB": "The staged $2B contributes no bits to mask $C0, so this copies owner attributes.",
+        "02DA00": "Clear absolute scratch $000C. This instruction has no X index and does not itself clear child +$0C.",
+        "02DA05": "Copy integer X.",
+        "02DA0A": "Copy the temporarily displaced Y.",
+        "02DA12": "Publish the slot address in absolute scratch.",
+        "02DA15": "Restore caller status."
+      }
+    },
+    {
+      "at": "02DA16",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Report fragment success.",
+      "notes": {
+        "02DA16": "Clear carry after restoring the byte-width caller status."
+      }
+    },
+    {
+      "at": "02DA18",
+      "m": 8,
+      "x": 16,
+      "count": 1,
+      "role": "Recover the original fragment call status.",
+      "notes": {
+        "02DA18": "Restore P after allocation failure."
+      }
+    },
+    {
+      "at": "02DA19",
+      "m": 8,
+      "x": 8,
+      "count": 2,
+      "role": "Report allocation failure.",
+      "notes": {
+        "02DA19": "The Mud Pourer caller ignores carry set."
+      }
+    },
+    {
+      "at": "02FD2B",
+      "m": 8,
+      "x": 8,
+      "count": 3,
+      "role": "Select fragment initialization or update.",
+      "notes": {
+        "02FD2D": "Zero outer state initializes.",
+        "02FD2F": "All nonzero states jump to the update."
+      }
+    },
+    {
+      "at": "02FD32",
+      "m": 8,
+      "x": 8,
+      "count": 46,
+      "role": "Choose two independent velocities and reuse the subtype byte.",
+      "notes": {
+        "02FD32": "Advance outer state.",
+        "02FD38": "ID $2B skips the other family flag write.",
+        "02FD42": "Low seven subtype bits select the request.",
+        "02FD4F": "A nonzero low nibble bypasses the attribute lookup.",
+        "02FD5B": "Merge the resource nibble.",
+        "02FD5E": "Request selector 5 or 6. The service restores X16.",
+        "02FD62": "Reset the flicker counter.",
+        "02FD68": "Word BIT tests bit 7 of subtype at +$0B. Both emitted values continue.",
+        "02FD6D": "Set acceleration to $0030.",
+        "02FD6F": "First independent random result.",
+        "02FD73": "Mask to eight even offsets 0 through 14.",
+        "02FD7A": "Save the selected signed X speed.",
+        "02FD7C": "Second random result.",
+        "02FD87": "Save the selected signed Y speed.",
+        "02FD8B": "Subtract the first secondary slot address.",
+        "02FD92": "Replace the subtype with the slot offset bit $20. Indices remain wide on this return."
+      }
+    },
+    {
+      "at": "02FD95",
+      "m": 8,
+      "x": 8,
+      "count": 32,
+      "role": "Evaluate fragment flags and retirement before motion.",
+      "notes": {
+        "02FD97": "Zero acceleration low byte selects the flag path.",
+        "02FD9B": "Negative vertical speed selects it too.",
+        "02FD9F": "Positive nonzero speed bypasses the flag write.",
+        "02FDA5": "ID $37 bypasses this write.",
+        "02FDA9": "Set bit 6 on ID $2B.",
+        "02FDAF": "Zero +$0C disables the Y clamp. The producer itself does not initialize that slot word.",
+        "02FDB3": "Unsigned limit at least current Y skips the clamp.",
+        "02FDB5": "Replace Y with the limit.",
+        "02FDB7": "Consume the limit.",
+        "02FDC0": "Store a logical right shift of the negated speed.",
+        "02FDC4": "Advance the flicker counter.",
+        "02FDC6": "Check the 64-pixel margin before integration.",
+        "02FDCA": "Carry clear continues.",
+        "02FDD0": "ID $2B skips the separate family counter.",
+        "02FDD5": "Retire the fragment without a source write."
+      }
+    },
+    {
+      "at": "02FDD9",
+      "m": 8,
+      "x": 8,
+      "count": 8,
+      "role": "Move surviving fragments and alternate by slot.",
+      "notes": {
+        "02FDD9": "Apply acceleration and integrate.",
+        "02FDDD": "Advance animation.",
+        "02FDE3": "Shift counter bit 0 into carry.",
+        "02FDE6": "Even slot indices use the opposite parity branch.",
+        "02FDE8": "Odd slot indices skip odd counts.",
+        "02FDEA": "Submit on even counts for odd slots."
+      }
+    },
+    {
+      "at": "02FDEC",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Alternate even slots.",
+      "notes": {
+        "02FDEC": "Even slots skip even counts."
+      }
+    },
+    {
+      "at": "02FDEE",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Submit a surviving fragment.",
+      "notes": {
+        "02FDEE": "Tail-call the draw check."
+      }
+    },
+    {
+      "at": "02FDF2",
+      "m": 8,
+      "x": 8,
+      "count": 1,
+      "role": "Skip presentation only.",
+      "notes": {
+        "02FDF2": "Motion and animation already ran."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Body D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Outer state, including delayed retirement at 4.",
+      "refs": [
+        "07F989",
+        "07F9A9",
+        "07F9F6",
+        "07FAC8"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even phase byte for the active cycle.",
+      "refs": [
+        "07F9AB",
+        "07F9F9",
+        "07FA1A",
+        "07FA27",
+        "07FA54",
+        "07FA78",
+        "07FAA3"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels.",
+      "refs": [
+        "07F9C3",
+        "07FB14",
+        "07FB82",
+        "07FAB7"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y in pixels. Temporarily advanced by 32 for fragment construction.",
+      "refs": [
+        "07F9BD",
+        "07FB76",
+        "07FBB8",
+        "07FBD6"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Unsigned lifetime table index, 0 through 6 in the stage records.",
+      "refs": [
+        "07FAFA",
+        "07FAFD"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Draw status gates active processing and contact.",
+      "refs": [
+        "07F9F0",
+        "04CB3A"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 indicates the animation transition.",
+      "refs": [
+        "07FA4E",
+        "07FA99"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Attribute snapshot copied to warning children.",
+      "refs": [
+        "07F9A5",
+        "07FAE5"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Vertical speed in signed 8.8 units, subtracted from Y.",
+      "refs": [
+        "07F9CA",
+        "07FA65"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Offset of a pair of five-byte collision records under DBR $06.",
+      "refs": [
+        "07F9CF",
+        "07FA8B"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage. Zero selects success on foot and still enters the alternate response.",
+      "refs": [
+        "07F9B7",
+        "04CD6E",
+        "04CE8F"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP, set to 16 after common setup.",
+      "refs": [
+        "07F9B5",
+        "04CB33"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Toggle set before every warning attempt.",
+      "refs": [
+        "07FA16",
+        "07FA3A",
+        "07FA40",
+        "07FB09"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Delay. Sign-tested after decrement for warnings and zero-tested during recovery.",
+      "refs": [
+        "07FA1D",
+        "07FA32",
+        "07FAA7",
+        "07FAC4"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Warnings remaining, later fragment delay. A start of 6 then reloads of 16 yield pair attempts at spread visits 7, 24 and 41 if spread lasts 42 visits.",
+      "refs": [
+        "07FA14",
+        "07FA21",
+        "07FA7C",
+        "07FBA6",
+        "07FBAC"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Warning selector, alternating 5 and 6.",
+      "refs": [
+        "07FA44",
+        "07FAED"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Previous integer Y during descent, temporary Y backup during fragment emission.",
+      "refs": [
+        "07F9BF",
+        "07FB79",
+        "07FB8D",
+        "07FBB2"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Puddle retirement signal. Initialized to 0 and set to 2 on spread completion.",
+      "refs": [
+        "07F9B9",
+        "07FA9F",
+        "02F721"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Original integer X.",
+      "refs": [
+        "07F9C5",
+        "07FAB5"
+      ]
+    },
+    {
+      "base": "Body D",
+      "offset": "+$3E",
+      "size": 2,
+      "meaning": "Original integer Y, final word of the 64-byte primary record.",
+      "refs": [
+        "07F9C1",
+        "07FAB1"
+      ]
+    },
+    {
+      "base": "Secondary slot D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Warning phase forced to 2.",
+      "refs": [
+        "07FAF4",
+        "02F699"
+      ]
+    },
+    {
+      "base": "Secondary slot D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Warning duration in effect updates. Nonzero decrements move.",
+      "refs": [
+        "07FB00",
+        "02F6D9"
+      ]
+    },
+    {
+      "base": "Secondary slot D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Zero for a warning owner index or four as a puddle selector.",
+      "refs": [
+        "07FAEA",
+        "02F684",
+        "07FB58",
+        "02F710"
+      ]
+    },
+    {
+      "base": "Secondary slot D",
+      "offset": "+$19",
+      "size": 1,
+      "meaning": "Warning animation request.",
+      "refs": [
+        "07FAEF",
+        "02F66F"
+      ]
+    },
+    {
+      "base": "Secondary slot D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Warning vertical acceleration, $40 per visit.",
+      "refs": [
+        "02F67F",
+        "02F6EC"
+      ]
+    },
+    {
+      "base": "Secondary slot D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Puddle owner address. These bytes have a different role on a warning.",
+      "refs": [
+        "07FB68",
+        "02F71F"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$C6CB",
+      "size": 10,
+      "meaning": "Tall pair. Both five-byte records have center (+1,0) and half extents (13,34).",
+      "refs": [
+        "07F9CF"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$C6D5",
+      "size": 10,
+      "meaning": "Spread pair. Both records have center (0,+26) and half extents (18,10).",
+      "refs": [
+        "07FA8B"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$C6DF",
+      "size": 4,
+      "meaning": "Signed words +8 and -8. The same word offsets both axes.",
+      "refs": [
+        "07FB17",
+        "07FB24"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$C6E3",
+      "size": 7,
+      "meaning": "Seven observed warning durations in index order, 36, 36, 36, 28, 56, 48 and 44. C# falls back to 36 for unknown placements. Native code uses an unchecked byte index.",
+      "refs": [
+        "07FAFD"
+      ]
+    },
+    {
+      "base": "WRAM bank $7F",
+      "offset": "$CD90",
+      "size": 2,
+      "meaning": "First word of the shared slot-address table. All warnings from this producer use index zero.",
+      "refs": [
+        "07FB2E",
+        "02F68B",
+        "02F6BB"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X written after descent contact.",
+      "refs": [
+        "07FB84"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09E0",
+      "size": 2,
+      "meaning": "Player integer Y written after descent or spread contact.",
+      "refs": [
+        "07FB7F",
+        "07FBA0"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A60",
+      "size": 1,
+      "meaning": "Second gate selecting the alternate target.",
+      "refs": [
+        "04CB48"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0A62",
+      "size": 1,
+      "meaning": "First gate selecting the alternate target.",
+      "refs": [
+        "04CB43"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CC8",
+      "size": 1,
+      "meaning": "Active vehicle marker.",
+      "refs": [
+        "04CB59"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CEE",
+      "size": 1,
+      "meaning": "Vehicle response byte written with $79.",
+      "refs": [
+        "04CE98"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CEF",
+      "size": 1,
+      "meaning": "Vehicle health byte masked to seven bits.",
+      "refs": [
+        "04CEBF",
+        "04CEC7"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CF8",
+      "size": 1,
+      "meaning": "Vehicle guard. Must be zero and is then incremented.",
+      "refs": [
+        "04CB5E",
+        "04CE93"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0CFB",
+      "size": 1,
+      "meaning": "Vehicle bit 6 set according to unsigned relative X.",
+      "refs": [
+        "04CEA4",
+        "04CEA9",
+        "04CEB4"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0D07",
+      "size": 1,
+      "meaning": "Signed response magnitude, zero for this controller.",
+      "refs": [
+        "04CEBC"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0D14",
+      "size": 1,
+      "meaning": "Absolute response flag byte, bit 5 set.",
+      "refs": [
+        "04CED1"
+      ]
+    },
+    {
+      "base": "Fragment D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Initially the request, later slot parity bit $20.",
+      "refs": [
+        "02D9F1",
+        "02FD92",
+        "02FDE4"
+      ]
+    },
+    {
+      "base": "Fragment D",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional integer Y limit. Whether it can be nonzero after slot reuse is unresolved.",
+      "refs": [
+        "02DA00",
+        "02FDAD",
+        "02FDB7"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$DAE6",
+      "size": 16,
+      "meaning": "Eight signed 8.8 X speeds.",
+      "refs": [
+        "02FD73",
+        "02FD77"
+      ]
+    },
+    {
+      "base": "Bank $06",
+      "offset": "$DAF6",
+      "size": 16,
+      "meaning": "Eight signed 8.8 Y speeds.",
+      "refs": [
+        "02FD80",
+        "02FD84"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FAAD",
+      "width": 2,
+      "bank": "00",
+      "target": "00FC42",
+      "use": "00DD24",
+      "meaning": "Body ID $3F."
+    },
+    {
+      "at": "00F551",
+      "width": 2,
+      "bank": "00",
+      "target": "00F618",
+      "use": "00DB1B",
+      "meaning": "Warning ID $15."
+    },
+    {
+      "at": "00F553",
+      "width": 2,
+      "bank": "00",
+      "target": "00F61D",
+      "use": "00DB1B",
+      "meaning": "Puddle ID $16."
+    },
+    {
+      "at": "00F57D",
+      "width": 2,
+      "bank": "00",
+      "target": "00F67C",
+      "use": "00DB1B",
+      "meaning": "Fragment ID $2B."
+    },
+    {
+      "at": "07F98F",
+      "width": 2,
+      "bank": "07",
+      "target": "07F99B",
+      "use": "07F98B",
+      "meaning": "Offset 0 selects init."
+    },
+    {
+      "at": "07F991",
+      "width": 2,
+      "bank": "07",
+      "target": "07F9EC",
+      "use": "07F98B",
+      "meaning": "Offset 2 selects active."
+    },
+    {
+      "at": "07F993",
+      "width": 2,
+      "bank": "07",
+      "target": "07FA0B",
+      "use": "07F98B",
+      "meaning": "Offset 4 selects retire."
+    },
+    {
+      "at": "07F995",
+      "width": 2,
+      "bank": "07",
+      "target": "07F9D4",
+      "use": "07F98B",
+      "meaning": "Offset 6 selects response."
+    },
+    {
+      "at": "07F997",
+      "width": 2,
+      "bank": "07",
+      "target": "07F9E1",
+      "use": "07F98B",
+      "meaning": "Offset 8 selects resume."
+    },
+    {
+      "at": "07F999",
+      "width": 2,
+      "bank": "07",
+      "target": "07F9E7",
+      "use": "07F98B",
+      "meaning": "Offset 10 selects auxiliary."
+    },
+    {
+      "at": "07F9FF",
+      "width": 2,
+      "bank": "07",
+      "target": "07FA10",
+      "use": "07F9FB",
+      "meaning": "Offset 0 selects arm."
+    },
+    {
+      "at": "07FA01",
+      "width": 2,
+      "bank": "07",
+      "target": "07FA1D",
+      "use": "07F9FB",
+      "meaning": "Offset 2 selects warn."
+    },
+    {
+      "at": "07FA03",
+      "width": 2,
+      "bank": "07",
+      "target": "07FA4A",
+      "use": "07F9FB",
+      "meaning": "Offset 4 selects grow."
+    },
+    {
+      "at": "07FA05",
+      "width": 2,
+      "bank": "07",
+      "target": "07FA61",
+      "use": "07F9FB",
+      "meaning": "Offset 6 selects descend."
+    },
+    {
+      "at": "07FA07",
+      "width": 2,
+      "bank": "07",
+      "target": "07FA93",
+      "use": "07F9FB",
+      "meaning": "Offset 8 selects spread."
+    },
+    {
+      "at": "07FA09",
+      "width": 2,
+      "bank": "07",
+      "target": "07FAC2",
+      "use": "07F9FB",
+      "meaning": "Offset 10 selects recover."
+    },
+    {
+      "at": "02F661",
+      "width": 2,
+      "bank": "02",
+      "target": "02F667",
+      "use": "02F65D",
+      "meaning": "Offset 0 selects init."
+    },
+    {
+      "at": "02F663",
+      "width": 2,
+      "bank": "02",
+      "target": "02F682",
+      "use": "02F65D",
+      "meaning": "Offset 2 selects active."
+    },
+    {
+      "at": "02F665",
+      "width": 2,
+      "bank": "02",
+      "target": "02F6F1",
+      "use": "02F65D",
+      "meaning": "Offset 4 selects retire."
+    },
+    {
+      "at": "02F6AA",
+      "width": 2,
+      "bank": "02",
+      "target": "02F6AE",
+      "use": "02F69B",
+      "meaning": "Offset 0 selects alternate."
+    },
+    {
+      "at": "02F6AC",
+      "width": 2,
+      "bank": "02",
+      "target": "02F6D9",
+      "use": "02F69B",
+      "meaning": "Offset 2 selects fall."
+    },
+    {
+      "at": "02F6FC",
+      "width": 2,
+      "bank": "02",
+      "target": "02F702",
+      "use": "02F6F8",
+      "meaning": "Offset 0 selects init."
+    },
+    {
+      "at": "02F6FE",
+      "width": 2,
+      "bank": "02",
+      "target": "02F717",
+      "use": "02F6F8",
+      "meaning": "Offset 2 selects active."
+    },
+    {
+      "at": "02F700",
+      "width": 2,
+      "bank": "02",
+      "target": "02F72B",
+      "use": "02F6F8",
+      "meaning": "Offset 4 selects retire."
+    },
+    {
+      "at": "00DCCD",
+      "target": "00DD10",
+      "bank": "00",
+      "width": 2,
+      "use": "00DCCC",
+      "meaning": "Dispatch the occupied slot."
+    },
+    {
+      "at": "00FC43",
+      "target": "07F989",
+      "bank": "07",
+      "width": 3,
+      "use": "00FC42",
+      "meaning": "Long call to the body controller. The veneer returns via RTS."
+    },
+    {
+      "at": "00F619",
+      "target": "02F65B",
+      "bank": "02",
+      "width": 3,
+      "use": "00F618",
+      "meaning": "Long call to the warning controller. The veneer returns via RTS."
+    },
+    {
+      "at": "00F61E",
+      "target": "02F6F6",
+      "bank": "02",
+      "width": 3,
+      "use": "00F61D",
+      "meaning": "Long call to the puddle controller. The veneer returns via RTS."
+    },
+    {
+      "at": "00F67D",
+      "target": "02FD2B",
+      "bank": "02",
+      "width": 3,
+      "use": "00F67C",
+      "meaning": "Long call to the fragment controller. The veneer returns via RTS."
+    },
+    {
+      "at": "07F99C",
+      "target": "02E15C",
+      "bank": "02",
+      "width": 3,
+      "use": "07F99B",
+      "meaning": "The common initializer uses 5 times (ID minus 1) plus $E28E. ID $3F gives $06:E3C4 and returns byte widths."
+    },
+    {
+      "at": "07F9B0",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "07F9AF",
+      "meaning": "Initialize selector zero. The selector service saves and restores P."
+    },
+    {
+      "at": "07F9DD",
+      "target": "02DB3F",
+      "bank": "02",
+      "width": 3,
+      "use": "07F9DC",
+      "meaning": "Otherwise delegate the reaction to the common service."
+    },
+    {
+      "at": "07F9E8",
+      "target": "02DDF6",
+      "bank": "02",
+      "width": 3,
+      "use": "07F9E7",
+      "meaning": "Call the shared service. Normal cycle transitions below do not select this state."
+    },
+    {
+      "at": "07F9ED",
+      "target": "02D636",
+      "bank": "02",
+      "width": 3,
+      "use": "07F9EC",
+      "meaning": "Update draw eligibility before any movement."
+    },
+    {
+      "at": "07FA0C",
+      "target": "02D917",
+      "bank": "02",
+      "width": 3,
+      "use": "07FA0B",
+      "meaning": "The rearming helper clears a linked WRAM marker, then clears the slot header and draw words. It leaves +$3B unchanged."
+    },
+    {
+      "at": "07FA2C",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "07FA2B",
+      "meaning": "Request selector 1 only after the final empty interval."
+    },
+    {
+      "at": "07FA47",
+      "target": "07FACB",
+      "bank": "07",
+      "width": 2,
+      "use": "07FA46",
+      "meaning": "Pool exhaustion does not roll back the timer, count or alternation."
+    },
+    {
+      "at": "07FA4B",
+      "target": "04B94A",
+      "bank": "04",
+      "width": 3,
+      "use": "07FA4A",
+      "meaning": "Advance the current animation."
+    },
+    {
+      "at": "07FA5D",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "07FA5C",
+      "meaning": "Select the falling loop."
+    },
+    {
+      "at": "07FA62",
+      "target": "04B94A",
+      "bank": "04",
+      "width": 3,
+      "use": "07FA61",
+      "meaning": "Advance the falling loop."
+    },
+    {
+      "at": "07FA66",
+      "target": "02D812",
+      "bank": "02",
+      "width": 3,
+      "use": "07FA65",
+      "meaning": "Subtract the signed vertical speed from the fractional position."
+    },
+    {
+      "at": "07FA6A",
+      "target": "04C0F7",
+      "bank": "04",
+      "width": 3,
+      "use": "07FA69",
+      "meaning": "Resolve terrain before checking the floor bit."
+    },
+    {
+      "at": "07FA74",
+      "target": "07FB37",
+      "bank": "07",
+      "width": 2,
+      "use": "07FA73",
+      "meaning": "Attempt a puddle at the resolved location. Failure does not prevent spread."
+    },
+    {
+      "at": "07FA83",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "07FA82",
+      "meaning": "Select spread animation."
+    },
+    {
+      "at": "07FA90",
+      "target": "07FB6E",
+      "bank": "07",
+      "width": 2,
+      "use": "07FA8F",
+      "meaning": "Apply the resolved integer Y difference even on the impact visit."
+    },
+    {
+      "at": "07FA96",
+      "target": "04B94A",
+      "bank": "04",
+      "width": 3,
+      "use": "07FA95",
+      "meaning": "Advance the spread animation."
+    },
+    {
+      "at": "07FAAC",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "07FAAB",
+      "meaning": "Restore selector zero."
+    },
+    {
+      "at": "07FABC",
+      "target": "07FB92",
+      "bank": "07",
+      "width": 2,
+      "use": "07FABB",
+      "meaning": "Even after reset, use the short descriptor with the now-restored position."
+    },
+    {
+      "at": "07FABF",
+      "target": "07FBA6",
+      "bank": "07",
+      "width": 2,
+      "use": "07FABE",
+      "meaning": "Check the fragment timer after player contact."
+    },
+    {
+      "at": "07FACE",
+      "target": "02D859",
+      "bank": "02",
+      "width": 3,
+      "use": "07FACD",
+      "meaning": "The secondary allocator returns X16 and A8. Z set means success."
+    },
+    {
+      "at": "07FB3A",
+      "target": "02D859",
+      "bank": "02",
+      "width": 3,
+      "use": "07FB39",
+      "meaning": "Request a secondary record."
+    },
+    {
+      "at": "07FB6F",
+      "target": "04CB31",
+      "bank": "04",
+      "width": 3,
+      "use": "07FB6E",
+      "meaning": "Contact returns zero on rejection or one on the reviewed zero-damage successes."
+    },
+    {
+      "at": "07FB93",
+      "target": "04CB31",
+      "bank": "04",
+      "width": 3,
+      "use": "07FB92",
+      "meaning": "Test contact using the short body descriptor."
+    },
+    {
+      "at": "07FBC9",
+      "target": "02D9C0",
+      "bank": "02",
+      "width": 3,
+      "use": "07FBC8",
+      "meaning": "Try subtype 5. The allocator restores P before returning its carry result."
+    },
+    {
+      "at": "07FBCF",
+      "target": "02D9C0",
+      "bank": "02",
+      "width": 3,
+      "use": "07FBCE",
+      "meaning": "Try subtype 6 regardless of the first result. A single free slot can produce only the first fragment."
+    },
+    {
+      "at": "02F672",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "02F671",
+      "meaning": "Use the selector copied into +$19."
+    },
+    {
+      "at": "02F69F",
+      "target": "02D58A",
+      "bank": "02",
+      "width": 3,
+      "use": "02F69E",
+      "meaning": "Run the 64-pixel margin check even after lifetime expiry."
+    },
+    {
+      "at": "02F6AF",
+      "target": "02D636",
+      "bank": "02",
+      "width": 3,
+      "use": "02F6AE",
+      "meaning": "Request display before consulting owner phase."
+    },
+    {
+      "at": "02F6E9",
+      "target": "02D636",
+      "bank": "02",
+      "width": 3,
+      "use": "02F6E8",
+      "meaning": "Even counts submit at the position before integration."
+    },
+    {
+      "at": "02F6ED",
+      "target": "02D7C2",
+      "bank": "02",
+      "width": 3,
+      "use": "02F6EC",
+      "meaning": "Subtract the signed acceleration bytes from the respective speed words, then integrate. The first Y displacement is +0.25 pixels."
+    },
+    {
+      "at": "02F6F2",
+      "target": "02D928",
+      "bank": "02",
+      "width": 3,
+      "use": "02F6F1",
+      "meaning": "Use slot-only retirement without clearing a placement marker."
+    },
+    {
+      "at": "02F713",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "02F712",
+      "meaning": "Load the selector from +$0B, set to 4 by the producer."
+    },
+    {
+      "at": "02F71A",
+      "target": "02D636",
+      "bank": "02",
+      "width": 3,
+      "use": "02F719",
+      "meaning": "The draw call precedes the release decision."
+    },
+    {
+      "at": "02F72C",
+      "target": "02D928",
+      "bank": "02",
+      "width": 3,
+      "use": "02F72B",
+      "meaning": "The same cleanup is reachable by outer state 4 or by a signal on state 2."
+    },
+    {
+      "at": "04CB51",
+      "target": "04CC5C",
+      "bank": "04",
+      "width": 3,
+      "use": "04CB50",
+      "meaning": "The geometric overlap routine uses the two descriptor pointers, restores indices and returns carry."
+    },
+    {
+      "at": "04CB67",
+      "target": "04CC5C",
+      "bank": "04",
+      "width": 3,
+      "use": "04CB66",
+      "meaning": "Run the same signed-offset and inclusive-extent overlap test."
+    },
+    {
+      "at": "02D9CE",
+      "target": "02D859",
+      "bank": "02",
+      "width": 3,
+      "use": "02D9CD",
+      "meaning": "Request a record with X16."
+    },
+    {
+      "at": "02FD5F",
+      "target": "04B967",
+      "bank": "04",
+      "width": 3,
+      "use": "02FD5E",
+      "meaning": "Request selector 5 or 6. The service restores X16."
+    },
+    {
+      "at": "02FD70",
+      "target": "04BE35",
+      "bank": "04",
+      "width": 3,
+      "use": "02FD6F",
+      "meaning": "First independent random result."
+    },
+    {
+      "at": "02FD7D",
+      "target": "04BE35",
+      "bank": "04",
+      "width": 3,
+      "use": "02FD7C",
+      "meaning": "Second random result."
+    },
+    {
+      "at": "02FDC7",
+      "target": "02D58A",
+      "bank": "02",
+      "width": 3,
+      "use": "02FDC6",
+      "meaning": "Check the 64-pixel margin before integration."
+    },
+    {
+      "at": "02FDD6",
+      "target": "02D928",
+      "bank": "02",
+      "width": 3,
+      "use": "02FDD5",
+      "meaning": "Retire the fragment without a source write."
+    },
+    {
+      "at": "02FDDA",
+      "target": "02D6F8",
+      "bank": "02",
+      "width": 3,
+      "use": "02FDD9",
+      "meaning": "Apply acceleration and integrate."
+    },
+    {
+      "at": "02FDDE",
+      "target": "04B94A",
+      "bank": "04",
+      "width": 3,
+      "use": "02FDDD",
+      "meaning": "Advance animation."
+    },
+    {
+      "at": "02FDEF",
+      "target": "02D636",
+      "bank": "02",
+      "width": 3,
+      "use": "02FDEE",
+      "meaning": "Tail-call the draw check."
+    }
+  ],
+  "gaps": [
+    "Static code and placement review only. No live execution, frame rendering, save or gameplay parity was tested. The bank-$06 data reads use the inherited DBR. The controller does not establish that bank itself.",
+    "The stage 07 pair fits one horizontal admission band, for example camera Y = 1160 admits Y in [1128,1416). Camera access to that configuration, simultaneous activation and pointer replacement in a live run remain unverified. The shared word has other writers. Slot reuse can change which occupant is tested.",
+    "MudPourerEffect keeps one managed owner for each drip and kills a puddle when its body disappears or stops spreading. Native puddle code checks only the retained slot byte +$3B for value 2. Early body retirement via $02:D917 clears +0, +2 and +$0E words, leaving +$3B untouched. Later slot reuse and other cleanup need runtime verification.",
+    "The ordinary cycle never directly selects the shared outer reaction services. Fragment slot reuse and unrelated ID $37 behavior remain outside the conclusions. No hostile projectile launch was found in the reviewed cycle.",
+    "The two shared outer service states and the shared fragment motion beyond its setup are not treated as ordinary Mud Pourer transitions. No hostile projectile launch was found in the reviewed cycle."
+  ]
+}

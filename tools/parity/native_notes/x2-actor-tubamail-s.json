@@ -1,0 +1,1573 @@
+{
+  "id": "x2-actor-tubamail-s",
+  "game": "X2",
+  "title": "Tubamail S release, slot accounting and child retirement",
+  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. The generator tests the shared count before opening but increments it at $08:F844 before requesting a child slot. Failure returns without a local rollback. The C# count of live ascending children cannot model a failed reservation. The generator never keeps a pointer to its $58 child. The child's +$3A points instead to a separate launch effect, with a reverse link at effect +$0C. A falling child gets a setup visit followed by at most 20 moving visits. The effect allocation at $08:FAB3 runs even on setup and the terminal visit. Only successful allocations consume the random value. These are static branches, not measured scene timings.",
+  "sources": [
+    "docs/enemies/native/review/X2-TubamailS.md",
+    "docs/enemies/native/review/X2-SemanticPlacement.md",
+    "docs/enemies/native/direct-control-source.json",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "XSharp.Enemies.X2/Enemies/Functional/TubamailS.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/IX2LegacyPlacement.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.Enemies.X2/Module.cs",
+    "XSharp.Tests/X2TubamailSReviewTests.cs",
+    "XSharp.Tests/X2SemanticPlacementReviewTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X2/08.xlevel",
+    "XSharp.LevelSandbox/Assets/Levels/X2/11.xlevel"
+  ],
+  "blocks": [
+    {
+      "at": "00D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Normal enemy loop. $40-byte records occupy $0D18 through $1098.",
+      "notes": {
+        "00D1C3": "Load the first slot in M16.",
+        "00D1C6": "Set D to the current record.",
+        "00D1C7": "Normalize to M8/X8 for actor logic.",
+        "00D1CB": "A zero activation byte skips dispatch.",
+        "00D1CD": "Call the common directory entry.",
+        "00D1D3": "A nonzero $1F27 switches to the restricted scan.",
+        "00D1D5": "Clear M and carry. An actor may return X16, which is immaterial to this stride.",
+        "00D1D8": "Advance by $40.",
+        "00D1DE": "Repeat below $10D8. A newly occupied later slot can be visited on this same unrestricted pass.",
+        "00D1E0": "Normalize both widths."
+      }
+    },
+    {
+      "at": "00D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 dispatch in the bank $00 LoROM view.",
+      "notes": {
+        "00D215": "Snapshot integer X.",
+        "00D219": "Snapshot integer Y.",
+        "00D21B": "Narrow A before actor lookup.",
+        "00D21F": "Clear bit 7 of the status byte.",
+        "00D223": "Double the ID for a two-byte near pointer.",
+        "00D225": "Resolve IDs $57 and $58 at $FC3C and $FC3E."
+      }
+    },
+    {
+      "at": "00FE0D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Generator trampoline.",
+      "notes": {
+        "00FE0D": "Long call with the generator record in D.",
+        "00FE11": "Return to the scanner."
+      }
+    },
+    {
+      "at": "00FE12",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Child trampoline.",
+      "notes": {
+        "00FE12": "The placed and generated variants share this call.",
+        "00FE16": "Return to the scanner."
+      }
+    },
+    {
+      "at": "08F793",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Generator main directory.",
+      "notes": {
+        "08F793": "Read the main routine as a byte offset.",
+        "08F795": "Select setup, active processing or release."
+      }
+    },
+    {
+      "at": "08F79E",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the stationary source without reading its placement parameter.",
+      "notes": {
+        "08F79E": "Run shared actor setup.",
+        "08F7A4": "Cache initial flags.",
+        "08F7A8": "Set HP to 24.",
+        "08F7AC": "Set contact damage to two.",
+        "08F7B0": "Choose response index two.",
+        "08F7B2": "Clear presentation selection.",
+        "08F7B4": "Clear the auxiliary byte.",
+        "08F7BB": "Store the word $D900 for the generator collision descriptor.",
+        "08F7C1": "Activate routine $02.",
+        "08F7C3": "Select preparation.",
+        "08F7C5": "Reset the entry latch."
+      }
+    },
+    {
+      "at": "08F7C8",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Guard active processing and dispatch the generator phase before testing damage.",
+      "notes": {
+        "08F7CC": "Out of range goes directly to deferred release.",
+        "08F7D0": "Merge cached flags into current flags.",
+        "08F7D4": "Select preparation or opening.",
+        "08F7D7": "Run player-contact logic after the selected phase.",
+        "08F7DB": "Run the weapon-contact service.",
+        "08F7DF": "Z set goes to presentation.",
+        "08F7E1": "A negative result enters destruction.",
+        "08F7E5": "Otherwise clear bits 1 through 3.",
+        "08F7E7": "Transfer to the common presentation service."
+      }
+    },
+    {
+      "at": "08F7EB",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Generator destruction and deferred cleanup.",
+      "notes": {
+        "08F7EB": "Request the common destruction effect.",
+        "08F7F1": "Run the first side burst with X=0.",
+        "08F7F6": "Run the second with X=1.",
+        "08F7FB": "Submit the generator-specific final request.",
+        "08F7FF": "Culling joins after the destruction calls.",
+        "08F801": "Select cleanup for the next dispatch."
+      }
+    },
+    {
+      "at": "08F808",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "One preparation setup visit.",
+      "notes": {
+        "08F80A": "A nonzero latch resumes the countdown.",
+        "08F80E": "Select the waiting script.",
+        "08F814": "Set the counter to 30.",
+        "08F816": "Mark entry complete without consuming a tick."
+      }
+    },
+    {
+      "at": "08F819",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Test population only when the wait expires.",
+      "notes": {
+        "08F81B": "Any remaining time returns via $F839.",
+        "08F81D": "Read the shared byte before opening.",
+        "08F822": "Only values below three permit opening.",
+        "08F824": "At capacity, restart preparation from setup on the next visit."
+      }
+    },
+    {
+      "at": "08F827",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Begin opening without reserving a slot.",
+      "notes": {
+        "08F829": "Submit the preparation request.",
+        "08F82F": "Select the opening script.",
+        "08F835": "Enter opening phase $02.",
+        "08F837": "Reset the preparation latch."
+      }
+    },
+    {
+      "at": "08F83A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Interpret the current script flags and account for a release before allocation.",
+      "notes": {
+        "08F83A": "Advance the script.",
+        "08F840": "Zero performs no release.",
+        "08F842": "Bit 7 takes precedence and returns to preparation.",
+        "08F844": "Increment the shared byte unconditionally for a positive marker. $F845 is the first operand byte.",
+        "08F847": "Request an enemy slot. Both returns leave M8/X16."
+      }
+    },
+    {
+      "at": "08F84B",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Release an ascending child into the first free enemy slot.",
+      "notes": {
+        "08F84B": "Failure jumps to SEP without undoing the increment or creating a child.",
+        "08F84D": "Activate the zero header with a byte increment.",
+        "08F852": "Store ID $58.",
+        "08F855": "Store variant zero regardless of the generator parameter.",
+        "08F85C": "Copy integer X only.",
+        "08F862": "Subtract four pixels from integer Y.",
+        "08F865": "Write integer Y, leaving both destination fractions untouched.",
+        "08F868": "Normalize M and X after success or failure."
+      }
+    },
+    {
+      "at": "08F86B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "End marker or no-op exit.",
+      "notes": {
+        "08F86B": "Return to preparation on a negative marker.",
+        "08F86D": "Clear the entry latch.",
+        "08F86F": "A zero marker enters directly here."
+      }
+    },
+    {
+      "at": "08F870",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Generator release.",
+      "notes": {
+        "08F870": "Use the placement-aware cleanup service."
+      }
+    },
+    {
+      "at": "08F874",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Compute the two generator destruction positions.",
+      "notes": {
+        "08F874": "Index the side parameter with zero or one.",
+        "08F877": "Submit the associated CPU-side request.",
+        "08F87C": "Double the side index for word access.",
+        "08F883": "With DBR=$06, the two X offsets are -16 and +16 pixels.",
+        "08F886": "Store the displaced X in scratch.",
+        "08F88B": "Retain generator Y.",
+        "08F891": "Store the effect parameter word.",
+        "08F896": "Submit this side independently."
+      }
+    },
+    {
+      "at": "00DAE5",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Enemy allocation uses a 16-bit free-header test in a 15-slot arena.",
+      "notes": {
+        "00DAE5": "Force M16/X16.",
+        "00DAE7": "Start at $0D18 on every request.",
+        "00DAEA": "Test activation and routine together as one word.",
+        "00DAED": "A zero word branches to the common success exit.",
+        "00DAF1": "Step by $40 bytes.",
+        "00DAF8": "Stop before $10D8.",
+        "00DAFA": "Restore only M8.",
+        "00DAFC": "Return one and Z clear when all slots are occupied."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Common free-slot exit for both pools.",
+      "notes": {
+        "00DAFF": "Set M and Z together. The address remains in 16-bit X.",
+        "00DB01": "The caller must mark the record active."
+      }
+    },
+    {
+      "at": "08F89B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Child main directory.",
+      "notes": {
+        "08F89B": "Read the main routine byte.",
+        "08F89D": "Offsets zero through six in steps of two include separate cleanup and falling handlers."
+      }
+    },
+    {
+      "at": "08F8A8",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a released or independently placed child.",
+      "notes": {
+        "08F8A8": "Reset common enemy state.",
+        "08F8AE": "Cache initial flags before computing facing.",
+        "08F8B2": "Set HP to four.",
+        "08F8B6": "Set contact damage to one.",
+        "08F8BA": "Select response index two.",
+        "08F8BE": "Set auxiliary byte to one.",
+        "08F8C2": "Select presentation value six.",
+        "08F8C9": "Use child descriptor $D905.",
+        "08F8CB": "Clear both bytes of the optional effect link.",
+        "08F8CF": "Save integer home Y only.",
+        "08F8D5": "Select script two.",
+        "08F8D9": "Choose facing from the unsigned player-versus-child X comparison.",
+        "08F8DF": "Enter active processing.",
+        "08F8E1": "Start with vertical motion.",
+        "08F8E3": "Clear the entry latch."
+      }
+    },
+    {
+      "at": "0481A8",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Establish the horizontal facing bit at child setup.",
+      "notes": {
+        "0481AD": "Clear bit 6 of +$11.",
+        "0481B5": "Compute unsigned player X minus child X. Carry is set on equality.",
+        "0481BB": "Rotate carry into bit 7 of zero.",
+        "0481BC": "Move that bit into position six.",
+        "0481BD": "Set the right-facing bit for player X greater than or equal to child X.",
+        "0481BF": "Restore caller flags."
+      }
+    },
+    {
+      "at": "0481C0",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return after restoring the incoming M8/X8 status.",
+      "notes": {
+        "0481C0": "Resume child initialization."
+      }
+    },
+    {
+      "at": "08F8E6",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Child culling, forced fall and damage ordering.",
+      "notes": {
+        "08F8EA": "Outside the retention window, skip motion and fall setup.",
+        "08F8EF": "Bit 7 of $1F72 requests falling without a hit test or a movement call.",
+        "08F8F3": "Merge cached flags.",
+        "08F8F7": "Dispatch the vertical or horizontal phase.",
+        "08F8FA": "Check player contact.",
+        "08F8FE": "Process weapon contact.",
+        "08F902": "Z set selects presentation.",
+        "08F904": "Negative result selects the same fall route as $1F72 bit 7.",
+        "08F908": "Clear flag bits 1 through 3 for the remaining result.",
+        "08F90A": "Present this update, including the transition to falling."
+      }
+    },
+    {
+      "at": "08F90E",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Queue falling without executing its setup in this update.",
+      "notes": {
+        "08F910": "Select main routine $06.",
+        "08F912": "Reset phase.",
+        "08F914": "Reset subphase.",
+        "08F916": "Join ordinary presentation."
+      }
+    },
+    {
+      "at": "08F918",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Culling bypasses the falling routine.",
+      "notes": {
+        "08F91A": "Select cleanup directly. The count is changed only in cleanup."
+      }
+    },
+    {
+      "at": "08F921",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Variant lookup.",
+      "notes": {
+        "08F921": "Read the entire parameter byte.",
+        "08F923": "Double it in eight bits. There is no bit-zero mask here.",
+        "08F925": "The two verified words select ascent for zero and descent for one."
+      }
+    },
+    {
+      "at": "08F92C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Ascent setup only.",
+      "notes": {
+        "08F92E": "An initialized child starts moving at $F946.",
+        "08F932": "Clear X speed.",
+        "08F937": "Set native Y speed to +$01C0, or 1.75 pixels upward per visit.",
+        "08F93B": "Clear horizontal acceleration.",
+        "08F93D": "Clear vertical acceleration.",
+        "08F941": "Seed ten moves before the first comparison.",
+        "08F943": "Mark setup complete."
+      }
+    },
+    {
+      "at": "08F946",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Unconditional early ascent.",
+      "notes": {
+        "08F946": "Move before inspecting the timer.",
+        "08F94C": "A previously zero timer permits checks.",
+        "08F94E": "Decrement and return even when the new value is zero."
+      }
+    },
+    {
+      "at": "08F951",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Unsigned integer comparisons begin on movement eleven.",
+      "notes": {
+        "08F956": "Compute home Y minus 192 modulo 65536.",
+        "08F95B": "A limit greater than or equal to the child Y ends ascent.",
+        "08F962": "Equal integer player and child Y also ends ascent.",
+        "08F964": "Continue only when child integer Y remains above the player numerically.",
+        "08F96A": "Select horizontal motion.",
+        "08F96C": "Clear its substate.",
+        "08F96E": "Normalize A on either path."
+      }
+    },
+    {
+      "at": "08F971",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Descent setup.",
+      "notes": {
+        "08F973": "After setup use the descending step.",
+        "08F977": "Clear X speed.",
+        "08F97C": "Set native Y speed to -$0200, or two pixels downward per visit.",
+        "08F980": "Clear both acceleration bytes separately.",
+        "08F984": "There is no initial ten-move gate on this path."
+      }
+    },
+    {
+      "at": "08F987",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Descending motion includes a strict travel limit.",
+      "notes": {
+        "08F987": "Integrate before testing.",
+        "08F98F": "Add 192 to home Y with 16-bit wrap.",
+        "08F994": "Stop only when child Y exceeds this limit.",
+        "08F99B": "If still within range, continue while child integer Y is less than player Y.",
+        "08F9A1": "Select horizontal motion when either condition finishes descent.",
+        "08F9A3": "Reset its substate."
+      }
+    },
+    {
+      "at": "08F9A8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Four horizontal substates.",
+      "notes": {
+        "08F9AA": "Setup, hold, accelerating and constant speed are separate entries."
+      }
+    },
+    {
+      "at": "08F9B5",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Set launch speed before a stationary hold.",
+      "notes": {
+        "08F9BA": "M16 BIT reads V from bit 6 of +$11.",
+        "08F9BC": "Keep positive $01C0 when facing right.",
+        "08F9C1": "Store signed horizontal speed.",
+        "08F9C3": "Stop vertical motion.",
+        "08F9C9": "Load horizontal acceleration $40.",
+        "08F9CB": "Clear vertical acceleration.",
+        "08F9CF": "Hold for sixteen subsequent visits.",
+        "08F9D3": "Try to attach an effect with parameter $25.",
+        "08F9D9": "Select the hold whether or not the effect was allocated."
+      }
+    },
+    {
+      "at": "08F9DC",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Stationary countdown.",
+      "notes": {
+        "08F9DE": "Nonzero returns immediately.",
+        "08F9E2": "Select acceleration on expiry without moving yet."
+      }
+    },
+    {
+      "at": "08F9E5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Check the existing speed before moving.",
+      "notes": {
+        "08F9E5": "Test for the limit.",
+        "08F9E8": "Carry clear leaves this acceleration substate selected.",
+        "08F9EC": "At the limit switch to constant speed.",
+        "08F9EE": "Both paths move. Substate $06 jumps directly here."
+      }
+    },
+    {
+      "at": "08F9F1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Detach a valid effect and choose cleanup by raw parameter.",
+      "notes": {
+        "08F9F1": "Signal the linked actor if still valid.",
+        "08F9F7": "Only zero uses the counted path.",
+        "08F9F9": "Nonzero uses the placement-aware service without decrementing."
+      }
+    },
+    {
+      "at": "08F9FD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Generated-child cleanup.",
+      "notes": {
+        "08F9FD": "Subtract one from the shared count with no local zero guard.",
+        "08FA00": "Clear the record header directly, skipping placement-flag release."
+      }
+    },
+    {
+      "at": "08FA04",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Falling routine dispatch and unconditional common tail.",
+      "notes": {
+        "08FA06": "Restore cached flags before each fall visit.",
+        "08FA0A": "Call setup, accelerating fall or terminal-speed fall.",
+        "08FA0D": "All three return here, including the visit that selects cleanup."
+      }
+    },
+    {
+      "at": "08FA16",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Fall setup changes acceleration and releases the launch effect without moving.",
+      "notes": {
+        "08FA1A": "Preserve both existing velocities and horizontal acceleration when X speed is already nonzero.",
+        "08FA21": "For zero X speed use facing to choose the sign.",
+        "08FA26": "Seed a horizontal magnitude of $01C0.",
+        "08FA28": "Clear the old vertical speed on this branch only.",
+        "08FA2E": "Enable acceleration by $40.",
+        "08FA30": "Rejoin in M8 after either setup path.",
+        "08FA34": "Set downward acceleration to eight subpixels per visit.",
+        "08FA38": "Seed twenty moving visits.",
+        "08FA3A": "Signal any linked launch effect.",
+        "08FA40": "Select the accelerating fall."
+      }
+    },
+    {
+      "at": "08FA43",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Falling speed gate.",
+      "notes": {
+        "08FA43": "Check horizontal speed before accelerating.",
+        "08FA46": "If not capped yet, move without changing phase.",
+        "08FA4A": "Select the direct movement entry for later visits."
+      }
+    },
+    {
+      "at": "08FA4C",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Move before decrement and check terrain only while time remains.",
+      "notes": {
+        "08FA4C": "Move using both acceleration bytes.",
+        "08FA4F": "Consume one of the twenty visits.",
+        "08FA51": "Timeout skips the terrain probe.",
+        "08FA53": "Probe after motion.",
+        "08FA59": "Test only bits 0 through 2.",
+        "08FA5B": "Zero avoids the terminal requests.",
+        "08FA5D": "Invoke the common destruction effect.",
+        "08FA63": "Submit the final request.",
+        "08FA69": "Select cleanup for next dispatch, leaving the count unchanged now.",
+        "08FA70": "Two shifts put global counter bit 1 in carry.",
+        "08FA74": "Clear flag bits 1 through 3 when that bit is set."
+      }
+    },
+    {
+      "at": "08FA77",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Move left when facing bit 6 is clear.",
+      "notes": {
+        "08FA79": "V comes from bit 6 of +$11 in M8.",
+        "08FA7B": "Subtract both acceleration magnitudes, then integrate."
+      }
+    },
+    {
+      "at": "08FA80",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Right-facing movement.",
+      "notes": {
+        "08FA80": "Subtract vertical acceleration and add horizontal acceleration before integrating."
+      }
+    },
+    {
+      "at": "08FA85",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Pre-step cap check for leftward motion.",
+      "notes": {
+        "08FA89": "With M16, V again reads +$11 bit 6.",
+        "08FA8D": "Compare the stored word against negative $0480.",
+        "08FA90": "Equality disables horizontal acceleration.",
+        "08FA92": "Unsigned values below $FB80 on this path do so as well.",
+        "08FA94": "Otherwise keep accelerating."
+      }
+    },
+    {
+      "at": "08FA96",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Rightward limit and common capped return.",
+      "notes": {
+        "08FA9B": "Values below positive $0480 continue accelerating.",
+        "08FA9D": "Return carry set and force M8.",
+        "08FA9F": "Zero the acceleration byte. No write clamps an already excessive velocity."
+      }
+    },
+    {
+      "at": "08FAA2",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Uncapped return.",
+      "notes": {
+        "08FAA4": "Carry clear leaves the speed-check phase active."
+      }
+    },
+    {
+      "at": "08FAA6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The periodic request does not gate effect allocation.",
+      "notes": {
+        "08FAA9": "Use the low two bits of the global update counter.",
+        "08FAAB": "Nonzero skips only the CPU-side request.",
+        "08FAAF": "Submit the periodic request on multiples of four.",
+        "08FAB3": "Always attempt a separate effect slot. Returns M8/X16."
+      }
+    },
+    {
+      "at": "08FAB7",
+      "count": 32,
+      "m": 8,
+      "x": 16,
+      "role": "A successful falling-effect allocation consumes one random value.",
+      "notes": {
+        "08FAB7": "A full pool branches to the final SEP before any random draw.",
+        "08FAB9": "Activate the slot.",
+        "08FABE": "Set effect ID $10.",
+        "08FAC3": "Set effect parameter $14.",
+        "08FAC8": "Set effect mode $10, distinct from the launch mode.",
+        "08FAD1": "Use the high nibble of the source flags and low value four.",
+        "08FAD8": "Copy integer X.",
+        "08FADB": "Advance the generator once after allocation succeeds.",
+        "08FADF": "Mask to the eight even offsets zero through fourteen.",
+        "08FAE3": "Select one word at DBR:$D915 plus the offset.",
+        "08FAE9": "Apply this displacement to child integer Y.",
+        "08FAF1": "Leave +$0100 for a left-facing child, negate it for a right-facing child.",
+        "08FAF7": "Store effect X speed opposite the child direction.",
+        "08FAFD": "Store native Y speed +$0080.",
+        "08FB00": "Restore M8/X8 on both outcomes.",
+        "08FB02": "The manifest range ends on this opcode. The next three ROM bytes complete the long transfer to $00:D859."
+      }
+    },
+    {
+      "at": "03A569",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Launch effect request.",
+      "notes": {
+        "03A569": "Save parameter $25 in absolute scratch.",
+        "03A56C": "Search a separate pool and return with 16-bit indexes."
+      }
+    },
+    {
+      "at": "03A570",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Create reciprocal links for the launch effect only.",
+      "notes": {
+        "03A570": "A failed allocation skips every link and effect write.",
+        "03A572": "Save the 16-bit effect address in the child.",
+        "03A574": "Mark the effect active.",
+        "03A579": "Use effect ID $10.",
+        "03A57F": "Copy the saved parameter.",
+        "03A584": "Set mode $16.",
+        "03A587": "Initialize the stop byte to zero.",
+        "03A58C": "Copy child flags.",
+        "03A591": "Transfer the child direct-page base into 16-bit A.",
+        "03A592": "Store it as the effect's reverse link.",
+        "03A595": "Copy both integer coordinates.",
+        "03A599": "Restore M8/X8 on either path."
+      }
+    },
+    {
+      "at": "08E2D4",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Copy integer position into a linked record.",
+      "notes": {
+        "08E2D6": "Write child X to effect +$05.",
+        "08E2DB": "Write child Y to effect +$08."
+      }
+    },
+    {
+      "at": "03A59C",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Release request validates the forward link, activation and effect ID.",
+      "notes": {
+        "03A59E": "Load the effect address from the child.",
+        "03A5A0": "No link returns immediately.",
+        "03A5A5": "An inactive target also skips the stores.",
+        "03A5AC": "Require ID $10. This code does not compare the reverse link or mode.",
+        "03A5B0": "Set linked +$03 to one.",
+        "03A5B3": "Clear the child link low byte only on this valid path.",
+        "03A5B5": "Clear its high byte.",
+        "03A5B7": "Return with 8-bit indexes."
+      }
+    },
+    {
+      "at": "00DA97",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First-free scan for the separate effect pool.",
+      "notes": {
+        "00DA99": "First effect slot is $1818.",
+        "00DA9F": "A zero header word reaches the same success exit as the enemy allocator.",
+        "00DAA3": "Step by $20 bytes.",
+        "00DAAA": "Forty possible slots end just before $1D18.",
+        "00DAAE": "Return one and Z clear on exhaustion."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Shared generator and child retention test, using unsigned word comparisons.",
+      "notes": {
+        "00D818": "Subtract camera X from integer actor X.",
+        "00D822": "After adding 64, a result at least 384 rejects the actor immediately.",
+        "00D827": "Subtract camera Y from integer actor Y.",
+        "00D82E": "After adding 64, compare against 352. Ordinary retained offsets are X -64..319 and Y -64..287.",
+        "00D831": "Restore M8 without changing carry."
+      }
+    },
+    {
+      "at": "00DB4B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Placement-aware removal.",
+      "notes": {
+        "00DB4F": "Load the record's placement pointer in X16.",
+        "00DB51": "Skip the optional store when it is zero.",
+        "00DB53": "Save the data bank.",
+        "00DB57": "Select WRAM bank $7E.",
+        "00DB58": "Clear one byte at the supplied address.",
+        "00DB5B": "Restore DBR before entering common cleanup."
+      }
+    },
+    {
+      "at": "00DB5C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Common cleanup shown for the directly generated child. Placement cleanup can also arrive with X16.",
+      "notes": {
+        "00DB5C": "Force M16. Index width is unused through RTL.",
+        "00DB5E": "Clear the activation and routine bytes as one word.",
+        "00DB60": "Clear phase and subphase.",
+        "00DB62": "Clear the status pair. Neither coordinate nor fraction is reset here.",
+        "00DB64": "Restore M8."
+      }
+    },
+    {
+      "at": "00DA22",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Shared defaults leave old slot fractions untouched.",
+      "notes": {
+        "00DA24": "Set active routine $02.",
+        "00DA28": "Set the default response index, overridden by this pair.",
+        "00DA2C": "Convert the ID to a zero-based index.",
+        "00DA2D": "Double it for the pair table.",
+        "00DA2F": "Under DBR=$06 both entries begin with group $8A.",
+        "00DA32": "Store the group.",
+        "00DA34": "Both second bytes select $91.",
+        "00DA3C": "Store the first indexed WRAM attribute.",
+        "00DA42": "Store initial flags from the second WRAM array.",
+        "00DA44": "Clear the hit timer.",
+        "00DA48": "Clear horizontal speed.",
+        "00DA4A": "Clear vertical speed.",
+        "00DA4C": "Clear both acceleration bytes.",
+        "00DA4E": "Restore M8."
+      }
+    },
+    {
+      "at": "00D919",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Leftward acceleration helper.",
+      "notes": {
+        "00D91F": "Use only the vertical acceleration byte.",
+        "00D928": "Complement plus increment implements Y speed minus acceleration.",
+        "00D92D": "Use only the horizontal acceleration byte.",
+        "00D936": "Store X speed minus acceleration.",
+        "00D938": "Continue at the integrator after its initial PHP. The helper already saved status."
+      }
+    },
+    {
+      "at": "00D93A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Rightward acceleration helper.",
+      "notes": {
+        "00D949": "Reduce vertical speed by the unsigned vertical acceleration.",
+        "00D951": "Add the unsigned horizontal acceleration to the signed speed word.",
+        "00D953": "Store X speed.",
+        "00D955": "Continue into the shared integrator."
+      }
+    },
+    {
+      "at": "00D9AF",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Both vertical routes enter at PHP. Accelerated motion joins at $D9B0 in M16.",
+      "notes": {
+        "00D9B0": "Force M16 and clear carry before adding speed.",
+        "00D9B6": "Write fraction and low integer X as one word.",
+        "00D9BE": "Nonnegative X speed needs no high sign byte.",
+        "00D9C3": "Update high X with sign extension and carry.",
+        "00D9CA": "Subtract Y speed. A positive value moves upward.",
+        "00D9CC": "Store the fraction and low integer Y byte.",
+        "00D9D0": "Initialize a high sign byte.",
+        "00D9D5": "Skip the decrement for nonnegative Y speed.",
+        "00D9D7": "Use $FF for a negative speed.",
+        "00D9DF": "Update high Y with sign extension and borrow.",
+        "00D9E1": "Restore the caller's status."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return from motion.",
+      "notes": {
+        "00D9E2": "These callers resume with M8/X8."
+      }
+    },
+    {
+      "at": "08CB42",
+      "count": 13,
+      "m": 16,
+      "x": 16,
+      "role": "Random-state advance used by a successful falling-effect request.",
+      "notes": {
+        "08CB42": "Preserve M16/X16 from the effect path.",
+        "08CB4A": "Compute three times the old state modulo 65536.",
+        "08CB4D": "Exchange the result bytes.",
+        "08CB50": "Store the high byte of that product into the state high byte.",
+        "08CB54": "Add the old low byte without carry-in.",
+        "08CB57": "Store the result as the new low byte and leave it in A.",
+        "08CB5A": "Restore the saved widths."
+      }
+    },
+    {
+      "at": "08CB5B",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Return from the random helper.",
+      "notes": {
+        "08CB5B": "The caller masks the word with $000E."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Enemy slot at $0D18 + $40 * n",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Activation byte in one of fifteen records. The scan checks this byte alone. Allocation checks it and +$01 as a word.",
+      "refs": [
+        "00D1C9",
+        "00DAEA",
+        "08F84D",
+        "00DB5E"
+      ]
+    },
+    {
+      "base": "Enemy slot at $0D18 + $40 * n",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main routine offset. Both records use 0 setup, 2 active, 4 release. The child additionally uses 6 falling.",
+      "refs": [
+        "08F793",
+        "08F7C1",
+        "08F801",
+        "08F89B",
+        "08F8DF",
+        "08F910",
+        "08F91A",
+        "08FA69"
+      ]
+    },
+    {
+      "base": "Enemy slot at $0D18 + $40 * n",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Generator phase selects prepare or open. Child phase selects vertical or horizontal during normal movement, then setup, accelerating fall or constant-speed fall during destruction.",
+      "refs": [
+        "08F7D2",
+        "08F835",
+        "08F86B",
+        "08F8F5",
+        "08F96A",
+        "08F9A1",
+        "08FA08",
+        "08FA40",
+        "08FA4A"
+      ]
+    },
+    {
+      "base": "Enemy slot at $0D18 + $40 * n",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Entry latch for generator preparation or child vertical setup. Horizontal child uses byte offsets 0, 2, 4 and 6.",
+      "refs": [
+        "08F808",
+        "08F816",
+        "08F824",
+        "08F943",
+        "08F984",
+        "08F9A8",
+        "08F9D9",
+        "08F9E2",
+        "08F9EC"
+      ]
+    },
+    {
+      "base": "Enemy slot at $0D18 + $40 * n",
+      "offset": "+$04",
+      "size": 3,
+      "meaning": "Fractional X followed by a two-byte integer. Generator writes only destination +$05..06. Integrator uses the whole 24-bit quantity.",
+      "refs": [
+        "08F85A",
+        "08F85C",
+        "00D9B6",
+        "00D9C3"
+      ]
+    },
+    {
+      "base": "Enemy slot at $0D18 + $40 * n",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Fractional Y followed by a two-byte integer. Spawn subtracts four from integer Y only. Fractional movement survives the horizontal delay.",
+      "refs": [
+        "08F85F",
+        "08F862",
+        "08F865",
+        "00D9CC",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Enemy slot at $0D18 + $40 * n",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy ID $57 generator or $58 child. Used as an ordinal by the main directory and as ID minus one for setup.",
+      "refs": [
+        "00D221",
+        "00DA2A",
+        "08F852"
+      ]
+    },
+    {
+      "base": "Enemy slot at $0D18 + $40 * n",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Child variant. Zero rises and consumes count, one descends and bypasses count cleanup. The native dispatch doubles the byte, while cleanup tests the raw byte against zero.",
+      "refs": [
+        "08F855",
+        "08F921",
+        "08F923",
+        "08F9F5"
+      ]
+    },
+    {
+      "base": "Enemy slot at $0D18 + $40 * n",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional placement link used by the generator and placed child cleanup. The generated child bypasses it.",
+      "refs": [
+        "00DB4F",
+        "00DB58",
+        "08F870",
+        "08F9F9",
+        "08FA00"
+      ]
+    },
+    {
+      "base": "Enemy slot at $0D18 + $40 * n",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Generator script marker. Zero waits, negative ends opening, positive initiates an allocation attempt.",
+      "refs": [
+        "08F83E",
+        "08F840",
+        "08F842"
+      ]
+    },
+    {
+      "base": "Enemy slot at $0D18 + $40 * n",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Actor flags. Bit 6 selects rightward movement, tested as V by byte BIT +$11 or word BIT +$10.",
+      "refs": [
+        "0481AD",
+        "0481BD",
+        "08F9BA",
+        "08FA77",
+        "08FA87"
+      ]
+    },
+    {
+      "base": "Enemy slot at $0D18 + $40 * n",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed X velocity in 1/256 pixel units. Magnitude starts at $01C0 and increases by $40 per accelerating movement until $0480.",
+      "refs": [
+        "08F9C1",
+        "08FA18",
+        "08FA26",
+        "08FA8B",
+        "08FA96",
+        "00D936",
+        "00D953"
+      ]
+    },
+    {
+      "base": "Enemy slot at $0D18 + $40 * n",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed Y speed in 1/256 pixel units. Native motion subtracts this speed, so positive means rising.",
+      "refs": [
+        "08F937",
+        "08F97C",
+        "08F9C3",
+        "08FA28",
+        "00D928",
+        "00D949",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Enemy slot at $0D18 + $40 * n",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned decrement to Y speed. Eight in the falling state.",
+      "refs": [
+        "08F9CB",
+        "08FA34",
+        "00D91D",
+        "00D93E"
+      ]
+    },
+    {
+      "base": "Enemy slot at $0D18 + $40 * n",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Unsigned X acceleration magnitude. Direction selects add or subtract. The cap routine clears this byte without writing the speed.",
+      "refs": [
+        "08F9C9",
+        "08FA2E",
+        "08FA9F",
+        "00D92B",
+        "00D94C"
+      ]
+    },
+    {
+      "base": "Enemy slot at $0D18 + $40 * n",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor address. Under DBR $06 the generator uses $D900 and child $D905. The first four bytes encode signed center offsets and unsigned half-extents in XSharp.",
+      "refs": [
+        "08F7BB",
+        "08F8C9"
+      ]
+    },
+    {
+      "base": "Enemy slot at $0D18 + $40 * n",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage of two for the generator and one for the child.",
+      "refs": [
+        "08F7AC",
+        "08F8B6"
+      ]
+    },
+    {
+      "base": "Enemy slot at $0D18 + $40 * n",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial health of 24 for the generator and four for the child.",
+      "refs": [
+        "08F7A8",
+        "08F8B2"
+      ]
+    },
+    {
+      "base": "Enemy slot at $0D18 + $40 * n",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Cached flags merged back into +$11 during updates.",
+      "refs": [
+        "08F7A4",
+        "08F7CE",
+        "08F8AE",
+        "08F8F1",
+        "08FA04"
+      ]
+    },
+    {
+      "base": "Enemy slot at $0D18 + $40 * n",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Local timer in handler visits. Generator 30, ascent gate 10, launch hold 16, falling movement 20.",
+      "refs": [
+        "08F814",
+        "08F819",
+        "08F941",
+        "08F94E",
+        "08F9CF",
+        "08F9DC",
+        "08FA38",
+        "08FA4F"
+      ]
+    },
+    {
+      "base": "Enemy slot at $0D18 + $40 * n",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Optional child-owned effect address. Only a valid active type $10 target receives the stop signal. No generator link is written here.",
+      "refs": [
+        "08F8CB",
+        "03A572",
+        "03A59E",
+        "03A5B3",
+        "03A5B5"
+      ]
+    },
+    {
+      "base": "Enemy slot at $0D18 + $40 * n",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Unsigned integer spawn Y. The limit words wrap 192 pixels above or below this value.",
+      "refs": [
+        "08F8CF",
+        "08F953",
+        "08F956",
+        "08F98D",
+        "08F98F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F61",
+      "size": 1,
+      "meaning": "Shared counter tested against three before opening, incremented before each attempt and decremented in zero-variant cleanup. Its lifetime beyond this pair is unresolved.",
+      "refs": [
+        "08F81D",
+        "08F844",
+        "08F9FD"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F72",
+      "size": 1,
+      "meaning": "Bit 7 forces an active retained child into the falling state before normal movement.",
+      "refs": [
+        "08F8EC",
+        "08F8EF"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09CC",
+      "size": 1,
+      "meaning": "Global update counter. Bit 1 gates a flag clear and the low two bits gate the periodic request, independently of effect allocation.",
+      "refs": [
+        "08FA6B",
+        "08FA70",
+        "08FAA6",
+        "08FAA9"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$09D6",
+      "size": 2,
+      "meaning": "State advanced by the successful falling-effect path. The next low byte determines the even displacement-table index.",
+      "refs": [
+        "08CB45",
+        "08CB4A",
+        "08CB50",
+        "08CB54",
+        "08CB57",
+        "08FADF"
+      ]
+    },
+    {
+      "base": "Effect slot at $1818 + $20 * n",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Type $10 effect mode, $16 for the linked launch helper and $10 for an independent falling request.",
+      "refs": [
+        "03A584",
+        "08FAC8"
+      ]
+    },
+    {
+      "base": "Effect slot at $1818 + $20 * n",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Stop signal initialized to zero and set to one by valid link cleanup.",
+      "refs": [
+        "03A587",
+        "03A5B0"
+      ]
+    },
+    {
+      "base": "Effect slot at $1818 + $20 * n",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Reverse link written from D at launch. The later validity check does not compare this word.",
+      "refs": [
+        "03A591",
+        "03A592"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$D90F",
+      "size": 4,
+      "meaning": "Two signed 16-bit X displacements, -16 and +16 pixels, indexed by the doubled burst number.",
+      "refs": [
+        "08F7EF",
+        "08F7F4",
+        "08F87C",
+        "08F883"
+      ]
+    },
+    {
+      "base": "Data bank $06",
+      "offset": "$D915",
+      "size": 16,
+      "meaning": "Eight signed 16-bit Y displacements selected by mask $000E, in order 4, 8, -6, -8, 0, -2, 6, 1 pixels.",
+      "refs": [
+        "08FADF",
+        "08FAE3",
+        "08FAE7"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FC3C",
+      "width": 2,
+      "bank": "00",
+      "target": "00FE0D",
+      "use": "00D225",
+      "meaning": "Type $57 entry at $FB8E + 2 * $57."
+    },
+    {
+      "at": "00FC3E",
+      "width": 2,
+      "bank": "00",
+      "target": "00FE12",
+      "use": "00D225",
+      "meaning": "Type $58 entry at $FB8E + 2 * $58."
+    },
+    {
+      "at": "00FE0E",
+      "width": 3,
+      "target": "08F793",
+      "use": "00FE0D",
+      "meaning": "Long call to generator."
+    },
+    {
+      "at": "00FE13",
+      "width": 3,
+      "target": "08F89B",
+      "use": "00FE12",
+      "meaning": "Long call to child."
+    },
+    {
+      "at": "08F798",
+      "width": 2,
+      "bank": "08",
+      "target": "08F79E",
+      "use": "08F795",
+      "meaning": "Generator setup at byte offset 0."
+    },
+    {
+      "at": "08F79A",
+      "width": 2,
+      "bank": "08",
+      "target": "08F7C8",
+      "use": "08F795",
+      "meaning": "Active generator at byte offset 2."
+    },
+    {
+      "at": "08F79C",
+      "width": 2,
+      "bank": "08",
+      "target": "08F870",
+      "use": "08F795",
+      "meaning": "Placement release at byte offset 4."
+    },
+    {
+      "at": "08F804",
+      "width": 2,
+      "bank": "08",
+      "target": "08F808",
+      "use": "08F7D4",
+      "meaning": "Preparation at byte offset 0."
+    },
+    {
+      "at": "08F806",
+      "width": 2,
+      "bank": "08",
+      "target": "08F83A",
+      "use": "08F7D4",
+      "meaning": "Opening at byte offset 2."
+    },
+    {
+      "at": "08F8A0",
+      "width": 2,
+      "bank": "08",
+      "target": "08F8A8",
+      "use": "08F89D",
+      "meaning": "Child setup at byte offset 0."
+    },
+    {
+      "at": "08F8A2",
+      "width": 2,
+      "bank": "08",
+      "target": "08F8E6",
+      "use": "08F89D",
+      "meaning": "Active child at byte offset 2."
+    },
+    {
+      "at": "08F8A4",
+      "width": 2,
+      "bank": "08",
+      "target": "08F9F1",
+      "use": "08F89D",
+      "meaning": "Count and placement cleanup at byte offset 4."
+    },
+    {
+      "at": "08F8A6",
+      "width": 2,
+      "bank": "08",
+      "target": "08FA04",
+      "use": "08F89D",
+      "meaning": "Falling at byte offset 6."
+    },
+    {
+      "at": "08F91D",
+      "width": 2,
+      "bank": "08",
+      "target": "08F921",
+      "use": "08F8F7",
+      "meaning": "Vertical selection at byte offset 0."
+    },
+    {
+      "at": "08F91F",
+      "width": 2,
+      "bank": "08",
+      "target": "08F9A8",
+      "use": "08F8F7",
+      "meaning": "Horizontal dispatch at byte offset 2."
+    },
+    {
+      "at": "08F928",
+      "width": 2,
+      "bank": "08",
+      "target": "08F92C",
+      "use": "08F925",
+      "meaning": "Generated ascent at byte offset 0."
+    },
+    {
+      "at": "08F92A",
+      "width": 2,
+      "bank": "08",
+      "target": "08F971",
+      "use": "08F925",
+      "meaning": "Placed descent at byte offset 2."
+    },
+    {
+      "at": "08F9AD",
+      "width": 2,
+      "bank": "08",
+      "target": "08F9B5",
+      "use": "08F9AA",
+      "meaning": "Launch setup at byte offset 0."
+    },
+    {
+      "at": "08F9AF",
+      "width": 2,
+      "bank": "08",
+      "target": "08F9DC",
+      "use": "08F9AA",
+      "meaning": "Hold at byte offset 2."
+    },
+    {
+      "at": "08F9B1",
+      "width": 2,
+      "bank": "08",
+      "target": "08F9E5",
+      "use": "08F9AA",
+      "meaning": "Speed check at byte offset 4."
+    },
+    {
+      "at": "08F9B3",
+      "width": 2,
+      "bank": "08",
+      "target": "08F9EE",
+      "use": "08F9AA",
+      "meaning": "Direct motion at byte offset 6."
+    },
+    {
+      "at": "08FA10",
+      "width": 2,
+      "bank": "08",
+      "target": "08FA16",
+      "use": "08FA0A",
+      "meaning": "Falling setup at byte offset 0."
+    },
+    {
+      "at": "08FA12",
+      "width": 2,
+      "bank": "08",
+      "target": "08FA43",
+      "use": "08FA0A",
+      "meaning": "Accelerating fall at byte offset 2."
+    },
+    {
+      "at": "08FA14",
+      "width": 2,
+      "bank": "08",
+      "target": "08FA4C",
+      "use": "08FA0A",
+      "meaning": "Direct falling movement at byte offset 4."
+    },
+    {
+      "at": "08F848",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "08F847",
+      "meaning": "First-free enemy scan after the counter increment."
+    },
+    {
+      "at": "08F9D4",
+      "width": 3,
+      "target": "03A569",
+      "use": "08F9D3",
+      "meaning": "Launch effect attempt."
+    },
+    {
+      "at": "03A56D",
+      "width": 3,
+      "target": "00DA97",
+      "use": "03A56C",
+      "meaning": "Allocate from the separate effect pool."
+    },
+    {
+      "at": "03A596",
+      "width": 3,
+      "target": "08E2D4",
+      "use": "03A595",
+      "meaning": "Copy the owner's coordinates into the linked slot."
+    },
+    {
+      "at": "08F9F2",
+      "width": 3,
+      "target": "03A59C",
+      "use": "08F9F1",
+      "meaning": "Retirement requests effect release."
+    },
+    {
+      "at": "08FA3B",
+      "width": 3,
+      "target": "03A59C",
+      "use": "08FA3A",
+      "meaning": "Fall setup uses the same release gate."
+    },
+    {
+      "at": "08FAB4",
+      "width": 3,
+      "target": "00DA97",
+      "use": "08FAB3",
+      "meaning": "Falling requests use the same effect pool, independent of the periodic gate."
+    },
+    {
+      "at": "08FADC",
+      "width": 3,
+      "target": "08CB42",
+      "use": "08FADB",
+      "meaning": "Random state advances after allocation succeeds."
+    },
+    {
+      "at": "08FB03",
+      "width": 3,
+      "target": "00D859",
+      "use": "08FB02",
+      "meaning": "The complete final operand extends three bytes past the 880-byte manifest span."
+    }
+  ],
+  "gaps": [
+    "The checked 880-byte source range matches SHA-256 B824E81F34E8CAA6EDC3264DF145448F2E53087F78F671D5B1014D17A44ABBC9. Its final byte at $08:FB02 is the JML opcode, so the review also verified the three operand bytes through $08:FB05. This is a source-span boundary observation, not evidence that the managed controller executes truncated code.",
+    "The packaged native event lists contain six $57/00 generators and seven $58/01 children in 08.xlevel, plus two $57/00 generators in 11.xlevel. No standalone $58/00 was found in the checked X2 packages. Placement alone does not establish activation or simultaneous occupancy. No other parameter values are validated by the native two-entry variant table. The legacy save adapter uses bit 0, whereas native dispatch doubles the byte directly.",
+    "The release counter starts at $08:F844, one byte earlier than the address in the local semantic placement note and C# comment. Two generators admitted at count two could each release because opening has no second cap test. A full pool also leaves the pre-increment in place. Other writers or resets of $1F61 and the reachability of these cases in actual stages remain unverified.",
+    "TubamailS.ThinkOriginalControl counts live non-descending instances and tests the engine entity budget before calling Create and Spawn. The camera admission code separately uses a fifteen-slot pool. Verify a failed generated allocation, retained destination fractions, simultaneous openings and death before cleanup against a captured slot scan.",
+    "C# clamps acceleration numerically. The native branch instead disables acceleration when the existing word reaches the limit. The normal $01C0 plus eleven increments of $40 reaches $0480 exactly. The native falling setup has no integration, can attempt a separate effect on each of 21 uninterrupted visits, and tests low contact bits only before timeout. No original-game frame, terrain or full-scene comparison was run."
+  ]
+}

@@ -1,0 +1,1048 @@
+{
+  "id": "x1-actor-sky-claw",
+  "game": "X1",
+  "title": "Sky Claw blast scheduling and the previous visibility flag",
+  "summary": "X1 USA 1.0, SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Sky Claw $49 requests a regular-pool $4A blast before entering a fixed wait. The ascending pass can initialize a later slot in the same scan. An earlier slot waits for another scan and a failed allocation still leaves the body on the four-update countdown. The blast script offers fourteen contact calls before the harmless flags. On a clean slot, the first call returns before any overlap test because +$0E is zero and initialization never sets that byte. If the blast then stays inside the draw bounds, the prior visibility gate can pass on active visits 2 through 14, at most thirteen checks before the harmless phase. This distinguishes a call to the contact service from an eligible player hit.",
+  "sources": [
+    "docs/enemies/native/review/X1-SkyClaw.md",
+    "docs/enemies/native/sky-claw-controller.md",
+    "docs/enemies/native/sky-claw-controller-source.json",
+    "docs/enemies/native/review/X1-Amenhopper.md",
+    "XSharpShared/Engine/Enemies/X1/X1SkyClawControl.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/SkyClaw.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/SkyClawBlast.cs",
+    "XSharp.Tests/X1SkyClawReviewTests.cs",
+    "XSharp.Tests/X1SkyClawControlTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "80D267",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the regular enemy scan. The preceding object scans restore byte widths.",
+      "notes": {
+        "80D267": "Read the shared scan selector.",
+        "80D26A": "Zero selects the ordinary pass.",
+        "80D26C": "A nonzero value selects the sign-filtered pass.",
+        "80D26F": "Skip the ordinary pass after the filtered pass."
+      }
+    },
+    {
+      "at": "80D271",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary pass entry.",
+      "notes": {
+        "80D271": "Run the ascending enemy scan, including newly occupied positive slots."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary regular-enemy pass. The scan reads live occupancy on each iteration.",
+      "notes": {
+        "80D500": "Widen A to address the first regular slot.",
+        "80D502": "Begin with slot zero at $0E68.",
+        "80D505": "Install each slot base as the direct page.",
+        "80D506": "Normalize A and indexes before testing occupancy.",
+        "80D508": "Read the current flag, including any allocation made earlier in this pass.",
+        "80D50A": "Empty records skip dispatch.",
+        "80D50C": "Save the prior position and dispatch through the enemy directory. An initializing blast returns word A."
+      }
+    },
+    {
+      "at": "80D50F",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Continue after blast initialization. REP makes the stride independent of the A width on all other returns.",
+      "notes": {
+        "80D50F": "Ensure word A and clear carry. X width can vary on other paths and does not enter the stride calculation.",
+        "80D511": "Recover the current base from D, independent of the slot allocated by a child request.",
+        "80D512": "Advance by 64 bytes.",
+        "80D515": "The exclusive end is $1228, giving fifteen records.",
+        "80D518": "Only later slots can be visited again in this pass after a child allocation.",
+        "80D51A": "Leave both widths at eight bits."
+      }
+    },
+    {
+      "at": "80D51D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate scan filters by the sign of occupancy.",
+      "notes": {
+        "80D51F": "Start with the same regular pool.",
+        "80D522": "Install the current record as D.",
+        "80D523": "Restore both byte widths on each visit.",
+        "80D527": "Skip empty records.",
+        "80D529": "Positive occupancy, including a new $01 blast, bypasses normal controller dispatch.",
+        "80D52B": "Only negative occupancy enters the common dispatch here, omitting the ordinary position snapshot.",
+        "80D52E": "Continue with the common stride."
+      }
+    },
+    {
+      "at": "80D530",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "A positive record in the filtered scan can receive only a separate visibility service.",
+      "notes": {
+        "80D530": "Inspect the sign of the existing visibility byte.",
+        "80D532": "Nonnegative skips this service too.",
+        "80D534": "Use the wider visibility service without running the blast controller.",
+        "80D538": "Re-establish word A with carry clear before advancing.",
+        "80D53B": "Use the same 64-byte stride.",
+        "80D541": "Continue until the exclusive end at $1228.",
+        "80D543": "Restore byte widths for the caller."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot the integer coordinates on an ordinary pass, then clear only bit 7 of the visibility byte.",
+      "notes": {
+        "80D54A": "Save prior X as a word.",
+        "80D54E": "Save prior Y as a word.",
+        "80D550": "Use byte A for the shared dispatch path.",
+        "80D554": "TRB with $80 maps $81 to $01 and leaves a clean zero at zero. The receiver later checks the entire residual byte.",
+        "80D556": "Read the regular actor ID.",
+        "80D558": "Double the byte to obtain a word-table offset.",
+        "80D55A": "Program bank $80 supplies the veneer addresses. The veneer RTS returns to the scanner."
+      }
+    },
+    {
+      "at": "80FB34",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Regular actor $49 veneer.",
+      "notes": {
+        "80FB34": "Call the body controller in bank $87.",
+        "80FB38": "Return to the regular scan. RTS is independent of the body return widths."
+      }
+    },
+    {
+      "at": "80FB39",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Regular actor $4A veneer.",
+      "notes": {
+        "80FB39": "Dispatch a blast after the scanner has cleared bit 7 of +$0E."
+      }
+    },
+    {
+      "at": "80FB3D",
+      "count": 1,
+      "m": 16,
+      "x": 8,
+      "role": "Return from the blast initializer shown below.",
+      "notes": {
+        "80FB3D": "The initializer leaves word A. Later paths can return different widths, which do not affect this RTS."
+      }
+    },
+    {
+      "at": "87C387",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body primary dispatch.",
+      "notes": {
+        "87C387": "The primary selector is an even byte offset.",
+        "87C389": "Program bank $87 contains three pointer words for entry, active processing and destruction."
+      }
+    },
+    {
+      "at": "87C392",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Admission is separate from the regular pool capacity used by the blast.",
+      "notes": {
+        "87C392": "Count matching reserved records other than the current one. The helper returns Y as twice the number of others.",
+        "87C396": "Four bytes represent two other matching IDs.",
+        "87C398": "Admit the body only below that threshold.",
+        "87C39A": "Reject through the placement-dependent release path."
+      }
+    },
+    {
+      "at": "87C39E",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize an admitted body.",
+      "notes": {
+        "87C39E": "Common initialization installs primary offset two and zeroes motion.",
+        "87C3A4": "Set the body draw selector to two.",
+        "87C3A8": "Set the contact damage byte to two.",
+        "87C3AC": "Set the initial health byte to two.",
+        "87C3B0": "Select resistance row three.",
+        "87C3B2": "Clear body scratch.",
+        "87C3B6": "Save the low byte of integer X as the patrol anchor.",
+        "87C3BA": "Complete the anchor with the high byte.",
+        "87C3BE": "Nonnegative placement takes the ordinary route.",
+        "87C3C2": "Bit 7 selects emergence at secondary offset six."
+      }
+    },
+    {
+      "at": "87C3C5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Active body range check.",
+      "notes": {
+        "87C3C5": "Check the wider camera retirement bounds before moving or requesting a blast.",
+        "87C3C9": "Clear carry allows normal processing.",
+        "87C3CB": "Outside bodies use the placement-dependent release."
+      }
+    },
+    {
+      "at": "87C3CF",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Run body phase before weapon and contact services.",
+      "notes": {
+        "87C3D3": "Refresh the body attributes.",
+        "87C3D5": "Read the secondary offset.",
+        "87C3D7": "Four program-bank words select patrol, dive, carry and emergence. The reviewed carry paths return in byte mode.",
+        "87C3DC": "Start the weapon box pointer at $D2F1.",
+        "87C3E0": "Complete the box address.",
+        "87C3E2": "Check weapon reception after the phase logic, even on the dispatch that requested the blast.",
+        "87C3E6": "No result skips the flash and death changes.",
+        "87C3E8": "A nonnegative result takes only the attribute adjustment.",
+        "87C3EC": "A negative result selects primary destruction.",
+        "87C3EE": "Reset the secondary byte to zero for the ordinary destruction branch.",
+        "87C3F2": "Clear the three attribute bits selected by $0E.",
+        "87C3F6": "Switch to the normal contact box low byte.",
+        "87C3FA": "Complete the $D2E8 pointer.",
+        "87C3FC": "Process body contact after weapon reception.",
+        "87C400": "Only then update visibility for a following pass."
+      }
+    },
+    {
+      "at": "87C4D1",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Carry subphase dispatch.",
+      "notes": {
+        "87C4D1": "Use an even byte offset at +$03.",
+        "87C4D3": "Five words cover setup, lift, horizontal movement, blast delay and escape recovery."
+      }
+    },
+    {
+      "at": "87C4E0",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Set the pre-carry lift.",
+      "notes": {
+        "87C4E2": "Enter lift subphase two.",
+        "87C4E8": "Keep one lift update for a nonnegative placement.",
+        "87C4EA": "An emergence placement uses eight.",
+        "87C4EC": "Store the lift duration.",
+        "87C4F0": "Clear the low vertical speed byte.",
+        "87C4F4": "Set the upward speed to $0200 in signed 8.8 units.",
+        "87C4F6": "Suspend body contact damage.",
+        "87C4FA": "Select the carry animation.",
+        "87C4FE": "Place the held player without lifting yet."
+      }
+    },
+    {
+      "at": "87C501",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the horizontal phase on the final lift visit.",
+      "notes": {
+        "87C503": "While the lift clock remains nonzero, skip horizontal initialization.",
+        "87C507": "Select movement subphase four.",
+        "87C509": "Widen A and both indexes and clear carry.",
+        "87C50B": "Start with +384 subpixels per update.",
+        "87C510": "Shift the placement word. Only bit zero of its low byte affects the branch.",
+        "87C511": "A clear placement bit retains rightward motion.",
+        "87C513": "Otherwise select -384 subpixels per update.",
+        "87C516": "Store horizontal velocity.",
+        "87C518": "Restore byte widths.",
+        "87C51C": "Allow 60 countdown visits.",
+        "87C520": "Require 15 updates with a new input edge.",
+        "87C524": "Start the flash countdown at eight.",
+        "87C526": "Initialize its reload period to eight too.",
+        "87C528": "Lift even on the transition visit.",
+        "87C52C": "Advance the body script.",
+        "87C530": "Update the held player after moving."
+      }
+    },
+    {
+      "at": "87C533",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "The timeout test has priority over the input-edge and wall checks.",
+      "notes": {
+        "87C535": "Skip flash work while the countdown is nonzero.",
+        "87C539": "Clear the three color-selection bits.",
+        "87C53D": "Reload from the old period before shortening it.",
+        "87C53F": "Decrease the next period.",
+        "87C545": "Only a result of one needs correction.",
+        "87C547": "Keep a minimum of two.",
+        "87C549": "Decrement travel time before reading any player input.",
+        "87C54B": "Positive time reaches the input and side checks. Zero goes directly to the blast request.",
+        "87C54F": "Set subphase six before allocation. The side-contact branch rejoins here too.",
+        "87C553": "Set a four-visit countdown regardless of available regular slots.",
+        "87C555": "Ask for one $4A child. There is no result test, retry or saved child reference here.",
+        "87C559": "Return to the body receiver checks independently of allocation success."
+      }
+    },
+    {
+      "at": "87C55A",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Check new input before a final side collision decision.",
+      "notes": {
+        "87C55D": "Combine the two newly pressed logical input bytes.",
+        "87C560": "A zero word leaves the escape counter intact.",
+        "87C562": "Any nonzero word consumes exactly one count.",
+        "87C564": "If presses remain, still test the sides.",
+        "87C568": "The last required edge provisionally selects escape recovery.",
+        "87C56C": "Install 30 visits of recovery.",
+        "87C570": "Restore body contact damage to two before testing the wall.",
+        "87C574": "Select the recovery animation.",
+        "87C57B": "Test the two low side bits.",
+        "87C57D": "Either side overrides even a newly selected escape. The blast path overwrites state and wait but leaves the just-restored contact byte intact.",
+        "87C57F": "With neither side set, move and animate even on the edge that selected recovery.",
+        "87C582": "Apply the anchor reversal test.",
+        "87C585": "Finish this visit by positioning the player."
+      }
+    },
+    {
+      "at": "87C588",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Four-visit blast delay. The child is never polled.",
+      "notes": {
+        "87C588": "Decrement once per scheduled parent visit.",
+        "87C58A": "A positive result skips the release writes.",
+        "87C58E": "Clear bit zero of the shared capture byte.",
+        "87C591": "Clear bit zero of the local anchor byte.",
+        "87C595": "Select destruction on the next body dispatch.",
+        "87C597": "Retain a nonzero secondary value to suppress the ordinary explosion, subject to later weapon reception.",
+        "87C599": "Even the release visit reaches the held-position helper after clearing the two bits."
+      }
+    },
+    {
+      "at": "87C59C",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Escape recovery avoids a blast if no wall overrode the transition.",
+      "notes": {
+        "87C59E": "Continue animating until the recovery timer expires.",
+        "87C5A2": "Release the shared capture bit.",
+        "87C5A5": "Clear the anchor marker.",
+        "87C5A7": "Return to patrol.",
+        "87C5A9": "Reset its subphase.",
+        "87C5AB": "Advance the animation on the last recovery visit too."
+      }
+    },
+    {
+      "at": "87C5D9",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Destruction distinguishes a weapon kill from the delayed self-destruct path.",
+      "notes": {
+        "87C5DB": "Any nonzero secondary value skips the ordinary shared explosion.",
+        "87C5DD": "Request the shared explosion on the zero branch only.",
+        "87C5E1": "Attempt the two halves and six chips through the separate small-effect allocator.",
+        "87C5E6": "Test the low bit of the anchor.",
+        "87C5E7": "A clear bit skips capture release.",
+        "87C5EB": "Otherwise clear bit zero of the shared capture byte.",
+        "87C5EE": "Use the placement-dependent release."
+      }
+    },
+    {
+      "at": "87C6FE",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Release a body with placement bit 7 set.",
+      "notes": {
+        "87C700": "A nonnegative parameter selects the linked release instead.",
+        "87C702": "Retire without clearing the linked placement byte."
+      }
+    },
+    {
+      "at": "87C706",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release other body placements.",
+      "notes": {
+        "87C706": "Clear the optional placement link through the shared helper."
+      }
+    },
+    {
+      "at": "84A445",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Create the hostile child without a parent pointer.",
+      "notes": {
+        "84A445": "The allocator returns byte A, word X and a zero flag indicating success.",
+        "84A449": "On failure skip all writes and restore both byte widths.",
+        "84A44B": "Increment a zero occupancy byte to one. Its primary state byte remains zero.",
+        "84A450": "Publish actor ID $4A in the regular slot.",
+        "84A453": "Switch to word copies for integer coordinates.",
+        "84A457": "Copy integer X, leaving child fraction +$04 untouched.",
+        "84A45C": "Copy integer Y, leaving child fraction +$07 untouched. No parent link or visibility byte is written.",
+        "84A45F": "Return in byte mode on both outcomes."
+      }
+    },
+    {
+      "at": "828321",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "First free regular slot. Earlier slots are eligible even when the scanner has already passed them.",
+      "notes": {
+        "828321": "Widen all registers for the free-header scan.",
+        "828323": "Start with slot zero.",
+        "828326": "Require the entire first word to be zero, including primary state.",
+        "828329": "Take the success exit with X still addressing the vacant slot.",
+        "82832D": "Step by 64 bytes.",
+        "828334": "Try every record below $1228.",
+        "828336": "Narrow A on failure, leaving word X.",
+        "828338": "Return one with Z clear when the pool is full."
+      }
+    },
+    {
+      "at": "82833B",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Successful allocation.",
+      "notes": {
+        "82833B": "Set both M and Z. The allocator has not initialized the remaining slot bytes."
+      }
+    },
+    {
+      "at": "87C70A",
+      "count": 25,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the hostile blast. The entire path returns without the usual visibility tail call.",
+      "notes": {
+        "87C70C": "A nonzero primary state takes the active path instead.",
+        "87C70E": "Common initialization sets the primary state and clears motion. It does not write +$0E.",
+        "87C715": "Keep bits 4 and 5 of the player attribute byte.",
+        "87C717": "Store that pair in absolute scratch.",
+        "87C71C": "Keep only bit zero of the initial blast attribute.",
+        "87C723": "Combine it with the saved bits and bit two.",
+        "87C725": "Choose draw queue zero.",
+        "87C729": "Set contact damage to three.",
+        "87C72B": "Set the health byte to three as well.",
+        "87C72F": "Select program zero. The absolute scratch store at $84:8F0B addresses $000E, not the slot-relative visibility byte. The program loader writes flags at +$0F.",
+        "87C733": "Check the broader camera bounds only to decide whether to request the shared effect.",
+        "87C737": "An outside result skips the request but does not retire the child.",
+        "87C73B": "The request service saves and restores processor status. It does not prime the visibility byte.",
+        "87C73F": "Widen A to install the contact box address.",
+        "87C744": "Set the pointer to $D2F5, centered with 20-pixel half extents.",
+        "87C746": "Return to the veneer in word A mode without invoking $82:80B4."
+      }
+    },
+    {
+      "at": "87C747",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Start an active blast visit with the current flags.",
+      "notes": {
+        "87C747": "Fetch the flags before advancing the program.",
+        "87C749": "A clear sign bit allows the contact gate.",
+        "87C74B": "An end flag retires the slot before contact, advancement or drawing."
+      }
+    },
+    {
+      "at": "87C74F",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "The contact attempt precedes the visibility update.",
+      "notes": {
+        "87C74F": "Move flag bit zero into carry.",
+        "87C750": "Clear skips the receiver for this visit.",
+        "87C752": "The first four flagged durations sum to 14 attempts. The shared receiver can still reject a call before checking geometry.",
+        "87C756": "Advance the script after the attempt, including on the final flagged visit.",
+        "87C75A": "Only now run the camera test that can set the visibility byte for the next scan."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Common actor initialization leaves both the prior visibility byte and the position fractions untouched.",
+      "notes": {
+        "82827F": "Install primary state two.",
+        "828283": "Default the resistance row to three.",
+        "828285": "Convert the one-based ID to a zero-based two-byte record offset.",
+        "82828A": "With DBR $86 the ID $4A pair begins at $86:A676.",
+        "82828D": "Save program group $25 for the blast.",
+        "82828F": "The second byte selects the shared resource index.",
+        "828293": "Read the first indexed resource byte.",
+        "828297": "Save it in the slot.",
+        "828299": "Fetch the paired attribute byte.",
+        "82829D": "Write the initial attribute.",
+        "82829F": "Clear the local timer.",
+        "8282A1": "Use word A to clear three motion fields.",
+        "8282A3": "Zero horizontal speed.",
+        "8282A5": "Zero vertical speed.",
+        "8282A7": "Zero the paired motion bytes.",
+        "8282A9": "Restore byte A."
+      }
+    },
+    {
+      "at": "849B03",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Shared receiver on the active blast path. A clean visibility byte rejects before the player hitbox is considered.",
+      "notes": {
+        "849B03": "Use word indexes for possible target pointers.",
+        "849B07": "Zero health leaves through the shared no-result exit. A new blast has three.",
+        "849B09": "Read the residual visibility byte after the scanner cleared bit 7.",
+        "849B0B": "A zero value goes straight to the no-result return. No geometry service runs.",
+        "849B10": "A nonzero global gate also prevents contact.",
+        "849B15": "A nonzero player-state byte redirects to the alternate target checks.",
+        "849B1A": "The second player-state byte can make the same redirection.",
+        "849B1C": "Only after the earlier checks choose the player record at $0BA8.",
+        "849B1F": "Test overlap using the installed box.",
+        "849B23": "A miss returns zero.",
+        "849B25": "A hit transfers to the player response. Contact eligibility alone does not establish damage taken."
+      }
+    },
+    {
+      "at": "849B3E",
+      "count": 3,
+      "m": 8,
+      "x": 16,
+      "role": "No result on the clean-slot path.",
+      "notes": {
+        "849B3E": "Restore byte indexes.",
+        "849B40": "Return zero to the blast, which still advances and checks visibility."
+      }
+    },
+    {
+      "at": "8280B4",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Test camera bounds after the active blast contact call.",
+      "notes": {
+        "8280B4": "Use word arithmetic for integer X and Y offsets.",
+        "8280B9": "Subtract camera left.",
+        "8280BD": "Bias by 32 pixels for an unsigned comparison.",
+        "8280C3": "Reject horizontal offsets outside -32 through 287.",
+        "8280C8": "Subtract camera top.",
+        "8280CC": "Bias by 16 pixels.",
+        "8280D2": "Accept vertical offsets -16 through 239 when X also passed.",
+        "8280D4": "Use a byte store on failure.",
+        "8280D6": "Clear the entire visibility byte, delaying future contact after reentry."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "An in-range record gets its visibility flag before draw queue admission.",
+      "notes": {
+        "8280DD": "Store $81. The next ordinary dispatch clears the upper bit and leaves one for the receiver.",
+        "8280DF": "Both register groups are now byte-sized.",
+        "8280E1": "A blast sets its draw selector to zero.",
+        "8280E3": "Nonnegative offsets use the selector directly.",
+        "8280E7": "Use the bank $82 word at $80EA for selector zero."
+      }
+    },
+    {
+      "at": "82810B",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Queue zero can reject a full list without undoing the visibility flag.",
+      "notes": {
+        "82810B": "Read the queue count.",
+        "828110": "At 32 entries or more return without storing an address. The $81 flag is already set.",
+        "828112": "Double the slot count for word entries.",
+        "828116": "Transfer the current direct-page base into word A.",
+        "828117": "Store the address of this actor record.",
+        "82811A": "Use byte A for the count.",
+        "82811C": "Increment the queue count."
+      }
+    },
+    {
+      "at": "828398",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Regular release as entered from the blast end flag.",
+      "notes": {
+        "828398": "Select word A for the three clears.",
+        "82839A": "Clear occupancy and primary state.",
+        "82839C": "Clear secondary state and subphase.",
+        "82839E": "Clear +$0E and +$0F together. A slot recycled through this path supplies a concrete clean-visibility case.",
+        "8283A0": "Restore byte A before returning."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Occupancy. The ordinary scan reads this byte. Allocation requires both this byte and the primary state to be zero. The child starts at one.",
+      "refs": [
+        "80D508",
+        "80D525",
+        "828326",
+        "84A44B",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Primary byte offset. The body uses zero, two and four. The blast treats any nonzero value as active after common initialization writes two.",
+      "refs": [
+        "87C387",
+        "87C3EC",
+        "87C595",
+        "87C70A",
+        "82827F"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Secondary body offset. Four selects carry. At destruction a nonzero value bypasses the ordinary shared explosion.",
+      "refs": [
+        "87C3D5",
+        "87C3EE",
+        "87C597",
+        "87C5D9"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Carry table byte offset. Zero initializes, two lifts, four carries, six waits after blast allocation and eight attempts recovery.",
+      "refs": [
+        "87C4D1",
+        "87C4E2",
+        "87C507",
+        "87C54F",
+        "87C568",
+        "87C5A9"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer world X. The child creation store excludes the preceding fractional byte.",
+      "refs": [
+        "80D548",
+        "84A455",
+        "84A457",
+        "8280B7"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer world Y. The preceding fraction is not copied by this creator.",
+      "refs": [
+        "80D54C",
+        "84A45A",
+        "84A45C",
+        "8280C6"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Regular actor ID $49 for the parent or $4A for the blast. Dispatch doubles the ID directly. The common initializer subtracts one before indexing a separate directory.",
+      "refs": [
+        "80D556",
+        "84A450",
+        "828285",
+        "828287"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Body placement bit 7 selects emergence and an eight-visit lift. Bit zero selects negative carry velocity when set.",
+      "refs": [
+        "87C3BC",
+        "87C4E6",
+        "87C50E",
+        "87C510",
+        "87C6FE"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Prior visibility signal. A successful camera test sets $81 before queue admission. Ordinary dispatch removes bit 7. The receiver requires a remaining nonzero byte.",
+      "refs": [
+        "80D554",
+        "849B09",
+        "849B0B",
+        "8280D6",
+        "8280DD",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script flags. Bit 7 retires immediately. Bit zero permits calling the common receiver on a nonterminal visit.",
+      "refs": [
+        "87C747",
+        "87C749",
+        "87C74F",
+        "87C750",
+        "82839E"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Byte offset into the draw queue dispatch. Actor $4A uses zero.",
+      "refs": [
+        "87C725",
+        "8280E1",
+        "8280E7"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Current contact or weapon box pointer. The blast uses $D2F5 in DBR $86, a zero offset and half extents 20 by 20.",
+      "refs": [
+        "87C3DC",
+        "87C3E0",
+        "87C3F6",
+        "87C3FA",
+        "87C744"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Body contact value changes from two to zero during capture. The escape branch writes two even when a side check then overrides escape. The child uses three.",
+      "refs": [
+        "87C3A8",
+        "87C4F6",
+        "87C570",
+        "87C729"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Health gate tested before prior visibility. The blast installs a value of three.",
+      "refs": [
+        "87C3AC",
+        "87C72B",
+        "849B05"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Scheduled body visit countdown. The carry clock starts at 60. The blast path replaces it with four and escape with 30.",
+      "refs": [
+        "87C51C",
+        "87C549",
+        "87C553",
+        "87C56C",
+        "87C588"
+      ]
+    },
+    {
+      "base": "Regular slot at $0E68 + $40 * i, 0 <= i < 15",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Escape progress counts down from 15 once per nonempty logical press word.",
+      "refs": [
+        "87C520",
+        "87C562"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$1F15",
+      "size": 1,
+      "meaning": "Zero selects the ordinary regular-enemy scan. Nonzero selects a path that skips full controller execution for a new positive occupancy byte.",
+      "refs": [
+        "80D267",
+        "80D26A",
+        "80D26C",
+        "80D271"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$0BE2",
+      "size": 2,
+      "meaning": "Two newly pressed input bytes are combined before decrementing the escape counter.",
+      "refs": [
+        "87C55A",
+        "87C55D"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$0BD3",
+      "size": 1,
+      "meaning": "Bits zero and one are tested after the input branch. Either causes a blast request even if the same input selected recovery.",
+      "refs": [
+        "87C578",
+        "87C57B",
+        "87C57D"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$0C26",
+      "size": 1,
+      "meaning": "Bit zero is cleared on release after the delay or escape recovery.",
+      "refs": [
+        "87C58E",
+        "87C5A2",
+        "87C5EB"
+      ]
+    },
+    {
+      "base": "Shared low WRAM",
+      "offset": "$00E8",
+      "size": 1,
+      "meaning": "Queue-zero count, compared to 32 after setting visibility.",
+      "refs": [
+        "82810B",
+        "828110",
+        "82811C"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F985",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB34",
+      "use": "80D55A",
+      "meaning": "ID $49 multiplied by two selects the body veneer."
+    },
+    {
+      "at": "80F987",
+      "width": 2,
+      "bank": "80",
+      "target": "80FB39",
+      "use": "80D55A",
+      "meaning": "ID $4A multiplied by two selects the blast veneer."
+    },
+    {
+      "at": "87C38C",
+      "width": 2,
+      "bank": "87",
+      "target": "87C392",
+      "use": "87C389",
+      "meaning": "Body entry for primary offset zero."
+    },
+    {
+      "at": "87C38E",
+      "width": 2,
+      "bank": "87",
+      "target": "87C3C5",
+      "use": "87C389",
+      "meaning": "Active body at primary offset two."
+    },
+    {
+      "at": "87C390",
+      "width": 2,
+      "bank": "87",
+      "target": "87C5D9",
+      "use": "87C389",
+      "meaning": "Body destruction at primary offset four."
+    },
+    {
+      "at": "87C408",
+      "width": 2,
+      "bank": "87",
+      "target": "87C4D1",
+      "use": "87C3D7",
+      "meaning": "Carry is offset four in the four-word secondary table."
+    },
+    {
+      "at": "87C4D6",
+      "width": 2,
+      "bank": "87",
+      "target": "87C4E0",
+      "use": "87C4D3",
+      "meaning": "Carry initialization at offset zero."
+    },
+    {
+      "at": "87C4D8",
+      "width": 2,
+      "bank": "87",
+      "target": "87C501",
+      "use": "87C4D3",
+      "meaning": "Lift update at offset two."
+    },
+    {
+      "at": "87C4DA",
+      "width": 2,
+      "bank": "87",
+      "target": "87C533",
+      "use": "87C4D3",
+      "meaning": "Travel, timeout and escape checks at offset four."
+    },
+    {
+      "at": "87C4DC",
+      "width": 2,
+      "bank": "87",
+      "target": "87C588",
+      "use": "87C4D3",
+      "meaning": "Wait after blast request at offset six."
+    },
+    {
+      "at": "87C4DE",
+      "width": 2,
+      "bank": "87",
+      "target": "87C59C",
+      "use": "87C4D3",
+      "meaning": "Recovery at offset eight."
+    },
+    {
+      "at": "8280EA",
+      "width": 2,
+      "bank": "82",
+      "target": "82810B",
+      "use": "8280E7",
+      "meaning": "Selector zero chooses the 32-entry queue. The visibility byte has already been set."
+    },
+    {
+      "at": "80FB35",
+      "width": 3,
+      "bank": "87",
+      "target": "87C387",
+      "use": "80FB34",
+      "meaning": "Body long call."
+    },
+    {
+      "at": "80FB3A",
+      "width": 3,
+      "bank": "87",
+      "target": "87C70A",
+      "use": "80FB39",
+      "meaning": "Blast long call."
+    },
+    {
+      "at": "87C556",
+      "width": 3,
+      "bank": "84",
+      "target": "84A445",
+      "use": "87C555",
+      "meaning": "One allocation request for timeout or either side flag."
+    },
+    {
+      "at": "84A446",
+      "width": 3,
+      "bank": "82",
+      "target": "828321",
+      "use": "84A445",
+      "meaning": "Find a free regular slot."
+    },
+    {
+      "at": "87C70F",
+      "width": 3,
+      "bank": "82",
+      "target": "82827D",
+      "use": "87C70E",
+      "meaning": "Initialize the child without setting its visibility byte."
+    },
+    {
+      "at": "87C730",
+      "width": 3,
+      "bank": "84",
+      "target": "848F07",
+      "use": "87C72F",
+      "meaning": "Install the initial script flags."
+    },
+    {
+      "at": "87C74C",
+      "width": 3,
+      "bank": "82",
+      "target": "828398",
+      "use": "87C74B",
+      "meaning": "Retirement clears the prior visibility signal."
+    },
+    {
+      "at": "87C753",
+      "width": 3,
+      "bank": "84",
+      "target": "849B03",
+      "use": "87C752",
+      "meaning": "Contact gate including previous visibility."
+    },
+    {
+      "at": "87C757",
+      "width": 3,
+      "bank": "84",
+      "target": "848EEA",
+      "use": "87C756",
+      "meaning": "Advance after the receiver returns."
+    },
+    {
+      "at": "87C75B",
+      "width": 3,
+      "bank": "82",
+      "target": "8280B4",
+      "use": "87C75A",
+      "meaning": "Test the current camera position last."
+    }
+  ],
+  "gaps": [
+    "The managed SkyClawBlast.OnPreThink exposes three damage points on all fourteen flagged visits after initialization. SkyClawBlastChecksContactBeforeAnimationAdvances expects damage on visit 1. The ROM contact gate suggests a different result for a clean +$0E. No emulator or managed test was run and no live timing or actual HP loss is asserted.",
+    "The first-visit finding assumes a clean slot, the ordinary scan, no other writer of its visibility byte and a surviving child. The allocator checks only the first word. A stale low bit of +$0E can pass the receiver earlier. Other receiver conditions, player state, immunity and the alternate target still matter.",
+    "The managed SpawnBlast checks the host entity count against its maximum. This method does not scan the native fifteen-record pool or specify equivalent scan order. A frame-by-frame comparison would need the parent index, free headers, $1F15, +$0E, +$0F and player state.",
+    "This review follows the carry-to-blast branch. It does not claim a stage placement, enemy count in a particular scene, pose equivalence or all child-fragment behavior. Absolute ROM table references use the usual DBR $86 assumption on this path."
+  ]
+}

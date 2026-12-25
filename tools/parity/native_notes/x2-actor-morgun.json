@@ -1,0 +1,1615 @@
+{
+  "id": "x2-actor-morgun",
+  "game": "X2",
+  "title": "Morgun movement, shot slots and flame contact",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. Type 3 ID $1F selects the body, while a separate eight-slot controller dispatches projectile $0E. A missed allocation still advances the firing offset by two. A flame inherits integer coordinates but the shown writes leave the fractional bytes alone. It initializes without moving, then has at most 89 movement updates. The pre-move range test and the late draw gate have different effects. The collision descriptor at $06DF25 has a horizontal offset of -1 and vertical offset of zero, contrary to the comment and box in MorgunFlame.GetHitbox. Absolute ROM lookups assume the usual DBR $06 set at $008038..$00803B. Byte indexes and accumulator follow the actor and projectile dispatcher SEP instructions. The allocator returns X wide on both exits. Applying MMXCore.LoadEvents to all 13 original seven-byte event streams at $29D3D1 + 2 * stage found six type 3 ID $1F placements, all in stage $04. Its pointer at $29D3D9 resolves to $29E28E. Subtype $40 starts at $29E4A0 and $29E4A7. Subtype zero starts at $29E4CB, $29E4E0, $29E512 and $29E519.",
+  "sources": [
+    "docs/enemies/native/review/X2-Morgun.md",
+    "XSharp.Enemies.X2/Enemies/Functional/Morgun.cs",
+    "XSharp.Enemies.X2/Roster.cs",
+    "XSharp.Tests/X2MorgunReviewTests.cs",
+    "XSharp/Engine/Entities/Entity.cs",
+    "XSharpShared/Math/Fixed/Geometry/Box.cs",
+    "XSharp.Enemies.Common/Native/OriginalAnimatedEnemy.cs",
+    "EnemyExtractor/RomImage.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00D21B",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Body ID dispatch.",
+      "notes": {
+        "00D21B": "Restore byte A after saving coordinates. Indexes are byte-sized from $00D1C7.",
+        "00D21F": "Clear the high bit in +$0E.",
+        "00D225": "Use twice ID $1F to read the word at $00FBCC."
+      }
+    },
+    {
+      "at": "00FCF9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Morgun body veneer.",
+      "notes": {
+        "00FCF9": "Preserve D as the body slot across the bank change."
+      }
+    },
+    {
+      "at": "02B945",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Body phase selection.",
+      "notes": {
+        "02B947": "Even byte offsets choose initialization, active processing or one of two retirement paths."
+      }
+    },
+    {
+      "at": "02B952",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the body.",
+      "notes": {
+        "02B952": "Apply common actor defaults.",
+        "02B958": "Clear direction bit six before OR with the entire placement byte.",
+        "02B95C": "Save the initial flags separately.",
+        "02B95E": "Write the working flags.",
+        "02B962": "Set the HP byte to one.",
+        "02B966": "Set contact value one.",
+        "02B96A": "Write three to the response field.",
+        "02B970": "Set +$2F to one.",
+        "02B972": "Reset mode.",
+        "02B974": "Reset step."
+      }
+    },
+    {
+      "at": "02B977",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Active body update.",
+      "notes": {
+        "02B977": "Test camera-relative bounds first.",
+        "02B97B": "Directly select removal six if outside.",
+        "02B97D": "Check vertical threshold only inside the range.",
+        "02B980": "At or below the death plane use the effect path.",
+        "02B984": "OR saved flags into the working byte, including any retained direction bit.",
+        "02B986": "Choose the main descriptor from the pre-update marker.",
+        "02B98B": "Dispatch mode as an even byte offset.",
+        "02B98E": "Run contact after movement.",
+        "02B992": "Process incoming hits.",
+        "02B996": "Zero bypasses flag changes.",
+        "02B998": "Negative result enters the phase-four defeat route.",
+        "02B99C": "Positive result clears bits one to three.",
+        "02B99E": "Use the post-update marker for the secondary descriptor.",
+        "02B9A1": "Enter the common display path."
+      }
+    },
+    {
+      "at": "02B9A5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Death plane or culling.",
+      "notes": {
+        "02B9A5": "Only the death-plane path calls this service before phase six.",
+        "02B9A9": "Offscreen removal joins here.",
+        "02B9AB": "Commit the selected phase."
+      }
+    },
+    {
+      "at": "02B9AD",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Negative hit response.",
+      "notes": {
+        "02B9AD": "Run the effect service.",
+        "02B9B3": "Invoke the additional service with three.",
+        "02B9B9": "Commit four for this path or six for culling."
+      }
+    },
+    {
+      "at": "02BC05",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Phase four retirement.",
+      "notes": {
+        "02BC05": "Clear the actor directly."
+      }
+    },
+    {
+      "at": "02BC09",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Phase six retirement.",
+      "notes": {
+        "02BC09": "Use the alternate removal path."
+      }
+    },
+    {
+      "at": "02BCAD",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Death-plane check.",
+      "notes": {
+        "02BCB1": "Compare unsigned integer Y with $04F0.",
+        "02BCB4": "Below threshold use carry clear.",
+        "02BCB6": "Return byte A and carry set."
+      }
+    },
+    {
+      "at": "02BCB9",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Below threshold.",
+      "notes": {
+        "02BCB9": "Narrow A.",
+        "02BCBB": "Return carry clear."
+      }
+    },
+    {
+      "at": "02BC62",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Select primary collision data before the mode step.",
+      "notes": {
+        "02BC62": "Clear the secondary marker.",
+        "02BC66": "Mask the previous marker to its low nibble.",
+        "02BC69": "Read a packed byte from DBR $06.",
+        "02BC6C": "Use its low nibble.",
+        "02BC6E": "Save the selector.",
+        "02BC74": "Add the original to four times the selector.",
+        "02BC77": "Double again for a ten-byte stride.",
+        "02BC78": "Clear carry before the word addition.",
+        "02BC7D": "Add the offset to $C805. Even the largest nibble cannot carry out.",
+        "02BC80": "Install the bank-relative word in the body."
+      }
+    },
+    {
+      "at": "02BC85",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Select the secondary descriptor after contact processing.",
+      "notes": {
+        "02BC87": "Mark the secondary phase.",
+        "02BC8E": "Re-read the packed byte from the current marker.",
+        "02BC91": "Use the high nibble now.",
+        "02BC97": "Save the shifted selector.",
+        "02BC9D": "Form five times the selector.",
+        "02BCA5": "Add the secondary base $C84B.",
+        "02BCA8": "Replace the prior descriptor pointer."
+      }
+    },
+    {
+      "at": "02B9C4",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the first walk.",
+      "notes": {
+        "02B9C4": "Prepare retreat velocities first.",
+        "02B9CF": "Negate the horizontal word once for forward travel.",
+        "02B9D3": "Choose the next action."
+      }
+    },
+    {
+      "at": "02BC0D",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Choose whether an obstacle leads to firing.",
+      "notes": {
+        "02BC0D": "Clear the firing latch.",
+        "02BC0F": "Obtain a new random byte.",
+        "02BC17": "Values four through fifteen after masking leave the latch clear.",
+        "02BC19": "Values zero through three set it.",
+        "02BC1D": "Select walking.",
+        "02BC1F": "Start at step zero.",
+        "02BC23": "Select script eight."
+      }
+    },
+    {
+      "at": "02BC44",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Set retreat velocity and walking acceleration.",
+      "notes": {
+        "02BC4B": "Clear facing bit keeps positive $0080.",
+        "02BC50": "Store signed horizontal speed.",
+        "02BC55": "Set vertical speed to -512 native subpixels.",
+        "02BC5B": "Store horizontal acceleration magnitude sixteen.",
+        "02BC5F": "Store vertical increment eight."
+      }
+    },
+    {
+      "at": "02B9D6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Walk step table.",
+      "notes": {
+        "02B9D8": "Steps zero through six index four words."
+      }
+    },
+    {
+      "at": "02B9E3",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Walk and inspect the forward sample.",
+      "notes": {
+        "02B9E3": "Integrate before probing.",
+        "02B9EA": "Facing bit set keeps +32, clear chooses -32.",
+        "02B9EE": "Store the signed horizontal sample offset.",
+        "02B9F2": "Probe 24 pixels below.",
+        "02B9F4": "Read the terrain code.",
+        "02B9FA": "Only $3B advances the step.",
+        "02BA00": "Use script nine without the latch or ten with it.",
+        "02BA04": "Select the approach script.",
+        "02BA0A": "Enter the collision check step."
+      }
+    },
+    {
+      "at": "02BA0D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Test ground before sides during approach.",
+      "notes": {
+        "02BA0D": "Walk first.",
+        "02BA10": "Update terrain contact flags.",
+        "02BA18": "No ground bit proceeds to the side test.",
+        "02BA1C": "Ground contact chooses jump mode even with a simultaneous side bit.",
+        "02BA1E": "Reset the step."
+      }
+    },
+    {
+      "at": "02BA21",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Handle a side obstruction.",
+      "notes": {
+        "02BA23": "No side bits leave approach active.",
+        "02BA29": "The latch chooses script zero or one.",
+        "02BA2D": "Start the obstacle response.",
+        "02BA33": "Wait in walk step four."
+      }
+    },
+    {
+      "at": "02BA36",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the obstacle response.",
+      "notes": {
+        "02BA36": "Advance the script.",
+        "02BA3C": "Marker bit six holds the current step.",
+        "02BA40": "An unset latch chooses retreat.",
+        "02BA44": "Start script two.",
+        "02BA4A": "Arm thirty preparation visits.",
+        "02BA4E": "Select fire mode.",
+        "02BA50": "Reset its step."
+      }
+    },
+    {
+      "at": "02BA53",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Begin walking backwards.",
+      "notes": {
+        "02BA55": "Choose step six.",
+        "02BA57": "Tail-call the retreat speed helper."
+      }
+    },
+    {
+      "at": "02BA5A",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Finish retreat.",
+      "notes": {
+        "02BA5A": "Integrate using the reversed direction.",
+        "02BA5F": "Wait for marker bit seven.",
+        "02BA65": "Toggle the facing bit.",
+        "02BA67": "Choose the next walk."
+      }
+    },
+    {
+      "at": "02BC28",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Shared walking movement.",
+      "notes": {
+        "02BC28": "Advance the script.",
+        "02BC32": "Only step six temporarily reverses the acceleration sign.",
+        "02BC38": "Carry holds the selected horizontal direction after two shifts.",
+        "02BC3A": "Add the horizontal acceleration and add the vertical increment."
+      }
+    },
+    {
+      "at": "02BC3F",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Opposite horizontal acceleration.",
+      "notes": {
+        "02BC3F": "Subtract horizontal acceleration while still adding the vertical increment."
+      }
+    },
+    {
+      "at": "02BA6A",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Jump step table.",
+      "notes": {
+        "02BA6C": "Four word entries use byte offsets zero through six."
+      }
+    },
+    {
+      "at": "02BA77",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the jump.",
+      "notes": {
+        "02BA7E": "Clear facing bit retains +512, otherwise use -512.",
+        "02BA83": "Store the horizontal speed.",
+        "02BA88": "Set vertical speed +896 in native units.",
+        "02BA8C": "Save integer takeoff Y.",
+        "02BA90": "Zero horizontal acceleration.",
+        "02BA94": "Set the vertical decrement to 64.",
+        "02BA98": "Select script six.",
+        "02BA9E": "Wait thirty visits.",
+        "02BAA2": "Move to step two."
+      }
+    },
+    {
+      "at": "02BAA5",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Jump wind-up.",
+      "notes": {
+        "02BAA5": "Advance first.",
+        "02BAAB": "Stay until the counter expires.",
+        "02BAAF": "Select script eleven.",
+        "02BAB5": "Start motion on the next visit."
+      }
+    },
+    {
+      "at": "02BAB8",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne movement and side response.",
+      "notes": {
+        "02BAB8": "Advance the script.",
+        "02BABC": "Subtract acceleration before moving.",
+        "02BAC0": "Update terrain flags.",
+        "02BAC8": "With no side contact, test the floor separately.",
+        "02BACE": "A side hit toggles facing before the ground test.",
+        "02BAD4": "Simultaneous ground goes to landing without reversing speed.",
+        "02BADE": "An airborne side hit negates horizontal velocity."
+      }
+    },
+    {
+      "at": "02BAE3",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Airborne fallback without a side hit.",
+      "notes": {
+        "02BAE5": "Ground selects landing.",
+        "02BAE9": "Ignore takeoff height until native vertical speed is negative.",
+        "02BAEF": "Compare integer Y with the saved takeoff coordinate.",
+        "02BAF3": "Remain airborne above that Y.",
+        "02BAF5": "Reaching or passing the saved Y restarts initial movement.",
+        "02BAF7": "Reset the step."
+      }
+    },
+    {
+      "at": "02BAFA",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the landing script.",
+      "notes": {
+        "02BAFC": "Select script seven.",
+        "02BB02": "Wait in step six."
+      }
+    },
+    {
+      "at": "02BB05",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Complete a landing.",
+      "notes": {
+        "02BB05": "Advance the script.",
+        "02BB0B": "Wait for bit seven.",
+        "02BB0D": "Restart jump step zero without leaving jump mode."
+      }
+    },
+    {
+      "at": "02BB10",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Firing step table.",
+      "notes": {
+        "02BB12": "Select preparation, release, recovery or turn by step."
+      }
+    },
+    {
+      "at": "02BB1D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Lock aim when preparation expires.",
+      "notes": {
+        "02BB1F": "Nonzero remaining time goes directly to script advance.",
+        "02BB23": "Select script three.",
+        "02BB29": "Facing bit six selects the alternate fold.",
+        "02BB2B": "Sample whole-pixel target direction.",
+        "02BB31": "Low-half directions already index the remap.",
+        "02BB37": "Fold the high half by subtracting its low nibble from sixteen.",
+        "02BB38": "Join the remap."
+      }
+    },
+    {
+      "at": "02BB3A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate facing and direction zero.",
+      "notes": {
+        "02BB3A": "Sample direction once.",
+        "02BB40": "Nonzero proceeds to the next special case.",
+        "02BB44": "Direction zero takes code thirty directly."
+      }
+    },
+    {
+      "at": "02BB46",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate direction sixteen.",
+      "notes": {
+        "02BB48": "Other values use the fold.",
+        "02BB4C": "Direction sixteen takes code twenty-two directly."
+      }
+    },
+    {
+      "at": "02BB4E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Store the locked shot code.",
+      "notes": {
+        "02BB50": "High-half codes use the lookup directly.",
+        "02BB55": "Reflect remaining low-half directions into the high half.",
+        "02BB58": "Use a byte lookup for ordinary directions.",
+        "02BB5B": "Keep the code for later release markers.",
+        "02BB5D": "Clear both bytes of the word later read into Y.",
+        "02BB63": "Enter release step two.",
+        "02BB65": "Advance even on the transition update."
+      }
+    },
+    {
+      "at": "02BB6A",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Prioritize the end marker over release.",
+      "notes": {
+        "02BB6A": "Advance before sampling flags.",
+        "02BB70": "Clear bit seven permits testing the firing bit.",
+        "02BB74": "Bit seven starts script four even if bit zero is also set.",
+        "02BB7A": "Enter recovery."
+      }
+    },
+    {
+      "at": "02BB7D",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request a projectile only on marker bit zero.",
+      "notes": {
+        "02BB7F": "Without a marker return directly, preserving the release offset.",
+        "02BB83": "Issue the spatial request before any slot test.",
+        "02BB87": "This allocator returns 8-bit A and 16-bit indexes."
+      }
+    },
+    {
+      "at": "02BB8B",
+      "count": 37,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize a free projectile without changing the body direct page.",
+      "notes": {
+        "02BB8B": "Failure jumps to width restoration and consumes this release index.",
+        "02BB8D": "Mark the first byte of the free word active.",
+        "02BB92": "Child ID $0E uses its own dispatch table.",
+        "02BB97": "Copy the parent +$18 byte.",
+        "02BB9C": "Copy the parent +$16 byte.",
+        "02BBA3": "When bit six is clear retain the positive offset.",
+        "02BBA7": "Otherwise negate the byte.",
+        "02BBA8": "Add the locked code. No explicit CLC here. The normal mode path leaves carry clear as discussed below.",
+        "02BBAA": "Pass the result as the child subtype without an explicit five-bit mask.",
+        "02BBAF": "Flip bit six for the child.",
+        "02BBB1": "Write the flipped flags.",
+        "02BBB5": "Move the flipped bit six into carry.",
+        "02BBB8": "Read a 16-bit muzzle byte offset from +$39 and +$3A.",
+        "02BBBA": "Load the signed horizontal displacement word.",
+        "02BBBD": "Keep its sign if the child direction bit is set.",
+        "02BBC2": "Otherwise finish negating it.",
+        "02BBC6": "Write only the child integer X word.",
+        "02BBC9": "Read the vertical displacement at the same index.",
+        "02BBCF": "Write only the child integer Y word.",
+        "02BBD2": "Normalize both widths. Failure reaches this instruction with byte A, success with word A.",
+        "02BBD4": "Increment the low offset byte twice even if no slot was available.",
+        "02BBD8": "The no-marker path returns here without consuming a release."
+      }
+    },
+    {
+      "at": "02BBD9",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for recovery to finish.",
+      "notes": {
+        "02BBD9": "Advance script four.",
+        "02BBDF": "Marker bit seven must be set.",
+        "02BBE3": "Select script two.",
+        "02BBE9": "Set the delay to fifteen.",
+        "02BBED": "Select turn step six."
+      }
+    },
+    {
+      "at": "02BBF0",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Finish the firing cycle.",
+      "notes": {
+        "02BBF2": "Nonzero delay still advances the script.",
+        "02BBF4": "On expiry set retreat speed using the old direction.",
+        "02BBFB": "Toggle the working direction.",
+        "02BBFD": "Choose the next walk without advancing the previous script."
+      }
+    },
+    {
+      "at": "02BC00",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Continue the delay.",
+      "notes": {
+        "02BC00": "Advance only while the countdown remains nonzero."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Find an inactive projectile slot.",
+      "notes": {
+        "00DB1C": "Widen the accumulator and indexes without clearing carry.",
+        "00DB1E": "First low-RAM slot $1318.",
+        "00DB21": "The leading word checks both activity and phase.",
+        "00DB24": "A zero word returns through the shared success path.",
+        "00DB28": "Advance one $40-byte record.",
+        "00DB2F": "Retry below $1518 exclusive. The taken branch leaves carry clear.",
+        "00DB31": "Narrow only A.",
+        "00DB33": "All eight slots occupied returns one with Z clear."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return a free slot.",
+      "notes": {
+        "00DAFF": "Set M and Z while keeping X wide and carry unchanged."
+      }
+    },
+    {
+      "at": "00D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary projectile scan.",
+      "notes": {
+        "00D15C": "Start at the same address as the allocator.",
+        "00D15F": "Set D to the selected slot.",
+        "00D160": "Set both registers to byte widths.",
+        "00D164": "An inactive byte skips dispatch.",
+        "00D166": "Handle the active projectile.",
+        "00D16C": "A global gate can change the path between slots.",
+        "00D171": "Advance by $40.",
+        "00D177": "Repeat while below $1518."
+      }
+    },
+    {
+      "at": "00D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Projectile ID dispatch.",
+      "notes": {
+        "00D1AE": "Save integer X and then Y before processing.",
+        "00D1B8": "Clear bit seven of +$0E.",
+        "00D1BA": "Read the child ID from D.",
+        "00D1BE": "Double the ID for the bank-zero word table."
+      }
+    },
+    {
+      "at": "00FADE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Flame projectile veneer.",
+      "notes": {
+        "00FADE": "Long call to the ID $0E controller."
+      }
+    },
+    {
+      "at": "15FA1F",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize a newly allocated flame.",
+      "notes": {
+        "15FA21": "A nonzero phase skips initialization.",
+        "15FA23": "Clear +$12.",
+        "15FA29": "Add bits four and five without replacing the inherited direction.",
+        "15FA2D": "Set contact value three.",
+        "15FA2F": "Set HP three.",
+        "15FA31": "Clear the response timer.",
+        "15FA33": "Clear +$28.",
+        "15FA37": "Store ninety before the first active visit.",
+        "15FA3B": "Two shifts scale the subtype by four in byte A.",
+        "15FA40": "Load the first signed velocity word in the row.",
+        "15FA43": "Store native horizontal velocity.",
+        "15FA45": "Load the vertical word from the same row.",
+        "15FA48": "Store native vertical velocity.",
+        "15FA4D": "Store $DF25 as the contact descriptor address in DBR.",
+        "15FA53": "Start script five.",
+        "15FA57": "Increment phase and return without moving."
+      }
+    },
+    {
+      "at": "15FA5A",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Cull, age, move and conditionally draw.",
+      "notes": {
+        "15FA5A": "Test integer coordinates before movement.",
+        "15FA5E": "Out of range clears the slot without advancing the timer.",
+        "15FA60": "Decrement before movement.",
+        "15FA62": "Expire at zero. At most 89 visits reach the movement call.",
+        "15FA64": "Advance the script.",
+        "15FA68": "Integrate both signed words.",
+        "15FA6C": "Process contact even on updates that skip drawing.",
+        "15FA74": "At 30 or higher always take the draw path.",
+        "15FA7A": "At one through 29 a clear low bit of $09CC returns through $15FA59.",
+        "15FA7C": "Tail-call the shared display routine."
+      }
+    },
+    {
+      "at": "15FA80",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire a flame.",
+      "notes": {
+        "15FA80": "Use the projectile-specific clearing entry."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear projectile state.",
+      "notes": {
+        "00DB69": "Clear the leading activity and phase pair.",
+        "00DB6B": "Clear the next two state bytes.",
+        "00DB6D": "Clear the pair at +$0E.",
+        "00DB6F": "Clear the pair at +$2C. Fraction bytes +$04 and +$07 are untouched here."
+      }
+    },
+    {
+      "at": "00D813",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Camera range check used by both body and flame.",
+      "notes": {
+        "00D818": "Subtract camera X from integer X.",
+        "00D81C": "Add 64 modulo 65536.",
+        "00D822": "Unsigned result at least 384 fails before the Y test.",
+        "00D827": "Subtract camera Y from integer Y.",
+        "00D82B": "Add 64 to the Y difference.",
+        "00D82E": "Unsigned result at least 352 also fails.",
+        "00D831": "Narrow A without changing the comparison carry."
+      }
+    },
+    {
+      "at": "00D9AF",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate projectile position with eight fractional bits.",
+      "notes": {
+        "00D9B0": "Widen A and clear carry.",
+        "00D9B6": "Update the low sixteen bits of X.",
+        "00D9BE": "A negative horizontal speed requires a high-byte sign extension.",
+        "00D9C1": "Propagate the low-word carry.",
+        "00D9C3": "Commit X high byte.",
+        "00D9CA": "Subtract native vertical speed from the low Y word.",
+        "00D9CC": "Commit the new low word.",
+        "00D9D0": "Clear the high-byte sign extension in absolute scratch.",
+        "00D9D5": "Skip decrement for nonnegative velocity.",
+        "00D9D7": "Negative velocity supplies $FF.",
+        "00D9DC": "Propagate borrow through the Y high byte.",
+        "00D9DF": "Commit Y high byte.",
+        "00D9E1": "Restore caller flags including widths."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to flame contact handling.",
+      "notes": {
+        "00D9E2": "Return with the byte widths saved at entry."
+      }
+    },
+    {
+      "at": "08D752",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Shared contact entry used after projectile movement.",
+      "notes": {
+        "08D752": "Widen indexes for the candidate address.",
+        "08D756": "A zero HP byte bypasses contact.",
+        "08D75A": "An inactive contact byte also skips the comparison.",
+        "08D75F": "Nonzero global inhibits the normal path.",
+        "08D764": "Route to another candidate under the first player-state test.",
+        "08D769": "The second test can also divert this check.",
+        "08D76B": "Use the player slot as the usual candidate.",
+        "08D76E": "Test the current actor descriptor against the candidate.",
+        "08D772": "No intersection leaves the ordinary path.",
+        "08D774": "A hit reaches separate response handling."
+      }
+    },
+    {
+      "at": "08D89B",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Descriptor selection in the nonzero overlap path.",
+      "notes": {
+        "08D89B": "Select the candidate word in Y.",
+        "08D89E": "Select the receiver word in X, $DF25 for the new flame.",
+        "08D8A4": "Switch direct page to temporary low memory.",
+        "08D8A5": "Read receiver horizontal extent, four for the flame.",
+        "08D8AC": "Store the sum with the candidate extent.",
+        "08D8B0": "Read vertical extent, also four for the flame.",
+        "08D8B7": "Store the second sum.",
+        "08D8B9": "Zero extend the byte sum."
+      }
+    },
+    {
+      "at": "08D8D7",
+      "count": 10,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the receiver horizontal center.",
+      "notes": {
+        "08D8D7": "Load the first byte of the receiver descriptor by masking the word read.",
+        "08D8E0": "A positive value requires no sign extension.",
+        "08D8E2": "With $FF the receiver displacement is minus one.",
+        "08D8E5": "Test the saved receiver direction bit six at scratch $09 via word BIT.",
+        "08D8E7": "Clear keeps minus one. Set negates to plus one.",
+        "08D8ED": "Add to the integer receiver X coordinate."
+      }
+    },
+    {
+      "at": "08D925",
+      "count": 7,
+      "m": 16,
+      "x": 16,
+      "role": "Resolve the receiver vertical center.",
+      "notes": {
+        "08D925": "Use the second byte. For the flame this is zero.",
+        "08D92E": "Skip sign extension when the high bit is clear.",
+        "08D934": "Add to the receiver integer Y coordinate without mirroring."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Morgun direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase byte offset. Zero initializes, two runs, four and six select different removal helpers.",
+      "refs": [
+        "02B945",
+        "02B9B9"
+      ]
+    },
+    {
+      "base": "Morgun direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Mode offsets zero, two, four and six mean startup, walk, jump and fire.",
+      "refs": [
+        "02B972",
+        "02B989",
+        "02BC1D",
+        "02BA1C",
+        "02BA4E",
+        "02BAF5"
+      ]
+    },
+    {
+      "base": "Morgun direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Step offset into one of three mode-specific four-word tables.",
+      "refs": [
+        "02B9D6",
+        "02BA6A",
+        "02BB10",
+        "02BB63",
+        "02BB7A",
+        "02BBED"
+      ]
+    },
+    {
+      "base": "Morgun direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement parameter ORed into the flags after clearing bit six. The managed StartsRight parameter inspects bit six. The stage $04 event subtype at record +4 is $40 for two placements and zero for the other four.",
+      "refs": [
+        "02B95A"
+      ]
+    },
+    {
+      "base": "Morgun direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Script marker. Low nibble selects packed descriptors. Firing prioritizes bit seven over bit zero. Walk preparation waits for bit six to clear.",
+      "refs": [
+        "02BC64",
+        "02BC89",
+        "02BA3A",
+        "02BB6E",
+        "02BB7D"
+      ]
+    },
+    {
+      "base": "Morgun direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Working flags including facing in bit six. The child gets the inverted bit.",
+      "refs": [
+        "02B95E",
+        "02B984",
+        "02BA65",
+        "02BACE",
+        "02BB27",
+        "02BBA1",
+        "02BBAD",
+        "02BBFB"
+      ]
+    },
+    {
+      "base": "Morgun direct page",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed horizontal and vertical velocity words in 1/256 pixel per movement call. Native upward speed is positive.",
+      "refs": [
+        "02BC50",
+        "02BC55",
+        "02BA83",
+        "02BA88",
+        "02BADE",
+        "02BAE7"
+      ]
+    },
+    {
+      "base": "Morgun direct page",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Byte magnitudes for vertical then horizontal acceleration. Jump uses $40 and zero. Walk uses eight and sixteen.",
+      "refs": [
+        "02BC5B",
+        "02BC5F",
+        "02BA90",
+        "02BA94"
+      ]
+    },
+    {
+      "base": "Morgun direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Data-bank-relative descriptor changed before the mode step and again after the incoming hit query.",
+      "refs": [
+        "02BC80",
+        "02BCA8"
+      ]
+    },
+    {
+      "base": "Morgun direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Signed probe X and Y in pixels, (+32,+24) or (-32,+24).",
+      "refs": [
+        "02B9EE",
+        "02B9F2",
+        "02B9F4"
+      ]
+    },
+    {
+      "base": "Morgun direct page",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Bits zero and one indicate side contact, bit two ground. Approach prioritizes ground. The airborne step toggles direction first on a combined contact.",
+      "refs": [
+        "02BA14",
+        "02BA16",
+        "02BA21",
+        "02BAC4",
+        "02BAC6",
+        "02BAD2"
+      ]
+    },
+    {
+      "base": "Morgun direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Saved flags ORed back into the body before mode processing.",
+      "refs": [
+        "02B95C",
+        "02B982"
+      ]
+    },
+    {
+      "base": "Morgun direct page",
+      "offset": "+$34",
+      "size": 2,
+      "meaning": "Unsigned integer Y at takeoff. Used only for descending without side or floor contact.",
+      "refs": [
+        "02BA8C",
+        "02BAEF"
+      ]
+    },
+    {
+      "base": "Morgun direct page",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Firing latch selected from the low random nibble, set for zero through three.",
+      "refs": [
+        "02BC0D",
+        "02BC19",
+        "02B9FE",
+        "02BA27",
+        "02BA3E"
+      ]
+    },
+    {
+      "base": "Morgun direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Countdown shared by jump preparation, firing preparation and post-fire turn. Reloads are 30, 30 and 15 respectively.",
+      "refs": [
+        "02BA4A",
+        "02BA9E",
+        "02BAA9",
+        "02BB1D",
+        "02BBE9",
+        "02BBF0"
+      ]
+    },
+    {
+      "base": "Morgun direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Locked remapped direction code. Normal release enters with carry clear from the small $C805 addition at $02BC7D. The script and spatial helpers preserve P via $08C673/$08C6D9 and $008520/$008564. The allocator preserves carry on an immediate hit or clears it on the taken scan branch.",
+      "refs": [
+        "02BC7D",
+        "02BB5B",
+        "02BBA8",
+        "00DB2F",
+        "00DAFF"
+      ]
+    },
+    {
+      "base": "Morgun direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "Word offset into two signed muzzle tables. Both bytes start at zero. Only the low byte advances by two on each attempted release.",
+      "refs": [
+        "02BB5D",
+        "02BB5F",
+        "02BB9F",
+        "02BBB8",
+        "02BBD4",
+        "02BBD6"
+      ]
+    },
+    {
+      "base": "Morgun direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Zero during the primary descriptor phase and one for the secondary phase.",
+      "refs": [
+        "02BC62",
+        "02BC87"
+      ]
+    },
+    {
+      "base": "ROM assuming DBR $06",
+      "offset": "$C7F7 + marker",
+      "size": 1,
+      "meaning": "Packed selector. The low nibble multiplies by ten at $C805 and the high nibble by five at $C84B. Masking permits 0 through 15, but $C7F7 to $C804 spans only fourteen bytes before the next base. Reachable markers require separate review.",
+      "refs": [
+        "02BC69",
+        "02BC6C",
+        "02BC7D",
+        "02BC8E",
+        "02BC91",
+        "02BCA5"
+      ]
+    },
+    {
+      "base": "ROM assuming DBR $06",
+      "offset": "$C891 and $C895",
+      "size": 8,
+      "meaning": "Two adjacent signed word pairs. Offsets zero and two give X magnitudes 11 and 15 and Y displacements -25 and +1 pixels. Offset four would overlap the adjacent arrays.",
+      "refs": [
+        "02BBBA",
+        "02BBC9"
+      ]
+    },
+    {
+      "base": "ROM assuming DBR $06",
+      "offset": "$C899 + direction",
+      "size": 1,
+      "meaning": "Remap of folded integer angles. The right-facing zero and sixteen cases bypass it.",
+      "refs": [
+        "02BB3E",
+        "02BB46",
+        "02BB58"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1318 to $1517",
+      "size": 512,
+      "meaning": "Eight $40-byte projectile records. The allocator checks both leading bytes. Ordinary processing tests only the low activity byte.",
+      "refs": [
+        "00DB1E",
+        "00DB21",
+        "00DB28",
+        "00DB2C",
+        "00D15C",
+        "00D162",
+        "00D171",
+        "00D174"
+      ]
+    },
+    {
+      "base": "Flame slot",
+      "offset": "+$00",
+      "size": 2,
+      "meaning": "Slot activation and phase bytes. Phase becomes one after initialization. Both are cleared on removal.",
+      "refs": [
+        "02BB8D",
+        "15FA1F",
+        "15FA57",
+        "00DB69"
+      ]
+    },
+    {
+      "base": "Flame slot",
+      "offset": "+$04",
+      "size": 6,
+      "meaning": "Two 24-bit positions, each with eight fractional bits and a little-endian integer word. Spawn sets the integer parts only. Motion adds horizontal velocity and subtracts vertical velocity.",
+      "refs": [
+        "02BBC6",
+        "02BBCF",
+        "00D9B6",
+        "00D9C3",
+        "00D9CC",
+        "00D9DF"
+      ]
+    },
+    {
+      "base": "Flame slot",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "ID $0E followed by the release code. The native addition and two shifts operate on bytes. FireOne instead explicitly masks to 31. First two valid releases stay in range.",
+      "refs": [
+        "02BB92",
+        "02BBAA",
+        "00D1BA",
+        "15FA39",
+        "15FA3D"
+      ]
+    },
+    {
+      "base": "Flame slot",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Flags copied with bit six inverted, then ORed with $30 during initialization.",
+      "refs": [
+        "02BBB1",
+        "15FA29"
+      ]
+    },
+    {
+      "base": "Flame slot",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Two signed velocity words selected once, in 1/256 pixel units per update.",
+      "refs": [
+        "15FA43",
+        "15FA48",
+        "00D9B4",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Flame slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor address $DF25 in the current data bank. First byte is horizontal and second is vertical.",
+      "refs": [
+        "15FA4D",
+        "08D89E",
+        "08D8D7",
+        "08D925"
+      ]
+    },
+    {
+      "base": "Flame slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Starts at 90. After the range check and movement, counts 89 through 30 take the display path on both parities. Counts 29 through one take it only for odd $09CC.",
+      "refs": [
+        "15FA37",
+        "15FA60",
+        "15FA72",
+        "15FA76"
+      ]
+    },
+    {
+      "base": "ROM assuming DBR $06",
+      "offset": "$F324 + 4 * code",
+      "size": 4,
+      "meaning": "Two signed words with horizontal speed first. For code seven the pair is 501 and 99. The caller subtracts the vertical component.",
+      "refs": [
+        "15FA40",
+        "15FA45"
+      ]
+    },
+    {
+      "base": "ROM assuming DBR $06",
+      "offset": "$DF25",
+      "size": 4,
+      "meaning": "Signed horizontal center -1 before mirroring, vertical center zero and half-extents four by four. No inference about any following data is needed.",
+      "refs": [
+        "15FA4A",
+        "08D8A5",
+        "08D8B0",
+        "08D8D7",
+        "08D925"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E5D",
+      "size": 2,
+      "meaning": "Camera X word. With 16-bit wrapping, accepted signed camera-relative X is -64 through 319 pixels.",
+      "refs": [
+        "00D818",
+        "00D81F"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1E60",
+      "size": 2,
+      "meaning": "Camera Y word. With 16-bit wrapping, accepted signed camera-relative Y is -64 through 287 pixels.",
+      "refs": [
+        "00D827",
+        "00D82E"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FBCC",
+      "width": 2,
+      "bank": "00",
+      "target": "00FCF9",
+      "use": "00D225",
+      "meaning": "Morgun body veneer. Program-bank table offset $3E."
+    },
+    {
+      "at": "02B94A",
+      "width": 2,
+      "bank": "02",
+      "target": "02B952",
+      "use": "02B947",
+      "meaning": "Initialize the body. Program-bank table offset $00."
+    },
+    {
+      "at": "02B94C",
+      "width": 2,
+      "bank": "02",
+      "target": "02B977",
+      "use": "02B947",
+      "meaning": "Active body update. Program-bank table offset $02."
+    },
+    {
+      "at": "02B94E",
+      "width": 2,
+      "bank": "02",
+      "target": "02BC05",
+      "use": "02B947",
+      "meaning": "Phase four retirement. Program-bank table offset $04."
+    },
+    {
+      "at": "02B950",
+      "width": 2,
+      "bank": "02",
+      "target": "02BC09",
+      "use": "02B947",
+      "meaning": "Phase six retirement. Program-bank table offset $06."
+    },
+    {
+      "at": "02B9BC",
+      "width": 2,
+      "bank": "02",
+      "target": "02B9C4",
+      "use": "02B98B",
+      "meaning": "Enter the first walk. Program-bank table offset $00."
+    },
+    {
+      "at": "02B9BE",
+      "width": 2,
+      "bank": "02",
+      "target": "02B9D6",
+      "use": "02B98B",
+      "meaning": "Walk step table. Program-bank table offset $02."
+    },
+    {
+      "at": "02B9C0",
+      "width": 2,
+      "bank": "02",
+      "target": "02BA6A",
+      "use": "02B98B",
+      "meaning": "Jump step table. Program-bank table offset $04."
+    },
+    {
+      "at": "02B9C2",
+      "width": 2,
+      "bank": "02",
+      "target": "02BB10",
+      "use": "02B98B",
+      "meaning": "Firing step table. Program-bank table offset $06."
+    },
+    {
+      "at": "02B9DB",
+      "width": 2,
+      "bank": "02",
+      "target": "02B9E3",
+      "use": "02B9D8",
+      "meaning": "Walk and inspect the forward sample. Program-bank table offset $00."
+    },
+    {
+      "at": "02B9DD",
+      "width": 2,
+      "bank": "02",
+      "target": "02BA0D",
+      "use": "02B9D8",
+      "meaning": "Test ground before sides during approach. Program-bank table offset $02."
+    },
+    {
+      "at": "02B9DF",
+      "width": 2,
+      "bank": "02",
+      "target": "02BA36",
+      "use": "02B9D8",
+      "meaning": "Resolve the obstacle response. Program-bank table offset $04."
+    },
+    {
+      "at": "02B9E1",
+      "width": 2,
+      "bank": "02",
+      "target": "02BA5A",
+      "use": "02B9D8",
+      "meaning": "Finish retreat. Program-bank table offset $06."
+    },
+    {
+      "at": "02BA6F",
+      "width": 2,
+      "bank": "02",
+      "target": "02BA77",
+      "use": "02BA6C",
+      "meaning": "Prepare the jump. Program-bank table offset $00."
+    },
+    {
+      "at": "02BA71",
+      "width": 2,
+      "bank": "02",
+      "target": "02BAA5",
+      "use": "02BA6C",
+      "meaning": "Jump wind-up. Program-bank table offset $02."
+    },
+    {
+      "at": "02BA73",
+      "width": 2,
+      "bank": "02",
+      "target": "02BAB8",
+      "use": "02BA6C",
+      "meaning": "Airborne movement and side response. Program-bank table offset $04."
+    },
+    {
+      "at": "02BA75",
+      "width": 2,
+      "bank": "02",
+      "target": "02BB05",
+      "use": "02BA6C",
+      "meaning": "Complete a landing. Program-bank table offset $06."
+    },
+    {
+      "at": "02BB15",
+      "width": 2,
+      "bank": "02",
+      "target": "02BB1D",
+      "use": "02BB12",
+      "meaning": "Lock aim when preparation expires. Program-bank table offset $00."
+    },
+    {
+      "at": "02BB17",
+      "width": 2,
+      "bank": "02",
+      "target": "02BB6A",
+      "use": "02BB12",
+      "meaning": "Prioritize the end marker over release. Program-bank table offset $02."
+    },
+    {
+      "at": "02BB19",
+      "width": 2,
+      "bank": "02",
+      "target": "02BBD9",
+      "use": "02BB12",
+      "meaning": "Wait for recovery to finish. Program-bank table offset $04."
+    },
+    {
+      "at": "02BB1B",
+      "width": 2,
+      "bank": "02",
+      "target": "02BBF0",
+      "use": "02BB12",
+      "meaning": "Finish the firing cycle. Program-bank table offset $06."
+    },
+    {
+      "at": "00FA53",
+      "width": 2,
+      "bank": "00",
+      "target": "00FADE",
+      "use": "00D1BE",
+      "meaning": "Flame projectile veneer. Program-bank table offset $1C."
+    },
+    {
+      "at": "00FCFA",
+      "width": 3,
+      "bank": "02",
+      "target": "02B945",
+      "use": "00FCF9",
+      "meaning": "Body phase selection."
+    },
+    {
+      "at": "02B978",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "02B977",
+      "meaning": "Camera range check used by both body and flame."
+    },
+    {
+      "at": "02B97E",
+      "width": 2,
+      "bank": "02",
+      "target": "02BCAD",
+      "use": "02B97D",
+      "meaning": "Death-plane check."
+    },
+    {
+      "at": "02B987",
+      "width": 2,
+      "bank": "02",
+      "target": "02BC62",
+      "use": "02B986",
+      "meaning": "Select primary collision data before the mode step."
+    },
+    {
+      "at": "02B98F",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "02B98E",
+      "meaning": "Shared contact entry used after projectile movement."
+    },
+    {
+      "at": "02B99F",
+      "width": 2,
+      "bank": "02",
+      "target": "02BC85",
+      "use": "02B99E",
+      "meaning": "Select the secondary descriptor after contact processing."
+    },
+    {
+      "at": "02B9C5",
+      "width": 2,
+      "bank": "02",
+      "target": "02BC44",
+      "use": "02B9C4",
+      "meaning": "Set retreat velocity and walking acceleration."
+    },
+    {
+      "at": "02B9D4",
+      "width": 2,
+      "bank": "02",
+      "target": "02BC0D",
+      "use": "02B9D3",
+      "meaning": "Choose whether an obstacle leads to firing."
+    },
+    {
+      "at": "02B9E4",
+      "width": 2,
+      "bank": "02",
+      "target": "02BC28",
+      "use": "02B9E3",
+      "meaning": "Shared walking movement."
+    },
+    {
+      "at": "02BA0E",
+      "width": 2,
+      "bank": "02",
+      "target": "02BC28",
+      "use": "02BA0D",
+      "meaning": "Shared walking movement."
+    },
+    {
+      "at": "02BA58",
+      "width": 2,
+      "bank": "02",
+      "target": "02BC44",
+      "use": "02BA57",
+      "meaning": "Set retreat velocity and walking acceleration."
+    },
+    {
+      "at": "02BA5B",
+      "width": 2,
+      "bank": "02",
+      "target": "02BC28",
+      "use": "02BA5A",
+      "meaning": "Shared walking movement."
+    },
+    {
+      "at": "02BA68",
+      "width": 2,
+      "bank": "02",
+      "target": "02BC0D",
+      "use": "02BA67",
+      "meaning": "Choose whether an obstacle leads to firing."
+    },
+    {
+      "at": "02BB88",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "02BB87",
+      "meaning": "Find an inactive projectile slot."
+    },
+    {
+      "at": "02BBF5",
+      "width": 2,
+      "bank": "02",
+      "target": "02BC44",
+      "use": "02BBF4",
+      "meaning": "Set retreat velocity and walking acceleration."
+    },
+    {
+      "at": "02BBFE",
+      "width": 2,
+      "bank": "02",
+      "target": "02BC0D",
+      "use": "02BBFD",
+      "meaning": "Choose whether an obstacle leads to firing."
+    },
+    {
+      "at": "00D167",
+      "width": 2,
+      "bank": "00",
+      "target": "00D1AA",
+      "use": "00D166",
+      "meaning": "Projectile ID dispatch."
+    },
+    {
+      "at": "00FADF",
+      "width": 3,
+      "bank": "15",
+      "target": "15FA1F",
+      "use": "00FADE",
+      "meaning": "Initialize a newly allocated flame."
+    },
+    {
+      "at": "15FA5B",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "15FA5A",
+      "meaning": "Camera range check used by both body and flame."
+    },
+    {
+      "at": "15FA69",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "15FA68",
+      "meaning": "Integrate projectile position with eight fractional bits."
+    },
+    {
+      "at": "15FA6D",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "15FA6C",
+      "meaning": "Shared contact entry used after projectile movement."
+    },
+    {
+      "at": "15FA81",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "15FA80",
+      "meaning": "Clear projectile state."
+    }
+  ],
+  "gaps": [
+    "Static review only. The six placed records establish neither runtime admission nor simultaneous activation. Existing X2MorgunReviewTests enter the last preparation step directly and verify the first two muzzle positions. Later markers, prior slot contents and uninterrupted scenes need a trace.",
+    "FireOne tests global entity pressure against MAX_ENTITIES minus eight. The ROM scans eight dedicated records for a zero leading word. These conditions need not agree. ThinkOriginalControl in MorgunFlame has a matching countdown and late visibility rule. The managed host may add its own culling outside that method.",
+    "The four bytes at $06DF25 are FF 00 04 04. The receiver code at $08D8D7 and $08D925 interprets the first two as signed X and Y. The resulting center is (-1,0), or (+1,0) with bit $40. The managed box (-4,-5,8,8) centers at (0,-1) even after horizontal mirroring. This is a static one-pixel offset on both axes before any engine collision conventions. Contact results were not measured.",
+    "The body re-applies +$33 with TSB before each active step. Check any external writes to that saved byte when comparing turns. The high selector and muzzle tables have adjacent data, with no bounds check in the consumers. No claim is made that a third release or arbitrary selector occurs."
+  ]
+}

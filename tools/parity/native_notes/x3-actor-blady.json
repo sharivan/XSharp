@@ -1,0 +1,1621 @@
+{
+  "id": "x3-actor-blady",
+  "game": "X3",
+  "title": "Blady blade latch, dust ownership and bomb capture",
+  "summary": "USA X3 SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. Native stage 03 rows 49, 53 and 54 place type 3 ID $03 at (3184,2384), (3600,2128) and (3776,2128). These are placements, not proof of live admission. The controller separates a surviving hit (+$36) from the blade latch (+$35). A subsequent rolling pass must reach $07:8675 to arm even the airborne case. A wall or timeout can bypass that step. The optional fragment pair depends only on +$35. The dust child tests the parent's mode bit 1, not the parent's ID. Receiver $06 response $86 links the bomb and body in both directions. For player selection $04, the carrier's bit 6 determines the width of the position copy. The instruction at $02:DE63 starts the linked test. $02:DE62 is the preceding branch operand.",
+  "sources": [
+    "docs/enemies/native/review/X3-Blady.md",
+    "docs/enemies/native/x3-weapon-scan.md",
+    "docs/enemies/native/projectile-source.json",
+    "docs/parity/x3-parasitic-bomb/README.md",
+    "docs/parity/x3-gravity-well/README.md",
+    "XSharp.LevelSandbox/Assets/Levels/X3/03.xlevel",
+    "XSharp.Enemies.X3/Enemies/Functional/Blady.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/BladyDust.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/X3WeaponDrops.cs",
+    "XSharp/Engine/Entities/Weapons/X3ParasiticBombWeapon.cs",
+    "XSharp.Tests/X3BladyReviewTests.cs"
+  ],
+  "gaps": [
+    "Blady.OnDamaged sets deploymentRequested immediately. BladyFragment.Emit includes that request in the blade condition. In the ROM a surviving column-zero hit followed immediately by rolling timeout or side impact can reach the fragment routine with +$36=$80 and +$35 still zero, omitting selectors 6 and 9. This is a source-level edge case, not a reproduced scene.",
+    "Blady caches dropRow on damage. The ROM reads shared $1F2F on the later defeat pass, after the explosion and fragment requests. A different receiver can write that byte at $04:CF03. Whether the ordering changes a drop in a real scene remains unmeasured.",
+    "BladyDust uses a live owner reference and tests marker flags before advancing its local script. The native helper tests a raw parent address and mode bit, then calls the draw service before animation advance. Slot reuse, render-list timing and frame equivalence are untested.",
+    "X3ParasiticBombWeapon.TryAttach uses managed references and a floored origin. The ROM retains fractional bytes on integer transfers. Only the ordinary selection-$04 link and wrap entry are followed here. Other selection branches, carry collisions, Gravity Well submodes, special surfaces and final retirement timing need separate traces. No emulator or runtime tests were run."
+  ],
+  "blocks": [
+    {
+      "at": "00DCC0",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Regular enemy records",
+      "notes": {
+        "00DCC2": "Start at $0D18.",
+        "00DCC6": "Select byte registers on each visit.",
+        "00DCCA": "Skip inactive slots.",
+        "00DCCC": "Call the position-saving dispatcher.",
+        "00DCD2": "A nonzero global gate diverts to the alternate scan.",
+        "00DCD7": "Advance $40 bytes.",
+        "00DCDD": "Stop before $10D8, after fifteen records."
+      }
+    },
+    {
+      "at": "00DD10",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Record previous position and dispatch by actor ID",
+      "notes": {
+        "00DD14": "Save integer X.",
+        "00DD18": "Save integer Y.",
+        "00DD1E": "Clear bit 7 of last submission, preserving its low active bit.",
+        "00DD22": "Double +$0A as a byte.",
+        "00DD24": "ID $03 uses the word at $FA35 in bank $00."
+      }
+    },
+    {
+      "at": "00FB16",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Blady veneer",
+      "notes": {
+        "00FB16": "Enter bank $07 with D at the body.",
+        "00FB1A": "Return to the enemy pass."
+      }
+    },
+    {
+      "at": "078580",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Body mode table",
+      "notes": {
+        "078580": "Read the mode as an even byte offset.",
+        "078582": "Six words follow the RTL. There is no bounds check.",
+        "078585": "RTL is width independent. Release can return with word indices."
+      }
+    },
+    {
+      "at": "078592",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize rolling motion",
+      "notes": {
+        "078592": "$02:E15C selects mode $02. With DB=$06, $E28E+5*(ID-1) resolves to $E298. The record gives assembly $1C, contact 2, HP 9 and receiver 6.",
+        "078598": "Use draw-list offset six.",
+        "07859C": "Override HP with 16.",
+        "0785A0": "Set contact damage two.",
+        "0785A2": "Clear both acceleration bytes and the local latches.",
+        "0785AE": "$02:E13F uses the sign of player X minus body X. Equality sets facing bit 6.",
+        "0785B4": "Save initial flags for the active pass.",
+        "0785BA": "Select rolling script one.",
+        "0785C3": "Seed 480 movement visits.",
+        "0785C8": "Use the compact descriptor.",
+        "0785CD": "Default to negative one pixel per update.",
+        "0785CF": "Give target speed the same value.",
+        "0785D9": "Keep the negative values when bit 6 is clear.",
+        "0785DF": "Both high bytes become one when facing right.",
+        "0785E1": "Start in rolling substate zero."
+      }
+    },
+    {
+      "at": "0785E6",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate field response",
+      "notes": {
+        "0785E8": "A negative +$33 bypasses the delay.",
+        "0785EC": "Nonzero remaining delay runs the active body pass.",
+        "0785EE": "Hand off to the shared effect dispatcher."
+      }
+    },
+    {
+      "at": "0785F3",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Return to ordinary action",
+      "notes": {
+        "0785F5": "Restore mode two.",
+        "0785F7": "Run the active handler immediately."
+      }
+    },
+    {
+      "at": "0785F9",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Linked or stunned body",
+      "notes": {
+        "0785F9": "The common service also handles selection $04 and its carrier pointer."
+      }
+    },
+    {
+      "at": "0785FE",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Run motion before contacts and refresh submission last",
+      "notes": {
+        "078600": "Restore saved flag bits with OR semantics.",
+        "078604": "Substate zero moves and two opens the blades.",
+        "078607": "Advance even after a movement exit request.",
+        "07860B": "Scan the previous submission at the updated position.",
+        "07860F": "A zero result, including response $86, skips the hit latch.",
+        "078611": "Negative requests weapon defeat before player contact or draw.",
+        "078618": "Save the surviving weapon column with its high bit set. This does not set +$35.",
+        "07861C": "Clear bits 1 through 3.",
+        "07861E": "Check player contact before the new window test.",
+        "078622": "Register this position for the current pass.",
+        "078628": "A nonzero submission leaves the existing mode intact.",
+        "07862C": "Otherwise replace the mode with defeat.",
+        "07862E": "Make the substate nonzero so effects are skipped.",
+        "078630": "Suppress the weapon drop."
+      }
+    },
+    {
+      "at": "078633",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Lethal contact exit",
+      "notes": {
+        "078633": "Mark a weapon defeat.",
+        "078637": "Select mode four.",
+        "078639": "Reset its substate to request effects."
+      }
+    },
+    {
+      "at": "078640",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Roll and classify terrain",
+      "notes": {
+        "078640": "Approach the target by a signed step.",
+        "078643": "Integrate 16.8 coordinates after applying vertical acceleration.",
+        "078647": "Decrement the word timer after integration.",
+        "07864A": "Zero skips terrain and arming.",
+        "07864C": "Probe using the descriptor at +$20.",
+        "078654": "Either horizontal contact bit exits before floor or blade checks.",
+        "078658": "Bit 2 selects floor support.",
+        "07865C": "Set the airborne latch.",
+        "078660": "Apply $40 subpixels of downward acceleration on the next movement visit.",
+        "078662": "Still evaluate arming in flight."
+      }
+    },
+    {
+      "at": "078664",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Timeout or wall",
+      "notes": {
+        "078666": "Request mode four.",
+        "078668": "Clear the effects substate.",
+        "07866A": "No weapon drop unless the later hit pass overrides this exit."
+      }
+    },
+    {
+      "at": "07866D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Separate delayed arming from grounded deployment",
+      "notes": {
+        "07866D": "Clear gravity and vertical speed on landing.",
+        "078673": "Clear the airborne latch.",
+        "078677": "Bit 7 prevents another deployment.",
+        "07867B": "An already armed body skips the hit test.",
+        "07867F": "No pending hit if the sign bit is clear.",
+        "078683": "Require the low seven bits to be zero.",
+        "078687": "Set the arm latch before testing airborne state.",
+        "07868B": "Delay opening in flight without losing the latch.",
+        "07868F": "Choose substate two.",
+        "078693": "Send the deployment command.",
+        "078699": "Initialize script two. The active caller advances it on this same pass."
+      }
+    },
+    {
+      "at": "07869E",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Opening marker checks",
+      "notes": {
+        "0786A0": "The terminal flag takes priority over bit 5.",
+        "0786A4": "Without bit 5, leave the origin untouched.",
+        "0786A8": "Raise integer Y by one and preserve its fraction.",
+        "0786AA": "Skip the unused width instruction at $86AC."
+      }
+    },
+    {
+      "at": "0786AE",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Complete deployment without a rolling tick",
+      "notes": {
+        "0786B2": "Set bit 7 without clearing the arm bit.",
+        "0786B4": "Try the dust allocation once.",
+        "0786B7": "Resume rolling on the next dispatch.",
+        "0786B9": "Forget the last surviving hit.",
+        "0786BD": "Initialize script four.",
+        "0786C7": "Saved facing selects table byte offset two or six.",
+        "0786CD": "DB=$06 gives $FE00 at $BCB4 or $0200 at $BCB8.",
+        "0786D0": "Store the signed target.",
+        "0786D2": "Restart from zero horizontal speed.",
+        "0786D7": "Switch to the expanded descriptor.",
+        "0786D9": "Restore byte A on both the word and byte paths."
+      }
+    },
+    {
+      "at": "0786DB",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return to active animation",
+      "notes": {
+        "0786DB": "The opening substate never calls the movement timer."
+      }
+    },
+    {
+      "at": "0786DC",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Emit effects once and classify the current drop source",
+      "notes": {
+        "0786DE": "Nonzero substate goes directly to release.",
+        "0786E0": "Mark the effects pass consumed.",
+        "0786E2": "Request the explosion before any pieces.",
+        "0786E6": "Request the fragment groups.",
+        "0786EB": "No drop if +$37 is zero.",
+        "0786ED": "Reload the global column now, not from +$36.",
+        "0786F0": "Use a byte index into $06:BC26.",
+        "0786F3": "Zero takes row two.",
+        "0786F6": "Original value one takes row seven.",
+        "0786FA": "Other nonzero entries use row eight."
+      }
+    },
+    {
+      "at": "0786FC",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Forced health row",
+      "notes": {
+        "0786FE": "Forward seven to the shared roller."
+      }
+    },
+    {
+      "at": "078700",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Default drop and return",
+      "notes": {
+        "078700": "Default row two.",
+        "078702": "Rows 2, 7 and 8 consume eight weights each starting at $06:B473 + row*8."
+      }
+    },
+    {
+      "at": "078707",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the body and its source link",
+      "notes": {
+        "078707": "Clear the linked marker if present and clear local words +$00, +$02 and +$0E. Returns M8 X16."
+      }
+    },
+    {
+      "at": "07870B",
+      "count": 1,
+      "m": 8,
+      "x": 16,
+      "role": "Return after release",
+      "notes": {
+        "07870B": "RTS uses the caller stack irrespective of index width."
+      }
+    },
+    {
+      "at": "07870C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Saturating rolling timer",
+      "notes": {
+        "078710": "A preexisting zero also reports expiry.",
+        "078712": "Decrement only nonzero words.",
+        "078714": "SEP preserves Z from the load or decrement."
+      }
+    },
+    {
+      "at": "078717",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Issue optional blade pieces before common debris",
+      "notes": {
+        "078719": "Supply the helper layer selector.",
+        "07871E": "Set initial control byte $2B.",
+        "078723": "Only +$35 controls the optional pair. A pending +$36 is insufficient.",
+        "078727": "Request selector six.",
+        "07872D": "Request selector nine.",
+        "078733": "Both forms request eight.",
+        "078739": "Then request seven.",
+        "07873F": "Change the control mask by bit 6 for the last two requests.",
+        "078744": "Request eight with the changed mask.",
+        "07874A": "Repeat independently. Allocation failure does not branch around later calls."
+      }
+    },
+    {
+      "at": "07874F",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Compare actual and target speeds",
+      "notes": {
+        "078755": "Equality skips acceleration.",
+        "078759": "Select by the target sign rather than the difference.",
+        "07875E": "Nonnegative target adds $0020."
+      }
+    },
+    {
+      "at": "078760",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Apply one velocity step",
+      "notes": {
+        "078760": "Negative target supplies minus 32 subpixels.",
+        "078766": "Store the word sum. From zero the normal $0200 magnitude takes sixteen visits."
+      }
+    },
+    {
+      "at": "07876B",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Already at target",
+      "notes": {
+        "07876D": "Clear horizontal acceleration."
+      }
+    },
+    {
+      "at": "078770",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve one dust helper",
+      "notes": {
+        "078773": "Search forty $20-byte slots in [$1818,$1D18).",
+        "078777": "On exhaustion restore flags without a retry.",
+        "07877C": "Store the body direct page in the helper's +$1A word.",
+        "078783": "Activate the helper.",
+        "078788": "Select helper ID one.",
+        "07878D": "Copy current flags.",
+        "078792": "Copy the assembly index.",
+        "078797": "Copy the resource selector.",
+        "07879A": "Initialize the waiting state.",
+        "07879D": "Restore the caller's byte widths on either path."
+      }
+    },
+    {
+      "at": "07879E",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resume deployment",
+      "notes": {
+        "07879E": "The body proceeds with its new descriptor whether or not a helper was allocated."
+      }
+    },
+    {
+      "at": "00DB0D",
+      "count": 9,
+      "m": 16,
+      "x": 8,
+      "role": "Dispatch small effects",
+      "notes": {
+        "00DB11": "Skip free slots.",
+        "00DB15": "Clear the prior submission high bit.",
+        "00DB19": "Double the helper ID.",
+        "00DB1B": "ID one uses $F529 in the bank-zero table."
+      }
+    },
+    {
+      "at": "00F5B4",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dust veneer",
+      "notes": {
+        "00F5B4": "Call the helper with its own D."
+      }
+    },
+    {
+      "at": "01F2BB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the helper",
+      "notes": {
+        "01F2BD": "State offsets zero, two and four select wait, play and release."
+      }
+    },
+    {
+      "at": "01F2C6",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Sample the parent only when starting a puff",
+      "notes": {
+        "01F2C8": "Read the 16-bit parent address.",
+        "01F2CF": "Require parent mode bit 1. This includes $02, $06 and $0A among the reviewed modes. There is no actor ID check.",
+        "01F2D4": "Nonzero parent +$2F keeps the helper waiting.",
+        "01F2DB": "Add 18 pixels with carry cleared by REP.",
+        "01F2DE": "Set only integer Y.",
+        "01F2E3": "Set only integer X.",
+        "01F2E9": "Select playback.",
+        "01F2ED": "Initialize script five and return without submission."
+      }
+    },
+    {
+      "at": "01F2F1",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Wait while airborne",
+      "notes": {
+        "01F2F1": "Restore byte indices on the wait exit."
+      }
+    },
+    {
+      "at": "01F2F4",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Play at the sampled position",
+      "notes": {
+        "01F2F4": "Check the wider retirement window first.",
+        "01F2F8": "Outside the window, release even on a terminal marker.",
+        "01F303": "Parent mode bit 1 must still be set. This path never checks parent +$2F.",
+        "01F309": "A negative marker skips both submission and advance.",
+        "01F30B": "Call the draw service before advancing the script.",
+        "01F30F": "Tail-call the animation update at a fixed position."
+      }
+    },
+    {
+      "at": "01F313",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Restart on a later dispatch",
+      "notes": {
+        "01F313": "Reset to waiting without immediately sampling the owner."
+      }
+    },
+    {
+      "at": "01F316",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "Release the helper",
+      "notes": {
+        "01F316": "Normalize both widths. Entry can have either index width.",
+        "01F318": "Clear the record without touching a placement link."
+      }
+    },
+    {
+      "at": "02D636",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Test the body draw window",
+      "notes": {
+        "02D645": "Reject unsigned (x-left+32) >= 320.",
+        "02D654": "Accept unsigned (y-top+32) below 288 if X passed.",
+        "02D658": "Outside, clear the full submission byte."
+      }
+    },
+    {
+      "at": "02D65B",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Mark the body before queue selection",
+      "notes": {
+        "02D65F": "Write $81 before the queue capacity test.",
+        "02D665": "A negative selector would use offset ten.",
+        "02D669": "Blady's offset six uses $D672."
+      }
+    },
+    {
+      "at": "02D6CE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish a full draw list from a failed window test",
+      "notes": {
+        "02D6D3": "At 32 entries return without appending or undoing +$0E=$81.",
+        "02D6D5": "Two bytes per body pointer.",
+        "02D6DA": "Store the current direct page in the list.",
+        "02D6DF": "Only a successful append increments its count."
+      }
+    },
+    {
+      "at": "04CEDC",
+      "count": 30,
+      "m": 8,
+      "x": 16,
+      "role": "Resolve a special receiver response",
+      "notes": {
+        "04CEE0": "Record the contacting weapon slot.",
+        "04CEE9": "Keep its byte ID as a word.",
+        "04CEF1": "Double the receiver byte to select a word.",
+        "04CEF3": "With DB=$06 receiver six gives $0150 at $E4B1.",
+        "04CEF7": "Add the unscaled attack column.",
+        "04CF03": "Refresh shared $1F2F even for a special response.",
+        "04CF0E": "$06:E4A5 + $0150 + 8 is $06:E5FD and reads $86.",
+        "04CF11": "Ordinary nonnegative responses use the HP path.",
+        "04CF13": "Replace scratch with the weapon pointer.",
+        "04CF18": "Transfer the low seven response bits to X. XBA at $CF0D supplied zero in the upper byte.",
+        "04CF19": "Offset six calls $D00E.",
+        "04CF1F": "Continue with the common result path, bypassing direct HP subtraction."
+      }
+    },
+    {
+      "at": "04D00E",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Bind the bomb and body in both directions",
+      "notes": {
+        "04D00E": "Keep response offset six in Y.",
+        "04D00F": "Recover the original weapon base.",
+        "04D014": "Request weapon mode six.",
+        "04D019": "Set weapon +$02 to $FF.",
+        "04D01D": "Save six in weapon +$03 for this receiver.",
+        "04D022": "Body mode $0A suspends ordinary motion.",
+        "04D028": "The word store of X supersedes the preceding transient store to body +$33.",
+        "04D02B": "Put the body direct page in weapon +$38.",
+        "04D030": "Zero the hit result. The caller retains it across its impact calculation."
+      }
+    },
+    {
+      "at": "04CFBF",
+      "count": 18,
+      "m": 8,
+      "x": 16,
+      "role": "Restore the receiver result after the impact helper",
+      "notes": {
+        "04CFC2": "Save the primary response byte.",
+        "04CFC8": "Compute the contact coordinates.",
+        "04CFD2": "Save integer impact X in the weapon.",
+        "04CFD8": "Save impact Y.",
+        "04CFDE": "Skip the overflow override for a zero secondary result.",
+        "04CFE2": "Pull the original primary result, setting Z for the link path."
+      }
+    },
+    {
+      "at": "0196EA",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the original column-eight projectile",
+      "notes": {
+        "0196EC": "The linked weapon is in mode six. Offset eight aliases the same entry."
+      }
+    },
+    {
+      "at": "019761",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Start wrapping the captured Blady",
+      "notes": {
+        "019763": "A zero local +$02 takes the unrelated explosion path. The link wrote $FF.",
+        "019767": "Change the weapon ID to $1E.",
+        "01976B": "Set bit 6 in the active byte. This selects word position transfers at $02:DE71.",
+        "01976D": "Clear the new action and phase.",
+        "019773": "Select its new draw queue.",
+        "019777": "Initialize the wrapping script.",
+        "01977D": "Dispatch the CPU command.",
+        "019783": "Read the body pointer at +$38.",
+        "019788": "Copy the body's integer X.",
+        "01978D": "Copy its integer Y. Neither fractional byte is overwritten.",
+        "01978F": "Proceed to the submission guard."
+      }
+    },
+    {
+      "at": "019791",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Alternate unlinked result",
+      "notes": {
+        "019795": "Select the weapon exit mode.",
+        "019797": "Request an explosion."
+      }
+    },
+    {
+      "at": "01979C",
+      "count": 6,
+      "m": 16,
+      "x": 16,
+      "role": "Check previous weapon submission",
+      "notes": {
+        "01979C": "Restore byte widths after the word copies.",
+        "0197A0": "A prior submission permits the new one.",
+        "0197A4": "Otherwise select the exit mode."
+      }
+    },
+    {
+      "at": "0197A7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Submit the linked weapon",
+      "notes": {
+        "0197A7": "Tail-call the common draw window service."
+      }
+    },
+    {
+      "at": "02DDF6",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Body mode $0A entry",
+      "notes": {
+        "02DDF8": "Select the body variant of the shared service.",
+        "02DDFC": "Continue to the selection checks."
+      }
+    },
+    {
+      "at": "02DE04",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Distinguish current weapon selection from the linked attack ID",
+      "notes": {
+        "02DE04": "Refresh flags with caller width restoration.",
+        "02DE0C": "Selection $10 follows a separate countdown.",
+        "02DE10": "Selection $04 enters the carrier branch. The other cases are outside this link trace."
+      }
+    },
+    {
+      "at": "02DE63",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check the linked pointer and carrier flag",
+      "notes": {
+        "02DE65": "Test only the low pointer byte for zero. Normal slot bases have low byte $D8, $18, $58 or $98.",
+        "02DE69": "Load the full weapon address.",
+        "02DE71": "Bit 6 set jumps to $DE7E with M16. Bit 6 clear narrows the accumulator first."
+      }
+    },
+    {
+      "at": "02DE73",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Fallback when the carrier bit is clear",
+      "notes": {
+        "02DE77": "Read weapon submission in byte mode.",
+        "02DE7A": "Store that byte in body +$02.",
+        "02DE7C": "A zero byte exits to mode four. Nonzero falls through with M8."
+      }
+    },
+    {
+      "at": "02DE7E",
+      "count": 15,
+      "m": 16,
+      "x": 16,
+      "role": "Follow a wrapping carrier, then submit and check presence",
+      "notes": {
+        "02DE7E": "On the bit-6 path both copies use words. The alternate M8 fallthrough copies only the low coordinate bytes using the same opcodes.",
+        "02DE81": "Transfer integer X without the fraction on the normal path.",
+        "02DE86": "Transfer integer Y likewise.",
+        "02DE88": "Normalize both widths before the common checks.",
+        "02DE8E": "A nonzero alternate-service flag skips both checks.",
+        "02DE90": "Submit the body at its updated position.",
+        "02DE94": "Test the wider presence region.",
+        "02DE98": "Inside the region retain the actor.",
+        "02DE9E": "Outside, or with no submission in the fallback path, write mode four."
+      }
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FA35",
+      "target": "00FB16",
+      "use": "00DD24",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Actor $03 at $FA2F + 2*3."
+    },
+    {
+      "at": "078586",
+      "target": "078592",
+      "use": "078582",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Mode zero initializes Blady."
+    },
+    {
+      "at": "078588",
+      "target": "0785FE",
+      "use": "078582",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Mode two runs active motion."
+    },
+    {
+      "at": "07858A",
+      "target": "0786DC",
+      "use": "078582",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Mode four performs effects or release."
+    },
+    {
+      "at": "07858C",
+      "target": "0785E6",
+      "use": "078582",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Mode six tests the field delay."
+    },
+    {
+      "at": "07858E",
+      "target": "0785F3",
+      "use": "078582",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Mode eight restores active motion."
+    },
+    {
+      "at": "078590",
+      "target": "0785F9",
+      "use": "078582",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Offset $0A enters the common status handler."
+    },
+    {
+      "at": "07863C",
+      "target": "078640",
+      "use": "078604",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Substate zero rolls."
+    },
+    {
+      "at": "07863E",
+      "target": "07869E",
+      "use": "078604",
+      "bank": "07",
+      "width": 2,
+      "meaning": "Substate two reads opening markers."
+    },
+    {
+      "at": "00F529",
+      "target": "00F5B4",
+      "use": "00DB1B",
+      "bank": "00",
+      "width": 2,
+      "meaning": "Helper ID one in the $F527 table."
+    },
+    {
+      "at": "01F2C0",
+      "target": "01F2C6",
+      "use": "01F2BD",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Dust state zero samples the body."
+    },
+    {
+      "at": "01F2C2",
+      "target": "01F2F4",
+      "use": "01F2BD",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Dust state two plays at the sampled position."
+    },
+    {
+      "at": "01F2C4",
+      "target": "01F316",
+      "use": "01F2BD",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Dust state four bypasses placement rearming."
+    },
+    {
+      "at": "02D672",
+      "target": "02D6CE",
+      "use": "02D669",
+      "bank": "02",
+      "width": 2,
+      "meaning": "Body queue at offset six."
+    },
+    {
+      "at": "04CFEA",
+      "target": "04D00E",
+      "use": "04CF19",
+      "bank": "04",
+      "width": 2,
+      "meaning": "Masked response $86 selects the word at $CFE4+6."
+    },
+    {
+      "at": "0196F5",
+      "target": "019761",
+      "use": "0196EC",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Weapon mode six enters wrapping."
+    },
+    {
+      "at": "0196F7",
+      "target": "019761",
+      "use": "0196EC",
+      "bank": "01",
+      "width": 2,
+      "meaning": "Weapon mode eight aliases the same branch."
+    },
+    {
+      "at": "00DCCD",
+      "use": "00DCCC",
+      "width": 2,
+      "meaning": "Call the position-saving dispatcher.",
+      "target": "00DD10",
+      "bank": "00"
+    },
+    {
+      "at": "00FB17",
+      "use": "00FB16",
+      "width": 3,
+      "meaning": "Enter bank $07 with D at the body.",
+      "target": "078580",
+      "bank": "07"
+    },
+    {
+      "at": "078593",
+      "use": "078592",
+      "width": 3,
+      "meaning": "$02:E15C selects mode $02. With DB=$06, $E28E+5*(ID-1) resolves to $E298. The record gives assembly $1C, contact 2, HP 9 and receiver 6.",
+      "target": "02E15C",
+      "bank": "02"
+    },
+    {
+      "at": "0785AF",
+      "use": "0785AE",
+      "width": 3,
+      "meaning": "$02:E13F uses the sign of player X minus body X. Equality sets facing bit 6.",
+      "target": "02E13F",
+      "bank": "02"
+    },
+    {
+      "at": "0785BB",
+      "use": "0785BA",
+      "width": 3,
+      "meaning": "Select rolling script one.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "0785EF",
+      "use": "0785EE",
+      "width": 3,
+      "meaning": "Hand off to the shared effect dispatcher.",
+      "target": "02DB3F",
+      "bank": "02"
+    },
+    {
+      "at": "0785FA",
+      "use": "0785F9",
+      "width": 3,
+      "meaning": "The common service also handles selection $04 and its carrier pointer.",
+      "target": "02DDF6",
+      "bank": "02"
+    },
+    {
+      "at": "078608",
+      "use": "078607",
+      "width": 3,
+      "meaning": "Advance even after a movement exit request.",
+      "target": "04B94A",
+      "bank": "04"
+    },
+    {
+      "at": "07860C",
+      "use": "07860B",
+      "width": 3,
+      "meaning": "Scan the previous submission at the updated position.",
+      "target": "04CB74",
+      "bank": "04"
+    },
+    {
+      "at": "07861F",
+      "use": "07861E",
+      "width": 3,
+      "meaning": "Check player contact before the new window test.",
+      "target": "04CB31",
+      "bank": "04"
+    },
+    {
+      "at": "078623",
+      "use": "078622",
+      "width": 3,
+      "meaning": "Register this position for the current pass.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "078641",
+      "use": "078640",
+      "width": 2,
+      "meaning": "Approach the target by a signed step.",
+      "target": "07874F",
+      "bank": "07"
+    },
+    {
+      "at": "078644",
+      "use": "078643",
+      "width": 3,
+      "meaning": "Integrate 16.8 coordinates after applying vertical acceleration.",
+      "target": "02D6F8",
+      "bank": "02"
+    },
+    {
+      "at": "078648",
+      "use": "078647",
+      "width": 2,
+      "meaning": "Decrement the word timer after integration.",
+      "target": "07870C",
+      "bank": "07"
+    },
+    {
+      "at": "07864D",
+      "use": "07864C",
+      "width": 3,
+      "meaning": "Probe using the descriptor at +$20.",
+      "target": "04C0F7",
+      "bank": "04"
+    },
+    {
+      "at": "078694",
+      "use": "078693",
+      "width": 3,
+      "meaning": "Send the deployment command.",
+      "target": "01802B",
+      "bank": "01"
+    },
+    {
+      "at": "07869A",
+      "use": "078699",
+      "width": 3,
+      "meaning": "Initialize script two. The active caller advances it on this same pass.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "0786B5",
+      "use": "0786B4",
+      "width": 2,
+      "meaning": "Try the dust allocation once.",
+      "target": "078770",
+      "bank": "07"
+    },
+    {
+      "at": "0786BE",
+      "use": "0786BD",
+      "width": 3,
+      "meaning": "Initialize script four.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "0786E3",
+      "use": "0786E2",
+      "width": 3,
+      "meaning": "Request the explosion before any pieces.",
+      "target": "04D6E0",
+      "bank": "04"
+    },
+    {
+      "at": "0786E7",
+      "use": "0786E6",
+      "width": 2,
+      "meaning": "Request the fragment groups.",
+      "target": "078717",
+      "bank": "07"
+    },
+    {
+      "at": "078703",
+      "use": "078702",
+      "width": 3,
+      "meaning": "Rows 2, 7 and 8 consume eight weights each starting at $06:B473 + row*8.",
+      "target": "04D5E5",
+      "bank": "04"
+    },
+    {
+      "at": "078708",
+      "use": "078707",
+      "width": 3,
+      "meaning": "Clear the linked marker if present and clear local words +$00, +$02 and +$0E. Returns M8 X16.",
+      "target": "02D917",
+      "bank": "02"
+    },
+    {
+      "at": "078728",
+      "use": "078727",
+      "width": 3,
+      "meaning": "Request selector six.",
+      "target": "02D9C0",
+      "bank": "02"
+    },
+    {
+      "at": "07872E",
+      "use": "07872D",
+      "width": 3,
+      "meaning": "Request selector nine.",
+      "target": "02D9C0",
+      "bank": "02"
+    },
+    {
+      "at": "078734",
+      "use": "078733",
+      "width": 3,
+      "meaning": "Both forms request eight.",
+      "target": "02D9C0",
+      "bank": "02"
+    },
+    {
+      "at": "07873A",
+      "use": "078739",
+      "width": 3,
+      "meaning": "Then request seven.",
+      "target": "02D9C0",
+      "bank": "02"
+    },
+    {
+      "at": "078745",
+      "use": "078744",
+      "width": 3,
+      "meaning": "Request eight with the changed mask.",
+      "target": "02D9C0",
+      "bank": "02"
+    },
+    {
+      "at": "07874B",
+      "use": "07874A",
+      "width": 3,
+      "meaning": "Repeat independently. Allocation failure does not branch around later calls.",
+      "target": "02D9C0",
+      "bank": "02"
+    },
+    {
+      "at": "078774",
+      "use": "078773",
+      "width": 3,
+      "meaning": "Search forty $20-byte slots in [$1818,$1D18).",
+      "target": "02D859",
+      "bank": "02"
+    },
+    {
+      "at": "00F5B5",
+      "use": "00F5B4",
+      "width": 3,
+      "meaning": "Call the helper with its own D.",
+      "target": "01F2BB",
+      "bank": "01"
+    },
+    {
+      "at": "01F2EE",
+      "use": "01F2ED",
+      "width": 3,
+      "meaning": "Initialize script five and return without submission.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "01F2F5",
+      "use": "01F2F4",
+      "width": 3,
+      "meaning": "Check the wider retirement window first.",
+      "target": "02D58A",
+      "bank": "02"
+    },
+    {
+      "at": "01F30C",
+      "use": "01F30B",
+      "width": 3,
+      "meaning": "Call the draw service before advancing the script.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "01F310",
+      "use": "01F30F",
+      "width": 3,
+      "meaning": "Tail-call the animation update at a fixed position.",
+      "target": "04B94A",
+      "bank": "04"
+    },
+    {
+      "at": "01F319",
+      "use": "01F318",
+      "width": 3,
+      "meaning": "Clear the record without touching a placement link.",
+      "target": "02D928",
+      "bank": "02"
+    },
+    {
+      "at": "04CF20",
+      "use": "04CF1F",
+      "width": 2,
+      "meaning": "Continue with the common result path, bypassing direct HP subtraction.",
+      "target": "04CFA3",
+      "bank": "04"
+    },
+    {
+      "at": "04CFC9",
+      "use": "04CFC8",
+      "width": 3,
+      "meaning": "Compute the contact coordinates.",
+      "target": "04D781",
+      "bank": "04"
+    },
+    {
+      "at": "019778",
+      "use": "019777",
+      "width": 3,
+      "meaning": "Initialize the wrapping script.",
+      "target": "04B967",
+      "bank": "04"
+    },
+    {
+      "at": "01977E",
+      "use": "01977D",
+      "width": 3,
+      "meaning": "Dispatch the CPU command.",
+      "target": "01802B",
+      "bank": "01"
+    },
+    {
+      "at": "019798",
+      "use": "019797",
+      "width": 3,
+      "meaning": "Request an explosion.",
+      "target": "04D6E0",
+      "bank": "04"
+    },
+    {
+      "at": "0197A8",
+      "use": "0197A7",
+      "width": 3,
+      "meaning": "Tail-call the common draw window service.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "02DE05",
+      "use": "02DE04",
+      "width": 2,
+      "meaning": "Refresh flags with caller width restoration.",
+      "target": "02DEA7",
+      "bank": "02"
+    },
+    {
+      "at": "02DE91",
+      "use": "02DE90",
+      "width": 3,
+      "meaning": "Submit the body at its updated position.",
+      "target": "02D636",
+      "bank": "02"
+    },
+    {
+      "at": "02DE95",
+      "use": "02DE94",
+      "width": 3,
+      "meaning": "Test the wider presence region.",
+      "target": "02D58A",
+      "bank": "02"
+    }
+  ],
+  "fields": [
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$00",
+      "size": 1,
+      "refs": [
+        "00DCC8",
+        "00DCCA"
+      ],
+      "meaning": "Nonzero admits the body to the regular pass."
+    },
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "078580",
+        "0785F5",
+        "07862C",
+        "078637",
+        "078666",
+        "04D022",
+        "02DE9E"
+      ],
+      "meaning": "Even mode byte. Offsets 0, 2, 4, 6, 8 and 10 select setup, active, defeat, field, resume and linked or stunned handling."
+    },
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "078602",
+        "07862E",
+        "07868F",
+        "0786B7",
+        "0786DE",
+        "02DE7A"
+      ],
+      "meaning": "Active substate zero rolls and two deploys. In defeat, nonzero skips effects. The link fallback can reuse this byte."
+    },
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$05",
+      "size": 2,
+      "refs": [
+        "00DD12",
+        "019785",
+        "02DE81"
+      ],
+      "meaning": "Integer X following fractional +$04. Both carrier transfers preserve that fraction on their word paths."
+    },
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$08",
+      "size": 2,
+      "refs": [
+        "00DD16",
+        "0786A8",
+        "01978A",
+        "02DE86"
+      ],
+      "meaning": "Integer Y following fractional +$07. Screen Y increases downward."
+    },
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "00DD20",
+        "00DD22"
+      ],
+      "meaning": "Enemy ID $03. The dispatch index is twice this byte."
+    },
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$0E",
+      "size": 1,
+      "refs": [
+        "00DD1E",
+        "078626",
+        "02D658",
+        "02D65F"
+      ],
+      "meaning": "Submission $81 survives queue saturation. The dispatcher clears bit 7 before a new update, leaving one for a previously accepted body."
+    },
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$0F",
+      "size": 1,
+      "refs": [
+        "07869E",
+        "0786A2"
+      ],
+      "meaning": "Opening marker. Bit 7 ends deployment, otherwise bit 5 raises integer Y by one."
+    },
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$10",
+      "size": 1,
+      "refs": [
+        "0785B4",
+        "0785FE",
+        "0786C3"
+      ],
+      "meaning": "Saved initial flags. Bit 6 selects a positive target speed."
+    },
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$12",
+      "size": 1,
+      "refs": [
+        "078598",
+        "02D663"
+      ],
+      "meaning": "Queue selector, byte offset six into the draw table."
+    },
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$1A",
+      "size": 2,
+      "refs": [
+        "0785CD",
+        "0786D2",
+        "078751",
+        "078766"
+      ],
+      "meaning": "Signed horizontal velocity in 1/256 pixel per movement update. Zeroed on blade completion."
+    },
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$1C",
+      "size": 2,
+      "refs": [
+        "0785D1",
+        "07866F",
+        "078671"
+      ],
+      "meaning": "Signed vertical velocity in 1/256 pixel per movement update, positive upward."
+    },
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$1E",
+      "size": 1,
+      "refs": [
+        "0785A2",
+        "078660",
+        "07866D"
+      ],
+      "meaning": "Downward change in vertical velocity per movement visit. Floor clears it, air installs $40."
+    },
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$20",
+      "size": 2,
+      "refs": [
+        "0785C8",
+        "0786D7",
+        "07864C"
+      ],
+      "meaning": "DB=$06 descriptor pointer. $BC9E and $BCA8 are ten bytes apart. Damage radii at bytes 2 and 3 are 13/13 and 21/22. Terrain radii at 7 and 8 are 13/13 and 22/22. Byte 9 gives inset 6 or 8."
+    },
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$26",
+      "size": 1,
+      "refs": [
+        "0785A0"
+      ],
+      "meaning": "Contact value two."
+    },
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$27",
+      "size": 1,
+      "refs": [
+        "07859C"
+      ],
+      "meaning": "Health starts at 16 after the class override. The shared service also uses high flag bits."
+    },
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$28",
+      "size": 1,
+      "refs": [
+        "078592",
+        "04CEEC"
+      ],
+      "meaning": "Receiver six from the fifth byte of the five-byte actor record."
+    },
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$2F",
+      "size": 1,
+      "refs": [
+        "07865C",
+        "078673",
+        "078689",
+        "01F2D1"
+      ],
+      "meaning": "Nonzero in flight. Delays blade deployment and prevents sampling a fresh puff."
+    },
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$33",
+      "size": 2,
+      "refs": [
+        "0785E6",
+        "04D028",
+        "02DE63",
+        "02DE69"
+      ],
+      "meaning": "Mode-dependent storage. A sign-tested byte in field mode, or the little-endian weapon address in the bomb path."
+    },
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$35",
+      "size": 1,
+      "refs": [
+        "0785A6",
+        "078675",
+        "078687",
+        "0786B2",
+        "078721"
+      ],
+      "meaning": "Bit 0 arms the blades. Bit 7 records completion. Any nonzero value permits two extra fragment requests."
+    },
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$36",
+      "size": 1,
+      "refs": [
+        "0785AA",
+        "078618",
+        "07867D",
+        "0786B9"
+      ],
+      "meaning": "Last surviving hit with bit 7 set. Only $80 can newly arm the blades."
+    },
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$37",
+      "size": 1,
+      "refs": [
+        "0785A8",
+        "078633",
+        "07866A",
+        "0786E9"
+      ],
+      "meaning": "Weapon-defeat marker. Enables the later global column read."
+    },
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$38",
+      "size": 2,
+      "refs": [
+        "0785C3",
+        "07870E",
+        "078712"
+      ],
+      "meaning": "Unsigned movement visits left, initially 480. No decrement during opening."
+    },
+    {
+      "base": "Blady D = $0D18 + $40*n, n=0..14",
+      "offset": "+$3C",
+      "size": 2,
+      "refs": [
+        "0785CF",
+        "0786D0",
+        "078753"
+      ],
+      "meaning": "Signed target velocity. Absolute value grows from $0100 to $0200 on deployment."
+    },
+    {
+      "base": "Dust record $1818 + $20*n, n=0..39",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "07879A",
+        "01F2BB",
+        "01F2E9",
+        "01F313"
+      ],
+      "meaning": "Byte offset 0 waits, 2 plays and 4 exits. End markers reset to zero."
+    },
+    {
+      "base": "Dust record $1818 + $20*n, n=0..39",
+      "offset": "+$1A",
+      "size": 2,
+      "refs": [
+        "07877C",
+        "01F2C8",
+        "01F2FC"
+      ],
+      "meaning": "Raw body address used for both ownership checks. The helper tests mode bit 1 rather than exact state or identity."
+    },
+    {
+      "base": "Weapon record $10D8 + $40*n, n=0..8",
+      "offset": "+$00",
+      "size": 1,
+      "refs": [
+        "01976B",
+        "02DE6B",
+        "02DE71"
+      ],
+      "meaning": "Active-byte bit 6 permits the full-width coordinate transfer."
+    },
+    {
+      "base": "Weapon record $10D8 + $40*n, n=0..8",
+      "offset": "+$01",
+      "size": 1,
+      "refs": [
+        "04D014",
+        "0196EA",
+        "01976D"
+      ],
+      "meaning": "Mode six starts the linked response. The wrapper then resets it for the new ID."
+    },
+    {
+      "base": "Weapon record $10D8 + $40*n, n=0..8",
+      "offset": "+$02",
+      "size": 1,
+      "refs": [
+        "04D019",
+        "019761",
+        "01976F"
+      ],
+      "meaning": "Link marker $FF, consumed by wrap initialization."
+    },
+    {
+      "base": "Weapon record $10D8 + $40*n, n=0..8",
+      "offset": "+$03",
+      "size": 1,
+      "refs": [
+        "04D01D"
+      ],
+      "meaning": "Masked response offset six for Blady."
+    },
+    {
+      "base": "Weapon record $10D8 + $40*n, n=0..8",
+      "offset": "+$0A",
+      "size": 1,
+      "refs": [
+        "04CEE3",
+        "019767"
+      ],
+      "meaning": "Contact column eight before wrapping. The link changes it to $1E."
+    },
+    {
+      "base": "Weapon record $10D8 + $40*n, n=0..8",
+      "offset": "+$38",
+      "size": 2,
+      "refs": [
+        "04D02B",
+        "019783"
+      ],
+      "meaning": "Back-reference to the captured body."
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$1F2F",
+      "size": 1,
+      "refs": [
+        "04CF03",
+        "078613",
+        "0786ED"
+      ],
+      "meaning": "Global weapon column. In the reviewed $06:BC26 indices $00 through $21, offsets $0D, $16 and $21 select row seven. Offsets $07 and $10 select row eight. All remaining entries select two."
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$00EC",
+      "size": 1,
+      "refs": [
+        "02D6CE",
+        "02D6DF"
+      ],
+      "meaning": "Draw list size in entries, limited to 32 words beginning at $0800."
+    },
+    {
+      "base": "Low WRAM ($7E:0000)",
+      "offset": "+$0A0B",
+      "size": 1,
+      "refs": [
+        "02DE07",
+        "02DE10"
+      ],
+      "meaning": "Current player weapon selection. Value four enables the carrier follow path."
+    }
+  ]
+}

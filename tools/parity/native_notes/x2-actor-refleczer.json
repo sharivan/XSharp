@@ -1,0 +1,1089 @@
+{
+  "id": "x2-actor-refleczer",
+  "game": "X2",
+  "title": "Refleczer beam allocation, reflection and trail ownership",
+  "summary": "X2 USA, SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The $2F:F653..F882 receipt matches. Among stages 0 through 12, the only type 3 ID $44 events are twelve in stage 6, using parameters 1 through 7. Index zero is covered by the C# test. The emitter tries one of eight projectile slots per shot and resets even on failure. After charging, the beam attempts a trail every second motion call, before terrain correction. An effect stores the beam address, then its action $18 decrements the outstanding count when the script marker is visible at entry. The fourth terrain report schedules removal but the outer player contact and presentation calls still execute. The emitter, beam and trail have separate dispatch tables.",
+  "sources": [
+    "docs/enemies/native/review/X2-Refleczer.md",
+    "docs/enemies/native/direct-control-source.json",
+    "docs/enemies/native/direct-control-batches.md",
+    "XSharp.Enemies.X2/Enemies/Functional/Refleczer.cs",
+    "XSharp.Tests/X2RefleczerReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00D018",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the trail through the separate effect table.",
+      "notes": {
+        "00D018": "The effect loop selects byte widths at $00:D00E.",
+        "00D01C": "The doubled ID $10 selects the word at $F673."
+      }
+    },
+    {
+      "at": "00D1B4",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve the projectile through its own table.",
+      "notes": {
+        "00D1B4": "The ordinary entry uses word A after copying the previous position. The restricted branch arrives with byte A. Both have byte indices.",
+        "00D1B8": "Clear bit 7 only. The beam later tests all remaining bits of +$0E.",
+        "00D1BC": "Double the projectile ID.",
+        "00D1BE": "Use a program-bank word at $FA37 plus the index."
+      }
+    },
+    {
+      "at": "00D21B",
+      "count": 7,
+      "m": 16,
+      "x": 8,
+      "role": "Resolve the enemy through the shared byte-ID table.",
+      "notes": {
+        "00D21B": "The ordinary entry arrives after a word snapshot. The restricted entry may already use byte A. Both have byte indices from the outer loop.",
+        "00D21F": "Clear presentation bit 7 before invoking the actor.",
+        "00D223": "Double the enemy ID in byte mode.",
+        "00D225": "The program-bank word at $FB8E + 2 * $44 selects the Refleczer veneer."
+      }
+    },
+    {
+      "at": "00DAFF",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return the selected slot.",
+      "notes": {
+        "00DAFF": "Set Z and select byte A while retaining word indices."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Search the eight hostile projectile slots in ascending order.",
+      "notes": {
+        "00DB1C": "Normalize both widths to 16 bits.",
+        "00DB1E": "Start at $1318.",
+        "00DB24": "A zero leading word jumps to the common success return with this address in X.",
+        "00DB28": "Advance by $40 bytes.",
+        "00DB2C": "The end is exclusive. The last candidate starts at $14D8.",
+        "00DB2F": "Continue while below $1518.",
+        "00DB33": "Failure returns A = 1 and Z clear."
+      }
+    },
+    {
+      "at": "00DB67",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Clear state words while preserving the trail counter.",
+      "notes": {
+        "00DB67": "Word stores clear selected fields only.",
+        "00DB69": "Clear the leading word so the slot can be reused.",
+        "00DB6B": "Clear both substates.",
+        "00DB6D": "Clear the presentation and marker bytes.",
+        "00DB6F": "The last word cleared is +$2C. No store reaches +$35."
+      }
+    },
+    {
+      "at": "00F72B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the multi-action effect handler.",
+      "notes": {
+        "00F72B": "ID $10 is shared. Action +$02 identifies the trail callback."
+      }
+    },
+    {
+      "at": "00FB29",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the Refleczer beam.",
+      "notes": {
+        "00FB29": "Projectile ID $1D enters the beam dispatcher."
+      }
+    },
+    {
+      "at": "00FDAE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Call the mounted emitter.",
+      "notes": {
+        "00FDAE": "Type 3 ID $44 calls the bank $2F dispatcher.",
+        "00FDB2": "RTS is independent of the widths restored by the chosen exit."
+      }
+    },
+    {
+      "at": "03EAC3",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the trail once without consuming its action or owner link.",
+      "notes": {
+        "03EAC5": "Nonzero +$01 skips setup and dispatches by +$02.",
+        "03EAC7": "Latch initialization.",
+        "03EACB": "Consume parameter +$0B without clearing the action.",
+        "03EACF": "The byte index is parameter times four, $90 for this trail.",
+        "03EAD0": "Read the first descriptor byte at DB:$E7EF plus that offset.",
+        "03EAD6": "Publish the shared setup value.",
+        "03EADE": "Store the selected attribute.",
+        "03EAE4": "Preserve existing masked flags if any of bits 1 through 3 are set.",
+        "03EAF0": "Otherwise merge the low attribute bits.",
+        "03EAF5": "Copy the fourth record byte into +$12.",
+        "03EAFA": "Copy the assembly selector from the second byte.",
+        "03EAFF": "Tail-call the script installer with the third byte."
+      }
+    },
+    {
+      "at": "03EB03",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Route the effect by its persistent action offset.",
+      "notes": {
+        "03EB03": "The beam stored $18 at effect +$02.",
+        "03EB05": "Use the program-bank word at $EB08 + $18."
+      }
+    },
+    {
+      "at": "03EC45",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Release one outstanding trail against its original beam address.",
+      "notes": {
+        "03EC45": "Inspect the script flag before advancing the effect.",
+        "03EC47": "If bit 7 is clear, keep the child and advance its script.",
+        "03EC49": "Use a 16-bit slot address with byte data.",
+        "03EC4B": "Load the saved parent address. There is no check of its live ID or generation.",
+        "03EC4D": "Decrement one byte at parent +$35. This balances a successful allocation.",
+        "03EC50": "Restore byte indices.",
+        "03EC52": "Clear the effect itself through local slot teardown."
+      }
+    },
+    {
+      "at": "03EC56",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Advance a trail still awaiting its marker.",
+      "notes": {
+        "03EC56": "Advance after checking the flag, so a newly set marker is seen on a later call.",
+        "03EC5A": "Refresh presentation without decrementing the parent count."
+      }
+    },
+    {
+      "at": "08E2D4",
+      "count": 5,
+      "m": 16,
+      "x": 16,
+      "role": "Copy the integer beam origin to the trail.",
+      "notes": {
+        "08E2D4": "The caller already selected word A and word indices.",
+        "08E2D6": "Copy integer X to the child indexed by X.",
+        "08E2DB": "Copy integer Y. Neither fractional byte is written."
+      }
+    },
+    {
+      "at": "2FF648",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the emitter routine.",
+      "notes": {
+        "2FF648": "The enemy loop supplies byte-sized indices. The state at +$01 is already a byte offset.",
+        "2FF64A": "Use the three bank $2F words immediately after this jump. No local range check."
+      }
+    },
+    {
+      "at": "2FF653",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the mounted emitter.",
+      "notes": {
+        "2FF653": "Apply type 3 defaults from the native enemy ID before setting actor-specific values.",
+        "2FF659": "Retain the initial attribute byte for later bit restoration.",
+        "2FF660": "Request script 10 plus the parameter shifted right twice.",
+        "2FF662": "Install the idle script.",
+        "2FF668": "Isolate the two low orientation bits.",
+        "2FF670": "Set attribute bits 6 and 7 from these bits without clearing prior flags.",
+        "2FF676": "Set the health byte to five.",
+        "2FF67A": "Set the damage field to two.",
+        "2FF67E": "Select presentation offset two.",
+        "2FF680": "Clear this emitter's contact mode byte.",
+        "2FF687": "Install data-bank offset $D54F for the body descriptor pair.",
+        "2FF68D": "The first cooldown is one eligible update.",
+        "2FF68F": "Clear +$35 of the emitter. The later trail counter is in the separate beam slot.",
+        "2FF693": "Select the live emitter routine.",
+        "2FF695": "Start in the countdown substate.",
+        "2FF697": "Clear the next local substate byte."
+      }
+    },
+    {
+      "at": "2FF69A",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Run a nearby emitter before checking its damage response.",
+      "notes": {
+        "2FF69A": "At $00:D813 the unsigned tests require X minus camera X plus 64 below 384 and Y minus camera Y plus 64 below 352.",
+        "2FF69E": "Outside either bound skip the attack and schedule removal.",
+        "2FF6A2": "OR the saved attribute mask into the live flags.",
+        "2FF6A6": "Choose the countdown or preparation handler using the even substate.",
+        "2FF6A9": "Check player contact after the attack step.",
+        "2FF6AD": "Check weapon contact. The common exits at $08:D7D0 and $08:DB70 restore byte widths.",
+        "2FF6B1": "Zero goes directly to presentation.",
+        "2FF6B3": "A negative result enters the destruction sequence.",
+        "2FF6B7": "Positive results clear bits 1 through 3.",
+        "2FF6B9": "Use the narrower presentation rectangle."
+      }
+    },
+    {
+      "at": "2FF6BD",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Run the destruction requests.",
+      "notes": {
+        "2FF6BD": "Request the shared transient effect.",
+        "2FF6C1": "Count from five down to zero.",
+        "2FF6C4": "Read the six byte selectors at DB:$D58B in descending order.",
+        "2FF6C7": "Attempt effect allocation with the given selector. $02:C15E restores byte widths.",
+        "2FF6CB": "Recover the saved byte index.",
+        "2FF6CD": "Repeat while the signed index remains nonnegative.",
+        "2FF6D1": "Invoke the shared drop selection with group zero."
+      }
+    },
+    {
+      "at": "2FF6D5",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule emitter teardown.",
+      "notes": {
+        "2FF6D5": "Both the distance rejection and the destruction tail select state four.",
+        "2FF6D7": "Defer the linked-event clear to the next eligible dispatch."
+      }
+    },
+    {
+      "at": "2FF6DE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Count down before preparing a shot.",
+      "notes": {
+        "2FF6DE": "Decrement the byte timer first.",
+        "2FF6E0": "Nonzero leaves the idle script selected.",
+        "2FF6E7": "Select preparation script 2 or 3 for the eight supported orientations.",
+        "2FF6E9": "Install that script without advancing it on this path.",
+        "2FF6EF": "Substate two waits for the release marker."
+      }
+    },
+    {
+      "at": "2FF6F2",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt one shot and reset even if no slot was found.",
+      "notes": {
+        "2FF6F2": "Advance the preparation script.",
+        "2FF6F8": "Return unless bit 7 of +$0F is set.",
+        "2FF6FA": "Try to create a beam. Both exits restore byte widths.",
+        "2FF6FF": "A positional command follows the attempt unconditionally.",
+        "2FF705": "Reload a 60-update cooldown on either outcome.",
+        "2FF70C": "Add ten to the script-pair selector.",
+        "2FF70E": "Install the idle script again.",
+        "2FF712": "Return to the countdown substate."
+      }
+    },
+    {
+      "at": "2FF715",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release an emitter scheduled for removal.",
+      "notes": {
+        "2FF715": "Tail-call the linked-event clear and slot teardown. Both distance retirement and the fatal path select this routine."
+      }
+    },
+    {
+      "at": "2FF719",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Reserve a hostile projectile slot.",
+      "notes": {
+        "2FF719": "The allocator returns Z set for a free slot. Both exits leave A at eight bits and X at sixteen."
+      }
+    },
+    {
+      "at": "2FF71D",
+      "count": 37,
+      "m": 8,
+      "x": 16,
+      "role": "Populate the selected slot and derive the launch vector.",
+      "notes": {
+        "2FF71D": "No free slot skips every child write and joins the width restore.",
+        "2FF71F": "Activate the selected slot.",
+        "2FF724": "Set projectile ID $1D.",
+        "2FF729": "Copy the emitter's +$18 attribute.",
+        "2FF72E": "Copy the same assembly selector from +$16.",
+        "2FF733": "Inherit the emitter orientation flags.",
+        "2FF738": "Keep the full parameter byte in the child.",
+        "2FF73D": "Zero-extend the last loaded byte before scaling.",
+        "2FF742": "Y is four times the raw parameter. The code has no bound check.",
+        "2FF746": "Add the signed word offset for X to the emitter's whole-pixel coordinate.",
+        "2FF749": "Write integer X without copying the fraction.",
+        "2FF74F": "Add the signed word offset for Y.",
+        "2FF752": "Write whole-pixel Y.",
+        "2FF757": "Discard the neighboring byte of the word load.",
+        "2FF75B": "Read the velocity selector using the unscaled parameter.",
+        "2FF75E": "Only the low byte is retained, even though the fetch was a word.",
+        "2FF762": "Use the selector as a byte offset to a signed X component.",
+        "2FF765": "Apply the signed three-halves scale.",
+        "2FF768": "Store the horizontal 8.8 step.",
+        "2FF76B": "Read the vertical component two bytes later.",
+        "2FF76E": "Scale it using the same rounding rule.",
+        "2FF771": "Store the vertical step. Integration subtracts this component."
+      }
+    },
+    {
+      "at": "2FF774",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Normalize register widths before returning to the emitter.",
+      "notes": {
+        "2FF774": "Success arrives with word A and indices. Failure arrives with byte A and word indices. SEP makes both byte-sized for the caller."
+      }
+    },
+    {
+      "at": "2FF777",
+      "count": 9,
+      "m": 16,
+      "x": 16,
+      "role": "Implement a signed half-step plus the original component.",
+      "notes": {
+        "2FF777": "Save the raw signed 16-bit component.",
+        "2FF77D": "Preserve bit 15 separately.",
+        "2FF783": "Shift the original word right logically.",
+        "2FF784": "Restore the old sign bit to form an arithmetic shift.",
+        "2FF788": "Add the original value with carry clear. Positive 361 becomes 541 and negative 361 becomes -542."
+      }
+    },
+    {
+      "at": "2FF78C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the hostile beam routine.",
+      "notes": {
+        "2FF78C": "Use the beam's +$01 byte independently of the emitter state.",
+        "2FF78E": "The program-bank table contains charge, flight and teardown entries."
+      }
+    },
+    {
+      "at": "2FF797",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Charge before entering flight.",
+      "notes": {
+        "2FF797": "Use a nested offset from +$02.",
+        "2FF799": "Call the initializer or marker wait.",
+        "2FF79C": "Refresh presentation after either substate. The release pass does not integrate velocity."
+      }
+    },
+    {
+      "at": "2FF7A4",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the beam without resetting its outstanding trail count.",
+      "notes": {
+        "2FF7A6": "Initialize the damage byte to one. The active contact call is outside the charge state.",
+        "2FF7A8": "Set health to one.",
+        "2FF7AA": "Clear +$30.",
+        "2FF7AC": "Clear +$28.",
+        "2FF7AE": "Select presentation offset zero.",
+        "2FF7B0": "Clear the contact counter. There is no corresponding clear of beam +$35 here.",
+        "2FF7B4": "Two movement calls until the first trail attempt.",
+        "2FF7B6": "Seed +$0E with two before the presentation pass.",
+        "2FF7B8": "Clear the horizontal fraction.",
+        "2FF7BA": "Clear the vertical fraction.",
+        "2FF7BE": "Finish clearing the word at +$1E.",
+        "2FF7C2": "Install charge script five.",
+        "2FF7C8": "Advance the nested substate."
+      }
+    },
+    {
+      "at": "2FF7CB",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Switch to flight on the end marker.",
+      "notes": {
+        "2FF7CB": "Advance the charge script.",
+        "2FF7D1": "Wait while +$0F bit 7 is clear.",
+        "2FF7D5": "Select script four.",
+        "2FF7DE": "Install the descriptor pair at DB:$D559. The terrain box follows five bytes later.",
+        "2FF7E4": "Select flight for the next dispatch.",
+        "2FF7E6": "Clear the charge substate."
+      }
+    },
+    {
+      "at": "2FF7E9",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Process one active beam pass.",
+      "notes": {
+        "2FF7E9": "The projectile dispatcher has already cleared bit 7 of +$0E.",
+        "2FF7EB": "Zero skips motion and player contact. $00:D87B clears this flag outside relative X [-32,288) or Y [-16,240). Inside, $00:D882 writes $81.",
+        "2FF7EF": "Set the contact mode byte.",
+        "2FF7F1": "Integrate, attempt a trail, then test terrain.",
+        "2FF7F4": "The player contact service still runs if the motion routine selected teardown on contact four.",
+        "2FF7F8": "Refresh presentation after contact. The next eligible pass uses the possibly changed state."
+      }
+    },
+    {
+      "at": "2FF7FC",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Schedule removal on the empty presentation flag.",
+      "notes": {
+        "2FF7FE": "State four defers slot clearing until the next dispatch.",
+        "2FF800": "Return without a presentation request on this branch."
+      }
+    },
+    {
+      "at": "2FF801",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Count terrain reports after movement and trail placement.",
+      "notes": {
+        "2FF801": "Add horizontal and subtract vertical velocity in fixed-point coordinates.",
+        "2FF805": "Use the post-motion position before the terrain service.",
+        "2FF808": "Compute terrain flags using the second rectangle.",
+        "2FF80E": "A zero low flag byte leaves the counter unchanged.",
+        "2FF810": "Increment once for a nonzero report, regardless of how many bits are set.",
+        "2FF816": "Any count other than four reaches the axis selection.",
+        "2FF81A": "State four wins before any negation or reflection request.",
+        "2FF81C": "Return to the outer contact and presentation calls."
+      }
+    },
+    {
+      "at": "2FF81D",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Give vertical contact priority.",
+      "notes": {
+        "2FF81D": "Switch to a word accumulator.",
+        "2FF821": "Test mask $000C first, including simultaneous corner reports.",
+        "2FF824": "Only the absence of both bits permits a horizontal reversal.",
+        "2FF82C": "Store the two's complement of the vertical step.",
+        "2FF82E": "Skip horizontal reversal even if both axes were flagged."
+      }
+    },
+    {
+      "at": "2FF830",
+      "count": 6,
+      "m": 16,
+      "x": 8,
+      "role": "Handle a horizontal report.",
+      "notes": {
+        "2FF830": "Inspect bits 0 and 1 of the same flags.",
+        "2FF833": "A nonzero report with neither axis mask still reaches the command path.",
+        "2FF83B": "Store the negated horizontal step."
+      }
+    },
+    {
+      "at": "2FF83D",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Finish a nonterminal contact.",
+      "notes": {
+        "2FF83D": "Restore byte accumulator mode.",
+        "2FF841": "Submit the positional command only for nonterminal reports."
+      }
+    },
+    {
+      "at": "2FF846",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt a trail allocation every second movement call.",
+      "notes": {
+        "2FF846": "Decrement the beam's local counter.",
+        "2FF848": "Odd movement calls return without requesting a slot.",
+        "2FF84C": "Reload two before checking the limit or allocator.",
+        "2FF850": "The limit compares for equality with six, without a greater-than check.",
+        "2FF852": "Exactly six pending children suppress this attempt.",
+        "2FF854": "Request a slot in the separate 40-entry effects pool. Return with byte A and word indices."
+      }
+    },
+    {
+      "at": "2FF858",
+      "count": 16,
+      "m": 8,
+      "x": 16,
+      "role": "Attach a transient effect to the beam.",
+      "notes": {
+        "2FF858": "An allocation failure consumes the attempt but does not increment the count.",
+        "2FF85A": "Increment the beam's +$35 byte only after success.",
+        "2FF85C": "Activate the effect slot.",
+        "2FF861": "Use effect ID $10.",
+        "2FF866": "Parameter $24 selects the four-byte setup record.",
+        "2FF86B": "The separate action byte $18 selects the eventual release callback.",
+        "2FF86E": "Clear effect +$03.",
+        "2FF873": "Copy the beam's attributes.",
+        "2FF878": "Read the beam's direct-page address as a word.",
+        "2FF879": "Keep this address in effect +$0C. It identifies the beam rather than the mounted emitter.",
+        "2FF87C": "Copy integer coordinates at the post-motion position."
+      }
+    },
+    {
+      "at": "2FF880",
+      "count": 2,
+      "m": 16,
+      "x": 16,
+      "role": "Return from a trail attempt.",
+      "notes": {
+        "2FF880": "Success has word A and X. A full pool branches here with byte A and word X. Both paths restore byte widths.",
+        "2FF882": "The timer and limit branches come directly here with byte widths."
+      }
+    },
+    {
+      "at": "2FF883",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Release the beam slot.",
+      "notes": {
+        "2FF883": "The projectile teardown clears four words without touching the trail count or freeing child slots here."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Emitter slot",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Routine byte followed by the substate byte. Main offsets 0, 2, 4 select setup, live and teardown. Live substates 0 and 2 alternate.",
+      "refs": [
+        "2FF648",
+        "2FF693",
+        "2FF6A4",
+        "2FF6EF",
+        "2FF712",
+        "2FF6D7"
+      ]
+    },
+    {
+      "base": "Emitter slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "The low pair of bits sets orientation flags. The remaining bits choose the script pair. The full byte indexes both launch tables.",
+      "refs": [
+        "2FF65B",
+        "2FF666",
+        "2FF668",
+        "2FF6E2",
+        "2FF736",
+        "2FF755"
+      ]
+    },
+    {
+      "base": "Emitter slot",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Decrement-before-test countdown. One initially, then 60 even after failed projectile reservation.",
+      "refs": [
+        "2FF68D",
+        "2FF6DE",
+        "2FF705"
+      ]
+    },
+    {
+      "base": "Emitter slot",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Cleared here only on the emitter. Each projectile has a different address for the same offset.",
+      "refs": [
+        "2FF68F"
+      ]
+    },
+    {
+      "base": "Emitter slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact descriptor offset $D54F in the inherited data bank. The second rectangle begins five bytes later.",
+      "refs": [
+        "2FF684",
+        "2FF687"
+      ]
+    },
+    {
+      "base": "Muzzle table",
+      "offset": "$06:D563 + 4 * parameter",
+      "size": 4,
+      "meaning": "Signed X and Y word offsets in pixels. Eight records end just before $D583. The native caller performs no clamping.",
+      "refs": [
+        "2FF742",
+        "2FF746",
+        "2FF74F"
+      ]
+    },
+    {
+      "base": "Direction table",
+      "offset": "$06:D583 + parameter",
+      "size": 1,
+      "meaning": "Byte offsets $70, $10, $50, $30, $50, $30, $70, $10 for parameters zero through seven. These offsets are already in bytes.",
+      "refs": [
+        "2FF75B",
+        "2FF75E",
+        "2FF761"
+      ]
+    },
+    {
+      "base": "Vector table",
+      "offset": "$06:F324 + direction offset",
+      "size": 4,
+      "meaning": "Two signed 8.8 components. Both magnitudes are 361 before scaling. Each launch produces +541 or -542 subpixels per update per axis.",
+      "refs": [
+        "2FF762",
+        "2FF76B",
+        "2FF783",
+        "2FF784",
+        "2FF788"
+      ]
+    },
+    {
+      "base": "Beam slot",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Main and nested states. Main zero charges, two flies, four retires. Charge offset zero initializes and two waits for the marker.",
+      "refs": [
+        "2FF78C",
+        "2FF797",
+        "2FF7C8",
+        "2FF7E4",
+        "2FF7E6",
+        "2FF7FE",
+        "2FF81A"
+      ]
+    },
+    {
+      "base": "Beam slot",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Presentation flag. The dispatcher clears bit 7. The flight path requires some remaining nonzero bit to move.",
+      "refs": [
+        "00D1B8",
+        "2FF7B6",
+        "2FF7E9",
+        "2FF7EB"
+      ]
+    },
+    {
+      "base": "Beam slot",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed 8.8 horizontal then vertical step. Motion adds X and subtracts Y. At a corner the vertical sign changes first and the horizontal value is retained.",
+      "refs": [
+        "2FF768",
+        "2FF771",
+        "2FF801",
+        "2FF82C",
+        "2FF83B"
+      ]
+    },
+    {
+      "base": "Beam slot",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Contact descriptor $D559 is installed at charge completion. The second rectangle begins at $D55E and is used for terrain.",
+      "refs": [
+        "2FF7DB",
+        "2FF7DE",
+        "2FF808"
+      ]
+    },
+    {
+      "base": "Beam slot",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Low collision report byte. Bits $0C take precedence over $03. Each nonzero report increments the counter once.",
+      "refs": [
+        "2FF80C",
+        "2FF80E",
+        "2FF81F",
+        "2FF821",
+        "2FF830"
+      ]
+    },
+    {
+      "base": "Beam slot",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Outstanding trail count. Equality with six suppresses the next allocation. A successful request increments it, and the child decrements it by address when its marker is already set.",
+      "refs": [
+        "2FF84E",
+        "2FF850",
+        "2FF85A",
+        "03EC4D"
+      ]
+    },
+    {
+      "base": "Beam slot",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Terrain report count, cleared on initialization. Exactly four selects teardown before reflection.",
+      "refs": [
+        "2FF7B0",
+        "2FF810",
+        "2FF812",
+        "2FF814",
+        "2FF81A"
+      ]
+    },
+    {
+      "base": "Beam slot",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Countdown in motion calls. Reset to two before the cap and allocation checks, including the failure path.",
+      "refs": [
+        "2FF7B4",
+        "2FF846",
+        "2FF84C"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Callback byte offset $18 selects the bank $03 handler at $EC45 after setup.",
+      "refs": [
+        "2FF86B",
+        "03EB03",
+        "03EB05"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Setup parameter $24 selects byte offset $90 in the four-byte descriptor table. Initialization clears this field.",
+      "refs": [
+        "2FF866",
+        "03EAC9",
+        "03EACB",
+        "03EACF",
+        "03EAD0"
+      ]
+    },
+    {
+      "base": "Effect slot",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Parent beam address copied from the direct-page register. This callback uses no actor ID or generation check before decrementing the parent's byte.",
+      "refs": [
+        "2FF878",
+        "2FF879",
+        "03EC4B",
+        "03EC4D"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00F673",
+      "width": 2,
+      "bank": "00",
+      "target": "00F72B",
+      "use": "00D01C",
+      "meaning": "Effect table entry $10 at index $20."
+    },
+    {
+      "at": "00F72C",
+      "width": 3,
+      "bank": "03",
+      "target": "03EAC3",
+      "use": "00F72B",
+      "meaning": "Long call to the effect setup and dispatch code."
+    },
+    {
+      "at": "00FA71",
+      "width": 2,
+      "bank": "00",
+      "target": "00FB29",
+      "use": "00D1BE",
+      "meaning": "Projectile table entry $1D."
+    },
+    {
+      "at": "00FB2A",
+      "width": 3,
+      "bank": "2F",
+      "target": "2FF78C",
+      "use": "00FB29",
+      "meaning": "Long call to the beam."
+    },
+    {
+      "at": "00FC16",
+      "width": 2,
+      "bank": "00",
+      "target": "00FDAE",
+      "use": "00D225",
+      "meaning": "Bank zero enemy table slot for ID $44."
+    },
+    {
+      "at": "00FDAF",
+      "width": 3,
+      "bank": "2F",
+      "target": "2FF648",
+      "use": "00FDAE",
+      "meaning": "Long call to the emitter."
+    },
+    {
+      "at": "03EB20",
+      "width": 2,
+      "bank": "03",
+      "target": "03EC45",
+      "use": "03EB05",
+      "meaning": "Action $18 selects a release callback that addresses the parent slot."
+    },
+    {
+      "at": "03EC53",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "03EC52",
+      "meaning": "Retire this effect without treating its parent pointer as a placement link."
+    },
+    {
+      "at": "2FF64D",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF653",
+      "use": "2FF64A",
+      "meaning": "Emitter state zero initializes the slot."
+    },
+    {
+      "at": "2FF64F",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF69A",
+      "use": "2FF64A",
+      "meaning": "Emitter state two handles cooldown, attack and contact."
+    },
+    {
+      "at": "2FF651",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF715",
+      "use": "2FF64A",
+      "meaning": "Emitter state four rearms the placement and frees the slot."
+    },
+    {
+      "at": "2FF69B",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "2FF69A",
+      "meaning": "Camera retirement test for the emitter."
+    },
+    {
+      "at": "2FF6C8",
+      "width": 3,
+      "bank": "02",
+      "target": "02C11B",
+      "use": "2FF6C7",
+      "meaning": "Attempt one effect for each of six selectors."
+    },
+    {
+      "at": "2FF6DA",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF6DE",
+      "use": "2FF6A6",
+      "meaning": "Local substate zero handles the cooldown."
+    },
+    {
+      "at": "2FF6DC",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF6F2",
+      "use": "2FF6A6",
+      "meaning": "Local substate two handles the release marker."
+    },
+    {
+      "at": "2FF6FB",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF719",
+      "use": "2FF6FA",
+      "meaning": "Program-bank call to the launch attempt."
+    },
+    {
+      "at": "2FF716",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "2FF715",
+      "meaning": "Rearm the associated WRAM placement if linked, then clear the emitter."
+    },
+    {
+      "at": "2FF71A",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "2FF719",
+      "meaning": "First-free allocation from eight 64-byte hostile projectile slots."
+    },
+    {
+      "at": "2FF766",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF777",
+      "use": "2FF765",
+      "meaning": "Apply the signed scale to X."
+    },
+    {
+      "at": "2FF76F",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF777",
+      "use": "2FF76E",
+      "meaning": "Apply the signed scale to Y."
+    },
+    {
+      "at": "2FF791",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF797",
+      "use": "2FF78E",
+      "meaning": "Beam state zero handles initialization and charge."
+    },
+    {
+      "at": "2FF793",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF7E9",
+      "use": "2FF78E",
+      "meaning": "Beam state two integrates a live shot."
+    },
+    {
+      "at": "2FF795",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF883",
+      "use": "2FF78E",
+      "meaning": "Beam state four clears the projectile slot."
+    },
+    {
+      "at": "2FF7A0",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF7A4",
+      "use": "2FF799",
+      "meaning": "Charge substate zero initializes the projectile."
+    },
+    {
+      "at": "2FF7A2",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF7CB",
+      "use": "2FF799",
+      "meaning": "Charge substate two waits for a script marker."
+    },
+    {
+      "at": "2FF7F2",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF801",
+      "use": "2FF7F1",
+      "meaning": "Local beam motion and terrain step."
+    },
+    {
+      "at": "2FF7F5",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "2FF7F4",
+      "meaning": "Check the player after terrain processing, even on the fourth report."
+    },
+    {
+      "at": "2FF7F9",
+      "width": 3,
+      "bank": "00",
+      "target": "00D859",
+      "use": "2FF7F8",
+      "meaning": "Refresh the beam's visibility for the next pass."
+    },
+    {
+      "at": "2FF802",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9AF",
+      "use": "2FF801",
+      "meaning": "Signed 8.8 motion on the full position."
+    },
+    {
+      "at": "2FF806",
+      "width": 2,
+      "bank": "2F",
+      "target": "2FF846",
+      "use": "2FF805",
+      "meaning": "Local trail controller runs before terrain."
+    },
+    {
+      "at": "2FF809",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "2FF808",
+      "meaning": "Terrain report using the second descriptor."
+    },
+    {
+      "at": "2FF855",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "2FF854",
+      "meaning": "Effect slot allocator."
+    },
+    {
+      "at": "2FF87D",
+      "width": 3,
+      "bank": "08",
+      "target": "08E2D4",
+      "use": "2FF87C",
+      "meaning": "Copy the parent's integer coordinates to the child slot."
+    },
+    {
+      "at": "2FF884",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB67",
+      "use": "2FF883",
+      "meaning": "Tail call to projectile-specific slot release."
+    }
+  ],
+  "gaps": [
+    "DB $06 for the data lookups is supported by initialization at $00:8038..803B, matching descriptor and vector records and the existing reviewed tests. The animation services temporarily switch banks and restore the caller bank at $08:C6D8. No live trace established DB on every path.",
+    "Refleczer.ThinkOriginalControl uses a global entity count threshold instead of the eight native projectile slots. RefleczerBeam has no corresponding trail allocator. It calls Kill on contact four while the native outer routine still calls $08:D752 and $00:D859. The effect on actual frame ordering remains unmeasured.",
+    "The beam setup and release paths leave +$35 untouched. A late trail callback addresses that byte without checking the current occupant. Slot reuse before the marker and any resulting interference are unverified. The equality check at six is not a saturating clamp.",
+    "This static review verifies which map records and control paths exist. Engine collision sweeps, actual queue pressure, deferred removal timing and full gameplay parity were not tested."
+  ]
+}

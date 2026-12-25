@@ -1,0 +1,2037 @@
+{
+  "id": "x2-actor-pararoid-s38",
+  "game": "X2",
+  "title": "Pararoid S-38 magnetic field, chassis jumps and scrap launch",
+  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. The two type 3 ID $12 rows are stage 1 indices 62 and 118 at $29:D7FB and $29:D998. The latter marker at (4000,1888) shares the room with type 1 ID $1B parameter 3 at $29:D972 (3896,1888). This identifies a stage-local producer for the previously unresolved $1F53 input. The alternating field writes a global mode. It separately restricts the player's acceleration to [3872,4064), while the emitter can survive for player X in [3680,4256) and Y in [1824,2016). Neither the chassis nor its shot performs that narrower test. The ordinary projectile and enemy passes precede this field writer. Use the mode present at their dispatch, including across phase changes. DBR $06 supplies the tables, D identifies a slot and the shown ordinary entries use A8/X8. Word velocities are signed 8.8 with upward-positive Y.",
+  "sources": [
+    "docs/enemies/native/review/X2-PararoidS38.md",
+    "docs/enemies/native/pararoid-s38-source.json",
+    "docs/levels/native-level-animation.md",
+    "XSharp/Engine/Entities/Logical/MagneticField.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Junk.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38JunkMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/PararoidS38Scrap.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.Tests/X2PararoidS38ReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00CECA",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select projectile pass.",
+      "notes": {
+        "00CECD": "Zero $1F26 selects ordinary shots.",
+        "00CECF": "Run restricted shots otherwise.",
+        "00CED2": "Rejoin at the next pool."
+      }
+    },
+    {
+      "at": "00CED4",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run ordinary shots first.",
+      "notes": {
+        "00CED4": "The $1318 pool runs before the chassis can allocate another shot."
+      }
+    },
+    {
+      "at": "00CEE4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Choose enemy pass.",
+      "notes": {
+        "00CEE7": "Zero $1F27 selects ordinary enemies.",
+        "00CEE9": "Otherwise run restricted enemies.",
+        "00CEEC": "Rejoin after their pass."
+      }
+    },
+    {
+      "at": "00CEEE",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Update the body and chassis pool.",
+      "notes": {
+        "00CEEE": "This pass precedes the field controller."
+      }
+    },
+    {
+      "at": "00CF2F",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the small object pass.",
+      "notes": {
+        "00CF32": "Zero $1F29 allows ordinary field updates.",
+        "00CF34": "Run restricted objects otherwise.",
+        "00CF37": "Skip the ordinary pass."
+      }
+    },
+    {
+      "at": "00CF39",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Run field owners after both consumers.",
+      "notes": {
+        "00CF39": "Type 1 ID $1B can now change $1F53."
+      }
+    },
+    {
+      "at": "00D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Visit fifteen 64-byte enemy slots in ascending order.",
+      "notes": {
+        "00D1C6": "Bind D to the slot starting at $0D18.",
+        "00D1CB": "Skip free entries.",
+        "00D1CD": "Dispatch active enemies.",
+        "00D1D3": "Switch path if the hold became active.",
+        "00D1D8": "Advance 64 bytes.",
+        "00D1DE": "Continue below $10D8."
+      }
+    },
+    {
+      "at": "00D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve body and chassis by ID.",
+      "notes": {
+        "00D215": "Remember previous integer X.",
+        "00D219": "Remember previous integer Y.",
+        "00D21F": "Clear the prior admission bit.",
+        "00D223": "Double the ID for word entries.",
+        "00D225": "Index the $FB8E table in the program bank."
+      }
+    },
+    {
+      "at": "00FCB8",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the parent.",
+      "notes": {
+        "00FCB8": "Type 3 ID $12."
+      }
+    },
+    {
+      "at": "01C31A",
+      "count": 28,
+      "m": 8,
+      "x": 8,
+      "role": "Run the parent state, then gate damage and display.",
+      "notes": {
+        "01C31C": "Merge saved attribute bits.",
+        "01C320": "Use the even primary state.",
+        "01C327": "State 4 bypasses ordinary combat.",
+        "01C32B": "Nonzero +$33 also skips the checks.",
+        "01C32D": "Check weapon interaction.",
+        "01C335": "Remove attribute bits 1 to 3 on a response.",
+        "01C33B": "Test the low seven HP bits.",
+        "01C33F": "Enter defeat.",
+        "01C341": "Reset the secondary state.",
+        "01C343": "Check player contact.",
+        "01C350": "Suppress queueing on odd flash updates.",
+        "01C354": "An unactivated parent skips queueing.",
+        "01C356": "Tail-call the admission service."
+      }
+    },
+    {
+      "at": "01C35A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Return without queueing.",
+      "notes": {
+        "01C35A": "Return to the veneer."
+      }
+    },
+    {
+      "at": "01C361",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the opening state.",
+      "notes": {
+        "01C363": "Use offsets 0, 2 and 4."
+      }
+    },
+    {
+      "at": "01C36C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Select the early chassis route.",
+      "notes": {
+        "01C36E": "Test the low parameter nibble.",
+        "01C370": "A nonzero value postpones allocation.",
+        "01C372": "Widen X for a slot address."
+      }
+    },
+    {
+      "at": "01C374",
+      "count": 14,
+      "m": 8,
+      "x": 16,
+      "role": "Create the first room chassis and exchange pointers.",
+      "notes": {
+        "01C374": "Probe the enemy pool.",
+        "01C378": "On failure retry at the call immediately, with no intervening return.",
+        "01C37A": "Claim the slot.",
+        "01C37F": "Set type 3 ID $14.",
+        "01C382": "Use subtype zero.",
+        "01C385": "Store child address at parent +$3C.",
+        "01C38A": "Store parent D at child +$33.",
+        "01C38F": "Both entry paths now require X8. The nonzero subtype already has it.",
+        "01C393": "Select the threshold test and fall through."
+      }
+    },
+    {
+      "at": "01C395",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Request the room lock once the player passes the threshold.",
+      "notes": {
+        "01C39A": "Threshold is marker X minus 128.",
+        "01C3A0": "Equality still waits in the normal map range.",
+        "01C3A5": "Save requested maximum X and then both Y bounds.",
+        "01C3BD": "Request both X limits at marker X minus 160.",
+        "01C3C9": "Both Y limits use marker Y minus 96.",
+        "01C3D3": "Wait for camera alignment on a later dispatch.",
+        "01C3D5": "Enter the player hold service.",
+        "01C3D9": "Increment the hold byte.",
+        "01C3DC": "Both exits narrow A."
+      }
+    },
+    {
+      "at": "01C3DF",
+      "count": 46,
+      "m": 8,
+      "x": 8,
+      "role": "Require exact scroll X before selecting an encounter.",
+      "notes": {
+        "01C3E7": "Compare the requested integer X with current scroll.",
+        "01C3EC": "Any inequality returns via $C3DC.",
+        "01C3EE": "Apply the common enemy defaults.",
+        "01C3FB": "Save the attribute subset.",
+        "01C3FF": "Initialize HP to 36.",
+        "01C403": "Store contact strength 2.",
+        "01C413": "Clear both bytes of the delay.",
+        "01C418": "Bind the body collision record.",
+        "01C41E": "Initialize the selected action.",
+        "01C42C": "Nonzero low nibble selects the second entry.",
+        "01C430": "Zero starts assembly state $0C.",
+        "01C43E": "Enter the active dispatcher."
+      }
+    },
+    {
+      "at": "01C440",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Offset the second parent before creating its chassis.",
+      "notes": {
+        "01C44A": "Add 32 to parent X.",
+        "01C452": "Add 144 to Y, producing (4032,2032).",
+        "01C454": "Clear both velocity words.",
+        "01C45A": "Release player control.",
+        "01C45E": "Clear the hold byte.",
+        "01C463": "Set state 8.",
+        "01C467": "Select step 4.",
+        "01C46D": "Increment the cleared delay to one."
+      }
+    },
+    {
+      "at": "01C473",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the selected active action.",
+      "notes": {
+        "01C477": "State 8 enters $C5F2 on the same call.",
+        "01C47A": "Advance the action after its handler."
+      }
+    },
+    {
+      "at": "01C5F2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the second opening step.",
+      "notes": {
+        "01C5F4": "Step 4 selects the allocation delay."
+      }
+    },
+    {
+      "at": "01C638",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the second chassis when the delay reaches zero.",
+      "notes": {
+        "01C63A": "Decrement a word. A delay of one expires immediately.",
+        "01C63E": "Return if still waiting.",
+        "01C642": "Request a 64-byte enemy slot.",
+        "01C646": "Repeat the same request on failure.",
+        "01C64D": "Set ID $14.",
+        "01C652": "Use subtype 2.",
+        "01C655": "Save the child address.",
+        "01C65A": "Write the parent address into the child.",
+        "01C661": "Advance to the following step.",
+        "01C663": "Reset the attachment substate."
+      }
+    },
+    {
+      "at": "00FCC2",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter the linked chassis.",
+      "notes": {
+        "00FCC2": "Type 3 ID $14."
+      }
+    },
+    {
+      "at": "048332",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select a chassis subtype.",
+      "notes": {
+        "048334": "The subtype itself is a byte offset. Values 0 and 2 share $8340."
+      }
+    },
+    {
+      "at": "048340",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a chassis state.",
+      "notes": {
+        "048342": "Use the chassis primary state."
+      }
+    },
+    {
+      "at": "04834B",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the chassis from its parent.",
+      "notes": {
+        "048357": "Reset the secondary state and action.",
+        "048368": "Bind the chassis collision pointer.",
+        "048373": "Copy its facing bit.",
+        "048386": "Nonzero subtype keeps these coordinates and facing.",
+        "048398": "Add 92 to Y.",
+        "04834B": "The common initializer sets state 2.",
+        "04835B": "Clear local flags.",
+        "04836C": "Read the parent address.",
+        "04837A": "Copy the integer X word.",
+        "04837F": "Copy integer Y.",
+        "04838F": "Subtype zero adds 46 to X.",
+        "04839E": "Clear the facing bit."
+      }
+    },
+    {
+      "at": "0484EA",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Run chassis logic before storing the latest position sample.",
+      "notes": {
+        "048501": "Store the latest integer X.",
+        "048507": "Store Y in the same pair.",
+        "0484EC": "Secondary state 6 runs combat.",
+        "0484F6": "Wrap the position cursor after four word pairs.",
+        "0484F8": "Publish the new cursor."
+      }
+    },
+    {
+      "at": "0485C9",
+      "count": 21,
+      "m": 8,
+      "x": 8,
+      "role": "Load acceleration every combat update.",
+      "notes": {
+        "0485C9": "Read the global mode, with no local position comparison.",
+        "0485CC": "Use it directly as a byte index into bank $06.",
+        "0485CF": "Refresh vertical acceleration at +$1E.",
+        "0485D3": "Run the current action before updating the parent.",
+        "0485DA": "Only exact flag value 3 selects the following state.",
+        "0485DE": "Select state 4.",
+        "0485E4": "Consume bit 1 of the local flags.",
+        "0485E8": "Fetch the parent slot.",
+        "0485EC": "Overwrite only the integer parent X.",
+        "0485F1": "Copy integer Y, preserving parent fractions."
+      }
+    },
+    {
+      "at": "00D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Walk the 40 small-object records.",
+      "notes": {
+        "00D00D": "Bind D from $1818 upward.",
+        "00D012": "Ignore inactive slots.",
+        "00D016": "Clear the previous admission bit.",
+        "00D01A": "Double the ID.",
+        "00D01C": "Select the small-object veneer.",
+        "00D022": "Step by 32 bytes.",
+        "00D028": "Continue below $1D18."
+      }
+    },
+    {
+      "at": "00F75E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reach the stage field controller.",
+      "notes": {
+        "00F75E": "Type 1 ID $1B."
+      }
+    },
+    {
+      "at": "29CFDD",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the field owner.",
+      "notes": {
+        "29CFDF": "Substate zero tests ownership. Offset 2 updates an existing field."
+      }
+    },
+    {
+      "at": "29CFE6",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Reject a second field owner.",
+      "notes": {
+        "29CFE6": "Count other active small slots with this ID.",
+        "29CFEC": "No peers allows initialization.",
+        "29CFEE": "Otherwise clear the linked record."
+      }
+    },
+    {
+      "at": "08DEB4",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "Count matching slots while excluding the caller.",
+      "notes": {
+        "08DEB6": "Y counts result bytes.",
+        "08DEBF": "Skip a zero header.",
+        "08DEC6": "Compare the small-object IDs.",
+        "08DECA": "Skip a different ID.",
+        "08DECD": "Stage the matching address.",
+        "08DED7": "The current D does not advance the result count.",
+        "08DED9": "Two bytes per peer.",
+        "08DEDD": "Next 32-byte slot.",
+        "08DEE4": "Stop at the end of the shared pool.",
+        "08DEE6": "Restore byte widths."
+      }
+    },
+    {
+      "at": "29CFF2",
+      "count": 22,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a field from its placement parameter.",
+      "notes": {
+        "29CFF7": "Initial phase timer is ten.",
+        "29CFF9": "Clear the two child links.",
+        "29D001": "Seed the emission clock at one.",
+        "29D005": "Cache the parameter in $1F54.",
+        "29D00C": "Compute nine times the parameter.",
+        "29D00F": "Read the mode at the start of the selected nine-byte row.",
+        "29D012": "Use that mode as a secondary dispatch offset.",
+        "29D014": "Begin at phase zero.",
+        "29D018": "Select active updates."
+      }
+    },
+    {
+      "at": "29D01B",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Release the global mode when the player leaves the outer bounds.",
+      "notes": {
+        "29D01B": "Carry reports outside.",
+        "29D01E": "Retain an in-range owner.",
+        "29D020": "Clear the global selector.",
+        "29D023": "Release linked actors.",
+        "29D026": "Run the restoration helper.",
+        "29D029": "Rearm the placement."
+      }
+    },
+    {
+      "at": "29D02D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select the field pattern.",
+      "notes": {
+        "29D02F": "Parameter 3 supplies mode 4, the alternating path."
+      }
+    },
+    {
+      "at": "29D25A",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the field within a horizontally extended player region.",
+      "notes": {
+        "29D25A": "Save caller status.",
+        "29D261": "Prepare a zero high byte for the index.",
+        "29D26A": "Form nine times the parameter.",
+        "29D273": "Bias player X by 192 pixels.",
+        "29D279": "Reject below the left threshold.",
+        "29D27B": "The accepted comparison supplies carry. Subtract 384 to test player X minus 192.",
+        "29D281": "Reject at or beyond the right threshold.",
+        "29D289": "Reject below the minimum Y coordinate.",
+        "29D28E": "The upper numeric Y bound is exclusive.",
+        "29D292": "Restore the original widths."
+      }
+    },
+    {
+      "at": "29D293",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Keep the owner.",
+      "notes": {
+        "29D293": "Clear carry for a retained field."
+      }
+    },
+    {
+      "at": "29D295",
+      "count": 1,
+      "m": 16,
+      "x": 16,
+      "role": "Restore status on rejection.",
+      "notes": {
+        "29D295": "Recover the caller's byte widths."
+      }
+    },
+    {
+      "at": "29D296",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Reject the owner.",
+      "notes": {
+        "29D296": "Set carry to request retirement."
+      }
+    },
+    {
+      "at": "29D060",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the active alternating phase.",
+      "notes": {
+        "29D064": "Decrement the 16-bit timer.",
+        "29D068": "At zero switch phases instead of invoking their normal writer.",
+        "29D06C": "Byte offsets 0, 2, 4 and 6 select neutral, up, neutral and down."
+      }
+    },
+    {
+      "at": "29D070",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Advance the phase without calling the new writer yet.",
+      "notes": {
+        "29D070": "Clear previous child links.",
+        "29D073": "Run the restoration helper.",
+        "29D07E": "Keep offsets below 8.",
+        "29D082": "Store the wrapped phase.",
+        "29D086": "Offset 2 prepares the upward change.",
+        "29D08A": "Offset 6 prepares the downward change.",
+        "29D08C": "Neutral phases skip the allocation call."
+      }
+    },
+    {
+      "at": "29D08E",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Choose the upward companion.",
+      "notes": {
+        "29D090": "Pass the selected subtype to $D200."
+      }
+    },
+    {
+      "at": "29D092",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare companions for a non-neutral phase.",
+      "notes": {
+        "29D092": "Select the downward subtype.",
+        "29D094": "Attempt the two companion allocations. Success restores X8, failure can retain X16."
+      }
+    },
+    {
+      "at": "29D097",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Install the next phase duration.",
+      "notes": {
+        "29D097": "The normal path reads the phase byte. If allocation failed with X16, this load also reads +$04.",
+        "29D09B": "Fetch a little-endian duration from bank $06.",
+        "29D09E": "The next dispatch decrements this word.",
+        "29D0A2": "No new mode has been published in this transition path."
+      }
+    },
+    {
+      "at": "29D200",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Attempt a companion in the small-object pool.",
+      "notes": {
+        "29D202": "Widen the slot index.",
+        "29D205": "Allocate a small object.",
+        "29D209": "Success continues with a word index.",
+        "29D20C": "Failure returns without narrowing X."
+      }
+    },
+    {
+      "at": "29D20D",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Link the first companion before requesting the second.",
+      "notes": {
+        "29D20D": "Retain its slot offset.",
+        "29D214": "Set ID $33.",
+        "29D218": "Use the chosen parameter.",
+        "29D225": "Copy integer X and Y.",
+        "29D22F": "Request an enemy slot.",
+        "29D233": "Success continues to setup.",
+        "29D235": "Failure also returns with X16."
+      }
+    },
+    {
+      "at": "29D236",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Complete the second companion.",
+      "notes": {
+        "29D236": "Store the enemy slot address.",
+        "29D23D": "Set ID 2.",
+        "29D242": "Set parameter 7.",
+        "29D24F": "Copy both position words.",
+        "29D257": "Only full success explicitly returns X8."
+      }
+    },
+    {
+      "at": "29D0AB",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Publish upward field mode before emission.",
+      "notes": {
+        "29D0AD": "Global mode 1 applies to the chassis and shots.",
+        "29D0B2": "Stage player acceleration $20.",
+        "29D0B5": "Test player X separately."
+      }
+    },
+    {
+      "at": "29D152",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Publish downward field mode before emission.",
+      "notes": {
+        "29D154": "Global mode 2 applies to both consumers.",
+        "29D159": "Stage player acceleration $80.",
+        "29D15C": "Apply only inside the narrower player interval."
+      }
+    },
+    {
+      "at": "29D1F5",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Publish neutral mode.",
+      "notes": {
+        "29D1F5": "Clear the global mode.",
+        "29D1FA": "Stage the normal $40 acceleration.",
+        "29D1FD": "Tail-call the same player test."
+      }
+    },
+    {
+      "at": "29D298",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the player's gravity byte within the narrow X interval.",
+      "notes": {
+        "29D298": "Narrow both widths regardless of incoming indices.",
+        "29D2A3": "Index the nine-byte row again.",
+        "29D2AE": "Player X below the left edge uses the default.",
+        "29D2B3": "X equal to the right edge also uses the default.",
+        "29D2BA": "Write the requested player acceleration to $09F6.",
+        "29D2BD": "Skip the fallback."
+      }
+    },
+    {
+      "at": "29D2BF",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Apply default gravity in the outer margin.",
+      "notes": {
+        "29D2C3": "Write $40 to the player while leaving $1F53 unchanged.",
+        "29D2C8": "Return to the field phase."
+      }
+    },
+    {
+      "at": "04869D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Select a long jump step.",
+      "notes": {
+        "04869F": "Index by even byte offset at +$27."
+      }
+    },
+    {
+      "at": "0486B2",
+      "count": 18,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the long jump.",
+      "notes": {
+        "0486B4": "Set the motion flag.",
+        "0486B9": "The second shift puts facing bit 6 in carry.",
+        "0486BF": "Keep positive $0110 for rightward travel.",
+        "0486C4": "Set horizontal velocity to plus or minus 272.",
+        "0486C9": "Start at upward velocity 1940.",
+        "0486CF": "Use a 16-update wait.",
+        "0486D3": "Finish advancing to step 2."
+      }
+    },
+    {
+      "at": "04875D",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Integrate a rising step with this update's field value.",
+      "notes": {
+        "048762": "Subtract +$1E from upward velocity before moving.",
+        "048766": "Resolve terrain.",
+        "048774": "Skip the horizontal clear without side contact.",
+        "048776": "Zero both X velocity bytes.",
+        "048780": "Remain in this step while upward velocity is nonnegative.",
+        "048782": "Otherwise enter the apex wait.",
+        "04875F": "Change the component action.",
+        "04876E": "Ceiling contact clears vertical velocity."
+      }
+    },
+    {
+      "at": "048784",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Start the apex interval.",
+      "notes": {
+        "048784": "Only the ceiling path clears both upward velocity bytes here.",
+        "048790": "Advance to the next step.",
+        "04878A": "Wait 16 updates.",
+        "04878C": "Reset horizontal acceleration."
+      }
+    },
+    {
+      "at": "048793",
+      "count": 29,
+      "m": 8,
+      "x": 8,
+      "role": "Latch independent acceleration for long-jump descent.",
+      "notes": {
+        "048795": "Clear facing bit 6 before choosing the new direction.",
+        "0487A2": "Nonnegative player X minus actor X selects right.",
+        "0487A7": "Apply the facing bit.",
+        "0487AB": "Wait for the timer to expire.",
+        "0487B4": "Copy current acceleration into upward velocity.",
+        "0487B8": "Word BIT at +$10 tests bit 6 of +$11. Facing right keeps the positive sign.",
+        "0487BE": "Install the signed horizontal launch velocity.",
+        "0487C4": "Latch the current gravity byte as horizontal acceleration.",
+        "0487C8": "Advance to descent."
+      }
+    },
+    {
+      "at": "0487CB",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Start a descending step.",
+      "notes": {
+        "0487CD": "Update the component action.",
+        "0487D6": "Choose the positive horizontal helper when facing right.",
+        "0487D8": "Subtract latched horizontal acceleration for leftward motion.",
+        "0487DC": "Rejoin after integrating."
+      }
+    },
+    {
+      "at": "0487DE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the integrated location.",
+      "notes": {
+        "0487DE": "Add the latched horizontal acceleration when facing right.",
+        "0487E2": "Apply terrain collision for either direction.",
+        "0487EA": "Floor contact takes the landing route.",
+        "0487F0": "No side collision leaves horizontal speed untouched.",
+        "0487F2": "Clear horizontal velocity after side contact.",
+        "0487F6": "Return through the shared exit."
+      }
+    },
+    {
+      "at": "00D919",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate left and reduce upward velocity.",
+      "notes": {
+        "00D928": "Store previous upward velocity minus unsigned +$1E.",
+        "00D92D": "Use the low byte of the separately latched +$1F.",
+        "00D936": "Store previous X velocity minus that byte.",
+        "00D938": "Integrate both updated words."
+      }
+    },
+    {
+      "at": "00D93A",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Accelerate right and reduce upward velocity.",
+      "notes": {
+        "00D949": "Store upward velocity minus current +$1E.",
+        "00D951": "Add the independent +$1F magnitude to X velocity.",
+        "00D953": "Store the resulting word.",
+        "00D955": "Integrate with the same shared helper."
+      }
+    },
+    {
+      "at": "0488CF",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the scrap shot action.",
+      "notes": {
+        "0488D1": "Set the current action flag.",
+        "0488D5": "Use +$27 for launch, wait or next action."
+      }
+    },
+    {
+      "at": "0488DE",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Prepare a one-update fallback before requesting a shot.",
+      "notes": {
+        "0488E0": "Mark the action.",
+        "0488E4": "Set delay to one before allocation.",
+        "0488E6": "Request the first free projectile slot. Return with X16."
+      }
+    },
+    {
+      "at": "0488EA",
+      "count": 17,
+      "m": 8,
+      "x": 16,
+      "role": "Publish the projectile parameters only on success.",
+      "notes": {
+        "048904": "Copy integer Y the same way.",
+        "048911": "Set the successful delay to 60.",
+        "0488EA": "Failure bypasses all child writes and preserves the one-update delay.",
+        "0488EC": "Claim the free slot.",
+        "0488F1": "Use projectile ID 6.",
+        "0488F8": "Copy only facing bit 6 to the subtype.",
+        "0488FF": "Copy integer X without changing its fraction.",
+        "04890B": "Make the auxiliary request only on success."
+      }
+    },
+    {
+      "at": "048913",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Advance to the common waiting step.",
+      "notes": {
+        "048913": "Normalize X after allocation.",
+        "048917": "Advance the step by two."
+      }
+    },
+    {
+      "at": "04891A",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Spend the selected delay.",
+      "notes": {
+        "048920": "Move to step 4.",
+        "04891C": "Continue waiting until zero."
+      }
+    },
+    {
+      "at": "048948",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Select the next scripted action.",
+      "notes": {
+        "048948": "Advance the script position.",
+        "048950": "Load the next action from DBR $06.",
+        "048953": "Replace the action byte.",
+        "048955": "Reset the step.",
+        "04894D": "Add the selected script base."
+      }
+    },
+    {
+      "at": "00DB1C",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Scan eight 64-byte projectile slots.",
+      "notes": {
+        "00DB1E": "First base is $1318.",
+        "00DB24": "An empty word returns Z set via $00:DAFF.",
+        "00DB28": "Advance by $40.",
+        "00DB2F": "Continue below $1518.",
+        "00DB33": "Return Z clear on exhaustion."
+      }
+    },
+    {
+      "at": "00D15A",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch ordinary projectiles.",
+      "notes": {
+        "00D15F": "Use each slot as D.",
+        "00D164": "Skip inactive slots.",
+        "00D166": "Run the projectile controller.",
+        "00D16C": "A hold can switch the remaining pass.",
+        "00D171": "Advance 64 bytes.",
+        "00D177": "Continue below $1518."
+      }
+    },
+    {
+      "at": "00D1AA",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Select the projectile by ID.",
+      "notes": {
+        "00D1AE": "Save integer X and then Y.",
+        "00D1B8": "Clear the old admission bit.",
+        "00D1BC": "Double the ID.",
+        "00D1BE": "Jump through $FA37 in bank $00."
+      }
+    },
+    {
+      "at": "00FAB6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Enter scrap logic.",
+      "notes": {
+        "00FAB6": "Projectile ID $06."
+      }
+    },
+    {
+      "at": "04CD09",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select setup, flight or rebound.",
+      "notes": {
+        "04CD0B": "Index three words by the even primary state."
+      }
+    },
+    {
+      "at": "04CD15",
+      "count": 44,
+      "m": 8,
+      "x": 8,
+      "role": "Set the initial shot velocity and one shared pose choice.",
+      "notes": {
+        "04CD19": "Copy resource state indexed by the parent ID.",
+        "04CD23": "Merge facing from the subtype.",
+        "04CD2C": "Bit 6 clear selects $FC80, otherwise $0380.",
+        "04CD31": "Store signed horizontal velocity.",
+        "04CD36": "Upward velocity starts at -48.",
+        "04CD3A": "Clear both probe offsets.",
+        "04CD40": "Set contact strength 2.",
+        "04CD44": "Start at four HP.",
+        "04CD48": "Use receiver row 3.",
+        "04CD54": "Draw once for both pose and box.",
+        "04CD58": "Select even offsets 0, 2, 4 or 6.",
+        "04CD5D": "Load the bank-$06 box address.",
+        "04CD60": "Bind the box.",
+        "04CD65": "Halve the offset to index the byte table.",
+        "04CD67": "Both middle choices select $26 and the same box.",
+        "04CD6A": "Initialize the chosen pose.",
+        "04CD70": "Use acceleration magnitude 16.",
+        "04CD74": "Fall directly into the first move."
+      }
+    },
+    {
+      "at": "04CD76",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Check the field every flight update.",
+      "notes": {
+        "04CD76": "Read the global mode independently of player acceleration.",
+        "04CD7A": "Mode 1 adds 16 to upward velocity.",
+        "04CD7D": "Mode 2 subtracts 16.",
+        "04CD7F": "Other values use unchanged velocities.",
+        "04CD83": "Continue with contact checks."
+      }
+    },
+    {
+      "at": "04CD85",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the upward field.",
+      "notes": {
+        "04CD85": "From launch, the first Y displacement is +32 subpixels.",
+        "04CD89": "Rejoin the common flight path."
+      }
+    },
+    {
+      "at": "04CD8B",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Apply the downward field.",
+      "notes": {
+        "04CD8B": "From launch the first Y displacement is +64 subpixels.",
+        "04CD8F": "The zero relative displacement preserves the common continuation."
+      }
+    },
+    {
+      "at": "04CD91",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Test terrain, player and weapons in order.",
+      "notes": {
+        "04CD91": "Advance the pose.",
+        "04CD95": "Probe the integer center.",
+        "04CD9B": "Raw material $3B requests rebound immediately.",
+        "04CD9D": "Otherwise test player contact.",
+        "04CDA1": "A response bypasses the weapon check.",
+        "04CDA3": "Test weapons.",
+        "04CDA7": "A zero response goes to culling.",
+        "04CDAD": "Depleted low-seven-bit HP selects destruction.",
+        "04CDAF": "A surviving shot continues."
+      }
+    },
+    {
+      "at": "04CDB1",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Defer rebound motion until next dispatch.",
+      "notes": {
+        "04CDB3": "Select state 4.",
+        "04CDB5": "Reset the rebound step.",
+        "04CDB7": "Apply the distance test.",
+        "04CDBB": "Outside goes straight to teardown.",
+        "04CDBD": "Queue the surviving shot."
+      }
+    },
+    {
+      "at": "04CDC2",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Clear a destroyed or distant projectile.",
+      "notes": {
+        "04CDC2": "Request the hit effect only on the lethal path.",
+        "04CDC6": "Clear the projectile slot."
+      }
+    },
+    {
+      "at": "04CDCB",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the rebound step.",
+      "notes": {
+        "04CDCD": "Use +$02 as a byte offset."
+      }
+    },
+    {
+      "at": "04CDD5",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Reverse and halve X velocity once.",
+      "notes": {
+        "04CDD5": "Clear horizontal acceleration.",
+        "04CDD9": "Use gravity 64 regardless of the field.",
+        "04CDE3": "Store negated X velocity.",
+        "04CDE5": "Shift the word right.",
+        "04CDEA": "Restore the original sign of the negated word, giving an arithmetic shift.",
+        "04CDF0": "Select step 2 and fall into the ordinary rebound tick."
+      }
+    },
+    {
+      "at": "04CDF2",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Run rebound with fixed gravity and alternate queueing.",
+      "notes": {
+        "04CDF2": "Subtract 64 from upward velocity before motion.",
+        "04CDF6": "Advance the pose.",
+        "04CDFA": "Test distance without checking contact or weapons.",
+        "04CDFE": "Release outside the window.",
+        "04CE05": "Skip queueing on odd logic updates.",
+        "04CE07": "Request display on even updates."
+      }
+    },
+    {
+      "at": "04CE0C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Retire a distant rebound.",
+      "notes": {
+        "04CE0C": "Release the projectile slot."
+      }
+    },
+    {
+      "at": "00D98D",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Reduce upward velocity before integration.",
+      "notes": {
+        "00D993": "Isolate the unsigned vertical acceleration byte.",
+        "00D99C": "Negating acceleration minus speed yields speed minus acceleration.",
+        "00D99E": "Use the common integrator."
+      }
+    },
+    {
+      "at": "00D9A0",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Increase upward velocity before integration.",
+      "notes": {
+        "00D9A6": "Ignore the adjacent horizontal acceleration.",
+        "00D9AB": "Store the sum as a word.",
+        "00D9AD": "Join the same integrator."
+      }
+    },
+    {
+      "at": "00D9AF",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Enter without accelerating.",
+      "notes": {
+        "00D9AF": "Save status, then use the previously stored velocities."
+      }
+    },
+    {
+      "at": "00D9B0",
+      "count": 25,
+      "m": 16,
+      "x": 8,
+      "role": "Integrate signed velocities into 24-bit positions.",
+      "notes": {
+        "00D9B0": "Set word A and clear carry. Direct velocity-only callers arrive with byte A.",
+        "00D9B6": "Update the X fraction and integer low byte.",
+        "00D9BE": "Sign-extend X without losing the arithmetic carry.",
+        "00D9C3": "Finish the X integer high byte.",
+        "00D9CA": "Subtract upward velocity from the Y fraction and integer low byte.",
+        "00D9D5": "Sign-extend Y while preserving the borrow.",
+        "00D9DF": "Store the resulting Y high byte.",
+        "00D9E1": "Restore the entry status."
+      }
+    },
+    {
+      "at": "00D9E2",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Resume the caller.",
+      "notes": {
+        "00D9E2": "All illustrated shot and chassis callers entered with byte widths."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Parent ID $12",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Low nibble zero creates subtype 0 immediately. Low nibble one delays creation of subtype 2. Bit 6 contributes facing.",
+      "refs": [
+        "01C36E",
+        "01C426",
+        "01C42C"
+      ]
+    },
+    {
+      "base": "Parent ID $12",
+      "offset": "+$3C",
+      "size": 2,
+      "meaning": "Direct-page base of the 64-byte chassis slot. Both allocation branches write the full address and install the reverse link.",
+      "refs": [
+        "01C385",
+        "01C38A",
+        "01C655",
+        "01C65A"
+      ]
+    },
+    {
+      "base": "Parent ID $12",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Delay word. The second room increments the cleared low byte, then decrements the word on its first allocation-step dispatch.",
+      "refs": [
+        "01C413",
+        "01C46D",
+        "01C63A"
+      ]
+    },
+    {
+      "base": "Chassis ID $14",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Parent slot base. Initial integer coordinates come from this slot. Combat writes the resulting integer coordinates back after the action.",
+      "refs": [
+        "04836C",
+        "04837A",
+        "04837F",
+        "0485E8",
+        "0485EC",
+        "0485F1"
+      ]
+    },
+    {
+      "base": "Chassis ID $14",
+      "offset": "+$01",
+      "size": 3,
+      "meaning": "Three separate byte offsets for state, activity and action. Combat uses +$02 equal to 6. Actions 6 and 12 select long jump and shooting respectively.",
+      "refs": [
+        "048340",
+        "0484EA",
+        "0485D1",
+        "0485D3"
+      ]
+    },
+    {
+      "base": "Chassis ID $14",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Even step offset within an action. Long jump uses 4 for ascent, 6 for the apex and 8 for descent. Shooting uses 0, 2 and 4.",
+      "refs": [
+        "04869D",
+        "0488D3",
+        "048917",
+        "048920"
+      ]
+    },
+    {
+      "base": "Chassis ID $14",
+      "offset": "+$18",
+      "size": 1,
+      "meaning": "Wait countdown. Failed projectile allocation spends one wait update, success spends sixty. Both then advance on the next step.",
+      "refs": [
+        "0488E4",
+        "0488EA",
+        "048911",
+        "04891A"
+      ]
+    },
+    {
+      "base": "Chassis ID $14",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in units of 1/256 pixel per update. The long jump starts at plus or minus 272.",
+      "refs": [
+        "0486C4",
+        "0487BE",
+        "00D936",
+        "00D953"
+      ]
+    },
+    {
+      "base": "Chassis ID $14",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward velocity in units of 1/256 pixel per update, initially 1940 on the long jump. Without collision, a constant selector 0, 1 or 2 makes the first negative result occur on rise update 31, 61 or 16 respectively.",
+      "refs": [
+        "0486C9",
+        "048762",
+        "048780",
+        "0487B4"
+      ]
+    },
+    {
+      "base": "Chassis ID $14",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Vertical acceleration magnitude, refreshed per combat dispatch. Global modes 0, 1, 2 select 64, 32, 128 in 1/256 pixel per update squared.",
+      "refs": [
+        "0485CC",
+        "0485CF",
+        "0487AF",
+        "00D91D",
+        "00D93E"
+      ]
+    },
+    {
+      "base": "Chassis ID $14",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Horizontal acceleration magnitude. Cleared at apex entry and latched from +$1E upon leaving the long-jump pause. It remains independent of later +$1E updates.",
+      "refs": [
+        "04878C",
+        "0487C4",
+        "00D92B",
+        "00D94C"
+      ]
+    },
+    {
+      "base": "Chassis ID $14",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Local action flags. Combat tests for exact value 3, then clears bit 1 after applying the state change.",
+      "refs": [
+        "0485D6",
+        "0485DA",
+        "0485E4",
+        "0488D1"
+      ]
+    },
+    {
+      "base": "Stage 1 field record at $06:E9D9 plus nine times subtype",
+      "offset": "+$00",
+      "size": 1,
+      "meaning": "Mode offset. The eight stage placements use parameters 0 through 3. Parameter 3 is the row at $06:E9F4, which selects alternating mode 4.",
+      "refs": [
+        "29D00C",
+        "29D00F",
+        "29D012",
+        "29D02F"
+      ]
+    },
+    {
+      "base": "Stage 1 field record",
+      "offset": "+$01",
+      "size": 8,
+      "meaning": "Four little-endian pixel words, left, right, top and bottom. The second encounter row gives 3872, 4064, 1824, 2016. The emitter lifetime test adds 192 pixels to each horizontal side only.",
+      "refs": [
+        "29D276",
+        "29D27E",
+        "29D286",
+        "29D28B",
+        "29D2AB",
+        "29D2B0"
+      ]
+    },
+    {
+      "base": "Alternating field slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even phase offset. Values 0, 2, 4 and 6 choose neutral, upward, neutral and downward. A transition updates phase and duration without directly writing the new global mode.",
+      "refs": [
+        "29D06A",
+        "29D082",
+        "29D097"
+      ]
+    },
+    {
+      "base": "Alternating field slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Countdown initialized to ten. The four duration words at $06:E9FD are 600, 300, 600 and 300. On expiration the transition path replaces the usual phase callback.",
+      "refs": [
+        "29CFF7",
+        "29D064",
+        "29D068",
+        "29D09B",
+        "29D09E"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Global field selector in this stage context. It is set before the player's narrower X test and cleared on the neutral or retirement path. Other stage controllers reuse the address.",
+      "refs": [
+        "29D020",
+        "29D0AD",
+        "29D154",
+        "29D1F5",
+        "0485C9",
+        "04CD76"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09F6",
+      "size": 1,
+      "meaning": "Player acceleration byte. Outside the narrow field interval, a player still within the owner margin receives 64 even if the global selector is 1 or 2.",
+      "refs": [
+        "29D2BA",
+        "29D2C3"
+      ]
+    },
+    {
+      "base": "ROM",
+      "offset": "$06:C3CF",
+      "size": 3,
+      "meaning": "Chassis gravity magnitudes for the three observed selectors. The load has no guard for other indices.",
+      "refs": [
+        "0485C9",
+        "0485CC"
+      ]
+    },
+    {
+      "base": "Projectile ID $06",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Copied facing bit 6 selects positive X when set and negative X when clear.",
+      "refs": [
+        "0488F8",
+        "04CD2A",
+        "04CD31"
+      ]
+    },
+    {
+      "base": "Projectile ID $06",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity, initially plus or minus $0380. Rebound reverses and arithmetically halves the word once.",
+      "refs": [
+        "04CD31",
+        "04CDE3",
+        "04CDE5",
+        "04CDEA"
+      ]
+    },
+    {
+      "base": "Projectile ID $06",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Initial upward velocity -48. First downward displacement in 1/256 pixel units is 48 in mode 0, 32 in mode 1 or 64 in mode 2.",
+      "refs": [
+        "04CD36",
+        "04CD7F",
+        "04CD85",
+        "04CD8B",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Projectile ID $06",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Acceleration magnitude 16 in flight, applied only in the two nonzero field modes identified here. Rebound always uses 64.",
+      "refs": [
+        "04CD70",
+        "04CDD9",
+        "04CDF2"
+      ]
+    },
+    {
+      "base": "Projectile ID $06",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision record pointer in bank $06. The same draw supplies a pose selector after dividing the even pointer offset by two.",
+      "refs": [
+        "04CD58",
+        "04CD5D",
+        "04CD60",
+        "04CD65",
+        "04CD67"
+      ]
+    },
+    {
+      "base": "Projectile ID $06",
+      "offset": "+$01",
+      "size": 2,
+      "meaning": "Primary state followed by rebound step. A $3B material or player response selects state 4, step 0. Velocity reversal begins on the following dispatch.",
+      "refs": [
+        "04CD74",
+        "04CD9B",
+        "04CDA1",
+        "04CDB3",
+        "04CDB5",
+        "04CDF0"
+      ]
+    },
+    {
+      "base": "Projectile ID $06",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Four initial HP. The lethal path tests the low seven bits after a weapon response and bypasses the rebound state.",
+      "refs": [
+        "04CD44",
+        "04CDA9",
+        "04CDAD"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00CED5",
+      "target": "00D15A",
+      "bank": "00",
+      "use": "00CED4",
+      "width": 2,
+      "meaning": "Ordinary projectile pass."
+    },
+    {
+      "at": "00CEEF",
+      "target": "00D1C1",
+      "bank": "00",
+      "use": "00CEEE",
+      "width": 2,
+      "meaning": "Ordinary enemy pass."
+    },
+    {
+      "at": "00CF3A",
+      "target": "00D008",
+      "bank": "00",
+      "use": "00CF39",
+      "width": 2,
+      "meaning": "Ordinary small-object pass."
+    },
+    {
+      "at": "00D1CE",
+      "target": "00D211",
+      "bank": "00",
+      "use": "00D1CD",
+      "width": 2,
+      "meaning": "Type 3 dispatcher."
+    },
+    {
+      "at": "00D167",
+      "target": "00D1AA",
+      "bank": "00",
+      "use": "00D166",
+      "width": 2,
+      "meaning": "Projectile dispatcher."
+    },
+    {
+      "at": "00FBB2",
+      "target": "00FCB8",
+      "bank": "00",
+      "use": "00D225",
+      "width": 2,
+      "meaning": "Type 3 ID $12, table offset $24."
+    },
+    {
+      "at": "00FCB9",
+      "target": "01C31A",
+      "bank": "01",
+      "use": "00FCB8",
+      "width": 3,
+      "meaning": "Parent update."
+    },
+    {
+      "at": "01C35B",
+      "target": "01C361",
+      "bank": "01",
+      "use": "01C320",
+      "width": 2,
+      "meaning": "Opening."
+    },
+    {
+      "at": "01C35D",
+      "target": "01C475",
+      "bank": "01",
+      "use": "01C320",
+      "width": 2,
+      "meaning": "Active action dispatcher."
+    },
+    {
+      "at": "01C35F",
+      "target": "01C981",
+      "bank": "01",
+      "use": "01C320",
+      "width": 2,
+      "meaning": "Defeat entry."
+    },
+    {
+      "at": "01C366",
+      "target": "01C36C",
+      "bank": "01",
+      "use": "01C363",
+      "width": 2,
+      "meaning": "Opening setup."
+    },
+    {
+      "at": "01C368",
+      "target": "01C395",
+      "bank": "01",
+      "use": "01C363",
+      "width": 2,
+      "meaning": "Player threshold."
+    },
+    {
+      "at": "01C36A",
+      "target": "01C3DF",
+      "bank": "01",
+      "use": "01C363",
+      "width": 2,
+      "meaning": "Scroll equality."
+    },
+    {
+      "at": "01C375",
+      "target": "00DAE5",
+      "bank": "00",
+      "use": "01C374",
+      "width": 3,
+      "meaning": "First room enemy allocation."
+    },
+    {
+      "at": "01C643",
+      "target": "00DAE5",
+      "bank": "00",
+      "use": "01C642",
+      "width": 3,
+      "meaning": "Second room enemy allocation."
+    },
+    {
+      "at": "01C487",
+      "target": "01C5F2",
+      "bank": "01",
+      "use": "01C477",
+      "width": 2,
+      "meaning": "Body action 8."
+    },
+    {
+      "at": "01C5FB",
+      "target": "01C638",
+      "bank": "01",
+      "use": "01C5F4",
+      "width": 2,
+      "meaning": "Delayed allocation step."
+    },
+    {
+      "at": "00FBB6",
+      "target": "00FCC2",
+      "bank": "00",
+      "use": "00D225",
+      "width": 2,
+      "meaning": "Type 3 ID $14, table offset $28."
+    },
+    {
+      "at": "00FCC3",
+      "target": "048332",
+      "bank": "04",
+      "use": "00FCC2",
+      "width": 3,
+      "meaning": "Chassis update."
+    },
+    {
+      "at": "048338",
+      "target": "048340",
+      "bank": "04",
+      "use": "048334",
+      "width": 2,
+      "meaning": "Subtype 0."
+    },
+    {
+      "at": "04833A",
+      "target": "048340",
+      "bank": "04",
+      "use": "048334",
+      "width": 2,
+      "meaning": "Subtype 2."
+    },
+    {
+      "at": "048345",
+      "target": "04834B",
+      "bank": "04",
+      "use": "048342",
+      "width": 2,
+      "meaning": "Initialize chassis."
+    },
+    {
+      "at": "048347",
+      "target": "0484EA",
+      "bank": "04",
+      "use": "048342",
+      "width": 2,
+      "meaning": "Update active chassis."
+    },
+    {
+      "at": "048514",
+      "target": "0485C9",
+      "bank": "04",
+      "use": "0484EC",
+      "width": 2,
+      "meaning": "Combat activity at offset 6."
+    },
+    {
+      "at": "0485FD",
+      "target": "04869D",
+      "bank": "04",
+      "use": "0485D3",
+      "width": 2,
+      "meaning": "Long jump at offset 6."
+    },
+    {
+      "at": "048603",
+      "target": "0488CF",
+      "bank": "04",
+      "use": "0485D3",
+      "width": 2,
+      "meaning": "Shoot at offset 12."
+    },
+    {
+      "at": "0486A2",
+      "target": "0486B2",
+      "bank": "04",
+      "use": "04869F",
+      "width": 2,
+      "meaning": "Prepare jump."
+    },
+    {
+      "at": "0486A6",
+      "target": "04875D",
+      "bank": "04",
+      "use": "04869F",
+      "width": 2,
+      "meaning": "Rise."
+    },
+    {
+      "at": "0486A8",
+      "target": "048793",
+      "bank": "04",
+      "use": "04869F",
+      "width": 2,
+      "meaning": "Apex wait."
+    },
+    {
+      "at": "0486AA",
+      "target": "0487CB",
+      "bank": "04",
+      "use": "04869F",
+      "width": 2,
+      "meaning": "Descent."
+    },
+    {
+      "at": "048763",
+      "target": "00D98D",
+      "bank": "00",
+      "use": "048762",
+      "width": 3,
+      "meaning": "Apply gravity before movement."
+    },
+    {
+      "at": "0487D9",
+      "target": "00D919",
+      "bank": "00",
+      "use": "0487D8",
+      "width": 3,
+      "meaning": "Left descent."
+    },
+    {
+      "at": "0487DF",
+      "target": "00D93A",
+      "bank": "00",
+      "use": "0487DE",
+      "width": 3,
+      "meaning": "Right descent."
+    },
+    {
+      "at": "0488D8",
+      "target": "0488DE",
+      "bank": "04",
+      "use": "0488D5",
+      "width": 2,
+      "meaning": "Fire."
+    },
+    {
+      "at": "0488DA",
+      "target": "04891A",
+      "bank": "04",
+      "use": "0488D5",
+      "width": 2,
+      "meaning": "Wait."
+    },
+    {
+      "at": "0488DC",
+      "target": "048948",
+      "bank": "04",
+      "use": "0488D5",
+      "width": 2,
+      "meaning": "Next action."
+    },
+    {
+      "at": "0488E7",
+      "target": "00DB1C",
+      "bank": "00",
+      "use": "0488E6",
+      "width": 3,
+      "meaning": "Acquire a shot slot."
+    },
+    {
+      "at": "00FA43",
+      "target": "00FAB6",
+      "bank": "00",
+      "use": "00D1BE",
+      "width": 2,
+      "meaning": "Projectile ID 6."
+    },
+    {
+      "at": "00FAB7",
+      "target": "04CD09",
+      "bank": "04",
+      "use": "00FAB6",
+      "width": 3,
+      "meaning": "Projectile update."
+    },
+    {
+      "at": "04CD0F",
+      "target": "04CD15",
+      "bank": "04",
+      "use": "04CD0B",
+      "width": 2,
+      "meaning": "Initialization."
+    },
+    {
+      "at": "04CD11",
+      "target": "04CD76",
+      "bank": "04",
+      "use": "04CD0B",
+      "width": 2,
+      "meaning": "Flight."
+    },
+    {
+      "at": "04CD13",
+      "target": "04CDCB",
+      "bank": "04",
+      "use": "04CD0B",
+      "width": 2,
+      "meaning": "Rebound."
+    },
+    {
+      "at": "04CDD1",
+      "target": "04CDD5",
+      "bank": "04",
+      "use": "04CDCD",
+      "width": 2,
+      "meaning": "Reverse and halve X."
+    },
+    {
+      "at": "04CDD3",
+      "target": "04CDF2",
+      "bank": "04",
+      "use": "04CDCD",
+      "width": 2,
+      "meaning": "Fixed-gravity rebound."
+    },
+    {
+      "at": "06DE5C",
+      "target": "06DE64",
+      "bank": "06",
+      "use": "04CD5D",
+      "width": 2,
+      "meaning": "Collision pointer for random choice 0."
+    },
+    {
+      "at": "06DE5E",
+      "target": "06DE6E",
+      "bank": "06",
+      "use": "04CD5D",
+      "width": 2,
+      "meaning": "Collision pointer for random choice 1."
+    },
+    {
+      "at": "06DE60",
+      "target": "06DE6E",
+      "bank": "06",
+      "use": "04CD5D",
+      "width": 2,
+      "meaning": "Collision pointer for random choice 2."
+    },
+    {
+      "at": "06DE62",
+      "target": "06DE78",
+      "bank": "06",
+      "use": "04CD5D",
+      "width": 2,
+      "meaning": "Collision pointer for random choice 3."
+    },
+    {
+      "at": "04CD80",
+      "target": "00D9AF",
+      "bank": "00",
+      "use": "04CD7F",
+      "width": 3,
+      "meaning": "Flight without acceleration."
+    },
+    {
+      "at": "04CD86",
+      "target": "00D9A0",
+      "bank": "00",
+      "use": "04CD85",
+      "width": 3,
+      "meaning": "Upward field."
+    },
+    {
+      "at": "04CD8C",
+      "target": "00D98D",
+      "bank": "00",
+      "use": "04CD8B",
+      "width": 3,
+      "meaning": "Downward field."
+    },
+    {
+      "at": "04CDF3",
+      "target": "00D98D",
+      "bank": "00",
+      "use": "04CDF2",
+      "width": 3,
+      "meaning": "Fixed-gravity rebound."
+    },
+    {
+      "at": "00F689",
+      "target": "00F75E",
+      "bank": "00",
+      "use": "00D01C",
+      "width": 2,
+      "meaning": "Small object ID $1B, table offset $36."
+    },
+    {
+      "at": "00F75F",
+      "target": "29CFDD",
+      "bank": "29",
+      "use": "00F75E",
+      "width": 3,
+      "meaning": "Magnetic field owner."
+    },
+    {
+      "at": "29CFE2",
+      "target": "29CFE6",
+      "bank": "29",
+      "use": "29CFDF",
+      "width": 2,
+      "meaning": "Ownership test."
+    },
+    {
+      "at": "29CFE4",
+      "target": "29D01B",
+      "bank": "29",
+      "use": "29CFDF",
+      "width": 2,
+      "meaning": "Field update."
+    },
+    {
+      "at": "29CFE7",
+      "target": "08DEB4",
+      "bank": "08",
+      "use": "29CFE6",
+      "width": 3,
+      "meaning": "Count same-ID peers."
+    },
+    {
+      "at": "29D01C",
+      "target": "29D25A",
+      "bank": "29",
+      "use": "29D01B",
+      "width": 2,
+      "meaning": "Outer region check."
+    },
+    {
+      "at": "29D036",
+      "target": "29D060",
+      "bank": "29",
+      "use": "29D02F",
+      "width": 2,
+      "meaning": "Alternating pattern."
+    },
+    {
+      "at": "29D0A3",
+      "target": "29D1F5",
+      "bank": "29",
+      "use": "29D06C",
+      "width": 2,
+      "meaning": "Writer at phase offset 0."
+    },
+    {
+      "at": "29D0A5",
+      "target": "29D0AB",
+      "bank": "29",
+      "use": "29D06C",
+      "width": 2,
+      "meaning": "Writer at phase offset 2."
+    },
+    {
+      "at": "29D0A7",
+      "target": "29D1F5",
+      "bank": "29",
+      "use": "29D06C",
+      "width": 2,
+      "meaning": "Writer at phase offset 4."
+    },
+    {
+      "at": "29D0A9",
+      "target": "29D152",
+      "bank": "29",
+      "use": "29D06C",
+      "width": 2,
+      "meaning": "Writer at phase offset 6."
+    },
+    {
+      "at": "29D0B6",
+      "target": "29D298",
+      "bank": "29",
+      "use": "29D0B5",
+      "width": 2,
+      "meaning": "Upward player gravity test."
+    },
+    {
+      "at": "29D15D",
+      "target": "29D298",
+      "bank": "29",
+      "use": "29D15C",
+      "width": 2,
+      "meaning": "Downward player gravity test."
+    },
+    {
+      "at": "29D095",
+      "target": "29D200",
+      "bank": "29",
+      "use": "29D094",
+      "width": 2,
+      "meaning": "Prepare companions on an active phase transition."
+    }
+  ],
+  "gaps": [
+    "Static coupling and table values do not establish the exact mode history of a particular encounter. The ordinary pass order assumes no intervening writer. Other stages reuse $1F53 for different roles. This review follows one alternating field, linked chassis and shot through the relevant actions. It does not model the entire fight, fragment generation or defeat.",
+    "MagneticField exposes polarity and separately updates player FieldGravity. PararoidS38Junk.Advance omits the optional gravity argument to PararoidS38JunkMotion.Advance, selecting 64. PararoidS38Scrap applies constant Y velocity before rebound. These defaults miss the alternate modes when active. No whole-room playback was run.",
+    "The native long jump refreshes +$1E for vertical motion but latches +$1F for horizontal acceleration at apex exit. The managed descent uses one gravity argument for both. For rightward apex release in mode 1 followed by mode 2 on the next dispatch, native X velocity becomes 64 and upward velocity becomes -96 in subpixels per update before contact. Passing 32 then 128 to the current managed calculation would yield X velocity 160. This is a conditional test vector, not an observed replay discrepancy.",
+    "If either field companion allocation fails, the return can leave X16 at $29:D097. The duration lookup can then include slot +$04 in the index. Its value under pool pressure was not observed. The illustrated duration sequence assumes a byte index or a zero high byte."
+  ]
+}

@@ -1,0 +1,1313 @@
+{
+  "id": "x1-actor-ladder-yadder",
+  "game": "X1",
+  "title": "Ladder Yadder timing, mirrored offsets and contact queues",
+  "summary": "X1 USA 1.0 SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. Regular actor $3B enters bank $87 through the word at $80:F969. Stage 07 has four subtype-zero rows. The active update samples the old attribute byte before dispatch and the new animation flags afterwards. Bit six of the new flags both suppresses combat and moves presentation from the pre-player queue to the post-player queue. The mirrored X calculation at $87:AB63 depends on carry cleared by the successful camera test and preserved by the animation services. The ordinary climb never writes phase two. The other phases are decoded for supplied states only. M and X are byte-sized at the normal dispatch. REP and SEP select word operands locally. Indexed absolute data uses the normal $86 bank and the low WRAM mirror.",
+  "sources": [
+    "docs/enemies/native/review/X1-LadderYadder.md",
+    "docs/enemies/native/ladder-yadder-controller.md",
+    "docs/enemies/native/ladder-yadder-controller-source.json",
+    "XSharpShared/Engine/Enemies/X1/X1LadderYadderControl.cs",
+    "XSharp.Enemies.X1/Enemies/Functional/LadderYadder.cs",
+    "XSharp.Tests/X1LadderYadderControlTests.cs",
+    "XSharp.Tests/X1LadderYadderReviewTests.cs",
+    "XSharp.LevelSandbox/Assets/Levels/X1/07.xlevel",
+    "docs/parity/native-code/x1/x1-proximity.md"
+  ],
+  "blocks": [
+    {
+      "at": "80801B",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Normal data-bank selection at startup.",
+      "notes": {
+        "80801B": "Select $86 for the absolute actor tables.",
+        "80801E": "Install the bank. Animation calls temporarily switch and restore it."
+      }
+    },
+    {
+      "at": "80D500",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Regular pool scan supplies the actor direct page and byte widths.",
+      "notes": {
+        "80D502": "First of fifteen $40-byte slots.",
+        "80D505": "D identifies the current actor.",
+        "80D506": "Set both widths to eight before examining the active byte.",
+        "80D50A": "Zero skips the controller.",
+        "80D50C": "Dispatch the actor by its ID.",
+        "80D50F": "Widen A and clear carry after return, including the initializer that returns with word A.",
+        "80D512": "Advance by 64 bytes.",
+        "80D518": "Repeat below the exclusive upper address $1228.",
+        "80D51A": "Restore byte widths."
+      }
+    },
+    {
+      "at": "80D546",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Regular type 3 selector.",
+      "notes": {
+        "80D546": "Use word A for the previous position.",
+        "80D54A": "Save integer X.",
+        "80D54E": "Save integer Y.",
+        "80D550": "Restore byte A before indexing.",
+        "80D554": "Clear the previous submission bit.",
+        "80D556": "Read actor ID $3B.",
+        "80D558": "Double the ID to byte offset $76.",
+        "80D55A": "Program-bank word at $80:F969 selects the local veneer."
+      }
+    },
+    {
+      "at": "80FAEE",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ladder Yadder veneer.",
+      "notes": {
+        "80FAEE": "Call the controller with D still on the actor.",
+        "80FAF2": "Return to the normal sweep. This opcode is width-independent."
+      }
+    },
+    {
+      "at": "87A9DF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Lifecycle dispatch.",
+      "notes": {
+        "87A9DF": "Load the main state byte.",
+        "87A9E1": "Three program-bank words at offsets zero, two and four handle setup, active work and release."
+      }
+    },
+    {
+      "at": "87A9EA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize health, damage, timer, anchor and combat geometry.",
+      "notes": {
+        "87A9EA": "Common actor setup sets main state two and clears velocities.",
+        "87A9F0": "Set three HP.",
+        "87A9F4": "Select weapon row three.",
+        "87A9F8": "Set two points of contact damage.",
+        "87A9FC": "Seed the turn counter with 32.",
+        "87A9FE": "Clear the horizontal terrain sample offset.",
+        "87AA00": "Widen A for coordinate and pointer words.",
+        "87AA04": "Save integer X as the anchor. The fractional byte is separate.",
+        "87AA09": "Install the low address of the combat descriptor in bank $86.",
+        "87AA0B": "Return with M at 16. No script selection, presentation or write to +$34 in this initializer."
+      }
+    },
+    {
+      "at": "82827D",
+      "count": 23,
+      "m": 8,
+      "x": 8,
+      "role": "Common setup as reached by actor $3B.",
+      "notes": {
+        "82827F": "Set main state two.",
+        "828283": "Initialize the damage row.",
+        "828287": "Convert the one-based ID to a zero-based index.",
+        "828288": "Double it for a two-byte record. ID $3B uses offset $74.",
+        "82828A": "Read $78 at $86:A658.",
+        "82828D": "Store the assembly number.",
+        "82828F": "Read mapping index $6C from the next byte.",
+        "828297": "Save the runtime mapping byte.",
+        "82829D": "Save the initial attributes from $7F:836C.",
+        "82829F": "Clear weapon suppression.",
+        "8282A3": "Clear horizontal speed.",
+        "8282A5": "Clear vertical speed.",
+        "8282A7": "Clear the auxiliary movement word.",
+        "8282A9": "Restore byte A."
+      }
+    },
+    {
+      "at": "87AA0C",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Lifetime check also establishes the carry used by retraction.",
+      "notes": {
+        "87AA0C": "Compare both biased coordinates with the camera limits.",
+        "87AA10": "Only clear carry enters the phase dispatcher. BCC preserves the carry bit.",
+        "87AA12": "Outside the window, rearm the placement and release the actor before any movement."
+      }
+    },
+    {
+      "at": "82806E",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "The accepted edge returns with C clear.",
+      "notes": {
+        "82806E": "Use word A for pixel arithmetic.",
+        "828073": "Subtract camera left.",
+        "828077": "Bias the wrapped result by 64.",
+        "82807D": "Reject relative X outside -64 through +319.",
+        "828082": "Subtract camera top.",
+        "828086": "Apply the same bias.",
+        "828089": "Relative Y in -64 through +287 returns C clear.",
+        "82808C": "SEP changes M without disturbing carry."
+      }
+    },
+    {
+      "at": "87AA16",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Sample facing before phase logic and select combat and queue after it.",
+      "notes": {
+        "87AA16": "Read the live attribute mapping.",
+        "87AA1A": "Keep its low nibble.",
+        "87AA1C": "Merge the previous persistent attributes.",
+        "87AA1E": "Commit the current sprite flags before any phase changes.",
+        "87AA20": "Load the phase as an even offset.",
+        "87AA22": "Dispatch without altering the carry from the camera gate.",
+        "87AA27": "Default to queue selector four.",
+        "87AA29": "BIT copies flag bit six to V after the phase has updated the script.",
+        "87AA2B": "Set V skips both combat calls and keeps queue four.",
+        "87AA2F": "Otherwise choose queue two.",
+        "87AA31": "Request a weapon check.",
+        "87AA35": "A zero result goes to contact handling.",
+        "87AA37": "A positive result clears highlight bits before contact.",
+        "87AA39": "A negative result requests the common effect at the current actor position.",
+        "87AA3F": "Defer release by selecting state four.",
+        "87AA41": "The lethal path skips both body contact and presentation on this update."
+      }
+    },
+    {
+      "at": "87AA42",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Resolve ordinary contact and submit the current state.",
+      "notes": {
+        "87AA44": "Clear bits one through three on the positive weapon result.",
+        "87AA46": "Request body contact when the post-phase flag gate allows it.",
+        "87AA4A": "Tail-submit the current actor using the post-phase queue."
+      }
+    },
+    {
+      "at": "87AA56",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary side substate dispatch.",
+      "notes": {
+        "87AA56": "Read the even substate byte.",
+        "87AA58": "Select initial setup, hold or motion by program-bank word."
+      }
+    },
+    {
+      "at": "87AA61",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary setup falls straight into the first hold tick.",
+      "notes": {
+        "87AA63": "Choose hold substate two.",
+        "87AA67": "Seed a 32-update hold.",
+        "87AA6B": "Set persistent attributes $30 for subsequent sampling.",
+        "87AA6D": "Use word A for the anchor and initial speed.",
+        "87AA71": "Restore only integer X.",
+        "87AA76": "Store upward speed +$0100 in 8.8 units.",
+        "87AA78": "Return to byte operations.",
+        "87AA7C": "Select script zero.",
+        "87AA80": "Decrement the hold on this same update, leaving 31 initially.",
+        "87AA82": "Nonzero holds return without probes or animation advancement.",
+        "87AA86": "On zero select motion for the next update."
+      }
+    },
+    {
+      "at": "87AA89",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Time-based turn consumes the update without moving.",
+      "notes": {
+        "87AA89": "Decrement the turn clock before testing the ladder.",
+        "87AA8B": "Nonzero reaches the probe and movement path.",
+        "87AA8F": "Reload 32 for the next turn.",
+        "87AA93": "Select hold substate two. This writes +$03 and leaves the outer phase +$02 unchanged.",
+        "87AA97": "Seed the next 32 holds.",
+        "87AA99": "Tail-call the negation helper and return directly to the dispatcher."
+      }
+    },
+    {
+      "at": "87AA9C",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Normal movement order.",
+      "notes": {
+        "87AA9C": "Test the ladder and possibly reverse first.",
+        "87AA9F": "Apply the resulting vertical speed immediately.",
+        "87AAA3": "Advance animation last. A full clear run yields 31 moves before the timer-only turn."
+      }
+    },
+    {
+      "at": "87AAA8",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Extension entry for a supplied phase two.",
+      "notes": {
+        "87AAA8": "Here the substate is a boolean initialization marker.",
+        "87AAAA": "A nonzero marker skips selection.",
+        "87AAAC": "Mark the first update.",
+        "87AAB0": "Select script one.",
+        "87AAB4": "Advance even on the first update.",
+        "87AABA": "A clear high flag bit selects an X offset.",
+        "87AABE": "Otherwise enter phase four without assigning a fresh X on this update."
+      }
+    },
+    {
+      "at": "87AAC1",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Apply a positive anchor offset.",
+      "notes": {
+        "87AAC1": "Use the flag low nibble, observed as 0, 1 or 2 before termination.",
+        "87AAC6": "Only index two clears the persistent attributes.",
+        "87AACA": "Clear +$34 after +$11 has already been sampled.",
+        "87AACC": "Widen A and explicitly clear carry after CMP.",
+        "87AACE": "Read a word at the byte index into $86:D173.",
+        "87AAD1": "Retain just the low unsigned byte.",
+        "87AAD4": "Add the saved anchor.",
+        "87AAD6": "Write integer X without disturbing the fraction.",
+        "87AAD8": "Restore byte A."
+      }
+    },
+    {
+      "at": "87AADB",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Opposite-side substate dispatch.",
+      "notes": {
+        "87AADB": "Load the even substate.",
+        "87AADD": "Select setup, hold or active return motion."
+      }
+    },
+    {
+      "at": "87AAE6",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "The opposite side has a separate active-time budget.",
+      "notes": {
+        "87AAE8": "Select the hold.",
+        "87AAEC": "Restore the low integer X byte.",
+        "87AAF0": "Restore the high byte separately.",
+        "87AAF4": "Seed 60 active dispatches.",
+        "87AAF8": "Set facing bit six for the next attribute sample.",
+        "87AAFC": "Seed 32 holds without resetting the existing turn counter or vertical speed.",
+        "87AB00": "Select script two.",
+        "87AB04": "Count the first hold immediately.",
+        "87AB06": "Skip motion until zero.",
+        "87AB0A": "Select active motion for the following update."
+      }
+    },
+    {
+      "at": "87AB0D",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Consume the return budget before considering a timed turn.",
+      "notes": {
+        "87AB0D": "Holds never enter this decrement.",
+        "87AB0F": "A nonzero result continues to the turn timer.",
+        "87AB13": "On the sixtieth active dispatch enter phase six without moving or decrementing the turn clock."
+      }
+    },
+    {
+      "at": "87AB16",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Opposite-side scheduled turn.",
+      "notes": {
+        "87AB16": "Consume the ordinary turn clock after the return budget.",
+        "87AB18": "A nonzero count proceeds to terrain.",
+        "87AB1C": "Reload the turn clock.",
+        "87AB20": "Select the hold.",
+        "87AB24": "Seed 32 holds.",
+        "87AB26": "Reverse and return without translating."
+      }
+    },
+    {
+      "at": "87AB29",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Opposite-side motion shares the terrain probe.",
+      "notes": {
+        "87AB29": "Reverse before moving if necessary.",
+        "87AB2C": "Apply current vertical speed.",
+        "87AB30": "Advance script two only on a movement update."
+      }
+    },
+    {
+      "at": "87AB35",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Retraction entry and terminal handling.",
+      "notes": {
+        "87AB37": "An initialized retraction skips script selection.",
+        "87AB39": "Set the one-time marker.",
+        "87AB3D": "Script selection preserves the incoming clear carry through PHP and PLP.",
+        "87AB41": "Animation advance preserves it too.",
+        "87AB47": "Continue with the low nibble if bit seven is clear.",
+        "87AB4B": "The terminal marker returns to phase zero and preserves the prior integer X until phase setup."
+      }
+    },
+    {
+      "at": "87AB4E",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Mirrored offset deliberately inherits clear carry.",
+      "notes": {
+        "87AB4E": "Index by the low flag nibble.",
+        "87AB51": "TAX sets Z without changing C. A nonzero index keeps the old persistent bits.",
+        "87AB55": "Index zero sets persistent attributes $70.",
+        "87AB57": "REP widens A without clearing carry here.",
+        "87AB59": "Read the same byte-stride table as extension.",
+        "87AB5C": "Discard the neighboring byte.",
+        "87AB5F": "Complement the zero-extended displacement.",
+        "87AB62": "INC completes the 16-bit negation and leaves C untouched.",
+        "87AB63": "With C still zero from $87:AA10 the sum is anchor minus offset, with no extra pixel.",
+        "87AB65": "Preserve fractional X.",
+        "87AB67": "Return to byte A."
+      }
+    },
+    {
+      "at": "87AB6A",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Deferred defeat state.",
+      "notes": {
+        "87AB6A": "Reuse the same rearm and release service as the camera exit."
+      }
+    },
+    {
+      "at": "87AB6E",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Only explicit outer phase write in this actor body.",
+      "notes": {
+        "87AB6E": "Reviewed local callers supply four, six or zero. None supplies two.",
+        "87AB70": "Clear the nested substate for next dispatch."
+      }
+    },
+    {
+      "at": "87AB73",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Scheduled speed reversal.",
+      "notes": {
+        "87AB73": "Use word operations.",
+        "87AB77": "Complement the vertical speed and increment to negate it.",
+        "87AB7B": "Save the reversed speed without movement.",
+        "87AB7D": "Restore byte A."
+      }
+    },
+    {
+      "at": "87AB80",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Probe sixteen pixels ahead of vertical motion.",
+      "notes": {
+        "87AB80": "Start with a positive 16-pixel Y offset.",
+        "87AB82": "Test the high speed byte for sign.",
+        "87AB84": "Negative upward speed selects the positive Y offset.",
+        "87AB86": "Otherwise choose signed -16.",
+        "87AB88": "Save the signed point offset.",
+        "87AB8A": "Fetch raw foreground collision.",
+        "87AB8E": "Compare the material byte explicitly to $12.",
+        "87AB90": "Only equality preserves direction and remaining clock.",
+        "87AB92": "Widen A for the speed word.",
+        "87AB9A": "Reverse before returning to the movement caller.",
+        "87AB9C": "Restore byte A.",
+        "87ABA0": "Reload 32 without creating a hold. The same update still moves."
+      }
+    },
+    {
+      "at": "82825D",
+      "count": 13,
+      "m": 8,
+      "x": 8,
+      "role": "Vertical integration preserves the fractional position.",
+      "notes": {
+        "82825D": "Save entry P.",
+        "828260": "Load the low 16 bits of the 24-bit position.",
+        "828263": "Subtract the signed 8.8 speed.",
+        "828265": "Store the fraction and low integer byte.",
+        "828269": "Test the original speed sign without disturbing subtraction carry.",
+        "82826B": "Negative velocity requires high-byte sign extension.",
+        "82826F": "Propagate the low-word borrow against zero.",
+        "828271": "Commit the high Y byte.",
+        "828273": "Restore caller flags."
+      }
+    },
+    {
+      "at": "828274",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Positive-speed return after PLP.",
+      "notes": {
+        "828274": "Restore the byte-mode caller."
+      }
+    },
+    {
+      "at": "828275",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Negative-speed high-byte subtraction.",
+      "notes": {
+        "828277": "Use $FF as the sign extension and retain the low-word borrow.",
+        "828279": "Commit high Y.",
+        "82827B": "Restore the entry status."
+      }
+    },
+    {
+      "at": "82827C",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Negative-speed return after PLP.",
+      "notes": {
+        "82827C": "Return to the moving substate."
+      }
+    },
+    {
+      "at": "848EEA",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Animation advance preserves the caller carry on all exits.",
+      "notes": {
+        "848EEA": "Save the full caller P before timer arithmetic.",
+        "848EEB": "Preserve the data bank.",
+        "848EEE": "Decrement duration.",
+        "848EF0": "If time remains jump directly to the common bank and flag restoration.",
+        "848EF5": "Set DB to $AF.",
+        "848EF6": "Widen A and clear the internal carry.",
+        "848EFA": "Advance by three bytes.",
+        "848EFF": "A nonterminal row goes straight to the next entry.",
+        "848F01": "Store the loop operand address.",
+        "848F03": "Apply the relative loop delta.",
+        "848F05": "Join the common row reader."
+      }
+    },
+    {
+      "at": "848F07",
+      "count": 24,
+      "m": 8,
+      "x": 8,
+      "role": "Selector resolution saves the same caller state.",
+      "notes": {
+        "848F07": "Save P, including the clear carry on the phase-six path.",
+        "848F08": "Save DB.",
+        "848F09": "Use word A and indexes.",
+        "848F0B": "Preserve the requested selector.",
+        "848F13": "Store the zero-extended assembly ID.",
+        "848F18": "Form three times the assembly ID.",
+        "848F1C": "Read the low address for assembly $78 at $AF:A168.",
+        "848F20": "Install its word in the actor.",
+        "848F24": "Read the following bank byte.",
+        "848F29": "Select DB $AF for this assembly.",
+        "848F32": "Double the selector to a word offset.",
+        "848F34": "Fetch the relative program displacement from $AF:D7AC.",
+        "848F36": "Add the table base. The preceding eight-bit selector mask and shift leave carry clear."
+      }
+    },
+    {
+      "at": "848F38",
+      "count": 14,
+      "m": 16,
+      "x": 16,
+      "role": "Install the current row and restore the saved carry.",
+      "notes": {
+        "848F38": "Write the current row pointer. Index width is 16 after selection and 8 after advance.",
+        "848F3A": "Normalize both widths.",
+        "848F3E": "Load the remaining duration.",
+        "848F44": "Install the flag byte tested by contact and offset logic.",
+        "848F49": "Update the current frame code.",
+        "848F4D": "Set the changed-frame bit in a separate field.",
+        "848F4F": "Restore the normal data bank.",
+        "848F50": "Restore the caller carry and both widths."
+      }
+    },
+    {
+      "at": "848F51",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Animation return after PLP.",
+      "notes": {
+        "848F51": "Both Ladder Yadder animation calls use byte mode."
+      }
+    },
+    {
+      "at": "8280D9",
+      "count": 8,
+      "m": 16,
+      "x": 8,
+      "role": "Presentation after the separate draw-window test succeeds.",
+      "notes": {
+        "8280D9": "Normalize A after the word comparison.",
+        "8280DD": "Mark $81 before checking queue capacity.",
+        "8280DF": "Use byte indexes.",
+        "8280E1": "Read the selector chosen after phase dispatch.",
+        "8280E3": "Both selectors two and four use the direct table path.",
+        "8280E7": "Index bank $82 by the already scaled byte displacement."
+      }
+    },
+    {
+      "at": "828120",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Interactive submission.",
+      "notes": {
+        "828120": "Read the queue count.",
+        "828125": "Reject a 33rd pointer without clearing the prior $81 mark.",
+        "828127": "Convert count to a word offset.",
+        "82812B": "Capture the current direct page.",
+        "82812C": "Append the slot address to the pre-player queue.",
+        "828131": "Increment its count."
+      }
+    },
+    {
+      "at": "828135",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Noninteractive submission.",
+      "notes": {
+        "828135": "Read the independent queue count.",
+        "82813A": "Skip insertion when already at 32.",
+        "82813C": "Form a word offset.",
+        "828140": "Capture D.",
+        "828141": "Append the pointer to the post-player queue.",
+        "828146": "Increment its count."
+      }
+    },
+    {
+      "at": "80D598",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Normal consumer order on the display path with byte A and word indexes.",
+      "notes": {
+        "80D598": "Consume the queue group ending with $E9.",
+        "80D59B": "Visit the fixed records.",
+        "80D59E": "Visit the player.",
+        "80D5A1": "Start the following group with $EA."
+      }
+    },
+    {
+      "at": "80D623",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "Last queue loop before fixed and player records.",
+      "notes": {
+        "80D623": "Reset the local pointer index.",
+        "80D62C": "Return once the $E9 count has been exhausted.",
+        "80D630": "Read a slot address from $09A0.",
+        "80D633": "Process this live actor pointer.",
+        "80D636": "Advance one record.",
+        "80D638": "Continue the loop."
+      }
+    },
+    {
+      "at": "80D63B",
+      "count": 12,
+      "m": 8,
+      "x": 16,
+      "role": "First queue loop after the player.",
+      "notes": {
+        "80D63B": "Reset the local pointer index.",
+        "80D644": "Move on when the $EA count is exhausted.",
+        "80D648": "Read a slot address from $09E0.",
+        "80D64B": "Process this live pointer.",
+        "80D64E": "Advance one record.",
+        "80D650": "Continue the loop."
+      }
+    },
+    {
+      "at": "828387",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Rearm the placement and free the actor slot.",
+      "notes": {
+        "828389": "Use 16-bit indexes.",
+        "82838B": "Read the event link.",
+        "82838D": "Skip rearming if unlinked.",
+        "828393": "Install bank $7E.",
+        "828394": "Clear the linked placement state byte.",
+        "828397": "Restore DB.",
+        "828398": "Use word clears.",
+        "82839A": "Reset active and lifecycle bytes.",
+        "82839C": "Clear both phase fields.",
+        "82839E": "Clear presentation and animation flags. These stores leave +$34 intact.",
+        "8283A0": "Restore byte A."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Ladder Yadder direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle byte offset. Zero initializes, two runs the active update and four releases after a lethal result.",
+      "refs": [
+        "87A9DF",
+        "82827F",
+        "87AA3F",
+        "82839A"
+      ]
+    },
+    {
+      "base": "Ladder Yadder direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even outer phase offset. Zero climbs normally. Two extends, four climbs on the other side and six retracts. The transition helper has no local caller supplying two.",
+      "refs": [
+        "87AA20",
+        "87AA22",
+        "87AB6E",
+        "82839C"
+      ]
+    },
+    {
+      "base": "Ladder Yadder direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even substate offset 0, 2 or 4 in climbs. In extension and retraction it is a one-time boolean initialization marker.",
+      "refs": [
+        "87AA56",
+        "87AA63",
+        "87AA86",
+        "87AA93",
+        "87AAAC",
+        "87AB39",
+        "87AB70"
+      ]
+    },
+    {
+      "base": "Ladder Yadder direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X restored from the anchor or offset by the flag-indexed displacement. The fraction at +$04 remains intact.",
+      "refs": [
+        "87AA02",
+        "87AA71",
+        "87AAD6",
+        "87AAEC",
+        "87AAF0",
+        "87AB65"
+      ]
+    },
+    {
+      "base": "Ladder Yadder direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Unsigned 16.8 Y position, little-endian. Speed subtraction propagates the borrow into the high byte.",
+      "refs": [
+        "828260",
+        "828265",
+        "828271",
+        "828279"
+      ]
+    },
+    {
+      "base": "Ladder Yadder direct page",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Low address of the linked placement state in bank $7E. A zero link bypasses rearming.",
+      "refs": [
+        "82838B",
+        "82838D",
+        "828394"
+      ]
+    },
+    {
+      "base": "Ladder Yadder direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Animation flags. Bit seven ends the extension or retraction, bit six suppresses combat and changes the draw queue, and bits zero through three index the horizontal displacement.",
+      "refs": [
+        "848F44",
+        "87AA29",
+        "87AA2B",
+        "87AAB8",
+        "87AAC1",
+        "87AB45",
+        "87AB4E"
+      ]
+    },
+    {
+      "base": "Ladder Yadder direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Current sprite attributes composed from the runtime low nibble and entry +$34 before phase changes. Hit feedback can clear bits one through three later.",
+      "refs": [
+        "87AA1A",
+        "87AA1C",
+        "87AA1E",
+        "87AA44"
+      ]
+    },
+    {
+      "base": "Ladder Yadder direct page",
+      "offset": "+$12",
+      "size": 1,
+      "meaning": "Byte offset into the submission table. Two uses the pre-player group, four uses the post-player group.",
+      "refs": [
+        "87AA27",
+        "87AA2F",
+        "8280E1",
+        "8280E7"
+      ]
+    },
+    {
+      "base": "Ladder Yadder direct page",
+      "offset": "+$13",
+      "size": 1,
+      "meaning": "Current script duration. Selecting a script and immediately advancing it consumes a tick in both extension directions.",
+      "refs": [
+        "848F3E",
+        "848EEE",
+        "87AAB4",
+        "87AB41"
+      ]
+    },
+    {
+      "base": "Ladder Yadder direct page",
+      "offset": "+$14",
+      "size": 2,
+      "meaning": "Low word of the assembly script table and then the current three-byte row in bank $AF.",
+      "refs": [
+        "848F20",
+        "848F34",
+        "848F38",
+        "848EF8"
+      ]
+    },
+    {
+      "base": "Ladder Yadder direct page",
+      "offset": "+$16",
+      "size": 1,
+      "meaning": "Assembly $78 from the one-based actor mapping, scaled by three to select a 24-bit script pointer.",
+      "refs": [
+        "82828A",
+        "82828D",
+        "848F0E",
+        "848F18"
+      ]
+    },
+    {
+      "base": "Ladder Yadder direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed 8.8 upward speed. Initial +$0100. A timer turn reverses without moving. A terrain turn reverses and applies the new speed immediately.",
+      "refs": [
+        "87AA76",
+        "87AB7B",
+        "87AB82",
+        "87AB9A",
+        "828263"
+      ]
+    },
+    {
+      "base": "Ladder Yadder direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Combat rectangle low address $D16F in the normal data bank $86. The four bytes are signed center offsets zero and unsigned half-extents seven and twelve.",
+      "refs": [
+        "87AA06",
+        "87AA09"
+      ]
+    },
+    {
+      "base": "Ladder Yadder direct page",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage of two when eligible.",
+      "refs": [
+        "87A9F8",
+        "87AA46"
+      ]
+    },
+    {
+      "base": "Ladder Yadder direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial HP of three.",
+      "refs": [
+        "87A9F0"
+      ]
+    },
+    {
+      "base": "Ladder Yadder direct page",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon reaction row three. The common row directory entry at $86:EF3D is the relative value $00A0 from $86:EF37, yielding $86:EFD7.",
+      "refs": [
+        "87A9F4",
+        "87AA31"
+      ]
+    },
+    {
+      "base": "Ladder Yadder direct page",
+      "offset": "+$29",
+      "size": 2,
+      "meaning": "Two signed byte offsets for the point probe. X is cleared. Y is -16 for nonnegative upward velocity or +16 for negative velocity.",
+      "refs": [
+        "87A9FE",
+        "87AB84",
+        "87AB88",
+        "87AB8A"
+      ]
+    },
+    {
+      "base": "Ladder Yadder direct page",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Turn timer decremented before probing. Reloaded to 32 after either form of reversal. A clear path allows 31 moves before the scheduled turn.",
+      "refs": [
+        "87A9FC",
+        "87AA89",
+        "87AA8F",
+        "87AB16",
+        "87AB1C",
+        "87ABA0"
+      ]
+    },
+    {
+      "base": "Ladder Yadder direct page",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Persistent attributes sampled before phase dispatch. Ordinary setup writes $30. Extension index two clears it. Opposite setup writes $40 and retraction index zero writes $70. Bit six controls next-update facing independently of the animation flag byte.",
+      "refs": [
+        "87AA1C",
+        "87AA6B",
+        "87AACA",
+        "87AAF8",
+        "87AB55"
+      ]
+    },
+    {
+      "base": "Ladder Yadder direct page",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Unsigned home X word used by both side resets and displacement calculations.",
+      "refs": [
+        "87AA04",
+        "87AA6F",
+        "87AAD4",
+        "87AAEA",
+        "87AAEE",
+        "87AB63"
+      ]
+    },
+    {
+      "base": "Ladder Yadder direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Hold ticks. Both side initializers immediately decrement the initial 32 to 31. A scheduled turn instead returns before the next hold decrement.",
+      "refs": [
+        "87AA67",
+        "87AA80",
+        "87AA97",
+        "87AAFC",
+        "87AB04",
+        "87AB24"
+      ]
+    },
+    {
+      "base": "Ladder Yadder direct page",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Return budget seeded to 60. Holds skip it, scheduled turns consume it, and the final decrement transitions before the turn or terrain check.",
+      "refs": [
+        "87AAF4",
+        "87AB0D",
+        "87AB13"
+      ]
+    },
+    {
+      "base": "Normal data bank $86",
+      "offset": "$D173",
+      "size": 3,
+      "meaning": "Unsigned horizontal offsets 10, 15 and 14 pixels at byte stride one. Verified nonterminal script indices are zero through two. Word reads discard the neighboring high byte. No local index clamp is present.",
+      "refs": [
+        "87AACE",
+        "87AAD1",
+        "87AB59",
+        "87AB5C"
+      ]
+    },
+    {
+      "base": "Script bank $AF",
+      "offset": "$D7AC",
+      "size": 8,
+      "meaning": "Four relative little-endian words to programs at $D7B4, $D7C2, $D7D0 and $D7DE. For supplied phases two and six each nonterminal offset lasts 9, 10 and 10 advances respectively. Advance 30 changes phase without another X write.",
+      "refs": [
+        "848F34",
+        "848F36",
+        "87AAB4",
+        "87AB41"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09A0",
+      "size": 64,
+      "meaning": "Up to 32 live 16-bit actor addresses indexed by counter $E9. Normal consumption precedes the player.",
+      "refs": [
+        "828120",
+        "82812C",
+        "828131",
+        "80D630"
+      ]
+    },
+    {
+      "base": "Low WRAM mirror",
+      "offset": "$09E0",
+      "size": 64,
+      "meaning": "Up to 32 live 16-bit actor addresses indexed by counter $EA. Normal consumption follows the player.",
+      "refs": [
+        "828135",
+        "828141",
+        "828146",
+        "80D648"
+      ]
+    },
+    {
+      "base": "Stage 07 source in bank $85",
+      "offset": "$99B6, $99D2, $99E1, $99E8",
+      "size": 7,
+      "meaning": "Each seven-byte placement is type three, ID $3B, subtype zero. Native indices 69, 73, 75 and 76 resolve to (1672,1488), (1688,2019), (1720,1731) and (1720,2255). The body dispatch uses only the ID.",
+      "refs": [
+        "80D556",
+        "80D558",
+        "80D55A"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "80F969",
+      "width": 2,
+      "target": "80FAEE",
+      "use": "80D55A",
+      "meaning": "Regular actor $3B at $F8F3 plus twice $3B in program bank $80.",
+      "bank": "80"
+    },
+    {
+      "at": "87A9E4",
+      "width": 2,
+      "target": "87A9EA",
+      "use": "87A9E1",
+      "meaning": "Offset $00. Initialize.",
+      "bank": "87"
+    },
+    {
+      "at": "87A9E6",
+      "width": 2,
+      "target": "87AA0C",
+      "use": "87A9E1",
+      "meaning": "Offset $02. Active update.",
+      "bank": "87"
+    },
+    {
+      "at": "87A9E8",
+      "width": 2,
+      "target": "87AB6A",
+      "use": "87A9E1",
+      "meaning": "Offset $04. Deferred release.",
+      "bank": "87"
+    },
+    {
+      "at": "87AA4E",
+      "width": 2,
+      "target": "87AA56",
+      "use": "87AA22",
+      "meaning": "Offset $00. Ordinary climb.",
+      "bank": "87"
+    },
+    {
+      "at": "87AA50",
+      "width": 2,
+      "target": "87AAA8",
+      "use": "87AA22",
+      "meaning": "Offset $02. Extension.",
+      "bank": "87"
+    },
+    {
+      "at": "87AA52",
+      "width": 2,
+      "target": "87AADB",
+      "use": "87AA22",
+      "meaning": "Offset $04. Opposite climb.",
+      "bank": "87"
+    },
+    {
+      "at": "87AA54",
+      "width": 2,
+      "target": "87AB35",
+      "use": "87AA22",
+      "meaning": "Offset $06. Retraction.",
+      "bank": "87"
+    },
+    {
+      "at": "87AA5B",
+      "width": 2,
+      "target": "87AA61",
+      "use": "87AA58",
+      "meaning": "Offset $00. Anchor and start the ordinary hold.",
+      "bank": "87"
+    },
+    {
+      "at": "87AA5D",
+      "width": 2,
+      "target": "87AA80",
+      "use": "87AA58",
+      "meaning": "Offset $02. Ordinary hold.",
+      "bank": "87"
+    },
+    {
+      "at": "87AA5F",
+      "width": 2,
+      "target": "87AA89",
+      "use": "87AA58",
+      "meaning": "Offset $04. Turn or climb.",
+      "bank": "87"
+    },
+    {
+      "at": "87AAE0",
+      "width": 2,
+      "target": "87AAE6",
+      "use": "87AADD",
+      "meaning": "Offset $00. Initialize opposite side.",
+      "bank": "87"
+    },
+    {
+      "at": "87AAE2",
+      "width": 2,
+      "target": "87AB04",
+      "use": "87AADD",
+      "meaning": "Offset $02. Opposite hold.",
+      "bank": "87"
+    },
+    {
+      "at": "87AAE4",
+      "width": 2,
+      "target": "87AB0D",
+      "use": "87AADD",
+      "meaning": "Offset $04. Check return budget and turn.",
+      "bank": "87"
+    },
+    {
+      "at": "AFA168",
+      "width": 3,
+      "target": "AFD7AC",
+      "use": "848F1C",
+      "meaning": "Assembly $78 uses the three-byte table at $AF:A000 plus $168. The bank is read separately at $84:8F24."
+    },
+    {
+      "at": "8280EC",
+      "width": 2,
+      "target": "828120",
+      "use": "8280E7",
+      "meaning": "Draw offset two selects the $E9 queue.",
+      "bank": "82"
+    },
+    {
+      "at": "8280EE",
+      "width": 2,
+      "target": "828135",
+      "use": "8280E7",
+      "meaning": "Draw offset four selects the $EA queue.",
+      "bank": "82"
+    },
+    {
+      "at": "87AA07",
+      "width": 2,
+      "target": "86D16F",
+      "use": "87AA06",
+      "meaning": "Immediate low word of the actor rectangle stored at +$20. The normal data bank supplies $86.",
+      "bank": "86"
+    },
+    {
+      "at": "80FAEF",
+      "width": 3,
+      "target": "87A9DF",
+      "use": "80FAEE",
+      "meaning": "Controller veneer."
+    },
+    {
+      "at": "87A9EB",
+      "width": 3,
+      "target": "82827D",
+      "use": "87A9EA",
+      "meaning": "Initialize the regular actor."
+    },
+    {
+      "at": "87AA0D",
+      "width": 3,
+      "target": "82806E",
+      "use": "87AA0C",
+      "meaning": "Establish camera bounds and carry."
+    },
+    {
+      "at": "87AA13",
+      "width": 3,
+      "target": "828387",
+      "use": "87AA12",
+      "meaning": "Rearm the placement on distance failure."
+    },
+    {
+      "at": "87AA32",
+      "width": 3,
+      "target": "849B43",
+      "use": "87AA31",
+      "meaning": "Shared weapon resolver."
+    },
+    {
+      "at": "87AA3A",
+      "width": 3,
+      "target": "84A4AB",
+      "use": "87AA39",
+      "meaning": "Common effect request on lethal hit."
+    },
+    {
+      "at": "87AA47",
+      "width": 3,
+      "target": "849B03",
+      "use": "87AA46",
+      "meaning": "Player contact request."
+    },
+    {
+      "at": "87AA4B",
+      "width": 3,
+      "target": "8280B4",
+      "use": "87AA4A",
+      "meaning": "Normal presentation test."
+    },
+    {
+      "at": "87AA9A",
+      "width": 2,
+      "target": "87AB73",
+      "use": "87AA99",
+      "meaning": "Ordinary timed reversal.",
+      "bank": "87"
+    },
+    {
+      "at": "87AA9D",
+      "width": 2,
+      "target": "87AB80",
+      "use": "87AA9C",
+      "meaning": "Ordinary ladder probe.",
+      "bank": "87"
+    },
+    {
+      "at": "87AAA0",
+      "width": 3,
+      "target": "82825D",
+      "use": "87AA9F",
+      "meaning": "Signed vertical integration."
+    },
+    {
+      "at": "87AABF",
+      "width": 2,
+      "target": "87AB6E",
+      "use": "87AABE",
+      "meaning": "Phase four transition.",
+      "bank": "87"
+    },
+    {
+      "at": "87AB14",
+      "width": 2,
+      "target": "87AB6E",
+      "use": "87AB13",
+      "meaning": "Phase six transition.",
+      "bank": "87"
+    },
+    {
+      "at": "87AB27",
+      "width": 2,
+      "target": "87AB73",
+      "use": "87AB26",
+      "meaning": "Opposite timed reversal.",
+      "bank": "87"
+    },
+    {
+      "at": "87AB2A",
+      "width": 2,
+      "target": "87AB80",
+      "use": "87AB29",
+      "meaning": "Opposite ladder probe.",
+      "bank": "87"
+    },
+    {
+      "at": "87AB3E",
+      "width": 3,
+      "target": "848F07",
+      "use": "87AB3D",
+      "meaning": "Retraction selector preserves P."
+    },
+    {
+      "at": "87AB42",
+      "width": 3,
+      "target": "848EEA",
+      "use": "87AB41",
+      "meaning": "Retraction advance preserves P."
+    },
+    {
+      "at": "87AB4C",
+      "width": 2,
+      "target": "87AB6E",
+      "use": "87AB4B",
+      "meaning": "Phase zero transition.",
+      "bank": "87"
+    },
+    {
+      "at": "87AB6B",
+      "width": 3,
+      "target": "828387",
+      "use": "87AB6A",
+      "meaning": "Rearm after defeat."
+    },
+    {
+      "at": "87AB8B",
+      "width": 3,
+      "target": "8490A0",
+      "use": "87AB8A",
+      "meaning": "Sample foreground material."
+    }
+  ],
+  "gaps": [
+    "No normal path from the initial climb to phase two was found. The integration test injects extension states. Existing stage placements and the presence of state pointers alone cannot establish live activation. No player-side trigger, direct projectile or RNG draw appears in the reviewed body.",
+    "The C# control selects script zero on Initialize and explicitly clears Attributes. The native initializer returns before selecting the first script or writing +$34. The first active dispatch samples +$34 before writing $30. The common release shown here does not clear +$34. Previous contents and any visible effect on reuse need a trace.",
+    "LadderYadder.Sync applies the pre-dispatch facing and post-dispatch contact decision. It has no explicit counterpart of the two native presentation queues. CPU submission order alone cannot determine visible overlap with the player, background priority or output saturation. The native fixed windows also differ from configurable camera dimensions and optional offscreen removal in the adapter.",
+    "Static review only. The shared hit resolver, rendering and actual placement activation were not exercised. No conclusion for other revisions."
+  ]
+}

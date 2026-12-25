@@ -1,0 +1,2314 @@
+{
+  "id": "x2-actor-scrambler",
+  "game": "X2",
+  "title": "Scrambler admission, rotor release and Crystal Hunter reflection",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The 13 packed event streams contain eight type 3 ID $0A records, five in stage 00, two in 05 and one in 09. All eight have parameter zero. Admission uses a shared byte capped at three for ordinary placements. The body reserves object $08 in a separate pool before rising. The original initializer leaves the weapon response row at three. The immediate at $02:B1C4 writes contact damage through $02:B1C6. A qualifying ordinary Crystal Hunter hit therefore reads $80 at $06:F4CF, schedules reversal and returns zero damage. The XSharp opt-in for this actor cites that immediate as evidence for row one. The static path contradicts that annotation and the receiver flags. Ordinary removal signals release explicitly. The rotor's owner-ID mismatch path schedules retirement instead. The parent also decrements a positive shared count on the bypass removal path.",
+  "sources": [
+    "docs/enemies/native/review/X2-Scrambler.md",
+    "XSharp.Enemies.X2/Enemies/Functional/Scrambler.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/ScramblerMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/ScramblerPart.cs",
+    "XSharp.Tests/X2ScramblerReviewTests.cs",
+    "XSharp.Tests/X2CrystalHunterTests.cs",
+    "XSharp.Enemies.Common/ContentEnemy.cs",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "XSharp/Engine/Entities/Weapons/X2CrystalHunterWeapon.cs",
+    "EnemyExtractor/PlayerWeaponExtractor.CrystalHunter.cs",
+    "EnemyExtractor/RomImage.cs",
+    "docs/levels/x2-event-review.md"
+  ],
+  "blocks": [
+    {
+      "at": "008036",
+      "role": "Identify the normal actor data bank.",
+      "notes": {
+        "008036": "Set byte widths before the bank push.",
+        "00803B": "Install DBR $06. The assembly, resistance and debris tables below use this bank. Indexed control transfers use the program bank."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 4
+    },
+    {
+      "at": "00D1C1",
+      "role": "Enter the ordinary actor pool.",
+      "notes": {
+        "00D1C3": "First of fifteen $40-byte records at $0D18 through $1098.",
+        "00D1C6": "Make the actor record the direct page.",
+        "00D1C7": "Select byte registers before testing activity.",
+        "00D1CB": "Skip inactive records.",
+        "00D1CD": "Call the shared dispatcher with D selecting the body."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "00D21B",
+      "role": "Select the ID-specific body entry.",
+      "notes": {
+        "00D21B": "Narrow A again after the previous-position saves. X remains byte-sized.",
+        "00D21F": "Clear visibility bit 7.",
+        "00D221": "ID $0A selects byte offset $14 after doubling.",
+        "00D225": "Use the program-bank word at $00:FBA2. The corresponding high-bank alias is $80:FBA2."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "00FC94",
+      "role": "Enter the Scrambler body in bank $02.",
+      "notes": {
+        "00FC94": "The stub calls the four-way body dispatcher.",
+        "00FC98": "Return after the body's RTL or a tail-called service."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "00DA22",
+      "role": "Verify exactly which common defaults Scrambler inherits.",
+      "notes": {
+        "00DA24": "Set the common phase.",
+        "00DA28": "Set the default receiver row to $03.",
+        "00DA2D": "Offset is twice ID minus two, $12 for Scrambler.",
+        "00DA2F": "Read $06:A35F, the first byte of the two-byte pair for ID $0A.",
+        "00DA32": "Store assembly selector $06.",
+        "00DA34": "The graphics index is $04.",
+        "00DA3C": "Copy the current tile-index byte.",
+        "00DA42": "Copy the attribute byte indexed by the same key.",
+        "00DA44": "Enable weapon reception by clearing +$30.",
+        "00DA48": "Reset the full X velocity.",
+        "00DA4A": "Reset the full Y velocity.",
+        "00DA4C": "Clear both acceleration bytes.",
+        "00DA4E": "Restore byte A. X remained byte-sized."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 23
+    },
+    {
+      "at": "02B192",
+      "role": "Dispatch the body using its phase byte.",
+      "notes": {
+        "02B192": "Read one byte only. The following action field is independent.",
+        "02B194": "Offsets $00, $02, $04 and $06 select initialization, active behavior, teardown and a presentation-only path."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "02B19F",
+      "role": "Admit ordinary placements through the shared count.",
+      "notes": {
+        "02B1A1": "Nonzero +$0B skips both the cap and the increment.",
+        "02B1A3": "Read the shared byte, not a census of the current type 3 pool.",
+        "02B1A8": "Unsigned values zero through two proceed.",
+        "02B1AA": "At three or above, rearm the linked row and release the slot immediately."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "02B1AE",
+      "role": "Initialize the accepted body before its first rotor attempt.",
+      "notes": {
+        "02B1AF": "Count the ordinary placement before the allocation phase. Repeated attempts do not repeat this increment.",
+        "02B1B2": "Common setup sets receiver row three and returns in byte mode.",
+        "02B1B6": "Temporarily clear the main phase.",
+        "02B1BA": "Save the initialized attributes for later restoration.",
+        "02B1BE": "Select presentation offset four.",
+        "02B1C2": "Initialize HP to one.",
+        "02B1C4": "This immediate one feeds the next store to +$26.",
+        "02B1C6": "Set contact damage to one. The receiver byte at +$28 is still three.",
+        "02B1CA": "Initialize animation zero.",
+        "02B1D2": "Save the original integer X as a tether anchor.",
+        "02B1D4": "Clear both bytes of the rotor link.",
+        "02B1D8": "Clear the contact latch.",
+        "02B1DA": "Start with the compact damage box.",
+        "02B1DE": "Use phase two on subsequent dispatches.",
+        "02B1E0": "Start action zero, allocation.",
+        "02B1E2": "Start substep zero.",
+        "02B1E4": "Submit visibility before the first active call."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 26
+    },
+    {
+      "at": "02B1E8",
+      "role": "Update behavior and visibility before checking the camera and weapons.",
+      "notes": {
+        "02B1EA": "OR the saved attribute bits back into the body.",
+        "02B1EE": "Five word entries cover action offsets zero through eight.",
+        "02B1F1": "Advance animation after the chosen action checks its markers.",
+        "02B1F5": "Refresh the draw flags before receiver checks.",
+        "02B1F9": "Check the wider camera-retention rectangle.",
+        "02B1FD": "Outside the rectangle, select teardown action two without trying debris.",
+        "02B1FF": "Scan the weapon pool using the current shape.",
+        "02B202": "A zero result, including the reflected Crystal Hunter path, skips the damage reaction.",
+        "02B204": "Positive results clear attribute bits. A negative result schedules destruction.",
+        "02B208": "Seed the pre-decrement debris loop at six.",
+        "02B20C": "Schedule teardown action zero."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 15
+    },
+    {
+      "at": "02B20E",
+      "role": "Latch a nonzero player contact after the behavior step.",
+      "notes": {
+        "02B210": "Clear attribute bits 1 through 3 on a positive weapon result.",
+        "02B212": "Run the body or extended contact tests.",
+        "02B215": "Return without changing the latch on a zero result.",
+        "02B219": "A nonzero result sets +$37. The earlier movement decision on this update has already run."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "02B223",
+      "role": "Distinguish camera removal from fatal damage.",
+      "notes": {
+        "02B223": "Camera removal starts with action two. Fatal damage jumps to the following store with zero.",
+        "02B225": "Install the teardown action.",
+        "02B229": "Use main phase four on the next body dispatch."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 5
+    },
+    {
+      "at": "02B236",
+      "role": "Wait for a free small-object slot.",
+      "notes": {
+        "02B238": "Widen indexes for the low-WRAM address.",
+        "02B23A": "Search the separate forty-record pool.",
+        "02B23E": "Success selects the link setup with X still wide.",
+        "02B240": "Failure restores byte indexes without advancing action zero.",
+        "02B242": "The caller still performs animation, visibility and collision checks."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "02B243",
+      "role": "Link the rotor and copy the integer body origin.",
+      "notes": {
+        "02B245": "Save the rotor's 16-bit slot address on the parent.",
+        "02B248": "Store the parent's direct page at rotor +$1A.",
+        "02B24D": "Copy the X pixel word, leaving rotor +$04 untouched.",
+        "02B252": "Copy Y without changing rotor +$07.",
+        "02B259": "Select small-object ID $08.",
+        "02B25E": "Mark the child active.",
+        "02B261": "Select rotor initialization.",
+        "02B264": "Clear the follow or release action.",
+        "02B267": "Clear its substep.",
+        "02B26C": "Inherit body attributes.",
+        "02B271": "Inherit the tile index.",
+        "02B274": "Restore byte indexes before changing the parent action.",
+        "02B278": "Choose the rise action for the next body dispatch.",
+        "02B27A": "Clear the rise substep."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 25
+    },
+    {
+      "at": "02B27D",
+      "role": "Dispatch rise, draw wait and ascent.",
+      "notes": {
+        "02B27F": "Substeps zero, two and four index three words in bank $02."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "02B288",
+      "role": "Capture the rise target once.",
+      "notes": {
+        "02B28A": "Read player Y in integer pixels.",
+        "02B291": "Retain player Y minus 64 modulo 65536. No clamp prevents underflow.",
+        "02B296": "Initialize upward velocity to one pixel per update.",
+        "02B298": "Set X velocity to zero.",
+        "02B29C": "Select the compact receiver.",
+        "02B29E": "Clear horizontal acceleration.",
+        "02B2A0": "Clear vertical acceleration.",
+        "02B2A4": "Select animation zero.",
+        "02B2AA": "Wait for a previous visibility result."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 17
+    },
+    {
+      "at": "02B2AD",
+      "role": "Hold until the previous draw check permits rising.",
+      "notes": {
+        "02B2AF": "A nonzero flag advances the substep before this update's new draw check."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "02B2B2",
+      "role": "Arm ascent without displacing the body.",
+      "notes": {
+        "02B2B2": "Reset the hover state.",
+        "02B2B6": "Select substep four for the next call."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "02B2B9",
+      "role": "Check the saved Y first, then handle a ceiling.",
+      "notes": {
+        "02B2BF": "Unsigned Y strictly below the target enters attack. Equality still moves.",
+        "02B2C1": "Subtract the signed vertical velocity from the position.",
+        "02B2C7": "Run the compact terrain probe.",
+        "02B2CE": "Bit 3 reports a ceiling and also ends ascent."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 11
+    },
+    {
+      "at": "02B2D1",
+      "role": "Finish the rise.",
+      "notes": {
+        "02B2D1": "The early target branch has word A. A ceiling arrives with byte A. Both converge here.",
+        "02B2D5": "Select attack action four.",
+        "02B2D7": "Reset the local substep."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 5
+    },
+    {
+      "at": "02B2DA",
+      "role": "Dispatch the attack substeps.",
+      "notes": {
+        "02B2DC": "Three little-endian program-bank words select opening setup, launch wait and accelerating movement."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "02B2E5",
+      "role": "Begin the opening with a fresh contact latch.",
+      "notes": {
+        "02B2E5": "Clear contacts accumulated before this cycle.",
+        "02B2E9": "Select animation one.",
+        "02B2ED": "Reset the hover controller.",
+        "02B2F1": "Advance to substep two."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "02B2F4",
+      "role": "Look for the opening marker before the normal animation advance.",
+      "notes": {
+        "02B2F4": "Execute hover first.",
+        "02B2F9": "Bit 7 of +$0F launches the dive without waiting for a fresh timer expiration."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "02B2FC",
+      "role": "Sample both positions, launch and expand the receiver.",
+      "notes": {
+        "02B301": "Target integer X in global scratch.",
+        "02B307": "Target integer Y.",
+        "02B30C": "Actor X sampled after hover.",
+        "02B311": "Actor Y sampled after hover.",
+        "02B317": "Launch magnitude $0680 in 8.8 units.",
+        "02B31A": "Use the ballistic solver. Its saved status restores the caller's word A.",
+        "02B321": "Install the horizontal velocity.",
+        "02B32A": "Store the negated downward component in the native positive-up convention.",
+        "02B32E": "Apply the asymmetric horizontal tether.",
+        "02B331": "Enable the extended receiver before the active loop checks weapons.",
+        "02B335": "Set vertical acceleration to 64 subpixels per update squared.",
+        "02B337": "Clear the adjacent acceleration byte.",
+        "02B33B": "Enter movement for the next update. This substep does not integrate the new launch speed."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 27
+    },
+    {
+      "at": "02B33E",
+      "role": "Accelerate before moving and test for recovery.",
+      "notes": {
+        "02B340": "The helper adds unsigned +$1E to upward velocity before integrating both axes.",
+        "02B344": "Run terrain correction with the extended terrain descriptor.",
+        "02B34B": "Skip horizontal cancellation when neither side bit is set.",
+        "02B34F": "Finish clearing both X velocity bytes on a side hit.",
+        "02B357": "Ceiling bit 3 immediately selects recovery.",
+        "02B35B": "Floor bit 2 causes a vertical stop before the height test.",
+        "02B35F": "Complete the Y velocity clear.",
+        "02B365": "A negative upward velocity is still descending. Skip the ordinary exit criterion.",
+        "02B36A": "CLC deliberately introduces one extra unit of borrow into SBC.",
+        "02B36D": "Reject negative player Y minus body Y minus one.",
+        "02B372": "For ordinary stage coordinates a gap of 65 qualifies, while 64 does not."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 27
+    },
+    {
+      "at": "02B377",
+      "role": "Select the recovery path before the next contact test.",
+      "notes": {
+        "02B377": "The ceiling path arrives with byte A, the height path with word A.",
+        "02B37B": "Tentatively select extra spin.",
+        "02B37F": "A previous nonzero contact latch keeps action six.",
+        "02B383": "Otherwise go directly to action eight.",
+        "02B385": "Prepare substep zero in either case."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 9
+    },
+    {
+      "at": "02B388",
+      "role": "Start the optional spin.",
+      "notes": {
+        "02B38A": "Nonzero substep selects the marker wait.",
+        "02B38E": "Count two completed animation markers.",
+        "02B390": "Use substep one here. This is a nonzero test, not a word-table dispatch.",
+        "02B392": "Reset hover.",
+        "02B396": "Select the spin animation."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 9
+    },
+    {
+      "at": "02B39B",
+      "role": "Advance hover and terrain before observing the spin marker.",
+      "notes": {
+        "02B39B": "Hover now.",
+        "02B39E": "Resolve terrain before checking the marker.",
+        "02B3A3": "Wait unless bit 7 is set."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 5
+    },
+    {
+      "at": "02B3A6",
+      "role": "Consume one completed spin marker.",
+      "notes": {
+        "02B3A8": "Only the second decrement reaches zero."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "02B3AB",
+      "role": "Leave spin and begin closing.",
+      "notes": {
+        "02B3AD": "Select action eight.",
+        "02B3AF": "Clear the substep for closing."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "02B3B2",
+      "role": "Dispatch closing, drift selection and the wait.",
+      "notes": {
+        "02B3B4": "Use offsets zero, two and four in the bank-$02 table."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "02B3BD",
+      "role": "Begin closing without immediately shrinking the damage zone.",
+      "notes": {
+        "02B3C2": "Set the current descriptor to $C175. The +$39 flag is still nonzero and the later weapon check replaces this pointer.",
+        "02B3C6": "Reset horizontal acceleration.",
+        "02B3C8": "Reset vertical acceleration.",
+        "02B3CC": "Select animation two.",
+        "02B3D0": "Prepare a new hover center.",
+        "02B3D4": "Select the closing wait."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 12
+    },
+    {
+      "at": "02B3D7",
+      "role": "Keep using the extended flag until the closing marker.",
+      "notes": {
+        "02B3D7": "Hover before the marker check.",
+        "02B3DA": "Apply terrain correction.",
+        "02B3DF": "Only the sign bit of the animation flag enters drift selection."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 5
+    },
+    {
+      "at": "02B3E2",
+      "role": "Collapse the extended shape and choose positive drift from the random state.",
+      "notes": {
+        "02B3E2": "Restore compact weapon and contact checks this update.",
+        "02B3E6": "Advance the shared random state once.",
+        "02B3ED": "A clear bit 4 chooses the negative-drift candidate.",
+        "02B3F4": "Left of the anchor, positive drift is always allowed.",
+        "02B3F9": "Right of the anchor, positive drift is allowed below 384 pixels.",
+        "02B3FB": "At 384 or more, force drift back toward the left."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 12
+    },
+    {
+      "at": "02B3FD",
+      "role": "Apply the lower bound to the negative candidate.",
+      "notes": {
+        "02B402": "At or right of the anchor keep negative drift.",
+        "02B407": "At exactly minus 384 pixels the comparison still allows negative drift. Further left forces positive drift."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "02B409",
+      "role": "Use positive quarter-pixel drift.",
+      "notes": {
+        "02B409": "Load +64 subpixels per update."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "02B40E",
+      "role": "Commit drift and set the linked wait.",
+      "notes": {
+        "02B40E": "Negative drift is minus 64 subpixels. The opposite path joins at the store.",
+        "02B411": "Commit the selected X velocity.",
+        "02B417": "Resume animation zero.",
+        "02B41B": "Read the current random-state byte after the animation call without a second draw.",
+        "02B423": "The low seven bits plus sixteen give 16 through 143 updates.",
+        "02B427": "Select the countdown substep."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 13
+    },
+    {
+      "at": "02B42A",
+      "role": "Continue drifting and decrement once per update.",
+      "notes": {
+        "02B42A": "Run hover with the current drift velocity.",
+        "02B42D": "Apply terrain correction.",
+        "02B432": "Restart attack at zero."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 5
+    },
+    {
+      "at": "02B435",
+      "role": "Return to the attack cycle.",
+      "notes": {
+        "02B437": "Reopen through action four.",
+        "02B439": "Reset the opening substep."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "02B43C",
+      "role": "Attempt five debris allocations on the destruction path.",
+      "notes": {
+        "02B43E": "Any nonzero action skips the debris loop and goes to release.",
+        "02B444": "Pre-decrement the byte seeded with six. Retries and successes both advance to the next piece.",
+        "02B446": "Stop at zero after considering pieces five through one.",
+        "02B448": "Try a small-object slot before each piece.",
+        "02B44C": "A miss still returns to the decrement. Scrambler.OnExplode breaks on its first failed request.",
+        "02B450": "Activate the free record.",
+        "02B455": "Choose object $2B.",
+        "02B45D": "The child selector is $80 OR (piece >> 1).",
+        "02B465": "Clear the child's link word.",
+        "02B46A": "Copy integer X.",
+        "02B46F": "Copy integer Y.",
+        "02B474": "Use just the low byte of the piece counter.",
+        "02B477": "Preserve the allocated address in Y.",
+        "02B47B": "DBR $06 selects the five bytes at $C194 through $C198. Piece three contributes bit 7, pieces one and five bit 6.",
+        "02B480": "Combine with body attributes before clearing bits 1 through 3.",
+        "02B483": "Store the resulting child attributes.",
+        "02B486": "Continue with the next piece."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 34
+    },
+    {
+      "at": "02B488",
+      "role": "Run the post-debris actions before releasing the rotor.",
+      "notes": {
+        "02B488": "Return both widths to bytes.",
+        "02B48A": "Increment action zero to one, deferring release until another body dispatch.",
+        "02B48E": "Request the group-two drop service.",
+        "02B492": "Run the common destruction effect.",
+        "02B498": "Tail-call the common request service."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 7
+    },
+    {
+      "at": "02B49C",
+      "role": "Signal the rotor and decrement the shared count before testing the placement byte.",
+      "notes": {
+        "02B4A0": "Read the saved small-object address.",
+        "02B4A2": "Skip signaling when no rotor was allocated.",
+        "02B4A6": "Set the linked record's action to two without checking its ID again.",
+        "02B4A9": "Clear its release substep.",
+        "02B4AC": "Return indexes to byte mode.",
+        "02B4B1": "Leave an already-zero global count alone.",
+        "02B4B4": "Subtract one even for a nonzero placement that skipped the increment at admission.",
+        "02B4B9": "Nonzero parameter chooses local retirement only.",
+        "02B4BB": "An ordinary marker releases its event row as well."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 15
+    },
+    {
+      "at": "02B4BF",
+      "role": "Retire a bypassed body without rearming a source row.",
+      "notes": {
+        "02B4BF": "Tail-call the local header clear."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "02B4C3",
+      "role": "Handle the separate presentation-only body phase.",
+      "notes": {
+        "02B4C5": "Restore the saved attribute byte directly.",
+        "02B4C7": "Tail-call the visibility service without advancing the attack."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "02B4CB",
+      "role": "Use the compact weapon receiver when the extended flag is clear.",
+      "notes": {
+        "02B4CF": "Isolate +$39 despite the word load.",
+        "02B4D2": "Nonzero selects the two-part receiver.",
+        "02B4D7": "Submit the compact descriptor at $06:C175.",
+        "02B4DA": "Return using the response flags."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "02B4DC",
+      "role": "Try the crossbar before the stem.",
+      "notes": {
+        "02B4DF": "Scan with $06:C17F.",
+        "02B4E2": "Any nonzero return suppresses the second scan. A reflection returns zero.",
+        "02B4E9": "Scan with $06:C189 if needed.",
+        "02B4EC": "Narrow A without changing N or Z."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 8
+    },
+    {
+      "at": "02B4EF",
+      "role": "Install the current descriptor and preserve receiver flags.",
+      "notes": {
+        "02B4F1": "The descriptor word goes to +$20. This does not change the row at +$28.",
+        "02B4F5": "Scan the weapon pool with A in byte mode.",
+        "02B4F9": "Return word A to the descriptor caller without disturbing the response flags."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "02B4FC",
+      "role": "Select the compact player-contact descriptor.",
+      "notes": {
+        "02B500": "Mask the flag to one byte.",
+        "02B503": "Nonzero selects the extended checks.",
+        "02B508": "Submit $C175 to the contact wrapper.",
+        "02B50B": "Join the shared narrowing return."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "02B50D",
+      "role": "Check the extended player-contact shape in order.",
+      "notes": {
+        "02B510": "Submit the crossbar first.",
+        "02B513": "Nonzero suppresses a second call.",
+        "02B51A": "Try the stem after a zero crossbar result.",
+        "02B51D": "Restore byte A without changing Z."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 8
+    },
+    {
+      "at": "02B520",
+      "role": "Use the player-contact service independently of the weapon scan.",
+      "notes": {
+        "02B522": "Store the selected record address.",
+        "02B526": "Call with byte A.",
+        "02B52A": "Restore word A for the shape selection caller."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "02B52D",
+      "role": "Choose a single terrain descriptor.",
+      "notes": {
+        "02B534": "An extended shape skips the crossbar entirely for terrain.",
+        "02B539": "Use the compact descriptor.",
+        "02B53C": "Skip the extended path."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 7
+    },
+    {
+      "at": "02B53E",
+      "role": "Select the stem for extended terrain checks.",
+      "notes": {
+        "02B541": "Pass $C189 to terrain correction.",
+        "02B544": "Narrow A before returning to motion."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "02B547",
+      "role": "Prepare the terrain helper.",
+      "notes": {
+        "02B54A": "Write the selected descriptor address.",
+        "02B550": "Set the probe byte to one.",
+        "02B552": "Call common terrain handling.",
+        "02B556": "Restore the word accumulator requested by the caller."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 8
+    },
+    {
+      "at": "02B557",
+      "role": "Finish the terrain wrapper.",
+      "notes": {
+        "02B557": "Return with the saved widths."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "02B558",
+      "role": "Dispatch the two hover modes.",
+      "notes": {
+        "02B558": "Save the calling motion routine's byte widths.",
+        "02B55D": "Read a byte index with word A already selected.",
+        "02B55F": "Use offsets zero and two for initialization and movement."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 5
+    },
+    {
+      "at": "02B562",
+      "role": "Restore the hover caller's flags.",
+      "notes": {
+        "02B562": "Initialization returns byte A, movement word A. PLP restores the saved caller widths on either route."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "02B563",
+      "role": "Finish hover.",
+      "notes": {
+        "02B563": "Return with byte registers."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "02B568",
+      "role": "Establish the hover center without moving this update.",
+      "notes": {
+        "02B56A": "Save the integer Y.",
+        "02B56F": "Start at +384 upward subpixels per update.",
+        "02B571": "Clear horizontal velocity only on entry.",
+        "02B577": "Enable movement on subsequent calls."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 9
+    },
+    {
+      "at": "02B57A",
+      "role": "Adjust the hover center from prior terrain flags.",
+      "notes": {
+        "02B57F": "No ceiling bit selects the floor check.",
+        "02B581": "A ceiling moves the center one pixel down.",
+        "02B583": "Skip the floor test if both flags were set."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 5
+    },
+    {
+      "at": "02B585",
+      "role": "Bias upward speed according to the resulting center.",
+      "notes": {
+        "02B588": "Without floor contact retain the center.",
+        "02B58A": "A floor moves the center up one pixel.",
+        "02B591": "Below the center choose upward acceleration.",
+        "02B596": "At or above it subtract 32 subpixels from upward velocity.",
+        "02B599": "Commit the result."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 11
+    },
+    {
+      "at": "02B59B",
+      "role": "Integrate the adjusted hover speed.",
+      "notes": {
+        "02B59E": "Add 32 subpixels to upward speed when below the center.",
+        "02B5A1": "Commit either branch's velocity.",
+        "02B5A3": "Advance both axes using the new value."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "02B5A8",
+      "role": "Check the launch tether to the left.",
+      "notes": {
+        "02B5AF": "Nonnegative displacement takes the right-hand comparison.",
+        "02B5B4": "Offsets down to and including minus 384 need no correction.",
+        "02B5B8": "Further left, reverse only a negative launch speed.",
+        "02B5BA": "An inward speed is already allowed."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "02B5BC",
+      "role": "Check the launch tether to the right.",
+      "notes": {
+        "02B5BF": "The right boundary is strict. Offset 384 is already constrained.",
+        "02B5C3": "Preserve negative velocity when it points inward.",
+        "02B5CB": "Negate the full signed X velocity using complement plus one.",
+        "02B5CD": "Return byte A."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "08D79A",
+      "role": "Identify an eligible weapon before indexing the resistance table.",
+      "notes": {
+        "08D79A": "Widen indexes and clear overflow for the response.",
+        "08D7A0": "Keep only the low seven HP bits.",
+        "08D7A2": "Zero HP skips the scan.",
+        "08D7A6": "A disabled receiver also skips it.",
+        "08D7AA": "An absent draw flag rejects reception.",
+        "08D7AC": "First weapon at $10D8.",
+        "08D7B4": "Skip inactive weapons.",
+        "08D7B9": "Skip weapons with nonzero +$30, including one just reflected by the first shape.",
+        "08D7BB": "Check the actor and weapon descriptors for contact.",
+        "08D7BF": "Carry clear means continue the search.",
+        "08D7C1": "Jump to the response lookup with X still the weapon slot."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 18
+    },
+    {
+      "at": "08D7C4",
+      "role": "Finish the nine-slot weapon scan.",
+      "notes": {
+        "08D7C7": "Move ahead by $40 bytes.",
+        "08D7CE": "Continue while the next base is below $1318.",
+        "08D7D0": "Return byte registers on a miss.",
+        "08D7D2": "A miss returns zero."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 9
+    },
+    {
+      "at": "08DA9B",
+      "role": "Resolve Scrambler row three against the ordinary Crystal Hunter column.",
+      "notes": {
+        "08DA9D": "Preserve the full weapon slot address.",
+        "08DAA3": "Keep one weapon ID byte as the column.",
+        "08DAA6": "Stage the column in scratch.",
+        "08DAAC": "Only weapon $07 receives the next pointer write.",
+        "08DAAF": "Record the body address on the weapon before checking resistance. This alone does not imply capture.",
+        "08DAB4": "Use the body row byte at +$28.",
+        "08DAB7": "Double it to obtain the relative word index.",
+        "08DAB9": "With DBR $06, row three reads $0124 at $06:F3AA.",
+        "08DABD": "Add column $07 to get $012B.",
+        "08DAC3": "Start with a clear special-response indicator.",
+        "08DAC9": "Keep the weapon ID separately.",
+        "08DACE": "Start the ordinary response at one.",
+        "08DAD4": "Read $06:F4CF, which contains $80. Row one would read $01 at $06:F411.",
+        "08DAD7": "Only a value below $80 uses the direct damage path.",
+        "08DAD9": "Reuse scratch for the weapon slot.",
+        "08DADC": "Mask bit 7. Response $80 selects offset zero.",
+        "08DADF": "Call the first bank-$08 response word.",
+        "08DAE2": "Recover the weapon address after the reaction.",
+        "08DAE5": "Skip the normal HP subtraction and enter common finalization."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 33
+    },
+    {
+      "at": "08DB38",
+      "role": "Derive impact direction after the response.",
+      "notes": {
+        "08DB3A": "Start with a clear direction bit.",
+        "08DB40": "A stationary shot uses relative position.",
+        "08DB42": "Positive X velocity keeps the clear bit.",
+        "08DB46": "Negative X velocity selects bit 6.",
+        "08DB49": "Continue to response finalization."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 8
+    },
+    {
+      "at": "08DB4B",
+      "role": "Fall back to the impact X positions.",
+      "notes": {
+        "08DB50": "A shot left of the body keeps the direction bit clear.",
+        "08DB52": "Equality and positions to the right select bit 6."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 4
+    },
+    {
+      "at": "08DB54",
+      "role": "Restore the receiver result and overflow indicator.",
+      "notes": {
+        "08DB57": "Push the zero damage result after reflection.",
+        "08DB5B": "Push the reaction indicator separately.",
+        "08DB5D": "Calculate contact coordinates.",
+        "08DB67": "Store the horizontal result on the weapon.",
+        "08DB6D": "Store the vertical result on the weapon.",
+        "08DB70": "Restore both byte widths.",
+        "08DB73": "A zero reaction indicator skips setting overflow.",
+        "08DB75": "The special response sets V.",
+        "08DB77": "Pull the result last. Reflection returns A zero and Z set."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 18
+    },
+    {
+      "at": "08DB7D",
+      "role": "Schedule projectile reversal without reducing body HP.",
+      "notes": {
+        "08DB7D": "Recover the weapon address, still using word X.",
+        "08DB82": "Select weapon phase four.",
+        "08DB85": "Reset the weapon substep.",
+        "08DB8D": "Only IDs $04 and $0F bypass the increment.",
+        "08DB91": "ID $07 falls through.",
+        "08DB93": "Increment the weapon's disable byte, preventing a second immediate collision.",
+        "08DB96": "Set the receiver result to zero.",
+        "08DB99": "Set the special-reaction indicator.",
+        "08DB9E": "Submit the response command after updating state."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 15
+    },
+    {
+      "at": "00D100",
+      "role": "Identify the weapon entry from its own ID.",
+      "notes": {
+        "00D100": "Read the current weapon ID in byte mode.",
+        "00D104": "For ID $07 use the word at $00:F91B."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "00F97C",
+      "role": "Enter the ordinary Crystal Hunter controller.",
+      "notes": {
+        "00F97C": "Use the bank-$01 controller for weapon $07."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "018D1C",
+      "role": "Dispatch the weapon after the special response.",
+      "notes": {
+        "018D1E": "Phase four selects the word at $01:8D25."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "018D8E",
+      "role": "Confirm what phase four actually does to the shot.",
+      "notes": {
+        "018D96": "Complement and increment the full signed horizontal velocity to reverse it.",
+        "018D9C": "Return the shot to phase two.",
+        "018DA0": "Load the disable counter with 30.",
+        "018DA4": "The flight logic is entered immediately after the store.",
+        "018DA6": "This same invocation decrements the counter to 29.",
+        "018DAA": "Loss of visibility can still retire the shot.",
+        "018DAC": "Otherwise continue normal flight."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 16
+    },
+    {
+      "at": "00D018",
+      "role": "Select a small-object controller in byte mode.",
+      "notes": {
+        "00D018": "Read the small object's ID. Object $08 contributes byte offset $10.",
+        "00D01C": "Use the program-bank directory at $F653. The small-object pass forces byte widths at $00:D00E."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 4
+    },
+    {
+      "at": "00DA97",
+      "role": "Establish the shared capacity for rotor and debris requests.",
+      "notes": {
+        "00DA97": "Normalize both registers to words before the search.",
+        "00DA99": "Start at $1818.",
+        "00DA9C": "Read activity and phase as a single word.",
+        "00DA9F": "Only an all-zero header is free.",
+        "00DAA3": "Stride $20 bytes.",
+        "00DAAA": "Stop below $1D18 after forty possible records.",
+        "00DAAE": "Exhaustion returns one with Z clear, leaving X wide."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "role": "Return a free slot without clearing its payload.",
+      "notes": {
+        "00DAFF": "Set Z and byte A together. X still contains the 16-bit address."
+      },
+      "m": 16,
+      "x": 16,
+      "count": 2
+    },
+    {
+      "at": "00F703",
+      "role": "Bridge the object $08 entry.",
+      "notes": {
+        "00F703": "The same ID in another pool would use a different table. This one reaches the rotor."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "07F647",
+      "role": "Dispatch the rotor's main phase.",
+      "notes": {
+        "07F649": "Three bank-$07 words cover setup, active behavior and retirement."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "07F652",
+      "role": "Initialize the rotor independently of body motion.",
+      "notes": {
+        "07F654": "Select presentation offset two.",
+        "07F658": "Set the assembly selector to six.",
+        "07F65C": "Request animation four.",
+        "07F662": "Set the active phase.",
+        "07F664": "Start the follow action.",
+        "07F666": "Submit the child without integrating motion."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "07F66A",
+      "role": "Select attachment or release.",
+      "notes": {
+        "07F66A": "Normalize both widths to bytes.",
+        "07F66E": "Action zero follows the body and two runs release."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "07F671",
+      "role": "Present the rotor after either action.",
+      "notes": {
+        "07F671": "A successful follow returns word indexes. Release and mismatch paths return byte indexes. The animation service saves and restores status.",
+        "07F675": "Still submit this update even if the action just scheduled retirement."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 2
+    },
+    {
+      "at": "07F67D",
+      "role": "Check the owner ID and copy only whole pixels.",
+      "notes": {
+        "07F681": "Load the owner's full address from +$1A.",
+        "07F683": "Read the slot's ID. There is no activity or generation check in this follow branch.",
+        "07F688": "A different ID takes the retirement route.",
+        "07F68F": "Overwrite X pixels while preserving the rotor's own fraction.",
+        "07F694": "Overwrite Y pixels under the same rule.",
+        "07F696": "Restore byte A only. The linked-owner path leaves word indexes."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 13
+    },
+    {
+      "at": "07F699",
+      "role": "Schedule removal after owner mismatch.",
+      "notes": {
+        "07F69D": "Set main phase four. A mismatched owner does not enter the accelerating release path."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 4
+    },
+    {
+      "at": "07F6A0",
+      "role": "Convert the owner word into X speed on the explicit release signal.",
+      "notes": {
+        "07F6A2": "A nonzero release substep advances motion.",
+        "07F6A6": "Discard the owner address and initialize signed X velocity to zero.",
+        "07F6A8": "Initialize Y velocity to zero as well.",
+        "07F6AE": "The store is one byte. +$1E receives $10 and +$1F is unchanged.",
+        "07F6B0": "Set the release step to one. There is no acceleration or camera check on this first release call."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "07F6B3",
+      "role": "Advance the released rotor and evaluate its position.",
+      "notes": {
+        "07F6B5": "Use the acceleration routine that also subtracts the byte at +$1F from horizontal velocity.",
+        "07F6B9": "Check the updated coordinates against the outer camera rectangle.",
+        "07F6BD": "Carry set schedules retirement."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 5
+    },
+    {
+      "at": "07F6C0",
+      "role": "Retire on the next rotor dispatch.",
+      "notes": {
+        "07F6C2": "The caller still advances the animation and submits the object on this call."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 3
+    },
+    {
+      "at": "07F6C5",
+      "role": "Free the small-object slot.",
+      "notes": {
+        "07F6C5": "Use the local header clear without touching a placement row."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "00D813",
+      "role": "Compare the outer camera rectangle used by the body and released rotor.",
+      "notes": {
+        "00D818": "Subtract camera X from the integer origin.",
+        "00D822": "With a 64-pixel bias, unsigned values at least 384 fail. The normal accepted relative X interval is [-64,320).",
+        "00D827": "Subtract camera Y.",
+        "00D82E": "The biased Y threshold is 352, giving [-64,288).",
+        "00D831": "Narrowing A leaves carry available to the caller."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 16
+    },
+    {
+      "at": "00D957",
+      "role": "Resolve the two acceleration bytes on released rotors.",
+      "notes": {
+        "00D957": "Save the caller status for the common position integrator.",
+        "00D95D": "Use only the zero-extended +$1E byte for upward acceleration.",
+        "00D962": "Store Vy plus 16 in the normal release path.",
+        "00D967": "Separately zero-extend +$1F as the X decrement.",
+        "00D96A": "Form decrement minus Vx, then negate it.",
+        "00D970": "The stored word equals Vx minus unsigned +$1F modulo 65536.",
+        "00D972": "Integrate X by addition and Y by subtraction in the common continuation."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 15
+    },
+    {
+      "at": "00D9A0",
+      "role": "Distinguish the diving body's vertical-only acceleration.",
+      "notes": {
+        "00D9A0": "Preserve the caller flags.",
+        "00D9A6": "Mask to one byte of acceleration.",
+        "00D9AB": "For the body this adds 64 subpixels to upward velocity.",
+        "00D9AD": "Join movement without the rotor's X adjustment."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 8
+    },
+    {
+      "at": "00D9B0",
+      "role": "Integrate fixed-point motion for both actors.",
+      "notes": {
+        "00D9B0": "Start a word addition with carry clear.",
+        "00D9B6": "Write fractional X and its low integer byte.",
+        "00D9BE": "Choose a zero or minus-one high extension for horizontal speed.",
+        "00D9C3": "Finish the X update with carry.",
+        "00D9CC": "Subtract upward speed from fractional Y and its low integer byte.",
+        "00D9D0": "Start with zero in the temporary sign byte.",
+        "00D9D5": "Use $FF for a negative upward speed.",
+        "00D9DF": "Finish the Y update with the preceding borrow.",
+        "00D9E1": "Restore the status saved by the acceleration entry or the hover caller's $00:D9AF entry."
+      },
+      "m": 16,
+      "x": 8,
+      "count": 25
+    },
+    {
+      "at": "00D9E2",
+      "role": "Return after position integration.",
+      "notes": {
+        "00D9E2": "The acceleration callers resume with byte A. The hover caller restores word A. RTL is width-independent."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 1
+    },
+    {
+      "at": "00FCBD",
+      "role": "Confirm the type 3 ID $13 target.",
+      "notes": {
+        "00FCBD": "This stub is distinct from the Scrambler stub."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "02B5D0",
+      "role": "Follow only ID $13's population accounting.",
+      "notes": {
+        "02B5D2": "The first word selects initialization and the third retirement."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "02B5DB",
+      "role": "Confirm the second actor's increment.",
+      "notes": {
+        "02B5DB": "Apply common type 3 setup to this separate slot.",
+        "02B5E4": "Set its descriptor address.",
+        "02B5EA": "Save the actor's own attributes.",
+        "02B5F0": "Update state indexed by the transferred local index.",
+        "02B5F4": "Increment the same global byte tested by Scrambler."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 11
+    },
+    {
+      "at": "02B7AF",
+      "role": "Check the other actor's removal route.",
+      "notes": {
+        "02B7B1": "A nonzero removal action branches to the shared-count decrement."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 2
+    },
+    {
+      "at": "02B809",
+      "role": "Confirm the matching decrement in the other actor.",
+      "notes": {
+        "02B80C": "Skip subtraction if the count is already zero.",
+        "02B80F": "Write back one less to $1F61.",
+        "02B812": "Release this slot locally."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 5
+    },
+    {
+      "at": "04DB31",
+      "role": "Identify a separate opening-stage initializer that can clear the same count.",
+      "notes": {
+        "04DB33": "Only the zero phase of type 2 controller $06 takes this path.",
+        "04DB37": "Clear local state with A zero.",
+        "04DB39": "Clear the next local byte.",
+        "04DB3B": "Reset $1F61 independently of the current Scrambler population."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 6
+    },
+    {
+      "at": "07F2B0",
+      "role": "Observe the shared admission gate in the opening-stage actor chain.",
+      "notes": {
+        "07F2B4": "Only selector two in this controller reaches the request.",
+        "07F2BB": "The same unsigned limit three can suppress an ID $13 request.",
+        "07F2BF": "Attempt a type 3 slot.",
+        "07F2C3": "A free slot selects the next block."
+      },
+      "m": 8,
+      "x": 8,
+      "count": 10
+    },
+    {
+      "at": "07F2C6",
+      "role": "Identify which actor competes with Scrambler for the count.",
+      "notes": {
+        "07F2C9": "Link the new type 3 record back to the requester.",
+        "07F2CE": "Copy integer X.",
+        "07F2D3": "Copy integer Y.",
+        "07F2DA": "Activate the new record.",
+        "07F2DF": "Set ID $13, which has its own initializer.",
+        "07F2E2": "Zero the new parameter.",
+        "07F2E5": "Enter phase zero.",
+        "07F2E8": "Clear the action.",
+        "07F2EB": "Clear the substep.",
+        "07F2F0": "Forward the requester's local index before the separate small-object request."
+      },
+      "m": 8,
+      "x": 16,
+      "count": 18
+    }
+  ],
+  "fields": [
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main phase as an even offset into four bank-$02 words. Initialization, active, teardown and presentation use $00, $02, $04 and $06.",
+      "refs": [
+        "02B192",
+        "02B1DE",
+        "02B229"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Active action offset, then teardown reason. Allocation is zero, rise two, attack four, spin six and close eight.",
+      "refs": [
+        "02B1E0",
+        "02B1EC",
+        "02B278",
+        "02B225"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Action-specific substep. Reset each time rotor allocation succeeds.",
+      "refs": [
+        "02B1E2",
+        "02B27A"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Nonzero skips ordinary admission counting. In the packed stage streams the zero-based placement indices are 1, 32, 37, 41 and 43 in stage 00, 60 and 62 in 05, and 14 in 09. Each parameter is zero.",
+      "refs": [
+        "02B19F",
+        "02B1A1"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$0E",
+      "size": 1,
+      "meaning": "Previous submission flag for the action phase, refreshed before weapon collision checks.",
+      "refs": [
+        "00D21F",
+        "02B1F5",
+        "08D7A8"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Bank-$06 collision descriptor address, independent of the weapon response row. Compact and extended records are spaced ten bytes apart at $C175, $C17F and $C189.",
+      "refs": [
+        "02B4D4",
+        "02B4DC",
+        "02B4E6",
+        "02B4F1"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$26",
+      "size": 1,
+      "meaning": "Contact damage to the player. The immediate one at $02:B1C4 is consumed by this field.",
+      "refs": [
+        "02B1C4",
+        "02B1C6"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "HP starts at one. The weapon scanner masks bit 7 before testing for zero.",
+      "refs": [
+        "02B1C2",
+        "08D79C",
+        "08D7A0"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$28",
+      "size": 1,
+      "meaning": "Weapon response row three inherited from common setup. The actor's own direct-page stores in the reviewed lifecycle do not select row one.",
+      "refs": [
+        "00DA28",
+        "08DAB2",
+        "08DAB4"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Receiver disable byte. Cleared by common initialization and tested before overlap.",
+      "refs": [
+        "00DA44",
+        "08D7A4"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$31",
+      "size": 2,
+      "meaning": "Integer X origin for comparing distance from the placement.",
+      "refs": [
+        "02B1D2"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Saved attributes ORed into the active actor before each behavior dispatch.",
+      "refs": [
+        "02B1BA",
+        "02B1E8",
+        "02B4C3"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Sticky player contact flag. The actor samples the result after its movement action completes.",
+      "refs": [
+        "02B1D8",
+        "02B219"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Descriptor selection flag. Nonzero enables the two sequential weapon checks.",
+      "refs": [
+        "02B1DA",
+        "02B4CD",
+        "02B4D2",
+        "02B331",
+        "02B3E2"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$3D",
+      "size": 2,
+      "meaning": "Low-WRAM link to the rotor. Zero until the independent small-object allocation succeeds.",
+      "refs": [
+        "02B1D4",
+        "02B245"
+      ]
+    },
+    {
+      "base": "Rotor slot",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Owner direct page copied by the body. The rotor reuses this word after release.",
+      "refs": [
+        "02B248",
+        "07F681",
+        "07F6A6",
+        "00D970"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$1F61",
+      "size": 1,
+      "meaning": "Shared unsigned count. The ordinary gate rejects three and above. Accepted placements increment before rotor allocation.",
+      "refs": [
+        "02B1A3",
+        "02B1A6",
+        "02B1AF",
+        "02B4AE",
+        "02B4B4",
+        "04DB3B",
+        "07F2B6",
+        "02B5F4",
+        "02B80F"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0004",
+      "size": 1,
+      "meaning": "Weapon result staged across contact-coordinate calculation. Reflection clears it, so the caller sees Z set.",
+      "refs": [
+        "08DACE",
+        "08DB96",
+        "08DB54",
+        "08DB77"
+      ]
+    },
+    {
+      "base": "Low WRAM",
+      "offset": "$0005",
+      "size": 1,
+      "meaning": "Special reaction indicator. The nonzero case sets overflow independently of the damage result.",
+      "refs": [
+        "08DAC3",
+        "08DB99",
+        "08DB58",
+        "08DB75"
+      ]
+    },
+    {
+      "base": "Player weapon record",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Phase four requests reflection. That phase negates X velocity and restores flight phase two.",
+      "refs": [
+        "08DB82",
+        "018D1C",
+        "018D9C"
+      ]
+    },
+    {
+      "base": "Player weapon record",
+      "offset": "+$30",
+      "size": 1,
+      "meaning": "Collision disable counter. Reaction increments it from zero, then the reversal routine loads 30 and immediately decrements once.",
+      "refs": [
+        "08D7B6",
+        "08DB93",
+        "018DA0",
+        "018DA6"
+      ]
+    },
+    {
+      "base": "Player weapon record",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Body pointer assigned before the column-seven lookup, including on a reflected hit.",
+      "refs": [
+        "08DAAF"
+      ]
+    },
+    {
+      "base": "Response directory, data bank $06",
+      "offset": "$F3A4 + 2*row",
+      "size": 2,
+      "meaning": "Unsigned offset relative to $F3A4. Row three points $0124 bytes ahead. The weapon ID indexes individual response bytes within that row.",
+      "refs": [
+        "08DAB9",
+        "08DABD",
+        "08DAD4"
+      ]
+    },
+    {
+      "base": "Response data, bank $06",
+      "offset": "$F4C8 + column",
+      "size": 1,
+      "meaning": "Column $07 reads $80, with the high bit indicating a handler and the lower seven bits selecting an even offset in the reaction table.",
+      "refs": [
+        "08DAD4",
+        "08DAD7",
+        "08DADC",
+        "08DADF"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X copied into the ballistic calculation and compared to the original anchor.",
+      "refs": [
+        "02B30A",
+        "02B3EF",
+        "02B3FD",
+        "02B5AA"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y increases downward. Equal to the saved rise target still causes one more upward step.",
+      "refs": [
+        "02B2BB",
+        "02B30F",
+        "02B36B",
+        "02B568"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 marks the opening, spin and closing transitions before the later animation advance.",
+      "refs": [
+        "02B2F7",
+        "02B3A1",
+        "02B3DD"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed 8.8 horizontal velocity. The tether permits offset -384 and constrains +384. Side contacts cancel the entire word.",
+      "refs": [
+        "02B321",
+        "02B34D",
+        "02B34F",
+        "02B411",
+        "02B5CB"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed vertical 8.8 velocity with upward positive. The ballistic output is negated before the dive.",
+      "refs": [
+        "02B296",
+        "02B32A",
+        "02B363",
+        "02B56F",
+        "02B5A1"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned upward acceleration in subpixels per squared update. Its dive value is 64.",
+      "refs": [
+        "02B2A0",
+        "02B335",
+        "02B3C8"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$2B",
+      "size": 1,
+      "meaning": "Terrain bits 0 and 1 report side hits, bit 2 floor and bit 3 ceiling. Hover uses the preceding probe flags before the next probe.",
+      "refs": [
+        "02B2CA",
+        "02B347",
+        "02B353",
+        "02B57A"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Drift countdown. Low seven bits of the random state plus 16 yield 16 to 143 updates.",
+      "refs": [
+        "02B423",
+        "02B430"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Snapshot of player Y minus 64. The comparison is unsigned and does not resample player Y while rising.",
+      "refs": [
+        "02B291",
+        "02B2BD"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "Two-marker spin countdown, reused as the ordinal for debris creation after a fatal response.",
+      "refs": [
+        "02B38E",
+        "02B3A6",
+        "02B208",
+        "02B444",
+        "02B458"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Integer hover center initialized from body Y, displaced by one pixel according to previous terrain contacts.",
+      "refs": [
+        "02B56A",
+        "02B581",
+        "02B58A",
+        "02B58C"
+      ]
+    },
+    {
+      "base": "Scrambler body at D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Even offset zero initializes hover and two integrates it. Reset for opening, spin and closing.",
+      "refs": [
+        "02B2ED",
+        "02B392",
+        "02B3D0",
+        "02B55D",
+        "02B577"
+      ]
+    },
+    {
+      "base": "Debris lookup, DBR $06",
+      "offset": "$C193 + piece",
+      "size": 1,
+      "meaning": "Only indices 5 through 1 are used. Their masks in allocation order are $40, $00, $80, $00, $40. Each mask is ORed with the body before clearing bits 1 through 3.",
+      "refs": [
+        "02B444",
+        "02B47B",
+        "02B47E",
+        "02B480",
+        "02B483"
+      ]
+    },
+    {
+      "base": "Debris object at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "The five requested selectors are $82, $82, $81, $81 and $80. The high bit is forced independently of the attribute mask.",
+      "refs": [
+        "02B458",
+        "02B45A",
+        "02B45B",
+        "02B45D"
+      ]
+    },
+    {
+      "base": "Rotor slot",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Main phase zero initializes, two follows or accelerates, four retires. A mismatch selects four without a release impulse.",
+      "refs": [
+        "07F647",
+        "07F662",
+        "07F69D",
+        "07F6C2"
+      ]
+    },
+    {
+      "base": "Rotor slot",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Zero selects follow and two selects explicit release. The parent writes two only while retiring with a nonzero rotor address.",
+      "refs": [
+        "07F664",
+        "07F66C",
+        "02B4A6"
+      ]
+    },
+    {
+      "base": "Rotor slot",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Zero enters release preparation before the first acceleration. The parent clears it when signaling release.",
+      "refs": [
+        "02B4A9",
+        "07F6A0",
+        "07F6B0"
+      ]
+    },
+    {
+      "base": "Rotor slot",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer body X while attached. Fractional X at +$04 does not come from the parent.",
+      "refs": [
+        "02B24D",
+        "07F68F"
+      ]
+    },
+    {
+      "base": "Rotor slot",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer body Y while attached. Fractional Y at +$07 belongs to the small-object slot.",
+      "refs": [
+        "02B252",
+        "07F694"
+      ]
+    },
+    {
+      "base": "Rotor slot",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward-positive 8.8 speed after release. Starts at zero, then increases by 16 per movement update.",
+      "refs": [
+        "07F6A8",
+        "00D962",
+        "00D9CA"
+      ]
+    },
+    {
+      "base": "Rotor slot",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Unsigned vertical acceleration. Initialized with a single-byte write during release.",
+      "refs": [
+        "07F6AE",
+        "00D95B",
+        "00D95D"
+      ]
+    },
+    {
+      "base": "Rotor slot",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Unsigned horizontal decrement read by $00:D957. Neither the reviewed parent allocation nor rotor release explicitly initializes it.",
+      "refs": [
+        "00D965",
+        "00D967",
+        "00D970"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FBA2",
+      "width": 2,
+      "bank": "00",
+      "target": "00FC94",
+      "use": "00D225",
+      "meaning": "Type 3 ID $0A in the $FB8E directory."
+    },
+    {
+      "at": "00FC95",
+      "width": 3,
+      "bank": "02",
+      "target": "02B192",
+      "use": "00FC94",
+      "meaning": "Scrambler body entry."
+    },
+    {
+      "at": "02B197",
+      "width": 2,
+      "bank": "02",
+      "target": "02B19F",
+      "use": "02B194",
+      "meaning": "Initialize and check population."
+    },
+    {
+      "at": "02B199",
+      "width": 2,
+      "bank": "02",
+      "target": "02B1E8",
+      "use": "02B194",
+      "meaning": "Dispatch active behavior."
+    },
+    {
+      "at": "02B19B",
+      "width": 2,
+      "bank": "02",
+      "target": "02B43C",
+      "use": "02B194",
+      "meaning": "Handle removal."
+    },
+    {
+      "at": "02B19D",
+      "width": 2,
+      "bank": "02",
+      "target": "02B4C3",
+      "use": "02B194",
+      "meaning": "Restore attributes and present."
+    },
+    {
+      "at": "02B22C",
+      "width": 2,
+      "bank": "02",
+      "target": "02B236",
+      "use": "02B1EE",
+      "meaning": "Rotor allocation."
+    },
+    {
+      "at": "02B22E",
+      "width": 2,
+      "bank": "02",
+      "target": "02B27D",
+      "use": "02B1EE",
+      "meaning": "Rise sequence."
+    },
+    {
+      "at": "02B230",
+      "width": 2,
+      "bank": "02",
+      "target": "02B2DA",
+      "use": "02B1EE",
+      "meaning": "Attack sequence."
+    },
+    {
+      "at": "02B232",
+      "width": 2,
+      "bank": "02",
+      "target": "02B388",
+      "use": "02B1EE",
+      "meaning": "Additional spin."
+    },
+    {
+      "at": "02B234",
+      "width": 2,
+      "bank": "02",
+      "target": "02B3B2",
+      "use": "02B1EE",
+      "meaning": "Closing and drift."
+    },
+    {
+      "at": "02B1B3",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA22",
+      "use": "02B1B2",
+      "meaning": "Common receiver setup."
+    },
+    {
+      "at": "02B23B",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "02B23A",
+      "meaning": "Small-object allocation."
+    },
+    {
+      "at": "02B200",
+      "width": 2,
+      "bank": "02",
+      "target": "02B4CB",
+      "use": "02B1FF",
+      "meaning": "Select a weapon descriptor."
+    },
+    {
+      "at": "02B4F6",
+      "width": 3,
+      "bank": "08",
+      "target": "08D79A",
+      "use": "02B4F5",
+      "meaning": "Scan weapon slots with the selected descriptor."
+    },
+    {
+      "at": "08D7C2",
+      "width": 2,
+      "bank": "08",
+      "target": "08DA9B",
+      "use": "08D7C1",
+      "meaning": "Resolve the first eligible overlap."
+    },
+    {
+      "at": "08DB79",
+      "width": 2,
+      "bank": "08",
+      "target": "08DB7D",
+      "use": "08DADF",
+      "meaning": "Response $80 selects the first special reaction."
+    },
+    {
+      "at": "00F91B",
+      "width": 2,
+      "bank": "00",
+      "target": "00F97C",
+      "use": "00D104",
+      "meaning": "Weapon $07 in the $F90D directory."
+    },
+    {
+      "at": "00F97D",
+      "width": 3,
+      "bank": "01",
+      "target": "018D1C",
+      "use": "00F97C",
+      "meaning": "Enter the ordinary Crystal Hunter handler."
+    },
+    {
+      "at": "018D25",
+      "width": 2,
+      "bank": "01",
+      "target": "018D8E",
+      "use": "018D1E",
+      "meaning": "Phase four reverses the ordinary shot."
+    },
+    {
+      "at": "02B282",
+      "width": 2,
+      "bank": "02",
+      "target": "02B288",
+      "use": "02B27F",
+      "meaning": "Rise preparation."
+    },
+    {
+      "at": "02B284",
+      "width": 2,
+      "bank": "02",
+      "target": "02B2AD",
+      "use": "02B27F",
+      "meaning": "Wait for draw."
+    },
+    {
+      "at": "02B286",
+      "width": 2,
+      "bank": "02",
+      "target": "02B2B9",
+      "use": "02B27F",
+      "meaning": "Climb."
+    },
+    {
+      "at": "02B2DF",
+      "width": 2,
+      "bank": "02",
+      "target": "02B2E5",
+      "use": "02B2DC",
+      "meaning": "Opening preparation."
+    },
+    {
+      "at": "02B2E1",
+      "width": 2,
+      "bank": "02",
+      "target": "02B2F4",
+      "use": "02B2DC",
+      "meaning": "Opening marker and launch."
+    },
+    {
+      "at": "02B2E3",
+      "width": 2,
+      "bank": "02",
+      "target": "02B33E",
+      "use": "02B2DC",
+      "meaning": "Acceleration and recovery test."
+    },
+    {
+      "at": "02B3B7",
+      "width": 2,
+      "bank": "02",
+      "target": "02B3BD",
+      "use": "02B3B4",
+      "meaning": "Closing preparation."
+    },
+    {
+      "at": "02B3B9",
+      "width": 2,
+      "bank": "02",
+      "target": "02B3D7",
+      "use": "02B3B4",
+      "meaning": "Closing marker and drift."
+    },
+    {
+      "at": "02B3BB",
+      "width": 2,
+      "bank": "02",
+      "target": "02B42A",
+      "use": "02B3B4",
+      "meaning": "Drift countdown."
+    },
+    {
+      "at": "02B564",
+      "width": 2,
+      "bank": "02",
+      "target": "02B568",
+      "use": "02B55F",
+      "meaning": "Hover setup."
+    },
+    {
+      "at": "02B566",
+      "width": 2,
+      "bank": "02",
+      "target": "02B57A",
+      "use": "02B55F",
+      "meaning": "Hover integration."
+    },
+    {
+      "at": "02B31B",
+      "width": 3,
+      "bank": "04",
+      "target": "0481C1",
+      "use": "02B31A",
+      "meaning": "Ballistic solver with four pixel words and the launch magnitude."
+    },
+    {
+      "at": "02B32F",
+      "width": 2,
+      "bank": "02",
+      "target": "02B5A8",
+      "use": "02B32E",
+      "meaning": "Correct an outward aim beyond the anchor boundaries."
+    },
+    {
+      "at": "02B341",
+      "width": 3,
+      "bank": "00",
+      "target": "00D9A0",
+      "use": "02B340",
+      "meaning": "Apply upward acceleration before integrating position."
+    },
+    {
+      "at": "02B449",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "02B448",
+      "meaning": "Departs from the rotor retry rule by consuming a piece even on a failed attempt."
+    },
+    {
+      "at": "02B527",
+      "width": 3,
+      "bank": "08",
+      "target": "08D752",
+      "use": "02B526",
+      "meaning": "Player-contact service for the currently selected shape."
+    },
+    {
+      "at": "02B553",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD5E",
+      "use": "02B552",
+      "meaning": "Terrain service for the selected descriptor."
+    },
+    {
+      "at": "02B4BC",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB4B",
+      "use": "02B4BB",
+      "meaning": "Normal placement retirement with row rearming."
+    },
+    {
+      "at": "02B4C0",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB5C",
+      "use": "02B4BF",
+      "meaning": "Bypass retirement without rearming the placement."
+    },
+    {
+      "at": "00F663",
+      "width": 2,
+      "bank": "00",
+      "target": "00F703",
+      "use": "00D01C",
+      "meaning": "Object $08 in the small-object pool directory."
+    },
+    {
+      "at": "00F704",
+      "width": 3,
+      "bank": "07",
+      "target": "07F647",
+      "use": "00F703",
+      "meaning": "Long rotor entry."
+    },
+    {
+      "at": "07F64C",
+      "width": 2,
+      "bank": "07",
+      "target": "07F652",
+      "use": "07F649",
+      "meaning": "Rotor initialization."
+    },
+    {
+      "at": "07F64E",
+      "width": 2,
+      "bank": "07",
+      "target": "07F66A",
+      "use": "07F649",
+      "meaning": "Active rotor."
+    },
+    {
+      "at": "07F650",
+      "width": 2,
+      "bank": "07",
+      "target": "07F6C5",
+      "use": "07F649",
+      "meaning": "Local removal."
+    },
+    {
+      "at": "07F679",
+      "width": 2,
+      "bank": "07",
+      "target": "07F67D",
+      "use": "07F66E",
+      "meaning": "Follow the owner's pixel coordinates."
+    },
+    {
+      "at": "07F67B",
+      "width": 2,
+      "bank": "07",
+      "target": "07F6A0",
+      "use": "07F66E",
+      "meaning": "Process explicit release."
+    },
+    {
+      "at": "07F6B6",
+      "width": 3,
+      "bank": "00",
+      "target": "00D957",
+      "use": "07F6B5",
+      "meaning": "Apply both acceleration bytes before movement."
+    },
+    {
+      "at": "07F6BA",
+      "width": 3,
+      "bank": "00",
+      "target": "00D813",
+      "use": "07F6B9",
+      "meaning": "Check camera bounds after the rotor displacement."
+    },
+    {
+      "at": "00FBB4",
+      "width": 2,
+      "bank": "00",
+      "target": "00FCBD",
+      "use": "00D225",
+      "meaning": "ID $13 uses the same actor directory but a different stub."
+    },
+    {
+      "at": "00FCBE",
+      "width": 3,
+      "bank": "02",
+      "target": "02B5D0",
+      "use": "00FCBD",
+      "meaning": "The separate actor that also updates $1F61."
+    },
+    {
+      "at": "02B5D5",
+      "width": 2,
+      "bank": "02",
+      "target": "02B5DB",
+      "use": "02B5D2",
+      "meaning": "ID $13 increments the global on entry."
+    },
+    {
+      "at": "02B5D9",
+      "width": 2,
+      "bank": "02",
+      "target": "02B7AF",
+      "use": "02B5D2",
+      "meaning": "ID $13 reaches a guarded decrement through its exit phase."
+    }
+  ],
+  "gaps": [
+    "Scrambler.cs declares CanBeCrystallized true and inherits ReflectCrystalHunter false. Enemy.OnTakeDamage therefore skips its Crystal Hunter reflection guard in the ordinary case. The weapon's one-point base hit and the body's single HP matter separately. Capture requires HP strictly above damage, so the discrepancy alone does not establish an actual freeze. The reviewed receiver theory does not list Scrambler.",
+    "These are static paths. No live hit or frame comparison was run. Slot reuse, interference from other actors, terrain behavior and the timing of the host's collision callbacks remain unmeasured. The nonzero placement branch exists, but the eight direct placements do not exercise it.",
+    "The body attempts each of the five debris allocations even after a miss, while Scrambler.OnExplode breaks after its first miss. Identical piece counts are possible when the pool stays full throughout this loop. The third mask contributes bit 7. The later fragment renderer's interpretation is outside this CPU review.",
+    "ScramblerRotorMotion treats a missing owner as release. Native follow checks only the ID byte at the saved address and schedules local retirement if the ID changed. Explicit release is a separate parent write. The host models vertical acceleration only. A residual +$1F would affect horizontal acceleration in the original, but no nonzero residual has been observed here.",
+    "The ordinary cap depends on the shared $1F61 byte. Scrambler.OnSpawn instead counts admitted ordinary Scrambler instances. A type 2 ID $06 initialization can reset the byte and a type 3 ID $13 can increment it. Whether the relevant records actually coexist on a given frame remains untested.",
+    "No incoming branch was established for the seven bytes at $02:B21C through $02:B222, so this review leaves them unclassified. The ballistic solver, animation data, detailed terrain implementation and downstream item behavior were not re-reviewed."
+  ]
+}

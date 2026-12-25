@@ -1,0 +1,1810 @@
+{
+  "sources": [
+    "docs/enemies/native/review/X2-Rightod.md",
+    "docs/enemies/native/review/X2-WeatherSeed.md",
+    "docs/parity/native-code/x2/x2-proximity.md",
+    "docs/parity/native-code/x2/x2-boot-scheduler.md",
+    "MegaEDXCore/Research/mmx2-usa-runtime.json",
+    "XSharp.Enemies.X2/Enemies/Functional/Rightod.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/RightodMotion.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/WeatherSeed.cs",
+    "XSharp.Tests/X2RightodReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00D008",
+      "count": 19,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 1 dispatch.",
+      "notes": {
+        "00D00A": "Begin at $1818.",
+        "00D00D": "D selects this slot.",
+        "00D012": "Skip inactive entries.",
+        "00D016": "Clear the high status bit.",
+        "00D01A": "Double the type 1 ID.",
+        "00D01C": "ID $21 uses the program-bank word at $00:F695.",
+        "00D022": "Step $20 bytes.",
+        "00D028": "Repeat while below $1D18."
+      }
+    },
+    {
+      "at": "00D1C1",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Ordinary type 3 pass over fifteen slots.",
+      "notes": {
+        "00D1C3": "First base is $0D18.",
+        "00D1C6": "Install each slot as D.",
+        "00D1CB": "Skip a zero active byte.",
+        "00D1CD": "Snapshot coordinates and dispatch the slot.",
+        "00D1D3": "Nonzero $1F27 diverts to the alternate scheduler path.",
+        "00D1D8": "Step $40 bytes.",
+        "00D1DE": "Repeat below $10D8."
+      }
+    },
+    {
+      "at": "00D211",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot coordinates and select type 3 by ID.",
+      "notes": {
+        "00D215": "Save X at +$22.",
+        "00D219": "Save Y at +$24.",
+        "00D21F": "Clear status bit 7.",
+        "00D223": "Double the ID as a byte.",
+        "00D225": "Local table $FB8E uses two bytes per ID."
+      }
+    },
+    {
+      "at": "00F77C",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 1 ID $21 entry.",
+      "notes": {
+        "00F77C": "Call the attachment observer in bank $02."
+      }
+    },
+    {
+      "at": "00FD1D",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 ID $27 entry.",
+      "notes": {
+        "00FD1D": "Enter Rightod through the bank $00 veneer."
+      }
+    },
+    {
+      "at": "00FD31",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Type 3 ID $2B entry.",
+      "notes": {
+        "00FD31": "Enter the weather controller which marks Rightod slots."
+      }
+    },
+    {
+      "at": "02BD10",
+      "count": 7,
+      "m": 8,
+      "x": 16,
+      "role": "The carrier chooses a capsule subtype from current weather.",
+      "notes": {
+        "02BD12": "Create ID $24 in the allocated slot.",
+        "02BD15": "Default its subtype to zero.",
+        "02BD1D": "Weather three retains zero.",
+        "02BD1F": "Other settings increment the subtype."
+      }
+    },
+    {
+      "at": "02C0DD",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Capsule impact conditionally reserves a hatchling.",
+      "notes": {
+        "02C0E2": "Reject exactly four. The C# count < 4 rule also rejects larger counts.",
+        "02C0E5": "Reserve a population unit before allocation.",
+        "02C0E8": "The type 3 allocator returns M8/X16 and success in Z."
+      }
+    },
+    {
+      "at": "02C0EC",
+      "count": 15,
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the new type 3 slot on successful allocation.",
+      "notes": {
+        "02C0EC": "Nonzero result undoes the reservation.",
+        "02C0EE": "Activate the selected slot.",
+        "02C0F4": "Add $27 to the capsule subtype. Zero makes Rightod.",
+        "02C0F6": "Set the child ID.",
+        "02C0FD": "Copy integer X only.",
+        "02C102": "Copy integer Y only. No owner pointer is installed here.",
+        "02C109": "Retire the capsule on the next main dispatch."
+      }
+    },
+    {
+      "at": "02C10C",
+      "count": 4,
+      "m": 8,
+      "x": 16,
+      "role": "Reconcile failed allocation or a full population.",
+      "notes": {
+        "02C10E": "Undo the pending count only on allocation failure.",
+        "02C111": "Both failures request the same effect.",
+        "02C115": "Join the retirement path."
+      }
+    },
+    {
+      "at": "02C161",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Rightod main dispatch.",
+      "notes": {
+        "02C161": "Use +$01 as an even byte offset.",
+        "02C163": "Four local pointer words precede initialization."
+      }
+    },
+    {
+      "at": "02C16E",
+      "count": 33,
+      "m": 8,
+      "x": 8,
+      "role": "Seed the local ownership and lightning clocks.",
+      "notes": {
+        "02C16E": "Initialize standard actor fields.",
+        "02C176": "Apply the incremented status.",
+        "02C178": "Retain the bits later merged into +$11.",
+        "02C17C": "Set one HP.",
+        "02C17E": "Clear contact damage.",
+        "02C182": "Select resistance row two.",
+        "02C186": "Store four at +$12.",
+        "02C188": "Clear +$2F before the terrain probe.",
+        "02C18A": "No local attachment ownership.",
+        "02C18C": "Clear the lightning request.",
+        "02C190": "Start the 20-call phase counter.",
+        "02C194": "Set the inner reload to five.",
+        "02C196": "Seed its countdown with the same value.",
+        "02C19D": "Install the closed box at DB:$CA2E.",
+        "02C1A1": "Probe terrain.",
+        "02C1A9": "Continue on terrain codes other than $3F.",
+        "02C1AB": "The same effect entry is reached from forced main state six.",
+        "02C1B1": "Schedule cleanup in main state four."
+      }
+    },
+    {
+      "at": "02C1B4",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the ordinary behavior tree.",
+      "notes": {
+        "02C1B4": "Select the free-moving family.",
+        "02C1B6": "Select its initial phase.",
+        "02C1B8": "Clear the local step."
+      }
+    },
+    {
+      "at": "02C1BB",
+      "count": 14,
+      "m": 8,
+      "x": 8,
+      "role": "Active controller before the eventual marker service.",
+      "notes": {
+        "02C1BB": "Read the camera-distance predicate.",
+        "02C1BF": "An outside slot goes directly to the cleanup request.",
+        "02C1C3": "Merge +$33 into +$11 before the later per-call mask.",
+        "02C1C7": "Dispatch by family +$34.",
+        "02C1CA": "Run the shared player-contact pass.",
+        "02C1CE": "Check the next contact result.",
+        "02C1D2": "A zero result still runs the marker service.",
+        "02C1D4": "A negative result bypasses that service.",
+        "02C1D8": "A positive result already removes mask $0E from +$11.",
+        "02C1DA": "Process any lightning marker after controller and contact work.",
+        "02C1DD": "Tail-call the presentation distance check."
+      }
+    },
+    {
+      "at": "02C1E1",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Negative contact or culling requests teardown.",
+      "notes": {
+        "02C1E1": "Request the effect for a negative contact.",
+        "02C1E7": "Pass three to the secondary effect helper.",
+        "02C1EB": "Distance culling joins here without those calls.",
+        "02C1ED": "Main state four performs ownership release."
+      }
+    },
+    {
+      "at": "02C1F6",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Free-moving branch.",
+      "notes": {
+        "02C1F8": "The $02 offset in +$02 selects the hunting gate."
+      }
+    },
+    {
+      "at": "02C24A",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Apply corridor checks between form changes.",
+      "notes": {
+        "02C24C": "An ongoing form change bypasses this corridor test.",
+        "02C24E": "Test Rightod X.",
+        "02C251": "Carry clear admits the contact path.",
+        "02C255": "Select the departure family outside the interval.",
+        "02C257": "Reset its phase.",
+        "02C259": "Reset its step."
+      }
+    },
+    {
+      "at": "02C25C",
+      "count": 20,
+      "m": 8,
+      "x": 8,
+      "role": "Test contact before movement and reserve the next controller state.",
+      "notes": {
+        "02C25E": "Advance the current form step before checking attachment.",
+        "02C264": "A shared nonzero flag suppresses attachment.",
+        "02C26B": "Skip attachment if player HP masked by $7F is zero.",
+        "02C26F": "Pass player base $09D8 as a word index.",
+        "02C272": "Compare the actor and player boxes.",
+        "02C278": "Carry clear follows the movement branch.",
+        "02C27A": "Reset struggle count.",
+        "02C27E": "Seed the $80-update window.",
+        "02C282": "Switch to attachment family two. The shared $1F60 write occurs later.",
+        "02C284": "Reset phase.",
+        "02C286": "Reset step."
+      }
+    },
+    {
+      "at": "02C386",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the attached, thrown and recovery phases.",
+      "notes": {
+        "02C388": "The three bank-$02 words use +$02 directly."
+      }
+    },
+    {
+      "at": "02C391",
+      "count": 43,
+      "m": 8,
+      "x": 8,
+      "role": "Attach at a signed pose offset and still count struggle input after the local step.",
+      "notes": {
+        "02C393": "Run the selected attached step first.",
+        "02C398": "Set X to player base $09D8.",
+        "02C39F": "Remove the previous facing bit.",
+        "02C3A6": "Merge player bit 6 into the actor's +$11.",
+        "02C3A8": "Load the word pointer at player +$14 into Y.",
+        "02C3AF": "Switch DB to $2F only for the selector read.",
+        "02C3B0": "Read one byte at pointer plus two.",
+        "02C3B3": "Restore DB before reading the offset pairs.",
+        "02C3B9": "Double the zero-extended selector for a two-byte stride.",
+        "02C3BB": "Read pair byte zero at DB:$CA38+Y.",
+        "02C3C4": "Skip sign extension for nonnegative X.",
+        "02C3C6": "Sign-extend negative X.",
+        "02C3C9": "Word BIT sees bit 6 of +$11 as V.",
+        "02C3CB": "Set V keeps the signed X displacement. Clear V negates it.",
+        "02C3D5": "Write integer X relative to the player.",
+        "02C3D7": "Read the signed Y byte at the next address.",
+        "02C3E0": "Skip extension when its sign bit is clear.",
+        "02C3E2": "Sign-extend Y without horizontal mirroring.",
+        "02C3E9": "Write the integer Y. Neither fractional byte changes here.",
+        "02C3ED": "Tail-call the struggle counter even when this step has requested a throw."
+      }
+    },
+    {
+      "at": "02C3FE",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Publish ownership on the first attached update.",
+      "notes": {
+        "02C3FE": "Increment the shared attachment byte after the overlap update.",
+        "02C403": "Mark local ownership for cleanup.",
+        "02C409": "Retain the first script for an uncharged actor.",
+        "02C40D": "Initialize the selected latch animation.",
+        "02C413": "Advance local step to two."
+      }
+    },
+    {
+      "at": "02C416",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Wait for latch completion.",
+      "notes": {
+        "02C416": "Advance the animation clock.",
+        "02C41C": "Continue waiting while bit 7 of +$0F is clear.",
+        "02C420": "Enter step four."
+      }
+    },
+    {
+      "at": "02C423",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Steady attachment checks player, corridor and weather.",
+      "notes": {
+        "02C428": "Zero masked HP requests release.",
+        "02C42A": "Use the actor's X before this update's pose repositioning.",
+        "02C42D": "An outside X requests release.",
+        "02C434": "Weather two uses the dormant branch.",
+        "02C438": "Weather three uses the charge branch.",
+        "02C43C": "An already uncharged actor needs no change here.",
+        "02C440": "Begin discharge at step $0A."
+      }
+    },
+    {
+      "at": "02C443",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Rain branch.",
+      "notes": {
+        "02C445": "Charged actors already match the weather.",
+        "02C449": "Otherwise select charging step six."
+      }
+    },
+    {
+      "at": "02C44C",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Dormant or invalid-target branch.",
+      "notes": {
+        "02C44E": "Discharge a charged attachment before releasing for dormant weather.",
+        "02C452": "Set phase two to request the throw.",
+        "02C454": "Begin that phase at step zero."
+      }
+    },
+    {
+      "at": "02C47B",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Run the throw step before displacement and terrain tests.",
+      "notes": {
+        "02C47D": "Select the launch, delay or sustained step.",
+        "02C480": "Integrate on the launch update too.",
+        "02C484": "Probe terrain after movement.",
+        "02C48C": "No floor bit skips the landing response.",
+        "02C492": "Ordinary contact selects recovery.",
+        "02C494": "A $3F contact requests an effect.",
+        "02C49A": "Schedule cleanup.",
+        "02C49C": "Clear phase.",
+        "02C49E": "Clear step."
+      }
+    },
+    {
+      "at": "02C4A1",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Hand off to recovery.",
+      "notes": {
+        "02C4A3": "Select recovery phase four.",
+        "02C4A5": "Clear the step."
+      }
+    },
+    {
+      "at": "02C4AE",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Choose a launch vector from the last actor-facing bit.",
+      "notes": {
+        "02C4B1": "Two shifts put original +$11 bit 6 in carry.",
+        "02C4B4": "A set bit selects the negative X vector.",
+        "02C4B9": "With DB=$06 the positive X word is +361 subpixels.",
+        "02C4BE": "The Y word is +361 in the native upward-positive convention.",
+        "02C4C0": "Join the common release."
+      }
+    },
+    {
+      "at": "02C4C2",
+      "count": 4,
+      "m": 16,
+      "x": 8,
+      "role": "Opposite launch vector.",
+      "notes": {
+        "02C4C5": "DB:$F394 supplies -361 subpixels.",
+        "02C4CA": "DB:$F396 supplies the same upward component."
+      }
+    },
+    {
+      "at": "02C4CC",
+      "count": 15,
+      "m": 16,
+      "x": 8,
+      "role": "Clear attachment state on launch.",
+      "notes": {
+        "02C4CE": "Clear the upper acceleration byte.",
+        "02C4D0": "Clear its low byte.",
+        "02C4D2": "Drop local ownership.",
+        "02C4D4": "Clear the entire global byte, without decrementing it.",
+        "02C4D9": "Start the 16-step delay.",
+        "02C4DF": "Choose the uncharged script for zero +$36.",
+        "02C4E3": "Load the throw script.",
+        "02C4E9": "Switch to delay step two."
+      }
+    },
+    {
+      "at": "02C4EC",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Enable acceleration after the initial launch delay.",
+      "notes": {
+        "02C4EE": "Until expiry only the marker check remains.",
+        "02C4F2": "Write $40 to the low acceleration byte before this update's integration.",
+        "02C4F6": "Enter sustained step four.",
+        "02C4FA": "Hold a marked end.",
+        "02C4FC": "Advance otherwise."
+      }
+    },
+    {
+      "at": "02C58A",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "Cleanup after culling, destruction or lightning.",
+      "notes": {
+        "02C58C": "A non-owner skips the shared clear.",
+        "02C58E": "Drop the local owner flag.",
+        "02C590": "An owner clears the entire attachment byte.",
+        "02C593": "Decrement the shared hatchling count.",
+        "02C596": "Tail-call slot cleanup."
+      }
+    },
+    {
+      "at": "02C5B9",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The expiry update ignores input.",
+      "notes": {
+        "02C5BB": "Only a nonzero remaining window reaches the input reader.",
+        "02C5BF": "Restart at 128.",
+        "02C5C1": "Clear the count and return."
+      }
+    },
+    {
+      "at": "02C5C4",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Count updates with at least one direction bit.",
+      "notes": {
+        "02C5C7": "Test all four directions as one mask.",
+        "02C5C9": "Skip when none are set.",
+        "02C5CB": "Multiple simultaneous bits count once.",
+        "02C5D1": "Require exactly twenty counted updates.",
+        "02C5D5": "Enter throw phase two.",
+        "02C5D7": "Start its first step."
+      }
+    },
+    {
+      "at": "02C5FF",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Rightod consumes the marker set by the stage controller.",
+      "notes": {
+        "02C601": "No request bypasses both clocks.",
+        "02C603": "Decrement the 20-call phase counter.",
+        "02C605": "An expired phase takes priority over the shorter divider.",
+        "02C607": "Decrement the short countdown only on other updates.",
+        "02C609": "A nonnegative result reaches the status clear.",
+        "02C60D": "Underflow reloads the divider and returns without this mask operation."
+      }
+    },
+    {
+      "at": "02C610",
+      "count": 15,
+      "m": 8,
+      "x": 8,
+      "role": "Reset phases, reduce the divider and end the request.",
+      "notes": {
+        "02C612": "Reload twenty calls.",
+        "02C617": "Two decrements take five to three, then one, then $FF.",
+        "02C618": "Save the new reload.",
+        "02C61A": "Restart the inner countdown too.",
+        "02C61C": "Phases one and two go directly to the mask.",
+        "02C620": "At the third expiry restore reload five.",
+        "02C622": "Reset the countdown to five.",
+        "02C624": "Clear the marker on eligible call sixty from fresh counters.",
+        "02C628": "Clear +$11 bits 1..3 even on the final call. The preceding contact path may have cleared these bits independently."
+      }
+    },
+    {
+      "at": "02C62B",
+      "count": 9,
+      "m": 8,
+      "x": 8,
+      "role": "Unsigned Rightod X interval.",
+      "notes": {
+        "02C632": "Below $0B88 goes to the carry-set exit.",
+        "02C637": "At or above $12F0 also exits with carry set.",
+        "02C63B": "Admit the half-open interval."
+      }
+    },
+    {
+      "at": "02C63D",
+      "count": 2,
+      "m": 16,
+      "x": 8,
+      "role": "Outside the allowed interval.",
+      "notes": {
+        "02C63D": "SEP selects byte A and sets carry."
+      }
+    },
+    {
+      "at": "02C640",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the separate type 1 observer.",
+      "notes": {
+        "02C642": "After initialization use the active path.",
+        "02C644": "Clear the shared attachment byte on the first visit.",
+        "02C647": "Set the local state nonzero."
+      }
+    },
+    {
+      "at": "02C64A",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Write player gravity while attachment is signaled.",
+      "notes": {
+        "02C64F": "Use the player's unsigned integer X.",
+        "02C654": "At or beyond $1780 retire the observer.",
+        "02C659": "No attachment means no write. This branch does not restore a previous gravity value.",
+        "02C65D": "Write $80 to player +$1E at $09F6, identified as gravity in the runtime map."
+      }
+    },
+    {
+      "at": "02C661",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the observer.",
+      "notes": {
+        "02C661": "Tail-call slot cleanup without a local gravity write."
+      }
+    },
+    {
+      "at": "02C866",
+      "count": 6,
+      "m": 8,
+      "x": 8,
+      "role": "The type 3 ID $2B controller checks player position first.",
+      "notes": {
+        "02C866": "Reset this update's skip byte.",
+        "02C868": "Apply the X-dependent gate.",
+        "02C86D": "A nonzero skip byte returns without processing a state.",
+        "02C871": "Dispatch via the primary state in +$01."
+      }
+    },
+    {
+      "at": "02C874",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Skipped update.",
+      "notes": {
+        "02C874": "No selection or countdown work here."
+      }
+    },
+    {
+      "at": "02C87B",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Controller retirement.",
+      "notes": {
+        "02C87B": "Tail-call the slot clear routine."
+      }
+    },
+    {
+      "at": "02C87F",
+      "count": 16,
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the targeting controller.",
+      "notes": {
+        "02C87F": "Initialize the actor record.",
+        "02C885": "Set contact damage to four.",
+        "02C887": "Set HP to four.",
+        "02C88B": "Write +$12.",
+        "02C88D": "Write +$2F.",
+        "02C894": "Set the controller's own contact descriptor, not the marked target's box.",
+        "02C89A": "Enter main state two.",
+        "02C89C": "Clear phase.",
+        "02C89E": "Clear step."
+      }
+    },
+    {
+      "at": "02C8A1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the second level.",
+      "notes": {
+        "02C8A3": "Offset zero selects the timer. Four selects the targeted attempt."
+      }
+    },
+    {
+      "at": "02C8AF",
+      "count": 2,
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch waiting steps.",
+      "notes": {
+        "02C8B1": "Offsets zero, two and four select timer setup, countdown and selection."
+      }
+    },
+    {
+      "at": "02C8BA",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Reset the next attempt.",
+      "notes": {
+        "02C8BC": "Start a 120-call countdown.",
+        "02C8BE": "Clear the shared ground-contact byte.",
+        "02C8C1": "Clear this controller's first-hit latch.",
+        "02C8C3": "Clear the active contact gate.",
+        "02C8C7": "Switch to countdown step two."
+      }
+    },
+    {
+      "at": "02C8CA",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Admit only weather three and a clear secondary gate.",
+      "notes": {
+        "02C8CC": "Return before expiry.",
+        "02C8CE": "Default to timer setup again.",
+        "02C8D5": "Other weather restarts the wait.",
+        "02C8DA": "A nonzero $1F55 also restarts it.",
+        "02C8DE": "Otherwise enter selection step four."
+      }
+    },
+    {
+      "at": "02C8E1",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Select the targeted phase unconditionally on this path.",
+      "notes": {
+        "02C8E1": "The shared random helper is called.",
+        "02C8E5": "Load a constant phase offset four despite the random result.",
+        "02C8E7": "Skip the comparison bytes before the state store."
+      }
+    },
+    {
+      "at": "02C8EF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Commit the next controller phase.",
+      "notes": {
+        "02C8EF": "Set +$02 from X.",
+        "02C8F1": "Restart at step zero."
+      }
+    },
+    {
+      "at": "02C933",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "A target request precedes the separate live contact check.",
+      "notes": {
+        "02C935": "Dispatch the targeted phase's local step.",
+        "02C93A": "No live pass occurs until +$36 is nonzero.",
+        "02C93C": "Run the shared player-contact path.",
+        "02C942": "Once a hit is latched, skip subsequent receiver scans.",
+        "02C944": "Search actual overlaps independently of +$3A.",
+        "02C947": "Run the shared proximity pass."
+      }
+    },
+    {
+      "at": "02C954",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Request a Rightod target.",
+      "notes": {
+        "02C954": "Find the closest eligible X distance and set that actor's marker.",
+        "02C957": "Carry set takes the no-target fallback.",
+        "02C95B": "Wait for the selected actor's marker to clear."
+      }
+    },
+    {
+      "at": "02C95E",
+      "count": 5,
+      "m": 8,
+      "x": 16,
+      "role": "Fallback on no candidate or a stale slot.",
+      "notes": {
+        "02C95E": "Force byte widths. Entry can also arrive with byte indexes from the failed initial scan.",
+        "02C962": "Switch to phase two.",
+        "02C964": "Restart its step."
+      }
+    },
+    {
+      "at": "02C967",
+      "count": 36,
+      "m": 8,
+      "x": 8,
+      "role": "Recheck the saved base and start the downward movement only after marker clearance.",
+      "notes": {
+        "02C969": "Recover the saved 16-bit slot address.",
+        "02C96E": "An inactive slot cancels the targeted attempt.",
+        "02C975": "A changed ID cancels it too.",
+        "02C97A": "Stay in this step until the marked slot clears +$3B. The wait returns with X16.",
+        "02C981": "Copy the target's current X at release time.",
+        "02C987": "Subtract 32 from camera Y.",
+        "02C98A": "Set initial Y above the camera.",
+        "02C98C": "Zero horizontal speed.",
+        "02C991": "Set native vertical speed to -$0800.",
+        "02C995": "Clear high acceleration.",
+        "02C999": "Set its low byte to $40.",
+        "02C99B": "Enable the separate collision scan on this call.",
+        "02C99F": "Set the action script.",
+        "02C9A5": "Submit the associated system command.",
+        "02C9A9": "Clear local parameter.",
+        "02C9AD": "Prepare a word offset of sixteen.",
+        "02C9B0": "Clear the high offset byte.",
+        "02C9B3": "Request an auxiliary type 0 slot. Failure does not prevent the step change.",
+        "02C9B8": "Enter movement step four."
+      }
+    },
+    {
+      "at": "02C9BB",
+      "count": 11,
+      "m": 8,
+      "x": 8,
+      "role": "Movement continues during the live contact phase.",
+      "notes": {
+        "02C9BB": "Advance velocity and position.",
+        "02C9BF": "Check terrain.",
+        "02C9C7": "No floor bit leaves the current step unchanged.",
+        "02C9C9": "Record ground contact.",
+        "02C9CE": "Set the impact action.",
+        "02C9D4": "Advance to step six."
+      }
+    },
+    {
+      "at": "02C9D7",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Leave the targeted phase on the marker.",
+      "notes": {
+        "02C9D7": "Advance the current action.",
+        "02C9DD": "Keep waiting for a negative +$0F.",
+        "02C9E1": "Select phase six.",
+        "02C9E3": "Clear the phase step."
+      }
+    },
+    {
+      "at": "02CA1D",
+      "count": 38,
+      "m": 8,
+      "x": 8,
+      "role": "Scan fifteen type 3 slots by absolute horizontal distance from the player.",
+      "notes": {
+        "02CA1D": "Use word-sized slot addresses.",
+        "02CA22": "Start at distance $7FFF, reserving it for no result.",
+        "02CA24": "Start at the first type 3 slot.",
+        "02CA2C": "Skip a zero active byte.",
+        "02CA33": "Skip IDs other than $27. No Y, weather form or HP check is present here.",
+        "02CA3B": "Use the wrapped 16-bit difference between actor and player X.",
+        "02CA3E": "Use a nonnegative difference directly.",
+        "02CA43": "Finish two's-complement negation of a negative difference.",
+        "02CA46": "Unsigned greater or equal skips replacement. Ties keep the lower address and distances at least $7FFF never win.",
+        "02CA48": "Retain the smaller distance.",
+        "02CA4A": "Retain that actor base separately.",
+        "02CA4C": "Reestablish M16 also on skips from byte tests.",
+        "02CA50": "Advance $40 bytes.",
+        "02CA57": "Repeat below the exclusive end $10D8.",
+        "02CA60": "The sentinel selects the carry-set failure return.",
+        "02CA62": "Load the winner.",
+        "02CA66": "Write one to Rightod +$3B without resetting its other timers.",
+        "02CA69": "Restore byte widths.",
+        "02CA6B": "Carry clear denotes success."
+      }
+    },
+    {
+      "at": "02CA6D",
+      "count": 2,
+      "m": 8,
+      "x": 16,
+      "role": "No selection.",
+      "notes": {
+        "02CA6D": "Restore both byte widths and return carry set."
+      }
+    },
+    {
+      "at": "02CA70",
+      "count": 12,
+      "m": 8,
+      "x": 8,
+      "role": "Consume a fresh contact result rather than the saved candidate pointer.",
+      "notes": {
+        "02CA70": "The shared scan returns a type ID and a pointer in absolute scratch.",
+        "02CA74": "No result returns immediately.",
+        "02CA78": "Ignore other IDs. This call does not resume scanning after a non-Rightod hit.",
+        "02CA7C": "Read the actual contact slot, independent of the stored selection at +$3A.",
+        "02CA81": "Force main state six, which points to $02:C1AB.",
+        "02CA84": "Clear that actor's local phase byte.",
+        "02CA89": "Latch this controller's successful contact."
+      }
+    },
+    {
+      "at": "02CAD4",
+      "count": 8,
+      "m": 8,
+      "x": 8,
+      "role": "Retire the targeting controller beyond the end threshold.",
+      "notes": {
+        "02CAD9": "Compare the player's unsigned X against $1780.",
+        "02CADC": "Smaller X enters a second range test.",
+        "02CAE2": "Set main state four before the primary dispatch."
+      }
+    },
+    {
+      "at": "02CAE5",
+      "count": 5,
+      "m": 16,
+      "x": 8,
+      "role": "Pause the targeting controller at intermediate X.",
+      "notes": {
+        "02CAE5": "Compare with $1500.",
+        "02CAEA": "Below $1500 allow the controller update.",
+        "02CAEC": "Set the skip byte for $1500 through $177F inclusive."
+      }
+    },
+    {
+      "at": "08D7D5",
+      "count": 26,
+      "m": 8,
+      "x": 8,
+      "role": "First overlapping type 3 slot wins the contact helper.",
+      "notes": {
+        "08D7D5": "Use word indexes.",
+        "08D7DB": "Store the receiver's masked HP.",
+        "08D7DD": "Return no result at zero HP.",
+        "08D7E1": "A nonzero receiver +$30 blocks the search.",
+        "08D7E5": "Zero receiver +$0E also blocks it.",
+        "08D7E7": "Start at $0D18, independently of the earlier selected address.",
+        "08D7ED": "Use D as the self-exclusion address.",
+        "08D7F5": "Skip the receiver itself.",
+        "08D7FA": "Ignore inactive slots.",
+        "08D7FF": "Ignore nonzero candidate +$30.",
+        "08D801": "Run the shared descriptor overlap check with X16.",
+        "08D805": "Continue on a miss.",
+        "08D807": "Load the first accepted candidate's ID.",
+        "08D80A": "Overwrite scratch with that candidate's pointer.",
+        "08D80D": "Return with byte indexes."
+      }
+    },
+    {
+      "at": "08D810",
+      "count": 8,
+      "m": 8,
+      "x": 16,
+      "role": "Advance after a rejected contact.",
+      "notes": {
+        "08D810": "Select word A and clear carry.",
+        "08D813": "Step by the type 3 stride.",
+        "08D81A": "Continue below $10D8.",
+        "08D81C": "Set Z on failure and restore M8/X8. Early failures can also reach this instruction with M8."
+      }
+    }
+  ],
+  "fields": [
+    {
+      "base": "Capsule D",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Weather three keeps subtype zero on creation. Impact adds $27 to the subtype byte.",
+      "refs": [
+        "02BD15",
+        "02BD18",
+        "02BD1F",
+        "02C0F1",
+        "02C0F6"
+      ]
+    },
+    {
+      "base": "Type 3 pool",
+      "offset": "$0D18 + n * $40",
+      "size": 64,
+      "meaning": "Fifteen slots through base $1098. +$00 marks occupancy, +$0A identifies the actor. The capsule copies only integer X and Y into the new slot at +$05 and +$08.",
+      "refs": [
+        "00D1C3",
+        "00D1D8",
+        "00D1DB",
+        "02C0EE",
+        "02C0F6",
+        "02C0FD",
+        "02C102"
+      ]
+    },
+    {
+      "base": "Rightod D",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even primary byte offset. Zero initializes, two runs, four releases the slot, six enters the effect and requests four.",
+      "refs": [
+        "02C161",
+        "02C163",
+        "02CA81",
+        "02C1B1",
+        "02C1ED"
+      ]
+    },
+    {
+      "base": "Rightod D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Family-local phase. In attachment family two, offsets zero, two and four select pose following, launch and recovery.",
+      "refs": [
+        "02C284",
+        "02C386",
+        "02C452",
+        "02C4A3",
+        "02C5D5"
+      ]
+    },
+    {
+      "base": "Rightod D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Local step within a phase. The launch path starts at zero and changes to two for the acceleration delay.",
+      "refs": [
+        "02C391",
+        "02C413",
+        "02C454",
+        "02C47B",
+        "02C4E9"
+      ]
+    },
+    {
+      "base": "Rightod D",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X. The attached value follows player X plus a signed pose displacement mirrored by facing. The lightning scan uses this same coordinate.",
+      "refs": [
+        "02C3D5",
+        "02C62D",
+        "02CA37"
+      ]
+    },
+    {
+      "base": "Rightod D",
+      "offset": "+$08",
+      "size": 2,
+      "meaning": "Integer Y follows player Y plus a signed pose offset.",
+      "refs": [
+        "02C3E9"
+      ]
+    },
+    {
+      "base": "Rightod D",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 mirrors player facing while attached and selects the release vector. The active loop first merges +$33. The marker worker can clear bits 1 through 3 after contact.",
+      "refs": [
+        "02C1C3",
+        "02C3A6",
+        "02C3C9",
+        "02C4AE",
+        "02C628"
+      ]
+    },
+    {
+      "base": "Rightod D",
+      "offset": "+$1A",
+      "size": 4,
+      "meaning": "Signed horizontal and vertical 8.8 velocity words. Release uses (+361,+361) or (-361,+361) subpixels with native positive Y upward.",
+      "refs": [
+        "02C4B9",
+        "02C4BE",
+        "02C4C5",
+        "02C4CA"
+      ]
+    },
+    {
+      "base": "Rightod D",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Acceleration bytes cleared at release. Low byte becomes $40 before integration on the sixteenth subsequent throw update.",
+      "refs": [
+        "02C4CE",
+        "02C4D0",
+        "02C4F2",
+        "02C480"
+      ]
+    },
+    {
+      "base": "Rightod D",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Descriptor address in the current data bank. Initialization writes $CA2E.",
+      "refs": [
+        "02C19D"
+      ]
+    },
+    {
+      "base": "Rightod D",
+      "offset": "+$26",
+      "size": 3,
+      "meaning": "Contact damage, health and resistance selector bytes initialized to zero, one and two.",
+      "refs": [
+        "02C17C",
+        "02C17E",
+        "02C182"
+      ]
+    },
+    {
+      "base": "Rightod D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "Saved status mask restored via TSB before local family work.",
+      "refs": [
+        "02C178",
+        "02C1C1",
+        "02C1C3"
+      ]
+    },
+    {
+      "base": "Rightod D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Family offset, zero ordinary, two attachment and release, four departure.",
+      "refs": [
+        "02C1B4",
+        "02C1C5",
+        "02C1C7",
+        "02C255",
+        "02C282"
+      ]
+    },
+    {
+      "base": "Rightod D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Charge flag used when choosing latch, weather and launch steps.",
+      "refs": [
+        "02C407",
+        "02C43A",
+        "02C443",
+        "02C44C",
+        "02C4DD"
+      ]
+    },
+    {
+      "base": "Rightod D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "128-update struggle window. Expiry resets both counters and skips the input check.",
+      "refs": [
+        "02C27E",
+        "02C5B9",
+        "02C5BF"
+      ]
+    },
+    {
+      "base": "Rightod D",
+      "offset": "+$38",
+      "size": 1,
+      "meaning": "One increment per admitted direction update, releasing exactly at twenty.",
+      "refs": [
+        "02C27A",
+        "02C5C1",
+        "02C5CB",
+        "02C5CF"
+      ]
+    },
+    {
+      "base": "Rightod D",
+      "offset": "+$39",
+      "size": 1,
+      "meaning": "Local ownership flag. Main cleanup clears the global latch only for owners.",
+      "refs": [
+        "02C18A",
+        "02C403",
+        "02C4D2",
+        "02C58A",
+        "02C58E"
+      ]
+    },
+    {
+      "base": "Rightod D",
+      "offset": "+$3A",
+      "size": 1,
+      "meaning": "Launch delay set to sixteen, decremented only after the initial movement.",
+      "refs": [
+        "02C4D9",
+        "02C4EC"
+      ]
+    },
+    {
+      "base": "Rightod D",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Lightning request set by the stage controller. Rightod clears it after the third twenty-call block.",
+      "refs": [
+        "02C18C",
+        "02CA66",
+        "02C977",
+        "02C5FF",
+        "02C624"
+      ]
+    },
+    {
+      "base": "Rightod D",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Outer countdown. Its expiry supersedes the shorter divider.",
+      "refs": [
+        "02C190",
+        "02C603",
+        "02C612"
+      ]
+    },
+    {
+      "base": "Rightod D",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Inner reload starts at five, drops to three, then one and resets to five when the next subtraction goes negative.",
+      "refs": [
+        "02C194",
+        "02C614",
+        "02C618",
+        "02C620"
+      ]
+    },
+    {
+      "base": "Rightod D",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Inner countdown. With fresh counters this helper skips its mask on calls 6, 12, 18, 24, 28, 32, 36 and even calls 42 through 58.",
+      "refs": [
+        "02C196",
+        "02C607",
+        "02C60D",
+        "02C61A",
+        "02C622"
+      ]
+    },
+    {
+      "base": "Lightning controller D",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Phase zero waits. Four targets a Rightod. Two is the fallback. Six follows the end marker.",
+      "refs": [
+        "02C8A1",
+        "02C8EF",
+        "02C962",
+        "02C9E1"
+      ]
+    },
+    {
+      "base": "Lightning controller D",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Target steps zero, two, four and six select mark, wait, movement and end marker.",
+      "refs": [
+        "02C933",
+        "02C95B",
+        "02C9B8",
+        "02C9D4"
+      ]
+    },
+    {
+      "base": "Lightning controller D",
+      "offset": "+$33",
+      "size": 1,
+      "meaning": "120-update admission timer evaluated only when this controller is processed.",
+      "refs": [
+        "02C8BC",
+        "02C8CA"
+      ]
+    },
+    {
+      "base": "Lightning controller D",
+      "offset": "+$34",
+      "size": 1,
+      "meaning": "Suppresses further live receiver scans after a successful Rightod hit.",
+      "refs": [
+        "02C8C1",
+        "02C940",
+        "02CA89"
+      ]
+    },
+    {
+      "base": "Lightning controller D",
+      "offset": "+$36",
+      "size": 1,
+      "meaning": "Enables live contacts only once the downward pass begins.",
+      "refs": [
+        "02C8C3",
+        "02C938",
+        "02C99B"
+      ]
+    },
+    {
+      "base": "Lightning controller D",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Per-call skip for player X in [$1500,$1780).",
+      "refs": [
+        "02C866",
+        "02C86B",
+        "02CAEC"
+      ]
+    },
+    {
+      "base": "Lightning controller D",
+      "offset": "+$38",
+      "size": 2,
+      "meaning": "Best absolute X distance as an unsigned word, initialized to $7FFF.",
+      "refs": [
+        "02CA22",
+        "02CA44",
+        "02CA48",
+        "02CA5B"
+      ]
+    },
+    {
+      "base": "Lightning controller D",
+      "offset": "+$3A",
+      "size": 2,
+      "meaning": "Saved Rightod base for the wait. Contact uses a fresh result at absolute $0000 instead.",
+      "refs": [
+        "02CA4A",
+        "02C969",
+        "02CA7C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0000",
+      "size": 2,
+      "meaning": "Shared contact helper temporarily stores the caller base and then the first overlapping slot address.",
+      "refs": [
+        "08D7ED",
+        "08D80A",
+        "02CA7C"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09DD",
+      "size": 2,
+      "meaning": "Player integer X used for controller admission and distance ranking.",
+      "refs": [
+        "02C64C",
+        "02CAD6",
+        "02CA3B"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09EC",
+      "size": 2,
+      "meaning": "Player +$14 points into bank $2F. Byte +2 of its current record indexes the pose pair.",
+      "refs": [
+        "02C3A8",
+        "02C3AF",
+        "02C3B0",
+        "02C3B9"
+      ]
+    },
+    {
+      "base": "DB=$06",
+      "offset": "$CA38 + selector * 2",
+      "size": 2,
+      "meaning": "Signed X and Y bytes. Selectors 0 through 2 yield (4,-25). Selector 3 yields (8,-26), distinct from Rightod.cs's fixed offset.",
+      "refs": [
+        "02C3BB",
+        "02C3D7"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$09F6",
+      "size": 1,
+      "meaning": "Player +$1E gravity. The type 1 observer writes $80 when attached and does not restore a value when the flag clears.",
+      "refs": [
+        "02C659",
+        "02C65D"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$0A13",
+      "size": 1,
+      "meaning": "The struggle test reads only the low four bits.",
+      "refs": [
+        "02C5C4",
+        "02C5C7"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F53",
+      "size": 1,
+      "meaning": "Applied weather. Value three admits the targeted pass when the secondary byte is zero.",
+      "refs": [
+        "02BD18",
+        "02C42F",
+        "02C8D0",
+        "02C8D3"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F55",
+      "size": 1,
+      "meaning": "Additional weather-controller gate. Nonzero blocks selection on the expiry update.",
+      "refs": [
+        "02C8D7",
+        "02C8DA"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F5D",
+      "size": 1,
+      "meaning": "Shared hatchling count. Reserve before allocation and undo on failure. Rightod cleanup decrements it.",
+      "refs": [
+        "02C0DD",
+        "02C0E5",
+        "02C10E",
+        "02C593"
+      ]
+    },
+    {
+      "base": "WRAM",
+      "offset": "$1F60",
+      "size": 1,
+      "meaning": "Attachment latch. Incremented on latch setup and fully cleared by the observer's initialization, release or owner cleanup.",
+      "refs": [
+        "02C261",
+        "02C3FE",
+        "02C4D4",
+        "02C590",
+        "02C644",
+        "02C656"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00F695",
+      "width": 2,
+      "target": "00F77C",
+      "use": "00D01C",
+      "meaning": "Type 1 ID $21 doubled and added to $F653.",
+      "bank": "00"
+    },
+    {
+      "at": "00F77D",
+      "width": 3,
+      "target": "02C640",
+      "use": "00F77C",
+      "meaning": "Attachment observer."
+    },
+    {
+      "at": "00FBDC",
+      "width": 2,
+      "target": "00FD1D",
+      "use": "00D225",
+      "meaning": "Type 3 ID $27 doubled and added to $FB8E.",
+      "bank": "00"
+    },
+    {
+      "at": "00FBE4",
+      "width": 2,
+      "target": "00FD31",
+      "use": "00D225",
+      "meaning": "Type 3 ID $2B selects the lightning controller.",
+      "bank": "00"
+    },
+    {
+      "at": "00FD1E",
+      "width": 3,
+      "target": "02C161",
+      "use": "00FD1D",
+      "meaning": "Rightod handler."
+    },
+    {
+      "at": "00FD32",
+      "width": 3,
+      "target": "02C866",
+      "use": "00FD31",
+      "meaning": "Controller that marks Rightod."
+    },
+    {
+      "at": "02C0E9",
+      "width": 3,
+      "target": "00DAE5",
+      "use": "02C0E8",
+      "meaning": "First-free type 3 allocation."
+    },
+    {
+      "at": "02C166",
+      "width": 2,
+      "target": "02C16E",
+      "use": "02C163",
+      "meaning": "Initialize Rightod.",
+      "bank": "02"
+    },
+    {
+      "at": "02C168",
+      "width": 2,
+      "target": "02C1BB",
+      "use": "02C163",
+      "meaning": "Run the active controller.",
+      "bank": "02"
+    },
+    {
+      "at": "02C16A",
+      "width": 2,
+      "target": "02C58A",
+      "use": "02C163",
+      "meaning": "Release ownership and population.",
+      "bank": "02"
+    },
+    {
+      "at": "02C16C",
+      "width": 2,
+      "target": "02C1AB",
+      "use": "02C163",
+      "meaning": "Forced effect path from the lightning receiver.",
+      "bank": "02"
+    },
+    {
+      "at": "02C1DB",
+      "width": 2,
+      "target": "02C5FF",
+      "use": "02C1DA",
+      "meaning": "Consume the external marker request.",
+      "bank": "02"
+    },
+    {
+      "at": "02C1F0",
+      "width": 2,
+      "target": "02C1F6",
+      "use": "02C1C7",
+      "meaning": "Free-moving branch.",
+      "bank": "02"
+    },
+    {
+      "at": "02C1F2",
+      "width": 2,
+      "target": "02C386",
+      "use": "02C1C7",
+      "meaning": "Attachment family.",
+      "bank": "02"
+    },
+    {
+      "at": "02C1F4",
+      "width": 2,
+      "target": "02C56F",
+      "use": "02C1C7",
+      "meaning": "Departure family.",
+      "bank": "02"
+    },
+    {
+      "at": "02C1FD",
+      "width": 2,
+      "target": "02C24A",
+      "use": "02C1F8",
+      "meaning": "Hunt when phase offset is two.",
+      "bank": "02"
+    },
+    {
+      "at": "02C273",
+      "width": 3,
+      "target": "08D865",
+      "use": "02C272",
+      "meaning": "Player contact at X=$09D8."
+    },
+    {
+      "at": "02C38B",
+      "width": 2,
+      "target": "02C391",
+      "use": "02C388",
+      "meaning": "Pose following.",
+      "bank": "02"
+    },
+    {
+      "at": "02C38D",
+      "width": 2,
+      "target": "02C47B",
+      "use": "02C388",
+      "meaning": "Throw.",
+      "bank": "02"
+    },
+    {
+      "at": "02C38F",
+      "width": 2,
+      "target": "02C501",
+      "use": "02C388",
+      "meaning": "Recovery.",
+      "bank": "02"
+    },
+    {
+      "at": "02C3EE",
+      "width": 2,
+      "target": "02C5B9",
+      "use": "02C3ED",
+      "meaning": "Tail jump to struggle processing.",
+      "bank": "02"
+    },
+    {
+      "at": "02C3F0",
+      "width": 2,
+      "target": "02C3FE",
+      "use": "02C393",
+      "meaning": "Claim attachment.",
+      "bank": "02"
+    },
+    {
+      "at": "02C3F2",
+      "width": 2,
+      "target": "02C416",
+      "use": "02C393",
+      "meaning": "Advance the latch.",
+      "bank": "02"
+    },
+    {
+      "at": "02C3F4",
+      "width": 2,
+      "target": "02C423",
+      "use": "02C393",
+      "meaning": "Check current conditions.",
+      "bank": "02"
+    },
+    {
+      "at": "02C3F6",
+      "width": 2,
+      "target": "02C457",
+      "use": "02C393",
+      "meaning": "Begin charge.",
+      "bank": "02"
+    },
+    {
+      "at": "02C3F8",
+      "width": 2,
+      "target": "02C45C",
+      "use": "02C393",
+      "meaning": "Advance charge.",
+      "bank": "02"
+    },
+    {
+      "at": "02C3FA",
+      "width": 2,
+      "target": "02C469",
+      "use": "02C393",
+      "meaning": "Begin discharge.",
+      "bank": "02"
+    },
+    {
+      "at": "02C3FC",
+      "width": 2,
+      "target": "02C46E",
+      "use": "02C393",
+      "meaning": "Advance discharge.",
+      "bank": "02"
+    },
+    {
+      "at": "02C4A8",
+      "width": 2,
+      "target": "02C4AE",
+      "use": "02C47D",
+      "meaning": "Launch.",
+      "bank": "02"
+    },
+    {
+      "at": "02C4AA",
+      "width": 2,
+      "target": "02C4EC",
+      "use": "02C47D",
+      "meaning": "Delay before acceleration.",
+      "bank": "02"
+    },
+    {
+      "at": "02C4AC",
+      "width": 2,
+      "target": "02C4F8",
+      "use": "02C47D",
+      "meaning": "Sustained movement.",
+      "bank": "02"
+    },
+    {
+      "at": "02C869",
+      "width": 2,
+      "target": "02CAD4",
+      "use": "02C868",
+      "meaning": "Check whether the controller should run.",
+      "bank": "02"
+    },
+    {
+      "at": "02C875",
+      "width": 2,
+      "target": "02C87F",
+      "use": "02C871",
+      "meaning": "Initialize ID $2B.",
+      "bank": "02"
+    },
+    {
+      "at": "02C877",
+      "width": 2,
+      "target": "02C8A1",
+      "use": "02C871",
+      "meaning": "Run the targeted controller.",
+      "bank": "02"
+    },
+    {
+      "at": "02C879",
+      "width": 2,
+      "target": "02C87B",
+      "use": "02C871",
+      "meaning": "Remove the controller.",
+      "bank": "02"
+    },
+    {
+      "at": "02C8A7",
+      "width": 2,
+      "target": "02C8AF",
+      "use": "02C8A3",
+      "meaning": "Wait for the weather gates.",
+      "bank": "02"
+    },
+    {
+      "at": "02C8A9",
+      "width": 2,
+      "target": "02C8F4",
+      "use": "02C8A3",
+      "meaning": "Fallback after losing the target.",
+      "bank": "02"
+    },
+    {
+      "at": "02C8AB",
+      "width": 2,
+      "target": "02C933",
+      "use": "02C8A3",
+      "meaning": "Targeted pass.",
+      "bank": "02"
+    },
+    {
+      "at": "02C8AD",
+      "width": 2,
+      "target": "02C9E6",
+      "use": "02C8A3",
+      "meaning": "Post-impact phase.",
+      "bank": "02"
+    },
+    {
+      "at": "02C8B4",
+      "width": 2,
+      "target": "02C8BA",
+      "use": "02C8B1",
+      "meaning": "Seed the timer.",
+      "bank": "02"
+    },
+    {
+      "at": "02C8B6",
+      "width": 2,
+      "target": "02C8CA",
+      "use": "02C8B1",
+      "meaning": "Check the weather at expiry.",
+      "bank": "02"
+    },
+    {
+      "at": "02C8B8",
+      "width": 2,
+      "target": "02C8E1",
+      "use": "02C8B1",
+      "meaning": "Select phase four.",
+      "bank": "02"
+    },
+    {
+      "at": "02C945",
+      "width": 2,
+      "target": "02CA70",
+      "use": "02C944",
+      "meaning": "Check the actual overlapping actor.",
+      "bank": "02"
+    },
+    {
+      "at": "02C94C",
+      "width": 2,
+      "target": "02C954",
+      "use": "02C935",
+      "meaning": "Mark the nearest X.",
+      "bank": "02"
+    },
+    {
+      "at": "02C94E",
+      "width": 2,
+      "target": "02C967",
+      "use": "02C935",
+      "meaning": "Wait for its marker to clear.",
+      "bank": "02"
+    },
+    {
+      "at": "02C950",
+      "width": 2,
+      "target": "02C9BB",
+      "use": "02C935",
+      "meaning": "Move downward.",
+      "bank": "02"
+    },
+    {
+      "at": "02C952",
+      "width": 2,
+      "target": "02C9D7",
+      "use": "02C935",
+      "meaning": "Wait for the end marker.",
+      "bank": "02"
+    },
+    {
+      "at": "02C955",
+      "width": 2,
+      "target": "02CA1D",
+      "use": "02C954",
+      "meaning": "Select the nearest Rightod by X.",
+      "bank": "02"
+    },
+    {
+      "at": "02CA71",
+      "width": 3,
+      "target": "08D7D5",
+      "use": "02CA70",
+      "meaning": "Independent first-overlap scan."
+    },
+    {
+      "at": "08D802",
+      "width": 3,
+      "target": "08D865",
+      "use": "08D801",
+      "meaning": "Test each eligible type 3 candidate."
+    }
+  ],
+  "gaps": [
+    "This is a static review. Neither the player movement resulting from the $09F6 write nor its persistence against other gravity writers was measured. The reviewed C# adapter uses a live-entity attachment check and a fixed pose offset. It does not implement the native marker handshake or this external gravity writer.",
+    "The 60-call calculation assumes fresh counters and continued execution of the marker service. A newly marked slot is not guaranteed to survive or reach the service on every video frame. The stored target is rechecked by occupancy and ID, without an observed generation counter.",
+    "The pose row uses the player's bank-$2F pointer plus two and indexes signed pairs in the restored DB. The normal DB=$06 interpretation follows the startup code at $00:8038..803B. No bound on all player pose indices was established. The downstream display effect of status masking remains unmeasured.",
+    "The review follows the actor's attachment and lightning interactions. Pursuit movement, later floor recovery, unrelated controller phases, effects and animation contents are outside this trace. The supplied XSharp test suite was inspected only."
+  ],
+  "id": "x2-actor-rightod",
+  "game": "X2",
+  "title": "Rightod attachment and lightning selection",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The 13 stage streams contain no direct type 3 ID $27. In stage 02, $29:DCE7 and $29:DCF5 instead place type 1 ID $21 and type 3 ID $2B together at (3136,336). The capsule can allocate a Rightod dynamically. ID $21 writes $80 to player gravity $09F6 while the attachment flag is nonzero below X=$1780. ID $2B chooses a Rightod by horizontal proximity, marks it and waits. From fresh counters, the marker clears on the sixtieth eligible call to $02:C5FF. The later hit scan considers the first eligible overlapping type 3 slot and can force a different Rightod into state six. The target pointer is not consulted by that hit test."
+}

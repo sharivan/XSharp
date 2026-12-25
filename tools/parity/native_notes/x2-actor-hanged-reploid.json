@@ -1,0 +1,1181 @@
+{
+  "id": "x2-actor-hanged-reploid",
+  "game": "X2",
+  "title": "Hanged Reploid defeat, drops and fragment scheduling",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. The 13 ordinary stage streams contain 15 type 3 ID $11 placements, all variant zero in stage $01, from $29:D637 through $29:D90A. The released actor takes a two-call death route. First it requests an explosion and rolls drop row zero. Next it attempts six small $2B records in descending order $99 through $94. A headless torso enters the second phase directly with five attempts. The surviving head can instead request a drop and retire without this loop. A failed fragment allocation consumes that subtype. Only a fragment that reaches its initializer consumes the two velocity draws. The current C# sources implement the sixth subtype and the intact drop thresholds, extending the earlier review. The native actor can also stay in its setup state when no chain slot is free. HangedReploidMotion.Advance enters hanging from state zero without this capacity check.",
+  "sources": [
+    "docs/enemies/native/review/X2-HangedReploid.md",
+    "docs/enemies/native/hanged-reploid-source.json",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/HangedReploid.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/HangedReploidMotion.cs",
+    "XSharp.Enemies.X2/X2ActorDispatcher.cs",
+    "XSharp.Enemies.X2/X2DebrisMotion.cs",
+    "XSharp.Enemies.X2/X2EnemyDebris.cs",
+    "XSharp.Tests/X2HangedReploidReviewTests.cs"
+  ],
+  "blocks": [
+    {
+      "at": "00D221",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch type 3 event $11.",
+      "notes": {
+        "00D221": "The event ID at +$0A is doubled as an eight-bit value.",
+        "00D225": "Offset $22 selects program-bank word $FBB0."
+      },
+      "count": 4
+    },
+    {
+      "at": "00FCB3",
+      "m": 8,
+      "x": 8,
+      "role": "Bridge to the enemy controller.",
+      "notes": {
+        "00FCB3": "Call bank $01 with the actor direct page."
+      },
+      "count": 2
+    },
+    {
+      "at": "01BDE2",
+      "m": 8,
+      "x": 8,
+      "role": "Select the major routine.",
+      "notes": {
+        "01BDE4": "Offsets 0, 2 and 4 select setup, live processing and death."
+      },
+      "count": 2
+    },
+    {
+      "at": "01BDED",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the actor and save its anchor.",
+      "notes": {
+        "01BDED": "The common setup writes major phase two.",
+        "01BDF3": "Preserve the initial attributes.",
+        "01BDF7": "Set damage row two.",
+        "01BDFB": "Store four in +$12.",
+        "01BDFD": "Clear the future fragment counter and +$3C.",
+        "01BE03": "Set contact damage two.",
+        "01BE07": "Start at one HP.",
+        "01BE0B": "Select animation one.",
+        "01BE13": "Copy integer X into the anchor word.",
+        "01BE18": "Install the initial descriptor offset.",
+        "01BE1C": "Clear both action and step for the next dispatch."
+      },
+      "count": 24
+    },
+    {
+      "at": "01BE21",
+      "m": 8,
+      "x": 8,
+      "role": "Run the selected action before the outer retention test.",
+      "notes": {
+        "01BE23": "Set the saved attribute bits in +$11.",
+        "01BE25": "Refresh the acceleration byte.",
+        "01BE2A": "Index five action words with the unscaled byte at +$02.",
+        "01BE2D": "Advance animation even after the action has selected death.",
+        "01BE31": "Check the current integer position against an expanded camera rectangle.",
+        "01BE35": "Carry set selects the retirement override. This follows any earlier major phase change.",
+        "01BE37": "Otherwise tail-call the presentation service."
+      },
+      "count": 9
+    },
+    {
+      "at": "01BE3B",
+      "m": 8,
+      "x": 8,
+      "role": "Override a pending death phase when out of bounds.",
+      "notes": {
+        "01BE3B": "Clear the support link.",
+        "01BE40": "Enter major phase four.",
+        "01BE42": "Force action four, bypassing the drop and fragment entries on the next dispatch."
+      },
+      "count": 5
+    },
+    {
+      "at": "00D813",
+      "m": 8,
+      "x": 8,
+      "role": "Compute the unsigned retention window.",
+      "notes": {
+        "00D818": "Subtract camera X, then bias by 64.",
+        "00D822": "Carry set rejects X outside the wrapped half-open interval [-64,320).",
+        "00D827": "Apply the same bias to relative Y.",
+        "00D82E": "The Y interval is [-64,288).",
+        "00D831": "SEP changes width without changing the comparison carry."
+      },
+      "count": 16
+    },
+    {
+      "at": "01BE4F",
+      "m": 8,
+      "x": 8,
+      "role": "Request a support record before entering sway.",
+      "notes": {
+        "01BE4F": "Search the same small pool later used by debris. This call returns a wide X.",
+        "01BE53": "Failure skips all setup and leaves action zero for another scheduled attempt."
+      },
+      "count": 2
+    },
+    {
+      "at": "01BE55",
+      "m": 8,
+      "x": 16,
+      "role": "Configure a linked type $0F support only on success.",
+      "notes": {
+        "01BE59": "Retain the 16-bit child offset.",
+        "01BE5D": "Activate the selected child.",
+        "01BE62": "Set small type $0F.",
+        "01BE67": "Copy attributes and then +$18 from the parent.",
+        "01BE6F": "Clear child state bytes one through three and +$1E.",
+        "01BE7F": "Copy integer X without its fractional byte.",
+        "01BE88": "Place the support 20 pixels above the parent.",
+        "01BE8F": "Restart the parent selector.",
+        "01BE95": "Only this successful path selects action two.",
+        "01BE97": "Both paths restore byte indexes."
+      },
+      "count": 29
+    },
+    {
+      "at": "01BF3C",
+      "m": 8,
+      "x": 8,
+      "role": "Run a released action before its weapon check.",
+      "notes": {
+        "01BF3E": "Call the current movement step.",
+        "01BF43": "Use byte offset six for the intact receiver.",
+        "01BF46": "A zero result skips damage reactions.",
+        "01BF48": "A negative result requests full defeat.",
+        "01BF4C": "A nonzero nonnegative result clears attribute bits 1 through 3.",
+        "01BF4E": "Join contact processing."
+      },
+      "count": 9
+    },
+    {
+      "at": "01BF50",
+      "m": 8,
+      "x": 8,
+      "role": "Select full defeat but finish contact processing.",
+      "notes": {
+        "01BF52": "Switch to major phase four.",
+        "01BF54": "Use the first death entry on the next call if the outer retention test permits.",
+        "01BF58": "Restore the descriptor word $C2FE as two byte writes.",
+        "01BF5E": "The contact service is still called."
+      },
+      "count": 9
+    },
+    {
+      "at": "01BF71",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the released body and unlink its support.",
+      "notes": {
+        "01BF73": "Zero both velocity words.",
+        "01BF7A": "Set receiver offset $C2FE.",
+        "01BF7E": "Clear the linked support now, so later cleanup can see a zero link.",
+        "01BF83": "The released body receives eight HP.",
+        "01BF85": "Clear horizontal acceleration.",
+        "01BF89": "Select step two."
+      },
+      "count": 13
+    },
+    {
+      "at": "01C298",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the receiver descriptor while preserving hit flags.",
+      "notes": {
+        "01C29A": "Keep only the supplied byte offset.",
+        "01C29E": "The fourth word at $06:C2DE is $C2FE for the released body.",
+        "01C2A1": "Install the word into +$20.",
+        "01C2A5": "Call the weapon service with byte A and wide indexes.",
+        "01C2A9": "Force byte widths without disturbing Z or N used by the caller."
+      },
+      "count": 9
+    },
+    {
+      "at": "01C08D",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the torso step before the contact pass.",
+      "notes": {
+        "01C08F": "Choose the first or falling step by even offset.",
+        "01C094": "Restore $C2F4 as two descriptor bytes.",
+        "01C09A": "Contact processing follows the chosen step."
+      },
+      "count": 8
+    },
+    {
+      "at": "01C0A3",
+      "m": 8,
+      "x": 8,
+      "role": "Set up the headless fall.",
+      "notes": {
+        "01C0A3": "Unlink the support.",
+        "01C0A6": "Request the first explosion.",
+        "01C0AC": "Select script $13.",
+        "01C0B2": "Clear both velocity words.",
+        "01C0B9": "Set the torso descriptor.",
+        "01C0BF": "Reset HP to one.",
+        "01C0C1": "Clear the horizontal acceleration byte.",
+        "01C0C5": "Enter step two."
+      },
+      "count": 16
+    },
+    {
+      "at": "01C0C8",
+      "m": 8,
+      "x": 8,
+      "role": "Separate the headless torso from intact defeat.",
+      "notes": {
+        "01C0CC": "Any nonzero weapon result jumps past movement.",
+        "01C0CE": "Integrate velocity only on the no-hit path.",
+        "01C0D2": "Resolve terrain before checking the floor bit.",
+        "01C0DA": "Floor contact joins the accepted-hit branch."
+      },
+      "count": 8
+    },
+    {
+      "at": "01C0DD",
+      "m": 8,
+      "x": 8,
+      "role": "Schedule torso scattering after the second explosion.",
+      "notes": {
+        "01C0DD": "Request the torso explosion. There is no drop roll here.",
+        "01C0E3": "Seed six for five predecremented requests.",
+        "01C0E7": "Set major phase four.",
+        "01C0EB": "Set action two to enter the fragment loop directly."
+      },
+      "count": 8
+    },
+    {
+      "at": "01C0EE",
+      "m": 8,
+      "x": 8,
+      "role": "Select the surviving-head step and check hit order.",
+      "notes": {
+        "01C0F0": "Seven step words end with the direct defeat handler.",
+        "01C0F7": "Steps $0A and higher skip support testing.",
+        "01C0FB": "Use receiver offset zero for the support.",
+        "01C0FE": "A hit here skips the head test.",
+        "01C102": "Use receiver offset two for the head.",
+        "01C105": "A nonzero result schedules step $0C."
+      },
+      "count": 11
+    },
+    {
+      "at": "01C126",
+      "m": 8,
+      "x": 8,
+      "role": "Schedule the final head step after a hit.",
+      "notes": {
+        "01C126": "Unlink the support first.",
+        "01C12B": "Step $0C selects the last head entry."
+      },
+      "count": 4
+    },
+    {
+      "at": "01C25F",
+      "m": 8,
+      "x": 8,
+      "role": "Request an explosion and drop without fragments.",
+      "notes": {
+        "01C25F": "Request the head explosion.",
+        "01C265": "Invoke row zero immediately on this live action.",
+        "01C26B": "Select major phase four.",
+        "01C26D": "Select the direct retirement entry, bypassing the counter loop."
+      },
+      "count": 7
+    },
+    {
+      "at": "01C270",
+      "m": 8,
+      "x": 8,
+      "role": "Separate three death actions.",
+      "notes": {
+        "01C272": "The same +$02 byte now indexes three death words at $C275."
+      },
+      "count": 2
+    },
+    {
+      "at": "01C27B",
+      "m": 8,
+      "x": 8,
+      "role": "Perform the first intact death update.",
+      "notes": {
+        "01C27B": "Clear any remaining support record.",
+        "01C27E": "Request an explosion before selecting a drop.",
+        "01C284": "Roll row zero independently of explosion allocation success.",
+        "01C28A": "Seed seven, one greater than the maximum fragment count.",
+        "01C28E": "Defer action two to the next dispatch. No animation call follows this path."
+      },
+      "count": 9
+    },
+    {
+      "at": "01C291",
+      "m": 8,
+      "x": 8,
+      "role": "Finish scattering and retire the parent.",
+      "notes": {
+        "01C291": "Run every fragment attempt within this one call.",
+        "01C294": "Tail-call shared removal. Direct action four enters at this jump."
+      },
+      "count": 2
+    },
+    {
+      "at": "01C2AC",
+      "m": 8,
+      "x": 8,
+      "role": "Unlink the small support record.",
+      "notes": {
+        "01C2AF": "Read a word offset from parent +$36.",
+        "01C2B1": "A zero link bypasses all writes.",
+        "01C2B3": "Clear the first two words of the linked slot.",
+        "01C2B9": "Clear the parent link as a word.",
+        "01C2BB": "Restore the incoming status before RTS."
+      },
+      "count": 8
+    },
+    {
+      "at": "01C2BC",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the caller with restored status.",
+      "notes": {
+        "01C2BC": "The intact death caller entered with both registers narrow."
+      },
+      "count": 1
+    },
+    {
+      "at": "01C2BD",
+      "m": 8,
+      "x": 8,
+      "role": "Consume one ordinal before each attempt.",
+      "notes": {
+        "01C2BD": "Decrement the byte. The first entry uses X8 and subsequent attempts have X16. None of these operations depend on index width.",
+        "01C2BF": "Only nonzero values attempt a new allocation.",
+        "01C2C1": "Restore byte indexes after the last attempt."
+      },
+      "count": 4
+    },
+    {
+      "at": "01C2C4",
+      "m": 8,
+      "x": 8,
+      "role": "Search for a small slot.",
+      "notes": {
+        "01C2C4": "The allocator forces wide indexes and returns with byte A. This JSL is independent of incoming X width."
+      },
+      "count": 1
+    },
+    {
+      "at": "01C2C8",
+      "m": 8,
+      "x": 16,
+      "role": "Populate each successful fragment record.",
+      "notes": {
+        "01C2C8": "On failure consume the next ordinal without initializing this one.",
+        "01C2CC": "Write one to the low active byte. The successful header test guarantees +$01 was zero.",
+        "01C2D1": "Store type $2B.",
+        "01C2D7": "Add $93 to the remaining ordinal. Intact starts at $99, headless at $98. Both stop after $94.",
+        "01C2D9": "Keep bit 7 set for the later initializer.",
+        "01C2DE": "Clear the optional bounce word.",
+        "01C2E3": "Copy integer X only.",
+        "01C2E8": "Copy integer Y only.",
+        "01C2F1": "Copy parent attributes masked by $F1.",
+        "01C2F4": "Return to the byte decrement without waiting for another actor call."
+      },
+      "count": 20
+    },
+    {
+      "at": "00DA97",
+      "m": 8,
+      "x": 8,
+      "role": "Search the forty small slots.",
+      "notes": {
+        "00DA97": "The first REP handles callers with either index width.",
+        "00DA99": "Begin at $1818.",
+        "00DA9F": "Both header bytes must be zero for success.",
+        "00DAA3": "Stride is 32 bytes.",
+        "00DAAA": "Stop before $1D18.",
+        "00DAAE": "Failure sets Z clear and retains a wide X."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DA7D",
+      "m": 8,
+      "x": 16,
+      "role": "Search the separate pickup pool.",
+      "notes": {
+        "00DA7F": "Start at $1518. This allocator also accepts X8 on the life path.",
+        "00DA85": "Branch on an empty two-byte header.",
+        "00DA89": "Each of the 16 records spans $30 bytes.",
+        "00DA90": "Repeat below $1818.",
+        "00DA94": "Return nonzero on exhaustion."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Share the successful search return.",
+      "notes": {
+        "00DAFF": "Force byte A and set Z, retaining the word index."
+      },
+      "count": 2
+    },
+    {
+      "at": "08DFF5",
+      "m": 8,
+      "x": 8,
+      "role": "Choose one row-zero drop using the random low byte.",
+      "notes": {
+        "08DFF5": "Three shifts multiply the row by eight.",
+        "08DFF8": "Row zero starts at $FF before the first byte increment.",
+        "08DFFA": "One draw, with X preserved.",
+        "08DFFE": "First increment wraps X to zero.",
+        "08E000": "Subtract the next weight from $06:B096 plus X. SEC prevents a previous borrow from carrying into this step.",
+        "08E003": "Continue while no borrow occurred. Row zero sums to 256, so this path always exits by index five.",
+        "08E006": "Use the low three index bits.",
+        "08E00A": "Double the result for the eight-word jump table. Only 0, 1, 3 and 5 have positive weights in this row."
+      },
+      "count": 15
+    },
+    {
+      "at": "08E035",
+      "m": 8,
+      "x": 8,
+      "role": "Return without an item.",
+      "notes": {
+        "08E035": "Draws $00 through $BE reach this empty outcome."
+      },
+      "count": 1
+    },
+    {
+      "at": "08E02A",
+      "m": 8,
+      "x": 8,
+      "role": "Request item type two.",
+      "notes": {
+        "08E02A": "Draws $BF through $E6 pass subtype two.",
+        "08E02C": "Tail-call the type-two creator."
+      },
+      "count": 2
+    },
+    {
+      "at": "08E021",
+      "m": 8,
+      "x": 8,
+      "role": "Request item type one.",
+      "notes": {
+        "08E021": "Draws $E7 through $FE pass subtype one.",
+        "08E023": "Tail-call the type-one creator."
+      },
+      "count": 2
+    },
+    {
+      "at": "08E02F",
+      "m": 8,
+      "x": 8,
+      "role": "Request item type four.",
+      "notes": {
+        "08E02F": "Only $FF reaches the life branch."
+      },
+      "count": 1
+    },
+    {
+      "at": "08E036",
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the type-two drop.",
+      "notes": {
+        "08E038": "Save subtype before the search.",
+        "08E03B": "Search the pickup pool.",
+        "08E03F": "On failure skip all item writes.",
+        "08E041": "Activate the free slot.",
+        "08E046": "Store type two.",
+        "08E04C": "Restore subtype from scratch.",
+        "08E053": "Copy integer X and Y to the new record.",
+        "08E05D": "Restore byte indexes."
+      },
+      "count": 17
+    },
+    {
+      "at": "08DFCB",
+      "m": 8,
+      "x": 8,
+      "role": "Allocate the type-one drop.",
+      "notes": {
+        "08DFCD": "Save subtype one.",
+        "08DFD0": "Search the same pickup pool.",
+        "08DFD4": "A full pool discards the outcome.",
+        "08DFD6": "Activate the selected record.",
+        "08DFDB": "Store type one.",
+        "08DFE1": "Write the saved subtype.",
+        "08DFE8": "Copy both integer coordinates.",
+        "08DFF2": "Restore byte indexes."
+      },
+      "count": 17
+    },
+    {
+      "at": "08E060",
+      "m": 8,
+      "x": 8,
+      "role": "Search for the type-four drop.",
+      "notes": {
+        "08E060": "This call enters with narrow indexes and returns X16."
+      },
+      "count": 1
+    },
+    {
+      "at": "08E064",
+      "m": 8,
+      "x": 16,
+      "role": "Finish the type-four request.",
+      "notes": {
+        "08E064": "Return without an item on failure.",
+        "08E066": "Activate the slot.",
+        "08E06B": "Set type four. No subtype is assigned here.",
+        "08E072": "Copy integer X and Y.",
+        "08E07C": "Restore byte indexes."
+      },
+      "count": 12
+    },
+    {
+      "at": "00D008",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch active small records in ascending address order.",
+      "notes": {
+        "00D00D": "Set D to the current small slot.",
+        "00D012": "Skip inactive entries.",
+        "00D016": "Clear bit 7 of +$0E before dispatch.",
+        "00D01C": "Offset $56 selects the fragment handler for $2B.",
+        "00D01F": "REP clears carry and widens A.",
+        "00D022": "Add the 32-byte stride to D in A.",
+        "00D028": "Continue while below $1D18."
+      },
+      "count": 19
+    },
+    {
+      "at": "00F7AE",
+      "m": 8,
+      "x": 8,
+      "role": "Call the shared debris behavior.",
+      "notes": {
+        "00F7AE": "Type $2B uses the bank-one entry at $F068."
+      },
+      "count": 2
+    },
+    {
+      "at": "01F068",
+      "m": 8,
+      "x": 8,
+      "role": "Choose debris setup or flight.",
+      "notes": {
+        "01F06A": "A fresh zero +$01 initializes motion.",
+        "01F06C": "Later calls jump to flight."
+      },
+      "count": 3
+    },
+    {
+      "at": "01F06F",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the subtype and initialize independent velocity components.",
+      "notes": {
+        "01F06F": "Mark setup complete.",
+        "01F07A": "Type $2B keeps $EB38. Only type $37 substitutes another table.",
+        "01F07F": "The indirect pointer uses DBR $06 for descriptor reads.",
+        "01F085": "Mask to seven bits. Two shifts give a four-byte record stride.",
+        "01F090": "Read record byte zero using the word displacement in Y.",
+        "01F097": "Transfer the resolved lookup byte into +$18.",
+        "01F09D": "The producer cleared bits 1 through 3, so the parent-derived cases use the default attribute path.",
+        "01F0A1": "Retain bits 4 through 6.",
+        "01F0A9": "Merge the low attribute nibble.",
+        "01F0B0": "Record byte three goes to +$12.",
+        "01F0B6": "Record byte one goes to group +$16.",
+        "01F0B8": "Start the flight counter at zero.",
+        "01F0BC": "Word BIT on +$0A tests bit 7 of subtype +$0B through N.",
+        "01F0BE": "These six subtypes all set N, so the velocity initialization runs.",
+        "01F0C3": "Store $0030 as a word. This also clears horizontal acceleration at +$1F.",
+        "01F0C5": "Draw once for horizontal speed.",
+        "01F0CD": "Use even byte offset 0 through 14 into eight signed words at $06:EE38.",
+        "01F0D0": "Set signed horizontal 8.8 velocity.",
+        "01F0D2": "Draw independently for upward speed.",
+        "01F0DA": "Read a second eight-word table at $06:EE48.",
+        "01F0DD": "Set signed upward 8.8 velocity.",
+        "01F0DF": "Recover the small-slot base from D.",
+        "01F0E8": "Replace the original subtype with bit 5 of slot offset from $1818, alternating zero and $20.",
+        "01F0EB": "Read descriptor byte two before selecting the initial animation. Subtype $99 selects six.",
+        "01F0ED": "Tail-call selection. No movement occurs on this branch."
+      },
+      "count": 63
+    },
+    {
+      "at": "01F0F1",
+      "m": 8,
+      "x": 8,
+      "role": "Check the optional bounce and retention before moving.",
+      "notes": {
+        "01F0F5": "The producer wrote zero to +$0C, bypassing the entire bounce calculation.",
+        "01F0F9": "For other users, a stored limit at or above current Y also skips the bounce.",
+        "01F0FB": "The optional path clamps Y and clears the limit.",
+        "01F106": "Store the negated, logically halved vertical velocity on that path.",
+        "01F10A": "Increment the byte counter before testing retention.",
+        "01F10C": "Use the same expanded camera window as the parent.",
+        "01F110": "A retained fragment proceeds to movement.",
+        "01F116": "Type $2B skips the special type-eight decrement.",
+        "01F11B": "Out-of-range fragments retire before integration."
+      },
+      "count": 21
+    },
+    {
+      "at": "01F11F",
+      "m": 8,
+      "x": 8,
+      "role": "Alternate presentation requests by counter and slot parity.",
+      "notes": {
+        "01F11F": "Update velocity and position.",
+        "01F123": "Advance animation before the draw decision.",
+        "01F129": "Save the low counter bit in carry.",
+        "01F12C": "Even slot numbers use the branch at $F132. LDX preserves carry.",
+        "01F12E": "An odd slot skips an odd counter.",
+        "01F130": "Odd slot and even counter request presentation."
+      },
+      "count": 8
+    },
+    {
+      "at": "01F132",
+      "m": 8,
+      "x": 8,
+      "role": "Handle even slots.",
+      "notes": {
+        "01F132": "An even slot skips an even counter.",
+        "01F134": "Only differing parity reaches the presentation helper."
+      },
+      "count": 2
+    },
+    {
+      "at": "01F138",
+      "m": 8,
+      "x": 8,
+      "role": "Return without presentation.",
+      "notes": {
+        "01F138": "The fragment remains active."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Event $11 direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Major phase 0 initializes, 2 runs actions, 4 dispatches death.",
+      "refs": [
+        "01BDE2",
+        "01BE40",
+        "01BF52",
+        "01C0E7",
+        "01C26B"
+      ]
+    },
+    {
+      "base": "Event $11 direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte offset. During life it selects one of five actions. During death, 0 rolls a drop, 2 scatters, 4 retires.",
+      "refs": [
+        "01BE28",
+        "01BE42",
+        "01BE95",
+        "01BF54",
+        "01C0EB",
+        "01C26D",
+        "01C270",
+        "01C28E"
+      ]
+    },
+    {
+      "base": "Event $11 direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Nested step byte. Surviving-head step $0C selects the direct explosion and drop path.",
+      "refs": [
+        "01BF3C",
+        "01BF89",
+        "01C0EE",
+        "01C12B"
+      ]
+    },
+    {
+      "base": "Event $11 direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Initial one HP is replaced by eight on release.",
+      "refs": [
+        "01BE07",
+        "01BF83"
+      ]
+    },
+    {
+      "base": "Event $11 direct page",
+      "offset": "+$35",
+      "size": 1,
+      "meaning": "Byte counter decremented before each small-slot search. Intact seed seven and torso seed six allow exactly six or five attempts.",
+      "refs": [
+        "01BDFD",
+        "01C28A",
+        "01C0E3",
+        "01C2BD",
+        "01C2D4"
+      ]
+    },
+    {
+      "base": "Event $11 direct page",
+      "offset": "+$36",
+      "size": 2,
+      "meaning": "Support slot offset. Zero skips clearing. Nonzero causes two word clears at the linked address and one on this link.",
+      "refs": [
+        "01BE59",
+        "01C2AF",
+        "01C2B3",
+        "01C2B6",
+        "01C2B9"
+      ]
+    },
+    {
+      "base": "Event $11 direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Collision descriptor word relative to the actor data bank. Released checks select $C2FE.",
+      "refs": [
+        "01BF7A",
+        "01C29E",
+        "01C2A1"
+      ]
+    },
+    {
+      "base": "Small pool",
+      "offset": "$1818 + $20*i",
+      "size": 2,
+      "meaning": "First two slot bytes tested jointly. Slots 0 through 39 serve both the support and fragment requests.",
+      "refs": [
+        "00DA99",
+        "00DA9C",
+        "00DAA3",
+        "00DAA7",
+        "01BE4F",
+        "01C2C4"
+      ]
+    },
+    {
+      "base": "Pickup pool",
+      "offset": "$1518 + $30*i",
+      "size": 2,
+      "meaning": "Two-byte header tested for zero at each of 16 possible offsets before $1818.",
+      "refs": [
+        "00DA7F",
+        "00DA82",
+        "00DA89",
+        "00DA8D"
+      ]
+    },
+    {
+      "base": "Drop weights in DBR $06",
+      "offset": "$B096",
+      "size": 8,
+      "meaning": "Row zero weights in decimal are 191, 40, 0, 24, 0, 1, 0, 0. These partition the 256 possible draw bytes. They do not measure empirical frequencies.",
+      "refs": [
+        "08DFF5",
+        "08DFF8",
+        "08E000",
+        "08E003"
+      ]
+    },
+    {
+      "base": "Small type $2B",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Initially $99 through $94 or $98 through $94. Low seven bits select the descriptor, bit 7 requests two random draws, then the whole byte becomes slot parity encoded as zero or $20.",
+      "refs": [
+        "01C2D9",
+        "01F085",
+        "01F0BC",
+        "01F0E8",
+        "01F12A"
+      ]
+    },
+    {
+      "base": "Small type $2B",
+      "offset": "+$0C",
+      "size": 2,
+      "meaning": "Optional bounce threshold in integer Y pixels. Zero suppresses the bounce path.",
+      "refs": [
+        "01C2DE",
+        "01F0F3",
+        "01F0F5"
+      ]
+    },
+    {
+      "base": "Small type $2B",
+      "offset": "+$0E",
+      "size": 2,
+      "meaning": "Indirect pointer to the descriptor table, set to $EB38 for these records.",
+      "refs": [
+        "01F073",
+        "01F07F",
+        "01F090",
+        "01F0EB"
+      ]
+    },
+    {
+      "base": "Small type $2B",
+      "offset": "+$10",
+      "size": 1,
+      "meaning": "Byte update counter. Its low bit must differ from the slot number low bit to request presentation.",
+      "refs": [
+        "01F0B8",
+        "01F10A",
+        "01F127",
+        "01F129"
+      ]
+    },
+    {
+      "base": "Small type $2B",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Parent attributes copied after masking with $F1. Setup can then merge a table nibble.",
+      "refs": [
+        "01C2EF",
+        "01C2F1",
+        "01F09B",
+        "01F0A9"
+      ]
+    },
+    {
+      "base": "Small type $2B",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Horizontal speed in signed 8.8 pixels per call from one of eight words.",
+      "refs": [
+        "01F0CD",
+        "01F0D0"
+      ]
+    },
+    {
+      "base": "Small type $2B",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward speed in signed 8.8 pixels per call from a separate draw.",
+      "refs": [
+        "01F0DA",
+        "01F0DD"
+      ]
+    },
+    {
+      "base": "Small type $2B",
+      "offset": "+$1E",
+      "size": 2,
+      "meaning": "Word $0030 sets downward acceleration to 48 subpixels per update squared and the adjacent horizontal term to zero.",
+      "refs": [
+        "01F0C0",
+        "01F0C3",
+        "01F11F"
+      ]
+    },
+    {
+      "base": "DBR $06 descriptor records",
+      "offset": "$EB88..$EB9F",
+      "size": 24,
+      "meaning": "Six four-byte rows for masked indices $14 through $19. Bytes 0, 1 and 3 are $11, $0D and $02. The selectors in byte 2 are $0C, $0D, $0E, $10, $11 and $06.",
+      "refs": [
+        "01F085",
+        "01F090",
+        "01F0AE",
+        "01F0B4",
+        "01F0EB"
+      ]
+    },
+    {
+      "base": "DBR $06 speed tables",
+      "offset": "$EE38..$EE57",
+      "size": 32,
+      "meaning": "Two tables of eight little-endian words. Horizontal values are -512, -256, 128, 384, -640, -384, 256 and 512. Upward values are 768, 1024, 1408, 640, 896, 1152, 1280 and 512.",
+      "refs": [
+        "01F0C9",
+        "01F0CD",
+        "01F0D6",
+        "01F0DA"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FBB0",
+      "target": "00FCB3",
+      "use": "00D225",
+      "width": 2,
+      "meaning": "Event ID $11 word in the type 3 table.",
+      "bank": "00"
+    },
+    {
+      "at": "01BDE7",
+      "target": "01BDED",
+      "use": "01BDE4",
+      "width": 2,
+      "meaning": "Initialization.",
+      "bank": "01"
+    },
+    {
+      "at": "01BDE9",
+      "target": "01BE21",
+      "use": "01BDE4",
+      "width": 2,
+      "meaning": "Active processing.",
+      "bank": "01"
+    },
+    {
+      "at": "01BDEB",
+      "target": "01C270",
+      "use": "01BDE4",
+      "width": 2,
+      "meaning": "Death dispatch.",
+      "bank": "01"
+    },
+    {
+      "at": "01BE45",
+      "target": "01BE4F",
+      "use": "01BE2A",
+      "width": 2,
+      "meaning": "Action zero requests the support.",
+      "bank": "01"
+    },
+    {
+      "at": "01BE47",
+      "target": "01BE9A",
+      "use": "01BE2A",
+      "width": 2,
+      "meaning": "Action two sways after support allocation.",
+      "bank": "01"
+    },
+    {
+      "at": "01BE49",
+      "target": "01BF3C",
+      "use": "01BE2A",
+      "width": 2,
+      "meaning": "Action four runs the released body.",
+      "bank": "01"
+    },
+    {
+      "at": "01BE4B",
+      "target": "01C08D",
+      "use": "01BE2A",
+      "width": 2,
+      "meaning": "Action six runs the headless body.",
+      "bank": "01"
+    },
+    {
+      "at": "01BE4D",
+      "target": "01C0EE",
+      "use": "01BE2A",
+      "width": 2,
+      "meaning": "Action eight runs the surviving head.",
+      "bank": "01"
+    },
+    {
+      "at": "01BF63",
+      "target": "01BF71",
+      "use": "01BF3E",
+      "width": 2,
+      "meaning": "First released step.",
+      "bank": "01"
+    },
+    {
+      "at": "06C2DE",
+      "target": "06C2FE",
+      "use": "01C29E",
+      "width": 2,
+      "meaning": "Fourth receiver word at byte offset six in data bank $06.",
+      "bank": "06"
+    },
+    {
+      "at": "01C13A",
+      "target": "01C25F",
+      "use": "01C0F0",
+      "width": 2,
+      "meaning": "Head step $0C dispatches to direct defeat.",
+      "bank": "01"
+    },
+    {
+      "at": "01C275",
+      "target": "01C27B",
+      "use": "01C272",
+      "width": 2,
+      "meaning": "Intact defeat entry.",
+      "bank": "01"
+    },
+    {
+      "at": "01C277",
+      "target": "01C291",
+      "use": "01C272",
+      "width": 2,
+      "meaning": "Scatter the remaining pieces.",
+      "bank": "01"
+    },
+    {
+      "at": "01C279",
+      "target": "01C294",
+      "use": "01C272",
+      "width": 2,
+      "meaning": "Bypass scatter.",
+      "bank": "01"
+    },
+    {
+      "at": "01C292",
+      "target": "01C2BD",
+      "use": "01C291",
+      "width": 2,
+      "meaning": "Enter the predecrement loop.",
+      "bank": "01"
+    },
+    {
+      "at": "08E00D",
+      "target": "08E035",
+      "use": "08E00A",
+      "width": 2,
+      "meaning": "Outcome zero returns directly.",
+      "bank": "08"
+    },
+    {
+      "at": "08E00F",
+      "target": "08E02A",
+      "use": "08E00A",
+      "width": 2,
+      "meaning": "Outcome one requests type two.",
+      "bank": "08"
+    },
+    {
+      "at": "08E013",
+      "target": "08E021",
+      "use": "08E00A",
+      "width": 2,
+      "meaning": "Outcome three requests type one.",
+      "bank": "08"
+    },
+    {
+      "at": "08E017",
+      "target": "08E02F",
+      "use": "08E00A",
+      "width": 2,
+      "meaning": "Outcome five requests type four.",
+      "bank": "08"
+    },
+    {
+      "at": "00F6A9",
+      "target": "00F7AE",
+      "use": "00D01C",
+      "width": 2,
+      "meaning": "Small type $2B entry at $F653 plus $56.",
+      "bank": "00"
+    },
+    {
+      "at": "01F074",
+      "target": "06EB38",
+      "use": "01F073",
+      "width": 2,
+      "meaning": "Immediate base used indirectly through +$0E and DBR $06.",
+      "bank": "06"
+    },
+    {
+      "at": "00FCB4",
+      "target": "01BDE2",
+      "use": "00FCB3",
+      "width": 3,
+      "meaning": "Body controller.",
+      "bank": "01"
+    },
+    {
+      "at": "01BE50",
+      "target": "00DA97",
+      "use": "01BE4F",
+      "width": 3,
+      "meaning": "Support search.",
+      "bank": "00"
+    },
+    {
+      "at": "01C2C5",
+      "target": "00DA97",
+      "use": "01C2C4",
+      "width": 3,
+      "meaning": "Fragment search.",
+      "bank": "00"
+    },
+    {
+      "at": "01C285",
+      "target": "08DFF5",
+      "use": "01C284",
+      "width": 3,
+      "meaning": "Intact drop lookup.",
+      "bank": "08"
+    },
+    {
+      "at": "01C266",
+      "target": "08DFF5",
+      "use": "01C265",
+      "width": 3,
+      "meaning": "Head drop lookup.",
+      "bank": "08"
+    },
+    {
+      "at": "00F7AF",
+      "target": "01F068",
+      "use": "00F7AE",
+      "width": 3,
+      "meaning": "Debris controller.",
+      "bank": "01"
+    },
+    {
+      "at": "01F0C6",
+      "target": "08CB42",
+      "use": "01F0C5",
+      "width": 3,
+      "meaning": "Horizontal draw.",
+      "bank": "08"
+    },
+    {
+      "at": "01F0D3",
+      "target": "08CB42",
+      "use": "01F0D2",
+      "width": 3,
+      "meaning": "Upward draw.",
+      "bank": "08"
+    },
+    {
+      "at": "01C09F",
+      "target": "01C0A3",
+      "use": "01C08F",
+      "width": 2,
+      "meaning": "First torso step.",
+      "bank": "01"
+    },
+    {
+      "at": "01C0A1",
+      "target": "01C0C8",
+      "use": "01C08F",
+      "width": 2,
+      "meaning": "Falling torso step.",
+      "bank": "01"
+    }
+  ],
+  "gaps": [
+    "Static analysis establishes placements and branch behavior. No runtime test established chain starvation, pool occupancy, scheduling across slots or the exact first update of a new fragment. The chain is referenced by slot offset alone here. No ownership check appears in the unlink helper.",
+    "HangedReploid.AdvanceDefeat uses the reviewed row-zero selection thresholds and queues six intact subtypes. X2ActorDispatcher stops at the first full-pool or entity-limit check. The native loop consumes all remaining attempts on exhaustion. These can produce the same successful prefix, but the timing of allocations and random draws still depends on host scheduling. The native item search can also fail after a winning draw. Equivalence of the engine item factories under pressure was not established.",
+    "The existing X2HangedReploidReviewTests exercise the headless sequence with supplied hits and terrain. They do not establish the intact drop transaction, the post-action offscreen override or native slot contention. The complete attack cycle, collision service internals and behavior of the separate support actor remain outside this trace."
+  ]
+}

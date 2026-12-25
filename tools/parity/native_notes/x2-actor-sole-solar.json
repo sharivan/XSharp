@@ -1,0 +1,2345 @@
+{
+  "id": "x2-actor-sole-solar",
+  "game": "X2",
+  "title": "Sole Solar rider motion, linked slots and attack phases",
+  "summary": "X2 USA SHA-1 637079014421563283cded6aeaa0604597b2e33c. Enemy $1A uses two distinct small effect links and a separate eight-slot projectile pool. The lower seven contact bits determine whether tracking follows the player or oscillates with a rider. A contact correction precedes movement, then an integer position delta transfers to the player. Beam and seeker attacks latch light at opening but accumulate charge from the live index. The death path attempts five debris allocations and descends for 64 calls. The range exit bypasses this sequence. Parsing all 13 event streams at $29:D3D1 with the seven-byte type 3 layout located seven records, all in stage 2. Placement byte 2 selects seekers at $29:DB1C, $29:DD4D and $29:DD6C. Byte zero selects the beam at $29:DB24, $29:DB3A, $29:DB5F and $29:DD5C. These are placed records, not an execution trace. XSharp tests the nonzero variant with 1, which takes the same branch. The regular enemy scheduler forces M8/X8 at $00:D1C7. The local REP and SEP instructions select word arithmetic and slot pointers as required. Width-preserving helpers have one representative decode at joins. The 32 signed velocity pairs at $06:F224 match the quarter-wave reconstruction in SoleSolarSeeker.cs.",
+  "sources": [
+    "docs/enemies/native/review/X2-SoleSolar.md",
+    "docs/enemies/native/projectile-source.json",
+    "EnemyExtractor/RomImage.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/SoleSolar.cs",
+    "XSharp.Enemies.X2/Enemies/Functional/SoleSolarSeeker.cs",
+    "XSharp.Tests/X2SoleSolarReviewTests.cs",
+    "MegaEDXCore/MegaEDX/MMXCore.cs",
+    "docs/enemies/native/conversion-progress.json"
+  ],
+  "blocks": [
+    {
+      "at": "00D1BA",
+      "m": 8,
+      "x": 8,
+      "role": "Route emitted projectiles by their own IDs.",
+      "notes": {
+        "00D1BC": "Double ID 7 or 8 to form offsets $0E or $10.",
+        "00D1BE": "Use the separate projectile word table at $00:FA37."
+      },
+      "count": 4
+    },
+    {
+      "at": "00D1C1",
+      "m": 8,
+      "x": 8,
+      "role": "Iterate the normal enemy pool.",
+      "notes": {
+        "00D1C6": "Use each $40-byte slot as D, starting at $0D18.",
+        "00D1C7": "Force M8/X8 before checking occupancy.",
+        "00D1CB": "Skip empty slots.",
+        "00D1CD": "Dispatch the occupied slot through the snapshot path.",
+        "00D1D3": "An external scheduler flag can switch the loop path.",
+        "00D1D8": "Compute the next slot using a word.",
+        "00D1DE": "The exclusive bound $10D8 yields 15 body slots."
+      },
+      "count": 16
+    },
+    {
+      "at": "00D1E3",
+      "m": 8,
+      "x": 8,
+      "role": "Recognize the alternate scheduler route.",
+      "notes": {
+        "00D1E8": "Use the same body pool.",
+        "00D1E9": "Set both widths to eight before inspecting the slot.",
+        "00D1ED": "Skip empty slots.",
+        "00D1EF": "A nonnegative slot byte takes the alternate handling path.",
+        "00D1F1": "Enter after the snapshot, retaining previous +$22 and +$24.",
+        "00D1F4": "Advance through the shared scheduler check."
+      },
+      "count": 9
+    },
+    {
+      "at": "00D1F6",
+      "m": 8,
+      "x": 8,
+      "role": "Advance between the two body passes.",
+      "notes": {
+        "00D1F8": "A nonnegative +$0E skips the helper.",
+        "00D1FA": "Invoke the common helper.",
+        "00D201": "If $1F27 is clear, resume the ordinary loop.",
+        "00D206": "Advance by one $40-byte body.",
+        "00D20C": "Continue while the base is below $10D8.",
+        "00D20E": "Restore byte widths."
+      },
+      "count": 12
+    },
+    {
+      "at": "00D211",
+      "m": 8,
+      "x": 8,
+      "role": "Snapshot position and dispatch the type 3 enemy.",
+      "notes": {
+        "00D215": "Remember integer X at the start of the ordinary pass.",
+        "00D219": "Remember integer Y for the later rider delta.",
+        "00D21B": "The alternate scheduler entry skips the snapshot and resumes byte A here.",
+        "00D21F": "Clear bit 7 in the update flags.",
+        "00D223": "Double ID $1A to $34.",
+        "00D225": "Read the program-bank word at $00:FBC2, mirrored at $80:FBC2."
+      },
+      "count": 12
+    },
+    {
+      "at": "00D813",
+      "m": 8,
+      "x": 8,
+      "role": "Check range with unsigned camera-relative comparisons.",
+      "notes": {
+        "00D818": "Subtract camera X from body X.",
+        "00D81C": "Add a 64-pixel margin.",
+        "00D822": "Carry set rejects horizontal offsets outside [-64, 319].",
+        "00D827": "Subtract camera Y.",
+        "00D82B": "Use the same margin.",
+        "00D82E": "Vertical offsets must fall within [-64, 287].",
+        "00D831": "Restore byte A without changing carry."
+      },
+      "count": 16
+    },
+    {
+      "at": "00DA97",
+      "m": 8,
+      "x": 16,
+      "role": "Allocate a small effect for stem, charge or debris.",
+      "notes": {
+        "00DA97": "Search in word mode.",
+        "00DA99": "First candidate $1818.",
+        "00DA9F": "Both leading bytes must be zero to qualify.",
+        "00DAA3": "Stride $20.",
+        "00DAAA": "Exclusive limit $1D18, hence 40 entries.",
+        "00DAAE": "Return Z clear with X16 when full."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DAFF",
+      "m": 16,
+      "x": 16,
+      "role": "Return an available slot.",
+      "notes": {
+        "00DAFF": "Set both M and Z while preserving the word slot address in X.",
+        "00DB01": "Return with M8/X16."
+      },
+      "count": 2
+    },
+    {
+      "at": "00DB1C",
+      "m": 8,
+      "x": 16,
+      "role": "Allocate a beam or seeker.",
+      "notes": {
+        "00DB1C": "Use word mode for the slot search.",
+        "00DB1E": "First candidate $1318.",
+        "00DB24": "A zero header word selects the current slot.",
+        "00DB28": "Stride $40.",
+        "00DB2F": "Exclusive limit $1518 gives eight entries.",
+        "00DB33": "Return Z clear on failure."
+      },
+      "count": 13
+    },
+    {
+      "at": "00DB4B",
+      "m": 8,
+      "x": 8,
+      "role": "Separate placement reset from direct body release.",
+      "notes": {
+        "00DB4F": "Read the optional placement link.",
+        "00DB51": "Skip the placement write on a null link.",
+        "00DB57": "Use bank $7E for this one byte.",
+        "00DB58": "Clear the linked placement byte.",
+        "00DB5B": "Restore DBR.",
+        "00DB5C": "The destruction path joins directly here.",
+        "00DB5E": "Clear the active and lifecycle bytes.",
+        "00DB60": "Clear both nested state bytes.",
+        "00DB62": "Clear the status and marker pair."
+      },
+      "count": 16
+    },
+    {
+      "at": "00FABB",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the beam projectile.",
+      "notes": {
+        "00FABB": "Projectile 7 enters bank four.",
+        "00FABF": "Return to the projectile loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "00FAC0",
+      "m": 8,
+      "x": 8,
+      "role": "Resolve the seeker projectile.",
+      "notes": {
+        "00FAC0": "Projectile 8 enters bank two.",
+        "00FAC4": "Return to the projectile loop."
+      },
+      "count": 2
+    },
+    {
+      "at": "00FCE0",
+      "m": 8,
+      "x": 8,
+      "role": "Call the body in bank seven.",
+      "notes": {
+        "00FCE0": "The long operand is the entry for ID $1A.",
+        "00FCE4": "Return to the slot scheduler."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D81B",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch seeker lifecycle.",
+      "notes": {
+        "02D81D": "Select setup, update or owner release."
+      },
+      "count": 2
+    },
+    {
+      "at": "02D826",
+      "m": 8,
+      "x": 8,
+      "role": "Choose the initial heading from the spawn subtype.",
+      "notes": {
+        "02D82D": "Set collision offset $DEAC.",
+        "02D833": "Nonnegative subtype selects heading 24.",
+        "02D837": "The rightward negative subtype uses heading 8."
+      },
+      "count": 9
+    },
+    {
+      "at": "02D839",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize seeker motion and lifetime.",
+      "notes": {
+        "02D83B": "Set the integer heading.",
+        "02D83D": "Seed the comparison copy.",
+        "02D83F": "Clear the fraction.",
+        "02D843": "Initialize mode 2.",
+        "02D847": "Set two damage.",
+        "02D84B": "Set two HP.",
+        "02D84D": "Clear the contact timer.",
+        "02D853": "Store the runtime attribute.",
+        "02D85B": "Set the flags.",
+        "02D85D": "Remember these flags.",
+        "02D85F": "Clear the upper scratch byte.",
+        "02D861": "Clear the lower scratch byte.",
+        "02D865": "Select assembly $15.",
+        "02D86F": "Choose a direction selector from $0B through $1A.",
+        "02D875": "Set lifetime 200.",
+        "02D879": "Choose update phase.",
+        "02D87B": "Clear the nested phase."
+      },
+      "count": 33
+    },
+    {
+      "at": "02D87E",
+      "m": 8,
+      "x": 8,
+      "role": "Steer on every fourth global update.",
+      "notes": {
+        "02D880": "Merge saved flags.",
+        "02D887": "If either low tick bit is set, reuse the current direction.",
+        "02D88B": "Save the old integer heading.",
+        "02D88D": "Quantize the player direction.",
+        "02D894": "Difference bit 4 sets the turn direction.",
+        "02D898": "A set bit subtracts $C0.",
+        "02D89D": "Otherwise add $C0, even on equality.",
+        "02D8A0": "Join the word store."
+      },
+      "count": 17
+    },
+    {
+      "at": "02D8A2",
+      "m": 16,
+      "x": 8,
+      "role": "Update the vector before terrain, movement and life checks.",
+      "notes": {
+        "02D8A5": "Subtract three quarters of one heading.",
+        "02D8A8": "Store the full word without wrapping here.",
+        "02D8B0": "Only an integer heading change reloads the selector.",
+        "02D8B8": "Use the new selector.",
+        "02D8C0": "Mask the high byte to 32 possible headings before scaling by four.",
+        "02D8C7": "Read a signed component from the explicit bank $06 pair table.",
+        "02D8CB": "Store horizontal speed.",
+        "02D8D1": "Store vertical speed.",
+        "02D8D5": "Clear the horizontal query offset.",
+        "02D8D7": "Clear the vertical query offset.",
+        "02D8D9": "Query terrain before movement.",
+        "02D8DF": "Unsigned code $33 or above ends flight.",
+        "02D8E1": "Move on the selected vector.",
+        "02D8E7": "Set receiver byte 3.",
+        "02D8E9": "Check damage.",
+        "02D8ED": "Zero continues.",
+        "02D8EF": "A negative result ends flight.",
+        "02D8F3": "Otherwise clear bits 1 through 3.",
+        "02D8F5": "Run the second contact service.",
+        "02D8F9": "Any nonzero result ends flight.",
+        "02D8FB": "Check camera range after movement.",
+        "02D8FF": "Range failure skips the retirement effect.",
+        "02D901": "Run the common finish.",
+        "02D905": "Spend a lifetime call.",
+        "02D907": "Zero ends flight.",
+        "02D909": "Clear the temporary receiver byte on normal return."
+      },
+      "count": 47
+    },
+    {
+      "at": "02D90C",
+      "m": 8,
+      "x": 8,
+      "role": "Request seeker retirement.",
+      "notes": {
+        "02D90C": "Invoke the common termination effect.",
+        "02D912": "Select lifecycle 4. The owner count is still unchanged."
+      },
+      "count": 4
+    },
+    {
+      "at": "02D915",
+      "m": 8,
+      "x": 8,
+      "role": "Release the owner count in a separate lifecycle call.",
+      "notes": {
+        "02D919": "Read the untagged 16-bit owner pointer.",
+        "02D91B": "Decrement owner +$3E without checking owner type or identity.",
+        "02D91E": "Release the projectile slot."
+      },
+      "count": 5
+    },
+    {
+      "at": "04CE11",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch beam lifecycle.",
+      "notes": {
+        "04CE13": "Select setup or active movement by byte offset."
+      },
+      "count": 2
+    },
+    {
+      "at": "04CE1A",
+      "m": 8,
+      "x": 8,
+      "role": "Read paired strength records.",
+      "notes": {
+        "04CE1A": "Force byte widths.",
+        "04CE1E": "Store mode 6.",
+        "04CE22": "Choose assembly $15.",
+        "04CE26": "Read damage from DB:$DE82 + twice the sampled light.",
+        "04CE29": "Store damage. For the legal beam light levels this is 5 or 3.",
+        "04CE2D": "Store $FF in the health field.",
+        "04CE32": "Use the adjacent selector, 9 or 8.",
+        "04CE3D": "Store the corresponding collision offset from DB:$DE88.",
+        "04CE41": "Clear the receiver byte.",
+        "04CE45": "Set lifetime to 96.",
+        "04CE49": "Select movement."
+      },
+      "count": 23
+    },
+    {
+      "at": "04CE4C",
+      "m": 8,
+      "x": 8,
+      "role": "Move, decrement and conditionally skip the finish call.",
+      "notes": {
+        "04CE50": "Out-of-range beams retire before movement.",
+        "04CE52": "Update horizontal position.",
+        "04CE56": "Call the shared interaction service.",
+        "04CE5A": "Advance the current sequence.",
+        "04CE61": "Store the remaining lifetime.",
+        "04CE63": "Zero retires immediately.",
+        "04CE67": "At least 16 calls remaining uses the normal finish.",
+        "04CE6E": "For remaining counts 1 through 15, odd global ticks skip the finish call.",
+        "04CE70": "Enter the common finish routine.",
+        "04CE4C": "Run the padded camera test before horizontal movement."
+      },
+      "count": 15
+    },
+    {
+      "at": "04CE74",
+      "m": 8,
+      "x": 8,
+      "role": "Skip the finish routine on alternate late ticks.",
+      "notes": {
+        "04CE74": "The movement and decrement already happened."
+      },
+      "count": 1
+    },
+    {
+      "at": "04CE75",
+      "m": 8,
+      "x": 8,
+      "role": "Release the beam.",
+      "notes": {
+        "04CE75": "Tail-call common projectile cleanup."
+      },
+      "count": 1
+    },
+    {
+      "at": "07AE25",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch the body lifecycle.",
+      "notes": {
+        "07AE25": "Read the even lifecycle offset from the current body slot.",
+        "07AE27": "Select initialization, active update or retirement through three bank-local words."
+      },
+      "count": 2
+    },
+    {
+      "at": "07AE30",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the body and remember its origin.",
+      "notes": {
+        "07AE30": "The common initializer selects lifecycle 2 and clears both velocity words.",
+        "07AE36": "Set mode byte 2.",
+        "07AE3A": "Save the initial flags.",
+        "07AE3E": "Set eight hit points.",
+        "07AE42": "Initialize +$26 to $FF.",
+        "07AE46": "Select the idle sequence.",
+        "07AE4A": "Clear the outstanding seeker count.",
+        "07AE4C": "Clear charge.",
+        "07AE4E": "Clear the rider direction latch.",
+        "07AE52": "Seed the debris subtype base with $AE.",
+        "07AE59": "Store the collision record offset at DB:$C525.",
+        "07AE5B": "Clear the charging effect link.",
+        "07AE5D": "Clear the stem link.",
+        "07AE61": "Remember the integer base Y."
+      },
+      "count": 25
+    },
+    {
+      "at": "07AE66",
+      "m": 8,
+      "x": 8,
+      "role": "Retire outside the padded camera bounds before running any live state.",
+      "notes": {
+        "07AE68": "The bounds helper tests X relative to camera plus 64 against 384, then Y plus 64 against 352.",
+        "07AE6C": "Carry clear permits the active update.",
+        "07AE70": "Select lifecycle 4.",
+        "07AE74": "Select immediate cleanup offset 8, bypassing the debris and descent states."
+      },
+      "count": 8
+    },
+    {
+      "at": "07AE77",
+      "m": 8,
+      "x": 8,
+      "role": "Run the current state before advancing its sequence.",
+      "notes": {
+        "07AE79": "Merge the saved bits into the body flags.",
+        "07AE7D": "Use the current even offset into six live states.",
+        "07AE80": "Read the shared result. The stem and charge paths can return with X16. The service forces X16 at $08:D79A and returns byte indexes on its zero-result path.",
+        "07AE84": "Zero preserves the flags.",
+        "07AE86": "A negative result selects the destruction path.",
+        "07AE8A": "Otherwise clear bits 1 through 3.",
+        "07AE8C": "Advance after the state has read the old marker.",
+        "07AE90": "Tail-call the common finish routine."
+      },
+      "count": 11
+    },
+    {
+      "at": "07AE94",
+      "m": 8,
+      "x": 8,
+      "role": "Start destruction after the negative result.",
+      "notes": {
+        "07AE96": "Select lifecycle 4.",
+        "07AE9A": "Placement zero keeps the original subtype base.",
+        "07AE9E": "Other placements use $AF.",
+        "07AEA0": "Start at retirement state zero."
+      },
+      "count": 8
+    },
+    {
+      "at": "07AEAF",
+      "m": 8,
+      "x": 8,
+      "role": "Acquire the mandatory stem before activation.",
+      "notes": {
+        "07AEB1": "Use a word slot index.",
+        "07AEB3": "Search the 40-slot effect pool.",
+        "07AEB7": "Z set gives the free slot in X. On failure return without advancing the state.",
+        "07AEB9": "Narrow the index on failure."
+      },
+      "count": 6
+    },
+    {
+      "at": "07AEBC",
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the stem and activate dormant logic.",
+      "notes": {
+        "07AEBE": "Save the exact low-RAM slot base.",
+        "07AEC2": "Copy body X.",
+        "07AEC8": "Place the stem 32 pixels below the body.",
+        "07AECB": "Store integer Y.",
+        "07AED0": "Activate the selected slot.",
+        "07AED5": "Effect type $10.",
+        "07AEDA": "Stem subtype $09.",
+        "07AEDD": "Clear its lifecycle byte.",
+        "07AEE2": "Set both nested bytes to $0C.",
+        "07AEE5": "Second nested byte.",
+        "07AEEC": "Copy the masked flags.",
+        "07AEF1": "Select dormant, wake and rise group.",
+        "07AEF3": "Start at nested offset zero."
+      },
+      "count": 25
+    },
+    {
+      "at": "07AEF6",
+      "m": 8,
+      "x": 8,
+      "role": "Select dormant, waking or rising.",
+      "notes": {
+        "07AEF8": "Jump through three bank-local words."
+      },
+      "count": 2
+    },
+    {
+      "at": "07AF01",
+      "m": 8,
+      "x": 8,
+      "role": "Test illumination before player distance.",
+      "notes": {
+        "07AF01": "The placement selects a threshold of 2 or 3.",
+        "07AF04": "Only carry clear advances to the distance check."
+      },
+      "count": 3
+    },
+    {
+      "at": "07AF07",
+      "m": 8,
+      "x": 8,
+      "role": "Test absolute horizontal distance in integer pixels.",
+      "notes": {
+        "07AF0D": "Subtract body X from player X.",
+        "07AF0F": "Keep nonnegative differences. Complement and increment negative ones.",
+        "07AF15": "Compare magnitude with 128.",
+        "07AF1A": "Exactly 128 remains dormant."
+      },
+      "count": 12
+    },
+    {
+      "at": "07AF1F",
+      "m": 8,
+      "x": 8,
+      "role": "Start the wake sequence.",
+      "notes": {
+        "07AF1F": "Latch facing, including right on equal X.",
+        "07AF24": "Select sequence one.",
+        "07AF2A": "Wait for the end marker."
+      },
+      "count": 6
+    },
+    {
+      "at": "07AF2D",
+      "m": 8,
+      "x": 8,
+      "role": "Gate rise on the current marker.",
+      "notes": {
+        "07AF2F": "Bit 7 starts the next phase."
+      },
+      "count": 3
+    },
+    {
+      "at": "07AF32",
+      "m": 8,
+      "x": 8,
+      "role": "Arm exactly 64 upward steps.",
+      "notes": {
+        "07AF37": "Positive $0100 moves upward by one pixel.",
+        "07AF3D": "Count 64 movement calls.",
+        "07AF41": "Select rising without moving on this call."
+      },
+      "count": 9
+    },
+    {
+      "at": "07AF44",
+      "m": 8,
+      "x": 8,
+      "role": "Process contact, rise, synchronize links and carry the rider.",
+      "notes": {
+        "07AF44": "Probe contact before moving.",
+        "07AF47": "Subtract signed velocity from Y.",
+        "07AF4B": "Update linked positions.",
+        "07AF4E": "Count this step.",
+        "07AF50": "Zero selects the opening sequence.",
+        "07AF52": "Transfer the body displacement to an attached player."
+      },
+      "count": 6
+    },
+    {
+      "at": "07AF55",
+      "m": 8,
+      "x": 8,
+      "role": "Complete rise and open.",
+      "notes": {
+        "07AF57": "Select sequence two.",
+        "07AF5D": "Enter opening and charging.",
+        "07AF5F": "Clear nested phase.",
+        "07AF61": "The last upward step also carries the rider."
+      },
+      "count": 6
+    },
+    {
+      "at": "07AF64",
+      "m": 8,
+      "x": 8,
+      "role": "Wrap opening and charging with rider checks.",
+      "notes": {
+        "07AF64": "Establish current contact.",
+        "07AF69": "Select opening or charging.",
+        "07AF6C": "Apply rider displacement after either branch."
+      },
+      "count": 4
+    },
+    {
+      "at": "07AF73",
+      "m": 8,
+      "x": 8,
+      "role": "Abort opening if light was lost.",
+      "notes": {
+        "07AF75": "Test the current light.",
+        "07AF78": "Pass to the end-marker check when bright enough.",
+        "07AF7C": "Otherwise request phase $0A.",
+        "07AF7E": "Start its cleanup state."
+      },
+      "count": 7
+    },
+    {
+      "at": "07AF81",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for an opening marker.",
+      "notes": {
+        "07AF83": "Only bit 7 permits sampling the attack parameters."
+      },
+      "count": 3
+    },
+    {
+      "at": "07AF86",
+      "m": 8,
+      "x": 8,
+      "role": "Latch light and facing before requesting the charge effect.",
+      "notes": {
+        "07AF89": "Remember the current light as attack strength.",
+        "07AF8B": "Sample facing again.",
+        "07AF90": "Request a second small slot.",
+        "07AF94": "Failure leaves this phase unchanged, allowing resampling on a later eligible call."
+      },
+      "count": 8
+    },
+    {
+      "at": "07AF99",
+      "m": 8,
+      "x": 16,
+      "role": "Initialize the charging effect at the body origin.",
+      "notes": {
+        "07AF99": "Save its slot base independently of the stem.",
+        "07AF9B": "Activate it.",
+        "07AFA0": "Set type $10.",
+        "07AFA5": "Use subtype $0A.",
+        "07AFAC": "Copy masked flags.",
+        "07AFAF": "Clear lifecycle.",
+        "07AFB2": "This zero is overwritten below.",
+        "07AFB7": "Set the two nested state bytes.",
+        "07AFBA": "The final value here is $0C.",
+        "07AFC1": "Copy integer X.",
+        "07AFC6": "Copy integer Y.",
+        "07AFC9": "Restore byte widths.",
+        "07AFCB": "Start a fresh charge.",
+        "07AFCF": "Select sequence three.",
+        "07AFD5": "Select charging."
+      },
+      "count": 26
+    },
+    {
+      "at": "07AFD8",
+      "m": 8,
+      "x": 8,
+      "role": "Check the light threshold again while charging.",
+      "notes": {
+        "07AFDA": "Widen the index registers.",
+        "07AFDC": "The light test only reads the low byte.",
+        "07AFDF": "If bright enough, advance the accumulator.",
+        "07AFE3": "Otherwise select retraction.",
+        "07AFE5": "Clear its nested phase."
+      },
+      "count": 8
+    },
+    {
+      "at": "07AFE8",
+      "m": 8,
+      "x": 16,
+      "role": "Accumulate charge or enter tracking.",
+      "notes": {
+        "07AFED": "Even global ticks skip the flag change.",
+        "07AFF1": "Clear bits 1 through 3 on odd ticks.",
+        "07AFF3": "X is 16-bit here. The index spans $1F53 and $1F54.",
+        "07AFF9": "Add the current rate from DB:$C533,X to the byte accumulator.",
+        "07AFFC": "Store the wrapped result.",
+        "07AFFE": "Carry skips movement and releases the effect.",
+        "07B000": "The no-carry path tracks with current contact."
+      },
+      "count": 12
+    },
+    {
+      "at": "07B003",
+      "m": 8,
+      "x": 16,
+      "role": "Release the charge slot before choosing a weapon.",
+      "notes": {
+        "07B005": "Read the retained charge slot pointer.",
+        "07B007": "Clear active and lifecycle bytes.",
+        "07B00A": "Clear the two nested bytes.",
+        "07B00D": "Drop the pointer.",
+        "07B013": "Nonzero placement branches to the seeker group.",
+        "07B017": "Zero selects the beam group.",
+        "07B019": "Start its alignment state."
+      },
+      "count": 12
+    },
+    {
+      "at": "07B01C",
+      "m": 8,
+      "x": 16,
+      "role": "Select the seeker branch.",
+      "notes": {
+        "07B01E": "Select phase 8.",
+        "07B020": "Reset its nested state."
+      },
+      "count": 4
+    },
+    {
+      "at": "07B023",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch beam substates.",
+      "notes": {
+        "07B023": "Probe the rider.",
+        "07B028": "Select beam alignment, fire or recovery.",
+        "07B02B": "Apply any carried displacement."
+      },
+      "count": 4
+    },
+    {
+      "at": "07B034",
+      "m": 8,
+      "x": 8,
+      "role": "Require sufficient elevation.",
+      "notes": {
+        "07B039": "Compute base Y minus 16.",
+        "07B040": "Body Y at or above this height permits firing.",
+        "07B042": "Otherwise continue tracking."
+      },
+      "count": 8
+    },
+    {
+      "at": "07B045",
+      "m": 8,
+      "x": 8,
+      "role": "Prepare the beam.",
+      "notes": {
+        "07B047": "Select sequence five.",
+        "07B04D": "Wait for its low-bit marker."
+      },
+      "count": 5
+    },
+    {
+      "at": "07B050",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the beam launch flag.",
+      "notes": {
+        "07B052": "Ignore end bit 7.",
+        "07B054": "Nonzero low bits permit exactly one attempt."
+      },
+      "count": 4
+    },
+    {
+      "at": "07B057",
+      "m": 8,
+      "x": 8,
+      "role": "Reserve a projectile and prepare the left beam.",
+      "notes": {
+        "07B059": "Search the eight-slot projectile pool.",
+        "07B05D": "Exhaustion still consumes the marker.",
+        "07B061": "Activate the allocated slot.",
+        "07B066": "Projectile ID $07.",
+        "07B06C": "Twice the saved strength indexes the beam records.",
+        "07B071": "Copy body flags.",
+        "07B076": "Copy the second body attribute.",
+        "07B080": "Facing bit 6 selects the positive offset.",
+        "07B085": "Subtract eight pixels for left.",
+        "07B088": "Merge the two origins."
+      },
+      "count": 22
+    },
+    {
+      "at": "07B08A",
+      "m": 16,
+      "x": 16,
+      "role": "Complete beam placement and velocity.",
+      "notes": {
+        "07B08D": "Add eight pixels for right.",
+        "07B090": "Write integer X.",
+        "07B099": "Write body Y minus five.",
+        "07B09C": "Zero vertical motion.",
+        "07B0A2": "Default to -4 pixels per call.",
+        "07B0AA": "Keep the negative velocity when facing left.",
+        "07B0AF": "Otherwise write +4.",
+        "07B0B2": "Restore byte widths.",
+        "07B0B6": "Only a successful launch submits the command."
+      },
+      "count": 19
+    },
+    {
+      "at": "07B0BA",
+      "m": 8,
+      "x": 16,
+      "role": "Consume the beam attempt on success or failure.",
+      "notes": {
+        "07B0BA": "Failure arrives with X16, success with X8. SEP normalizes both.",
+        "07B0BE": "Select recovery."
+      },
+      "count": 4
+    },
+    {
+      "at": "07B0C1",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for recovery.",
+      "notes": {
+        "07B0C3": "The end flag permits another attack cycle."
+      },
+      "count": 3
+    },
+    {
+      "at": "07B0C6",
+      "m": 8,
+      "x": 8,
+      "role": "Return to opening after a beam.",
+      "notes": {
+        "07B0C6": "Clear the charge.",
+        "07B0CA": "Reenter phase four.",
+        "07B0CC": "Reset the nested state."
+      },
+      "count": 5
+    },
+    {
+      "at": "07B0CF",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch seeker substates.",
+      "notes": {
+        "07B0CF": "Probe the rider.",
+        "07B0D4": "Select among five bank-local functions.",
+        "07B0D7": "Apply the displacement."
+      },
+      "count": 4
+    },
+    {
+      "at": "07B0E4",
+      "m": 8,
+      "x": 8,
+      "role": "Gate a seeker burst by height.",
+      "notes": {
+        "07B0E9": "Use the same base minus 16 as the beam.",
+        "07B0F0": "Pass at equality.",
+        "07B0F2": "Continue tracking below that height."
+      },
+      "count": 8
+    },
+    {
+      "at": "07B0F5",
+      "m": 8,
+      "x": 8,
+      "role": "Load the burst budget from the saved light.",
+      "notes": {
+        "07B0F7": "Select sequence six.",
+        "07B0FB": "Use the byte latched on opening, not the current rate index.",
+        "07B0FD": "Read 3, 2 or 1 at DB:$C52F plus strength.",
+        "07B100": "Remember attempts remaining.",
+        "07B104": "Wait for the opening marker."
+      },
+      "count": 8
+    },
+    {
+      "at": "07B107",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for burst opening.",
+      "notes": {
+        "07B109": "Bit 7 permits the launch sequence."
+      },
+      "count": 3
+    },
+    {
+      "at": "07B10C",
+      "m": 8,
+      "x": 8,
+      "role": "Arm the burst.",
+      "notes": {
+        "07B10E": "Select sequence $0A.",
+        "07B114": "Enter the launch check."
+      },
+      "count": 5
+    },
+    {
+      "at": "07B117",
+      "m": 8,
+      "x": 8,
+      "role": "Check the seeker cap before the launch flag.",
+      "notes": {
+        "07B11B": "At least five outstanding seekers ends the burst even without a marker.",
+        "07B121": "Otherwise require nonzero low marker bits."
+      },
+      "count": 7
+    },
+    {
+      "at": "07B124",
+      "m": 8,
+      "x": 8,
+      "role": "Launch a seeker and install the body back-reference.",
+      "notes": {
+        "07B126": "Request the same projectile pool as the beam.",
+        "07B12A": "Failure takes the short-burst path.",
+        "07B12E": "Activate the slot.",
+        "07B133": "Projectile ID $08.",
+        "07B136": "Default subtype $08 selects left.",
+        "07B13D": "Keep this subtype when facing left.",
+        "07B141": "Negative subtype $FF selects right.",
+        "07B146": "Read the current direct page as a word.",
+        "07B147": "Store the body slot base at seeker +$37.",
+        "07B14A": "Clear vertical motion.",
+        "07B150": "Default to -4 pixels per call.",
+        "07B159": "Default X is body X minus 12.",
+        "07B162": "Y is body Y minus five.",
+        "07B16A": "Keep left defaults when bit 6 is clear.",
+        "07B172": "Right-facing X is body X plus 12.",
+        "07B178": "Rightward launch velocity is +4.",
+        "07B17F": "Issue the successful launch command.",
+        "07B183": "Increment the body count only on success.",
+        "07B187": "Select the interval state."
+      },
+      "count": 43
+    },
+    {
+      "at": "07B18A",
+      "m": 8,
+      "x": 8,
+      "role": "Consume the burst after a rejected attempt.",
+      "notes": {
+        "07B18A": "Normalize both widths for cap or allocator failure.",
+        "07B18E": "Force one remaining attempt.",
+        "07B192": "The next interval marker will therefore close the burst."
+      },
+      "count": 6
+    },
+    {
+      "at": "07B195",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for the interval marker.",
+      "notes": {
+        "07B197": "Bit 7 permits decrementing the burst budget."
+      },
+      "count": 3
+    },
+    {
+      "at": "07B19A",
+      "m": 8,
+      "x": 8,
+      "role": "Advance to the next shot if needed.",
+      "notes": {
+        "07B19A": "Decrement after the interval.",
+        "07B19C": "Zero closes the sequence.",
+        "07B1A0": "Otherwise return to the launch check."
+      },
+      "count": 5
+    },
+    {
+      "at": "07B1A3",
+      "m": 8,
+      "x": 8,
+      "role": "Close the burst.",
+      "notes": {
+        "07B1A5": "Select sequence $24.",
+        "07B1AB": "Wait for the last marker."
+      },
+      "count": 5
+    },
+    {
+      "at": "07B1AE",
+      "m": 8,
+      "x": 8,
+      "role": "Check the closing marker.",
+      "notes": {
+        "07B1B0": "Bit 7 restarts the attack cycle."
+      },
+      "count": 3
+    },
+    {
+      "at": "07B1B3",
+      "m": 8,
+      "x": 8,
+      "role": "Return to opening after seekers.",
+      "notes": {
+        "07B1B3": "Reset charge.",
+        "07B1B7": "Choose phase four.",
+        "07B1B9": "Clear its nested state."
+      },
+      "count": 5
+    },
+    {
+      "at": "07B1BC",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch retraction.",
+      "notes": {
+        "07B1BC": "Probe contact.",
+        "07B1C1": "Call cleanup, end-marker wait or lowering.",
+        "07B1C4": "Apply the final body delta."
+      },
+      "count": 4
+    },
+    {
+      "at": "07B1CD",
+      "m": 8,
+      "x": 8,
+      "role": "Retire any remaining charge effect and start closing.",
+      "notes": {
+        "07B1D1": "Skip the effect writes if the link is zero.",
+        "07B1D3": "Clear the first slot word.",
+        "07B1D6": "Clear the second slot word.",
+        "07B1D9": "Forget the link.",
+        "07B1DF": "Select sequence four.",
+        "07B1E5": "Wait for the end marker."
+      },
+      "count": 12
+    },
+    {
+      "at": "07B1E8",
+      "m": 8,
+      "x": 8,
+      "role": "Wait for closing.",
+      "notes": {
+        "07B1EA": "Bit 7 permits descent."
+      },
+      "count": 3
+    },
+    {
+      "at": "07B1ED",
+      "m": 8,
+      "x": 8,
+      "role": "Start lowering.",
+      "notes": {
+        "07B1F2": "Set downward speed to one pixel per call.",
+        "07B1F4": "Clear both bytes including the rider direction latch.",
+        "07B1FA": "Select descent."
+      },
+      "count": 8
+    },
+    {
+      "at": "07B1FD",
+      "m": 8,
+      "x": 8,
+      "role": "Check base height before descending.",
+      "notes": {
+        "07B205": "At or below the base, stop without another movement.",
+        "07B207": "Subtract the negative signed speed.",
+        "07B20B": "Update linked positions."
+      },
+      "count": 8
+    },
+    {
+      "at": "07B20F",
+      "m": 8,
+      "x": 8,
+      "role": "Enter dormancy without replacing the stem.",
+      "notes": {
+        "07B211": "Return to phase two.",
+        "07B213": "Clear nested phase."
+      },
+      "count": 4
+    },
+    {
+      "at": "07B216",
+      "m": 8,
+      "x": 8,
+      "role": "Dispatch retirement.",
+      "notes": {
+        "07B218": "Five words indexed by the even retirement offset. The final two alias cleanup."
+      },
+      "count": 2
+    },
+    {
+      "at": "07B225",
+      "m": 8,
+      "x": 8,
+      "role": "Convert the stem and invalidate the charging slot on death.",
+      "notes": {
+        "07B229": "Load the saved stem slot without testing for zero.",
+        "07B22D": "Change its subtype from $09 to $1D.",
+        "07B234": "Skip charge invalidation if no link exists.",
+        "07B236": "Clear the first word of the charge slot.",
+        "07B239": "Clear the second word, leaving the parent link intact.",
+        "07B23F": "Store 4 across +$3B and +$3C.",
+        "07B244": "Select retirement offset 2 and clear the nested byte in one word store."
+      },
+      "count": 15
+    },
+    {
+      "at": "07B247",
+      "m": 8,
+      "x": 8,
+      "role": "Attempt five debris slots on one retirement call.",
+      "notes": {
+        "07B24B": "Search the small pool anew. A just-freed charge slot is a candidate even though +$35 still references it.",
+        "07B24F": "Failure skips initialization but still spends this attempt.",
+        "07B251": "Activate the allocated slot.",
+        "07B256": "Effect type $2B.",
+        "07B260": "Add countdown 4 through 0 to the saved subtype base.",
+        "07B262": "The resulting byte ranges from $B2 down to $AE for a beam body or $B3 down to $AF for a burst body.",
+        "07B267": "Copy the body attribute.",
+        "07B26E": "Copy masked flags.",
+        "07B275": "Copy integer X.",
+        "07B27A": "Copy integer Y.",
+        "07B27D": "Zero the effect word at +$0C.",
+        "07B280": "Choose byte A on either outcome.",
+        "07B282": "Decrement after success or failure.",
+        "07B284": "Repeat after each nonnegative result, with X16 and M8. The fifth decrement produces $FF and ends the loop.",
+        "07B28B": "Set downward speed one.",
+        "07B291": "Initialize 64 movement calls.",
+        "07B293": "Invoke the common retirement service.",
+        "07B299": "Move to retirement offset 4."
+      },
+      "count": 38
+    },
+    {
+      "at": "07B29C",
+      "m": 8,
+      "x": 8,
+      "role": "Move the dying body for a fixed duration.",
+      "notes": {
+        "07B29C": "Advance downward without a base-height test.",
+        "07B2A0": "Spend one of 64 updates.",
+        "07B2A2": "The last call falls into cleanup without synchronizing children.",
+        "07B2A4": "Earlier updates still use both saved links."
+      },
+      "count": 5
+    },
+    {
+      "at": "07B2A8",
+      "m": 8,
+      "x": 8,
+      "role": "Clear the linked records before selecting the retirement service.",
+      "notes": {
+        "07B2AA": "Read the stem slot unconditionally.",
+        "07B2AC": "Clear its active word.",
+        "07B2AF": "Clear the nested state word.",
+        "07B2B4": "Only a nonzero charge pointer is followed.",
+        "07B2B6": "Clear the first linked word again, without verifying slot identity or ownership.",
+        "07B2B9": "Clear its nested state word.",
+        "07B2C0": "Submit the common cleanup request with A = 3.",
+        "07B2C8": "Only offset 8 takes the linked placement reset.",
+        "07B2CA": "If body +$0C is nonzero, $00:DB4B also clears the byte at $7E:[+$0C]."
+      },
+      "count": 15
+    },
+    {
+      "at": "07B2CE",
+      "m": 8,
+      "x": 8,
+      "role": "Finish destruction.",
+      "notes": {
+        "07B2CE": "Other offsets enter $00:DB5C directly, clearing the body slot header."
+      },
+      "count": 1
+    },
+    {
+      "at": "07B2D2",
+      "m": 8,
+      "x": 16,
+      "role": "Choose current vertical speed and separate pursuit from rider motion.",
+      "notes": {
+        "07B2D2": "Save incoming widths. Charging enters with 16-bit indexes, alignment with byte indexes.",
+        "07B2D5": "Start with zero vertical speed.",
+        "07B2D7": "Clear its high byte too.",
+        "07B2D9": "Build a positive magnitude in absolute scratch.",
+        "07B2DE": "Bright uses $0100.",
+        "07B2E4": "Nonzero light instead selects $0080.",
+        "07B2E6": "Clear the high byte.",
+        "07B2EB": "Set the low byte to half a pixel.",
+        "07B2F2": "Any low contact bit selects the rider direction latch. The untouched $80 seed alone still follows player Y.",
+        "07B2FB": "Equal integer heights keep zero speed.",
+        "07B2FD": "A smaller player Y requests upward movement.",
+        "07B306": "Otherwise negate the magnitude for descent.",
+        "07B308": "Apply bounds and move."
+      },
+      "count": 25
+    },
+    {
+      "at": "07B30A",
+      "m": 16,
+      "x": 16,
+      "role": "Pursue a higher player.",
+      "notes": {
+        "07B30D": "Use positive magnitude for ascent.",
+        "07B30F": "Apply bounds and move."
+      },
+      "count": 3
+    },
+    {
+      "at": "07B311",
+      "m": 8,
+      "x": 16,
+      "role": "A riding player changes tracking into vertical oscillation.",
+      "notes": {
+        "07B313": "Read the low byte of the horizontal word as a direction latch.",
+        "07B319": "A nonzero latch selects the ascending branch.",
+        "07B31F": "Reverse only if the body is strictly below the base in integer coordinates.",
+        "07B328": "At equality still request descent.",
+        "07B32A": "Apply the lower guard before motion."
+      },
+      "count": 13
+    },
+    {
+      "at": "07B32C",
+      "m": 16,
+      "x": 16,
+      "role": "Turn upward without moving.",
+      "notes": {
+        "07B330": "Latch the ascending direction. +$1C remains zero for this call.",
+        "07B332": "Continue through the zero-speed step."
+      },
+      "count": 4
+    },
+    {
+      "at": "07B334",
+      "m": 16,
+      "x": 16,
+      "role": "Ascend toward the upper endpoint.",
+      "notes": {
+        "07B339": "Upper endpoint is base Y minus 64.",
+        "07B33E": "At or above the endpoint, turn without moving.",
+        "07B343": "Request upward motion.",
+        "07B345": "Apply bounds."
+      },
+      "count": 9
+    },
+    {
+      "at": "07B347",
+      "m": 16,
+      "x": 16,
+      "role": "Turn downward without moving.",
+      "notes": {
+        "07B349": "Clear the direction latch at the upper endpoint."
+      },
+      "count": 2
+    },
+    {
+      "at": "07B34B",
+      "m": 16,
+      "x": 16,
+      "role": "Clamp before moving, then update linked positions.",
+      "notes": {
+        "07B34B": "Use the current integer Y to suppress motion beyond the allowed endpoints. M8 also reaches this join on a turn.",
+        "07B34E": "Subtract signed 8.8 velocity from the 16.8 position.",
+        "07B352": "Only integer coordinates are copied into the effects.",
+        "07B355": "Restore original status before returning to the contact wrapper."
+      },
+      "count": 4
+    },
+    {
+      "at": "07B356",
+      "m": 8,
+      "x": 16,
+      "role": "Return from the shared tracking path.",
+      "notes": {
+        "07B356": "Charging restores M8/X16, alignment restores M8/X8. RTS is width independent."
+      },
+      "count": 1
+    },
+    {
+      "at": "07B357",
+      "m": 8,
+      "x": 8,
+      "role": "Synchronize stem and charging effect after motion.",
+      "notes": {
+        "07B357": "Rise and lowering enter in byte mode. Tracking can enter with word A or indexes. REP below makes the following pointer reads unambiguous.",
+        "07B358": "Select 16-bit A and indexes with carry clear.",
+        "07B35A": "Read the stem pointer without an active or type check.",
+        "07B361": "Update the stem Y to body Y plus 32.",
+        "07B366": "Copy body X.",
+        "07B36B": "Skip the second pair only for a zero charge link.",
+        "07B36F": "Copy X into the charge slot.",
+        "07B374": "Copy body Y unchanged.",
+        "07B377": "Restore the incoming status."
+      },
+      "count": 15
+    },
+    {
+      "at": "07B378",
+      "m": 8,
+      "x": 8,
+      "role": "Return after link synchronization.",
+      "notes": {
+        "07B378": "The caller retains its original widths."
+      },
+      "count": 1
+    },
+    {
+      "at": "07B379",
+      "m": 16,
+      "x": 16,
+      "role": "Gate downward movement.",
+      "notes": {
+        "07B37E": "The vertical sign is bit 15. Nonnegative velocity goes to the upper bound.",
+        "07B384": "Keep a downward step when base Y is at least current Y, including equality.",
+        "07B386": "Cancel descent if already below the base.",
+        "07B388": "Restore the saved flags."
+      },
+      "count": 9
+    },
+    {
+      "at": "07B38A",
+      "m": 16,
+      "x": 16,
+      "role": "Gate upward movement.",
+      "notes": {
+        "07B38D": "Compute the upper endpoint.",
+        "07B392": "Only a body strictly below that endpoint can ascend.",
+        "07B394": "Otherwise clear velocity.",
+        "07B396": "Restore the incoming status."
+      },
+      "count": 7
+    },
+    {
+      "at": "07B397",
+      "m": 16,
+      "x": 16,
+      "role": "Return from the vertical guard.",
+      "notes": {
+        "07B397": "The motion service consumes the resulting velocity word."
+      },
+      "count": 1
+    },
+    {
+      "at": "07B398",
+      "m": 8,
+      "x": 8,
+      "role": "Refresh horizontal facing.",
+      "notes": {
+        "07B39C": "Clear facing bit 6.",
+        "07B3A7": "A player strictly to the left leaves it clear.",
+        "07B3AB": "Set it for equal or greater X."
+      },
+      "count": 11
+    },
+    {
+      "at": "07B3AE",
+      "m": 8,
+      "x": 8,
+      "role": "Initialize the contact byte and probe.",
+      "notes": {
+        "07B3B0": "Replace prior contact with $80.",
+        "07B3B2": "Test the player before moving the body. One vertical contact path sets bit zero."
+      },
+      "count": 4
+    },
+    {
+      "at": "07B3B7",
+      "m": 8,
+      "x": 8,
+      "role": "Carry the rider after the state action.",
+      "notes": {
+        "07B3BB": "Ignore the initial high bit. A zero low mask skips carry.",
+        "07B3BD": "Add the integer position delta to the player. The slot reads here are byte A, with either X8 or X16 depending on the caller."
+      },
+      "count": 5
+    },
+    {
+      "at": "07B3C2",
+      "m": 8,
+      "x": 8,
+      "role": "Gate the primary placement.",
+      "notes": {
+        "07B3C4": "Nonzero selects the alternate threshold. The same byte test runs in X8 during opening and X16 during charging.",
+        "07B3C9": "Carry set blocks light indices 2 and above.",
+        "07B3CB": "Preserve comparison flags for the caller."
+      },
+      "count": 5
+    },
+    {
+      "at": "07B3CD",
+      "m": 8,
+      "x": 8,
+      "role": "Gate the seeker placement.",
+      "notes": {
+        "07B3D0": "Carry set blocks light indices 3 and above.",
+        "07B3D2": "Both variants return the unsigned comparison result."
+      },
+      "count": 3
+    },
+    {
+      "at": "08CC7F",
+      "m": 8,
+      "x": 8,
+      "role": "Gate the shared player-contact test.",
+      "notes": {
+        "08CC7F": "Save both incoming widths.",
+        "08CC87": "Bit 6 at $0CD8 inhibits contact.",
+        "08CC8C": "A nonzero $0A3C also bypasses the test.",
+        "08CC93": "Require nonzero player health in the low seven bits.",
+        "08CC95": "Player slot base $09D8.",
+        "08CC98": "Test the body and player collision records.",
+        "08CC9C": "Only carry set reaches the correction logic.",
+        "08CC9E": "Otherwise restore the saved status."
+      },
+      "count": 14
+    },
+    {
+      "at": "08CC9F",
+      "m": 8,
+      "x": 8,
+      "role": "Return without a contact response.",
+      "notes": {
+        "08CC9F": "The body keeps its initialized $80 contact byte."
+      },
+      "count": 1
+    },
+    {
+      "at": "08CCA0",
+      "m": 8,
+      "x": 16,
+      "role": "Separate side correction from a shallow vertical overlap.",
+      "notes": {
+        "08CCA9": "Save current minus previous player X in scratch.",
+        "08CCAC": "Load the unsigned vertical overlap measure.",
+        "08CCB2": "Less than eight selects vertical resolution.",
+        "08CCBD": "Otherwise use the horizontal measure if under eight.",
+        "08CCBF": "Larger side overlaps substitute seven before decrementing.",
+        "08CCC6": "The signed horizontal result selects the direction.",
+        "08CCD3": "Correct player X in integer pixels.",
+        "08CCD7": "Merge side bit 1 or 2 into player contact.",
+        "08CCDA": "Side contact alone does not set the body rider bit."
+      },
+      "count": 25
+    },
+    {
+      "at": "08CCDC",
+      "m": 16,
+      "x": 16,
+      "role": "Identify an upper-surface rider.",
+      "notes": {
+        "08CCDF": "Read the signed vertical overlap from $08:D956. For a player above the body the center difference is nonnegative and the overlap is negated.",
+        "08CCE2": "Nonnegative selects the underside branch.",
+        "08CCE7": "Set bit zero in the body contact word. With the $80 seed this yields $81 in the low byte.",
+        "08CCE9": "Prepare player contact mask 4.",
+        "08CCF2": "A measure of four or greater is reduced to three.",
+        "08CCF7": "Subtract one before negating the top correction.",
+        "08CCFC": "Join the player Y adjustment."
+      },
+      "count": 14
+    },
+    {
+      "at": "08CCFE",
+      "m": 16,
+      "x": 16,
+      "role": "Correct player Y and publish the contact mask.",
+      "notes": {
+        "08CD02": "The initial high bit set by Sole Solar skips this alternate response.",
+        "08CD09": "The shared path also checks the player flag.",
+        "08CD0D": "Write the alternative response value only on that path.",
+        "08CD10": "Invoke its secondary service.",
+        "08CD14": "Resume 16-bit A for the unsigned correction.",
+        "08CD1C": "Use the smaller vertical measure when below four.",
+        "08CD25": "Write corrected integer player Y.",
+        "08CD29": "Set player contact mask 4 for a rider or 8 for the underside.",
+        "08CD2C": "Restore the incoming status."
+      },
+      "count": 20
+    },
+    {
+      "at": "08CD2D",
+      "m": 8,
+      "x": 8,
+      "role": "Return from contact resolution.",
+      "notes": {
+        "08CD2D": "The body now dispatches its current substate."
+      },
+      "count": 1
+    },
+    {
+      "at": "08CD2E",
+      "m": 8,
+      "x": 8,
+      "role": "Transfer the body displacement to the player after the state action.",
+      "notes": {
+        "08CD2E": "Preserve caller status.",
+        "08CD34": "Subtract the body X snapshot from current X.",
+        "08CD3A": "Add this difference to the corrected player X.",
+        "08CD3F": "Compute the integer Y displacement.",
+        "08CD46": "Add it to player Y without copying subpixel bytes.",
+        "08CD4B": "Restore the incoming widths."
+      },
+      "count": 16
+    },
+    {
+      "at": "08CD4C",
+      "m": 8,
+      "x": 8,
+      "role": "Return to the body wrapper.",
+      "notes": {
+        "08CD4C": "The body can proceed with its post-state checks."
+      },
+      "count": 1
+    }
+  ],
+  "fields": [
+    {
+      "base": "Sole Solar body direct page",
+      "offset": "+$01",
+      "size": 1,
+      "meaning": "Even lifecycle byte. 0 initializes, 2 runs, 4 retires.",
+      "refs": [
+        "07AE25",
+        "07AE70",
+        "07AE96"
+      ]
+    },
+    {
+      "base": "Sole Solar body direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Live group offsets 0, 2, 4, 6, 8 and $0A. In retirement the same byte selects start, debris, descent or cleanup.",
+      "refs": [
+        "07AE7B",
+        "07AEF1",
+        "07AF5D",
+        "07B017",
+        "07B01E",
+        "07AF7C",
+        "07B216",
+        "07B244",
+        "07B299"
+      ]
+    },
+    {
+      "base": "Sole Solar body direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Even nested offset local to each live group. The burst has five entries through 8.",
+      "refs": [
+        "07AEF6",
+        "07AF67",
+        "07B026",
+        "07B0D2",
+        "07B1BF"
+      ]
+    },
+    {
+      "base": "Sole Solar body direct page",
+      "offset": "+$05",
+      "size": 2,
+      "meaning": "Integer X in pixels. Snapshot at +$22 precedes the ordinary update.",
+      "refs": [
+        "00D213",
+        "00D215",
+        "07AF0D",
+        "07B364",
+        "08CD31"
+      ]
+    },
+    {
+      "base": "Sole Solar body direct page",
+      "offset": "+$07",
+      "size": 3,
+      "meaning": "Y in 16.8 pixels. +$08 is the integer word. The ordinary scheduler saves it to +$24 for rider transport.",
+      "refs": [
+        "00D217",
+        "00D219",
+        "07AE5F",
+        "07B2F9",
+        "08CD3D"
+      ]
+    },
+    {
+      "base": "Sole Solar body direct page",
+      "offset": "+$0A",
+      "size": 1,
+      "meaning": "Enemy ID $1A. Doubled to table offset $34 in the body scheduler.",
+      "refs": [
+        "00D221",
+        "00D223"
+      ]
+    },
+    {
+      "base": "Sole Solar body direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Placement type. Zero selects a beam with a cutoff at 2. Nonzero selects seekers with a cutoff at 3. Actual nonzero placements use 2.",
+      "refs": [
+        "07AE98",
+        "07B011",
+        "07B3C2"
+      ]
+    },
+    {
+      "base": "Sole Solar body direct page",
+      "offset": "+$0F",
+      "size": 1,
+      "meaning": "Bit 7 means an end marker. Low seven bits independently gate firing.",
+      "refs": [
+        "07AF2D",
+        "07B050",
+        "07B11D",
+        "07B195"
+      ]
+    },
+    {
+      "base": "Sole Solar body direct page",
+      "offset": "+$11",
+      "size": 1,
+      "meaning": "Bit 6 selects positive horizontal offsets and velocity. Saved flags are merged from +$39.",
+      "refs": [
+        "07AE38",
+        "07AE79",
+        "07B39C",
+        "07B3AB",
+        "07B13B"
+      ]
+    },
+    {
+      "base": "Sole Solar body direct page",
+      "offset": "+$1A",
+      "size": 1,
+      "meaning": "Low byte used as the direction latch during riding. Zero descends and one ascends. Start of lowering resets the full word.",
+      "refs": [
+        "07AE4E",
+        "07B313",
+        "07B330",
+        "07B349",
+        "07B1F4"
+      ]
+    },
+    {
+      "base": "Sole Solar body direct page",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Signed upward-positive 8.8 velocity. $0100 rises by one pixel, $FF00 lowers by one.",
+      "refs": [
+        "07AF37",
+        "07B1F2",
+        "07B306",
+        "07B343",
+        "07B386",
+        "07B394"
+      ]
+    },
+    {
+      "base": "Sole Solar body direct page",
+      "offset": "+$1E",
+      "size": 1,
+      "meaning": "Debris subtype base, $AE for the primary body and $AF on the nonzero destruction path.",
+      "refs": [
+        "07AE52",
+        "07AE9E",
+        "07B260"
+      ]
+    },
+    {
+      "base": "Sole Solar body direct page",
+      "offset": "+$1F",
+      "size": 1,
+      "meaning": "Latched illumination. Beam records use twice this value, seekers index the burst table directly.",
+      "refs": [
+        "07AF89",
+        "07B069",
+        "07B0FB"
+      ]
+    },
+    {
+      "base": "Sole Solar body direct page",
+      "offset": "+$20",
+      "size": 2,
+      "meaning": "Offset $C525 in the assumed data bank. Four collision bytes are signed center offsets +1 and -3 and half sizes 11 and 13.",
+      "refs": [
+        "07AE56",
+        "07AE59",
+        "08CC98"
+      ]
+    },
+    {
+      "base": "Sole Solar body direct page",
+      "offset": "+$27",
+      "size": 1,
+      "meaning": "Eight initial HP. The common damage service runs after the active state.",
+      "refs": [
+        "07AE3E",
+        "07AE80"
+      ]
+    },
+    {
+      "base": "Sole Solar body direct page",
+      "offset": "+$2C",
+      "size": 1,
+      "meaning": "Set to $80 before each contact check. A successful upper contact sets bit zero. Low seven bits gate rider movement.",
+      "refs": [
+        "07B3B0",
+        "08CCE7",
+        "07B2EE",
+        "07B3B7"
+      ]
+    },
+    {
+      "base": "Sole Solar body direct page",
+      "offset": "+$33",
+      "size": 2,
+      "meaning": "Untagged stem slot base, assigned after successful small allocation. Integer position follows the body at Y + 32.",
+      "refs": [
+        "07AE5D",
+        "07AEBE",
+        "07B35A",
+        "07B229",
+        "07B2AA"
+      ]
+    },
+    {
+      "base": "Sole Solar body direct page",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Optional charging slot pointer. Normal completion and retraction clear it. Destruction clears the target header while retaining the pointer.",
+      "refs": [
+        "07AE5B",
+        "07AF99",
+        "07B00D",
+        "07B1D9",
+        "07B232",
+        "07B369",
+        "07B2B2"
+      ]
+    },
+    {
+      "base": "Sole Solar body direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Initial integer Y. Active movement tests the interval from base minus 64 through base. Alignment requires Y no greater than base minus 16.",
+      "refs": [
+        "07AE61",
+        "07B036",
+        "07B0E6",
+        "07B31B",
+        "07B336"
+      ]
+    },
+    {
+      "base": "Sole Solar body direct page",
+      "offset": "+$3B",
+      "size": 1,
+      "meaning": "Byte countdown for rise, shots and death. Destruction first writes word 4, then counts 4 through 0 for debris, then loads 64 for descent.",
+      "refs": [
+        "07AF3D",
+        "07B100",
+        "07B19A",
+        "07B23F",
+        "07B282",
+        "07B291"
+      ]
+    },
+    {
+      "base": "Sole Solar body direct page",
+      "offset": "+$3C",
+      "size": 1,
+      "meaning": "Modulo-256 charge. Carry changes state before movement. A charge starting at zero takes 43, 86 or 256 additions at constant rates 6, 3 or 1.",
+      "refs": [
+        "07AFCB",
+        "07AFF6",
+        "07AFFC",
+        "07AFFE"
+      ]
+    },
+    {
+      "base": "Sole Solar body direct page",
+      "offset": "+$3E",
+      "size": 1,
+      "meaning": "Outstanding seekers. The cap is five. Only successful launches increment it. A later projectile lifecycle call decrements it.",
+      "refs": [
+        "07AE4A",
+        "07B117",
+        "07B183",
+        "02D91B"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1F53",
+      "size": 2,
+      "meaning": "The low byte supplies the threshold, speed class and saved strength. The charging LDX also reads $1F54 as its high byte.",
+      "refs": [
+        "07AF86",
+        "07AFF3",
+        "07AFF9",
+        "07B2E1",
+        "07B3C6",
+        "07B3CD"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1818 + $20 * n",
+      "size": 32,
+      "meaning": "Forty small slots, indices 0 through 39. First zero leading word wins.",
+      "refs": [
+        "00DA99",
+        "00DA9C",
+        "00DAA3",
+        "00DAA7"
+      ]
+    },
+    {
+      "base": "Low RAM",
+      "offset": "$1318 + $40 * n",
+      "size": 64,
+      "meaning": "Eight projectile slots for the beam and seekers. First zero leading word wins.",
+      "refs": [
+        "00DB1E",
+        "00DB21",
+        "00DB28",
+        "00DB2C"
+      ]
+    },
+    {
+      "base": "Small effect slot at X",
+      "offset": "+$0A",
+      "size": 2,
+      "meaning": "Type and subtype bytes. Stem $10/$09 later becomes $10/$1D. Charging uses $10/$0A. Debris uses $2B plus a separate subtype.",
+      "refs": [
+        "07AED5",
+        "07AEDA",
+        "07AFA0",
+        "07AFA5",
+        "07B22D",
+        "07B256",
+        "07B262"
+      ]
+    },
+    {
+      "base": "Beam direct page",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Even offset into paired damage and selector bytes at DB:$DE82, and a word table at DB:$DE88.",
+      "refs": [
+        "07B06C",
+        "04CE24",
+        "04CE26",
+        "04CE2F",
+        "04CE3A"
+      ]
+    },
+    {
+      "base": "Beam direct page",
+      "offset": "+$37",
+      "size": 1,
+      "meaning": "Remaining lifetime in active calls. Initially 96, with a finish-call skip on odd ticks below 16.",
+      "refs": [
+        "04CE45",
+        "04CE61",
+        "04CE65",
+        "04CE6E"
+      ]
+    },
+    {
+      "base": "Seeker direct page",
+      "offset": "+$37",
+      "size": 2,
+      "meaning": "Raw originating body slot base, supplied by TDC. No tag or generation number participates in release.",
+      "refs": [
+        "07B146",
+        "07B147",
+        "02D919",
+        "02D91B"
+      ]
+    },
+    {
+      "base": "Seeker direct page",
+      "offset": "+$39",
+      "size": 2,
+      "meaning": "8.8 heading initialized to 8 or 24. Steering adds or subtracts $C0 every fourth global tick. Only five integer bits select the 32 four-byte velocity pairs.",
+      "refs": [
+        "02D83B",
+        "02D83F",
+        "02D89D",
+        "02D8A5",
+        "02D8A8",
+        "02D8C0"
+      ]
+    },
+    {
+      "base": "Seeker direct page",
+      "offset": "+$3D",
+      "size": 1,
+      "meaning": "Flight budget of 200. Collision and range can preempt decrement.",
+      "refs": [
+        "02D875",
+        "02D905"
+      ]
+    }
+  ],
+  "pointers": [
+    {
+      "at": "00FBC2",
+      "width": 2,
+      "bank": "00",
+      "target": "00FCE0",
+      "use": "00D225",
+      "meaning": "Offset $34 in the program-bank word table. Enemy $1A."
+    },
+    {
+      "at": "00FA45",
+      "width": 2,
+      "bank": "00",
+      "target": "00FABB",
+      "use": "00D1BE",
+      "meaning": "Offset $0E in the program-bank word table. Beam $07."
+    },
+    {
+      "at": "00FA47",
+      "width": 2,
+      "bank": "00",
+      "target": "00FAC0",
+      "use": "00D1BE",
+      "meaning": "Offset $10 in the program-bank word table. Seeker $08."
+    },
+    {
+      "at": "07AE2A",
+      "width": 2,
+      "bank": "07",
+      "target": "07AE30",
+      "use": "07AE27",
+      "meaning": "Offset $00 in the program-bank word table. Initialize."
+    },
+    {
+      "at": "07AE2C",
+      "width": 2,
+      "bank": "07",
+      "target": "07AE66",
+      "use": "07AE27",
+      "meaning": "Offset $02 in the program-bank word table. Update live body."
+    },
+    {
+      "at": "07AE2E",
+      "width": 2,
+      "bank": "07",
+      "target": "07B216",
+      "use": "07AE27",
+      "meaning": "Offset $04 in the program-bank word table. Retire."
+    },
+    {
+      "at": "07AEA3",
+      "width": 2,
+      "bank": "07",
+      "target": "07AEAF",
+      "use": "07AE7D",
+      "meaning": "Offset $00 in the program-bank word table. Allocate stem."
+    },
+    {
+      "at": "07AEA5",
+      "width": 2,
+      "bank": "07",
+      "target": "07AEF6",
+      "use": "07AE7D",
+      "meaning": "Offset $02 in the program-bank word table. Wake and rise."
+    },
+    {
+      "at": "07AEA7",
+      "width": 2,
+      "bank": "07",
+      "target": "07AF64",
+      "use": "07AE7D",
+      "meaning": "Offset $04 in the program-bank word table. Open and charge."
+    },
+    {
+      "at": "07AEA9",
+      "width": 2,
+      "bank": "07",
+      "target": "07B023",
+      "use": "07AE7D",
+      "meaning": "Offset $06 in the program-bank word table. Beam."
+    },
+    {
+      "at": "07AEAB",
+      "width": 2,
+      "bank": "07",
+      "target": "07B0CF",
+      "use": "07AE7D",
+      "meaning": "Offset $08 in the program-bank word table. Seeker burst."
+    },
+    {
+      "at": "07AEAD",
+      "width": 2,
+      "bank": "07",
+      "target": "07B1BC",
+      "use": "07AE7D",
+      "meaning": "Offset $0A in the program-bank word table. Retract."
+    },
+    {
+      "at": "07AEFB",
+      "width": 2,
+      "bank": "07",
+      "target": "07AF01",
+      "use": "07AEF8",
+      "meaning": "Offset $00 in the program-bank word table. Dormant gate."
+    },
+    {
+      "at": "07AEFD",
+      "width": 2,
+      "bank": "07",
+      "target": "07AF2D",
+      "use": "07AEF8",
+      "meaning": "Offset $02 in the program-bank word table. Wake marker."
+    },
+    {
+      "at": "07AEFF",
+      "width": 2,
+      "bank": "07",
+      "target": "07AF44",
+      "use": "07AEF8",
+      "meaning": "Offset $04 in the program-bank word table. Rise."
+    },
+    {
+      "at": "07AF6F",
+      "width": 2,
+      "bank": "07",
+      "target": "07AF73",
+      "use": "07AF69",
+      "meaning": "Offset $00 in the program-bank word table. Open."
+    },
+    {
+      "at": "07AF71",
+      "width": 2,
+      "bank": "07",
+      "target": "07AFD8",
+      "use": "07AF69",
+      "meaning": "Offset $02 in the program-bank word table. Accumulate."
+    },
+    {
+      "at": "07B02E",
+      "width": 2,
+      "bank": "07",
+      "target": "07B034",
+      "use": "07B028",
+      "meaning": "Offset $00 in the program-bank word table. Align."
+    },
+    {
+      "at": "07B030",
+      "width": 2,
+      "bank": "07",
+      "target": "07B050",
+      "use": "07B028",
+      "meaning": "Offset $02 in the program-bank word table. Attempt beam."
+    },
+    {
+      "at": "07B032",
+      "width": 2,
+      "bank": "07",
+      "target": "07B0C1",
+      "use": "07B028",
+      "meaning": "Offset $04 in the program-bank word table. Recover."
+    },
+    {
+      "at": "07B0DA",
+      "width": 2,
+      "bank": "07",
+      "target": "07B0E4",
+      "use": "07B0D4",
+      "meaning": "Offset $00 in the program-bank word table. Align."
+    },
+    {
+      "at": "07B0DC",
+      "width": 2,
+      "bank": "07",
+      "target": "07B107",
+      "use": "07B0D4",
+      "meaning": "Offset $02 in the program-bank word table. Opening marker."
+    },
+    {
+      "at": "07B0DE",
+      "width": 2,
+      "bank": "07",
+      "target": "07B117",
+      "use": "07B0D4",
+      "meaning": "Offset $04 in the program-bank word table. Attempt seeker."
+    },
+    {
+      "at": "07B0E0",
+      "width": 2,
+      "bank": "07",
+      "target": "07B195",
+      "use": "07B0D4",
+      "meaning": "Offset $06 in the program-bank word table. Interval."
+    },
+    {
+      "at": "07B0E2",
+      "width": 2,
+      "bank": "07",
+      "target": "07B1AE",
+      "use": "07B0D4",
+      "meaning": "Offset $08 in the program-bank word table. Closing marker."
+    },
+    {
+      "at": "07B1C7",
+      "width": 2,
+      "bank": "07",
+      "target": "07B1CD",
+      "use": "07B1C1",
+      "meaning": "Offset $00 in the program-bank word table. Clear charge link."
+    },
+    {
+      "at": "07B1C9",
+      "width": 2,
+      "bank": "07",
+      "target": "07B1E8",
+      "use": "07B1C1",
+      "meaning": "Offset $02 in the program-bank word table. Closing marker."
+    },
+    {
+      "at": "07B1CB",
+      "width": 2,
+      "bank": "07",
+      "target": "07B1FD",
+      "use": "07B1C1",
+      "meaning": "Offset $04 in the program-bank word table. Descend."
+    },
+    {
+      "at": "07B21B",
+      "width": 2,
+      "bank": "07",
+      "target": "07B225",
+      "use": "07B218",
+      "meaning": "Offset $00 in the program-bank word table. Prepare death."
+    },
+    {
+      "at": "07B21D",
+      "width": 2,
+      "bank": "07",
+      "target": "07B247",
+      "use": "07B218",
+      "meaning": "Offset $02 in the program-bank word table. Five attempts."
+    },
+    {
+      "at": "07B21F",
+      "width": 2,
+      "bank": "07",
+      "target": "07B29C",
+      "use": "07B218",
+      "meaning": "Offset $04 in the program-bank word table. Fixed descent."
+    },
+    {
+      "at": "07B221",
+      "width": 2,
+      "bank": "07",
+      "target": "07B2A8",
+      "use": "07B218",
+      "meaning": "Offset $06 in the program-bank word table. Cleanup alias."
+    },
+    {
+      "at": "07B223",
+      "width": 2,
+      "bank": "07",
+      "target": "07B2A8",
+      "use": "07B218",
+      "meaning": "Offset $08 in the program-bank word table. Range cleanup."
+    },
+    {
+      "at": "04CE16",
+      "width": 2,
+      "bank": "04",
+      "target": "04CE1A",
+      "use": "04CE13",
+      "meaning": "Offset $00 in the program-bank word table. Beam initialization."
+    },
+    {
+      "at": "04CE18",
+      "width": 2,
+      "bank": "04",
+      "target": "04CE4C",
+      "use": "04CE13",
+      "meaning": "Offset $02 in the program-bank word table. Beam update."
+    },
+    {
+      "at": "02D820",
+      "width": 2,
+      "bank": "02",
+      "target": "02D826",
+      "use": "02D81D",
+      "meaning": "Offset $00 in the program-bank word table. Seeker initialization."
+    },
+    {
+      "at": "02D822",
+      "width": 2,
+      "bank": "02",
+      "target": "02D87E",
+      "use": "02D81D",
+      "meaning": "Offset $02 in the program-bank word table. Seeker update."
+    },
+    {
+      "at": "02D824",
+      "width": 2,
+      "bank": "02",
+      "target": "02D915",
+      "use": "02D81D",
+      "meaning": "Offset $04 in the program-bank word table. Release body count."
+    },
+    {
+      "at": "00FCE1",
+      "width": 3,
+      "bank": "07",
+      "target": "07AE25",
+      "use": "00FCE0",
+      "meaning": "Body entry for the event $1A wrapper."
+    },
+    {
+      "at": "00FABC",
+      "width": 3,
+      "bank": "04",
+      "target": "04CE11",
+      "use": "00FABB",
+      "meaning": "Beam controller."
+    },
+    {
+      "at": "00FAC1",
+      "width": 3,
+      "bank": "02",
+      "target": "02D81B",
+      "use": "00FAC0",
+      "meaning": "Seeker controller."
+    },
+    {
+      "at": "07AEB4",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "07AEB3",
+      "meaning": "Allocate the persistent stem."
+    },
+    {
+      "at": "07AF91",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "07AF90",
+      "meaning": "Allocate the temporary charging effect."
+    },
+    {
+      "at": "07B24C",
+      "width": 3,
+      "bank": "00",
+      "target": "00DA97",
+      "use": "07B24B",
+      "meaning": "Each debris attempt uses the same small pool."
+    },
+    {
+      "at": "07B05A",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "07B059",
+      "meaning": "Beam allocation."
+    },
+    {
+      "at": "07B127",
+      "width": 3,
+      "bank": "00",
+      "target": "00DB1C",
+      "use": "07B126",
+      "meaning": "Seeker allocation."
+    },
+    {
+      "at": "07B3B3",
+      "width": 3,
+      "bank": "08",
+      "target": "08CC7F",
+      "use": "07B3B2",
+      "meaning": "Probe vertical or side contact before movement."
+    },
+    {
+      "at": "07B3BE",
+      "width": 3,
+      "bank": "08",
+      "target": "08CD2E",
+      "use": "07B3BD",
+      "meaning": "Carry the player after state movement."
+    },
+    {
+      "at": "07B001",
+      "width": 2,
+      "bank": "07",
+      "target": "07B2D2",
+      "use": "07B000",
+      "meaning": "Track only while the charge has not carried."
+    },
+    {
+      "at": "07B043",
+      "width": 2,
+      "bank": "07",
+      "target": "07B2D2",
+      "use": "07B042",
+      "meaning": "Continue tracking until high enough for a beam."
+    },
+    {
+      "at": "07B0F3",
+      "width": 2,
+      "bank": "07",
+      "target": "07B2D2",
+      "use": "07B0F2",
+      "meaning": "Continue tracking until high enough for seekers."
+    },
+    {
+      "at": "07B34C",
+      "width": 2,
+      "bank": "07",
+      "target": "07B379",
+      "use": "07B34B",
+      "meaning": "Apply signed vertical endpoint guards."
+    },
+    {
+      "at": "07B353",
+      "width": 2,
+      "bank": "07",
+      "target": "07B357",
+      "use": "07B352",
+      "meaning": "Synchronize links after tracking."
+    },
+    {
+      "at": "07B2A5",
+      "width": 2,
+      "bank": "07",
+      "target": "07B357",
+      "use": "07B2A4",
+      "meaning": "Synchronize remaining links during death descent."
+    }
+  ],
+  "gaps": [
+    "The stage 2 records confirm placement, without proving camera admission, live weather updates or spawn order. Absolute table reads assume DBR $06 per the X2 source receipts. The charge rate reads a 16-bit index at $1F53, unlike its one-byte gate. Rates 6, 3 and 1 require a zero high byte at $1F54. No invariant on that byte was established here.",
+    "SoleSolar.Track uses relative player height even while contact would select the native oscillator. During continued contact at base Y, a clear +$1A permits one more downward step. With bright light and zero fraction the body reaches base + 1, then changes direction on a stationary call. The upper turn at base - 64 is stationary as well. These are static boundary cases.",
+    "The C# HasSpace predicate uses a global count. The ROM searches separate 40-slot and eight-slot pools. The host does not maintain both linked effects or transfer the rider displacement through this controller. The seeker host counts matching live references. Native retirement defers the decrement to a later call through the stored slot base.",
+    "Destruction clears the linked charge slot but retains +$35. If the freed slot is reused, synchronization can still write to it during the first 63 descent steps, and final cleanup can clear it again. The stem is also dereferenced without a null check. Neither reuse nor an absent stem on these retirement paths was observed in play.",
+    "Static data and C# comparison only. No new emulator capture, integration test, visual timing or collision trace. The routine that establishes the stage light and the external services affecting damage, terrain and retirement were not fully followed.",
+    "The physical event table has 13 reviewed stage streams. Stage 2 spans $29:DACD through $29:DE04 inclusive. The four beam records are at pixel positions (1032,904), (1224,952), (1304,952), (4744,432). The three seeker records are at (904,952), (4608,424), (4912,392). Reaching those records in play was not tested."
+  ]
+}
