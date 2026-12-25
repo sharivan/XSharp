@@ -252,6 +252,13 @@ try {
                 XSHARP_CVAR_PAUSE_MENU = 'x2'
                 XSHARP_CVAR_COMMON_AUDIO = 'x2'
             }
+            Invoke-PlayerStartupTest 'demo-invalid-launch-profiles' (@('--penguin','0','--demo-assets-only','--demo-strict-x1') + $demoAssets) @{
+                XSHARP_PLAYER = 'unknown'
+                XSHARP_PHYSICS = 'unknown'
+                XSHARP_BUSTER = 'unknown'
+                XSHARP_PAUSE_MENU = 'unknown'
+                XSHARP_COMMON_AUDIO = 'unknown'
+            }
             Invoke-PlayerStartupTest 'demo-penguin-capsule-release' (@(
                 '--penguin','0','--demo-assets-only','--penguin-capsule-walkout'
             ) + $demoAssets) @{}
@@ -309,13 +316,14 @@ try {
             "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X2.dll')",
             "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X3.dll')"
         ) @{}
-        Invoke-PlayerStartupTest 'sandbox-startup-map-switch' @(
+        $startupSwitch = @(
             (Join-Path $sandboxLevels 'X3/02.xlevel'), '0', '--sandbox-profile-switch', '--startup-from-environment',
             "--switch-level=$(Join-Path $sandboxLevels 'X1/08.xlevel')", "--content-root=$graphicsHost",
             "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X1.dll')",
             "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X2.dll')",
             "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X3.dll')"
-        ) @{
+        )
+        $startupSettings = @{
             XSHARP_CVAR_PLAYER_PROFILE = 'x3'
             XSHARP_PHYSICS = 'x3'
             XSHARP_CVAR_PLAYER_PHYSICS = 'x1'
@@ -323,6 +331,14 @@ try {
             XSHARP_ARMOR_LEGS = 'x3:enhanced'
             XSHARP_CVAR_PLAYER_ARMOR_ARMS = 'x3'
         }
+        Invoke-PlayerStartupTest 'sandbox-startup-map-switch' $startupSwitch $startupSettings
+        $invalidOverrides = $startupSettings.Clone()
+        $invalidOverrides.XSHARP_PHYSICS = 'bogus'
+        $invalidOverrides.XSHARP_BUSTER = 'bogus'
+        $invalidOverrides.XSHARP_CVAR_PLAYER_BUSTER = 'x2'
+        $invalidOverrides.XSHARP_COMMON_AUDIO = 'bogus'
+        $invalidOverrides.XSHARP_PAUSE_MENU = 'bogus'
+        Invoke-PlayerStartupTest 'sandbox-invalid-profile-overrides' $startupSwitch $invalidOverrides
         foreach ($slots in $false, $true) {
             $bladeArgs = @(
                 '--penguin', '0', '--spinning-blade', "--content-root=$graphicsHost",

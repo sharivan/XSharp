@@ -171,6 +171,14 @@ selectors retain their existing startup hooks. Order is player environment
 selection, host/profile configuration, then convar environment overrides.
 Saved-state loading does not reimport the environment.
 
+An unknown player, physics, buster, common audio or pause menu profile
+queues one console warning with the environment variable's name. Other
+settings, including valid armor overrides, still apply. The long-form
+`XSHARP_CVAR_*` alias is used only when the primary variable is absent.
+For instance, `XSHARP_PLAYER=x3` with an invalid `XSHARP_BUSTER` keeps the
+X3 buster. Without a valid physics selection the host can still choose its
+initial level default. XSharpDemo continues to enforce strict X1.
+
 Environment imports are session overrides. `writecfg` and automatic console
 shutdown preserve the previously archived preference instead of persisting the
 environment value. An explicit console/C# `Set` remains persistent, including

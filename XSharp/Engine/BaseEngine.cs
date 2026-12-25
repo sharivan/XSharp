@@ -889,7 +889,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         private set;
     }
 
-    private PlayerPhysicsProfile playerPhysics = PlayerPhysicsProfile.FromName(Environment.GetEnvironmentVariable("XSHARP_PHYSICS"));
+    private PlayerPhysicsProfile playerPhysics = PlayerPhysicsProfile.Legacy;
 
     /// <summary>
     /// Opt into original object-slot capacities, occupancy and retained fractions.
@@ -934,7 +934,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             FinishPlayerMotion(target);
     }
 
-    private bool explicitPlayerPhysics = !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("XSHARP_PHYSICS"));
+    private bool explicitPlayerPhysics;
     public PlayerPhysicsProfile PlayerPhysics
     {
         get => playerPhysics;
@@ -949,6 +949,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     protected BaseEngine()
     {
+        if (InitialProfile("XSHARP_PHYSICS", PlayerPhysicsProfile.FromName) is { } physics)
+            PlayerPhysics = physics;
     }
 
     protected abstract WaveStreamFactory CreateWaveStreamUtil();

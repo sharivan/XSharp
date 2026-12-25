@@ -38,7 +38,7 @@ public abstract partial class BaseEngine
                 throw new InvalidOperationException("Select the buster profile before loading the level.");
             field = value;
         }
-    } = BusterProfile.FromName(Environment.GetEnvironmentVariable("XSHARP_BUSTER"));
+    } = InitialProfile("XSHARP_BUSTER", BusterProfile.FromName) ?? BusterProfile.Custom;
     public bool PlayBusterShot(PlayerWeaponKind kind, string source)
     {
         return PlayBusterShot(PlayerBuster, kind, source);

@@ -17,7 +17,7 @@ public abstract partial class BaseEngine
                 throw new InvalidOperationException("Select common audio before loading the level.");
             field = value;
         }
-    } = CommonAudioProfile.FromName(Environment.GetEnvironmentVariable("XSHARP_COMMON_AUDIO"));
+    } = InitialProfile("XSHARP_COMMON_AUDIO", CommonAudioProfile.FromName) ?? CommonAudioProfile.Custom;
     public bool HasCommonSound(CommonAudioAction action, OriginalGame sourceGame, byte? sourceCommand = null)
     {
         var cue = CommonAudio.Resolve(action, sourceGame, sourceCommand);

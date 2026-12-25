@@ -17,6 +17,16 @@ public abstract partial class BaseEngine
         byte command = game == OriginalGame.X1 ? (byte) 0x06 : (byte) 0x08;
         return PlayNativeSound(game, command, wallJump ? "Player wall jump" : "Player ground jump", "Player", channelIndex: 0);
     }
+    // Directly constructed engines historically expose these three components
+    // before launch. Invalid names are reported once by the ordered launch pass.
+    private static T InitialProfile<T>(string name, Func<string, T> parse) where T : class
+    {
+        string value = Environment.GetEnvironmentVariable(name);
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        try { return parse(value); }
+        catch (ArgumentException) { return null; }
+    }
+
     private void ConfigurePlayerProfileEnvironment()
     {
         if (profileEnvironmentConfigured)
@@ -25,10 +35,20 @@ public abstract partial class BaseEngine
         // Hosts can still choose their own defaults for sv_cheats and the demo.
         foreach (var variable in CreateProfileVariables(launch: true))
         {
-            string value = Environment.GetEnvironmentVariable(variable.EnvironmentVariable)
-                ?? Environment.GetEnvironmentVariable(variable.FallbackEnvironmentVariable);
-            if (!string.IsNullOrWhiteSpace(value))
-                variable.Setter(value);
+            string name = variable.EnvironmentVariable;
+            string value = Environment.GetEnvironmentVariable(name);
+            if (value == null)
+            {
+                name = variable.FallbackEnvironmentVariable;
+                value = Environment.GetEnvironmentVariable(name);
+            }
+            if (string.IsNullOrWhiteSpace(value)) continue;
+            try { variable.Setter(value); }
+            catch (ArgumentException error)
+            {
+                // Queue the diagnostic until the host has set its console defaults.
+                LogWarning($"{name}: {error.Message}");
+            }
         }
         profileEnvironmentConfigured = true;
     }

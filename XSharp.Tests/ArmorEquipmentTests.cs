@@ -247,6 +247,56 @@ public sealed class ArmorEquipmentTests
     }
 
     [Theory]
+    [InlineData("XSHARP_PLAYER", "XSHARP_CVAR_PLAYER_PROFILE")]
+    [InlineData("XSHARP_PHYSICS", "XSHARP_CVAR_PLAYER_PHYSICS")]
+    [InlineData("XSHARP_BUSTER", "XSHARP_CVAR_PLAYER_BUSTER")]
+    [InlineData("XSHARP_COMMON_AUDIO", "XSHARP_CVAR_COMMON_AUDIO")]
+    [InlineData("XSHARP_PAUSE_MENU", "XSHARP_CVAR_PAUSE_MENU")]
+    [InlineData("XSHARP_CVAR_PLAYER_PHYSICS", null)]
+    public void InvalidLaunchProfileKeepsHostDefaultsAndValidEquipment(string invalid, string? alias)
+    {
+        string[] names = ["XSHARP_PLAYER", "XSHARP_PHYSICS", "XSHARP_BUSTER", "XSHARP_COMMON_AUDIO", "XSHARP_PAUSE_MENU",
+            "XSHARP_CVAR_PLAYER_PROFILE", "XSHARP_CVAR_PLAYER_PHYSICS", "XSHARP_CVAR_PLAYER_BUSTER", "XSHARP_CVAR_COMMON_AUDIO", "XSHARP_CVAR_PAUSE_MENU"];
+        var previous = names.ToDictionary(k => k, k => Environment.GetEnvironmentVariable(k));
+        try
+        {
+            foreach (string name in names) Environment.SetEnvironmentVariable(name, null);
+            bool badBundle = invalid == "XSHARP_PLAYER";
+            if (!badBundle) Environment.SetEnvironmentVariable("XSHARP_PLAYER", "x1-strict");
+            if (alias != null) Environment.SetEnvironmentVariable(alias, "x2");
+            Environment.SetEnvironmentVariable(invalid, "bogus");
+
+            var (engine, _) = Host();
+            const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            if (invalid == "XSHARP_PHYSICS")
+                Assert.False((bool)typeof(BaseEngine).GetField("explicitPlayerPhysics", hidden)!.GetValue(engine)!);
+            var configure = typeof(BaseEngine).GetMethod("ConfigurePlayerProfileEnvironment", hidden)!;
+            configure.Invoke(engine, null);
+            Assert.Same(badBundle ? PlayerProfile.Custom : PlayerProfile.X1Strict, engine.PlayerProfile);
+            Assert.Same(badBundle ? PlayerPhysicsProfile.Legacy : PlayerPhysicsProfile.MegaManXStrict, engine.PlayerPhysics);
+            Assert.Same(badBundle ? BusterProfile.Custom : BusterProfile.X1Strict, engine.PlayerBuster);
+            Assert.Same(badBundle ? CommonAudioProfile.Custom : CommonAudioProfile.X1, engine.CommonAudio);
+            if (!badBundle) Assert.Same(PauseMenuProfile.X1, engine.PauseMenu);
+
+            // Host defaults and armor convars are applied after the early profile pass.
+            engine.ConsoleCheatsByDefault = true;
+            var console = engine.Console;
+            console.ApplyEnvironment(key => key == "XSHARP_ARMOR_BODY" ? "x3:enhanced" : null);
+            configure.Invoke(engine, null);
+            Assert.True(console.Cheats);
+            Assert.Equal(new(OriginalGame.X3, true), engine.PlayerArmorEquipment.Body);
+            typeof(BaseEngine).GetMethod("DrainEngineLogs", hidden)!.Invoke(engine, null);
+            var warning = Assert.Single(console.Lines, line => line.Kind == XSharp.CommandConsole.ConsoleLineKind.Warning);
+            Assert.Contains(invalid + ":", warning.Text);
+            Assert.Contains("bogus", warning.Text);
+        }
+        finally
+        {
+            foreach (var pair in previous) Environment.SetEnvironmentVariable(pair.Key, pair.Value);
+        }
+    }
+
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public void StartupCheatOverridePreservesProfileArmorExceptExplicitSlots(bool cheatsByDefault)
