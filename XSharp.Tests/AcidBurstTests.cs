@@ -42,7 +42,7 @@ public sealed partial class LadderGapPhysicsTests
             Assert.Equal(rom.Read(source, bytes), reader.ReadBytes(bytes));
         }
         stream.Position = 0;
-        BaseEngine.ReadX3WeaponPoses(stream, 57);
+        BaseEngine.ReadWeaponPoses(stream, 57);
         Assert.Equal(rom.Read(0x3F836B, 238), reader.ReadBytes(238));
         Assert.Equal(stream.Length, stream.Position);
     }
@@ -61,7 +61,7 @@ public sealed partial class LadderGapPhysicsTests
     {
         using var stream = typeof(LadderGapPhysicsTests).Assembly.GetManifestResourceStream(BaseEngine.AcidBurstResource);
         Assert.NotNull(stream);
-        var frames = BaseEngine.ReadX3WeaponPoses(stream, 57).Frames;
+        var frames = BaseEngine.ReadWeaponPoses(stream, 57).Frames;
         byte[] script = new byte[238];
         stream.ReadExactly(script);
         int Read(int a, bool single) => single ? script[a - 0x3F836B] : BitConverter.ToUInt16(script, a - 0x3F836B);

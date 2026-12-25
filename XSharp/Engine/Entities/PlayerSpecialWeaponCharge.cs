@@ -1,4 +1,5 @@
 using XSharp.Engine.Content;
+using XSharp.Engine.Players;
 
 namespace XSharp.Engine.Entities;
 
@@ -62,6 +63,9 @@ public partial class Player
         return dash.Timer switch { 15 => 57, 14 or 13 => 58, _ => 59 };
     }
 
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private int bubbleRepeat;
+
     private void UpdateChargedSpecialWeaponInput()
     {
         bool available = !Dying && !NoClip && !teleporting && MountedVehicle == null;
@@ -111,11 +115,15 @@ public partial class Player
             AdvanceWeaponFiringPoseClock();
             return;
         }
+        bool bubble = Engine.SelectedSpecialWeapon?.Id == BaseEngine.BubbleSplashWeaponId;
+        bool shield = bubble && Engine.BubbleShieldActive(this);
+        bool repeat = bubble && PressingShot && !shield && NativeCharge.Snapshot.PaletteLevel != 1 &&
+            X2BubbleProgram.AdvanceRepeat(ref bubbleRepeat);
         // $08:BBD7 reads +7D before the outgoing aura's disposal pass.
         bool burnerHeld = Engine.SelectedSpecialWeapon?.Id == BaseEngine.SpeedBurnerWeaponId &&
             Engine.HasChargedSpeedBurner(this);
-        var result = NativeCharge.StepSpecial(PressingShot || PressedShot, PressedShot,
-            !available || TakingDamage || InputLocked || burnerHeld, canFire && !burnerHeld, Engine.PlayerArmorEquipment.Arms != null, unchecked((byte)Engine.FrameCounter));
+        var result = NativeCharge.StepSpecial(PressingShot || PressedShot, PressedShot || repeat,
+            !available || TakingDamage || InputLocked || burnerHeld || shield, canFire && !burnerHeld && !shield, Engine.PlayerArmorEquipment.Arms != null, unchecked((byte)Engine.FrameCounter));
         charging = NativeCharge.Charging; chargingFrameCounter = NativeCharge.Snapshot.Counter;
         if (result.StartSound) Engine.StartNativeChargeSound(NativeChargeGame);
         if (result.StopSound) Engine.StopNativeChargeSound(NativeChargeGame);
@@ -123,7 +131,12 @@ public partial class Player
         // transferred charge must never fire a second tool on release.
         if (result.Shot is { } kind && !(drill && kind == PlayerWeaponKind.Charged) && (!bomb || PressedShot) &&
             (PressedShot || !Engine.CarriesX2ArmCharge(Engine.SelectedSpecialWeapon)))
-            FireSpecialWithPose(kind == PlayerWeaponKind.Charged);
+        {
+            if (bubble && kind == PlayerWeaponKind.Charged)
+                Engine.TryFireSelectedWeapon(this, true);
+            else
+                FireSpecialWithPose(kind == PlayerWeaponKind.Charged);
+        }
         AdvanceWeaponFiringPoseClock();
     }
 

@@ -23,8 +23,12 @@ internal static class BoomerangCutterSmoke
 
         engine.PlayerGodMode = true;
         Require(engine.LevelAssetsPrecached && engine.Player.Landed, "Expected grounded startup.");
-        string[] expected = ["shotgun_ice", "chameleon_sting", "boomerang_cutter", "rolling_shield", "spin_wheel", "speed_burner", "strike_chain",
-            "crystal_hunter", "tornado_fang", "gravity_well", "spinning_blade", "triad_thunder", "frost_shield"];
+        string[] expected = [
+            "shotgun_ice", "chameleon_sting", "boomerang_cutter", "rolling_shield",
+            "spin_wheel", "speed_burner", "strike_chain", "crystal_hunter", "bubble_splash",
+            "tornado_fang", "gravity_well", "spinning_blade", "triad_thunder", "frost_shield",
+            "acid_burst", "parasitic_bomb", "ray_splasher"
+        ];
         foreach (string weapon in expected)
         {
             Require(engine.TrySelectWeapon(weapon), "Missing from all: " + weapon);

@@ -282,22 +282,39 @@ rescue and reload smoke. These results cover a subset of the complete goal.
   states with synthetic input wrappers. The 39 local original BK2 files
   use BSNESv115+. A Snes9x gameplay movie and a verified USA 1.0 READY
   adapter are still needed.
-- The refreshed inventory has 999 managed test files in nine projects. Of the 102 historical receipts, 101 have partial
-  coverage and one uses a superseded policy. The fourteen inventory tests
+- The refreshed inventory has 1,013 managed test files in nine projects.
+  Of the 102 historical receipts, 101 have partial coverage and one uses
+  a superseded policy. The fourteen inventory tests
   passed, including review hashes and regeneration.
+
+## Stash review
+
+All eight XSharp entries and the HunterBaseStudio entry were checked
+against the current branches, including staged and untracked files.
+
+- The two Snowball snapshots are covered by `6789bc24` and `875e1c94`.
+  The capsule, Item Tracer, Hyper Charge and Sea Canthller work is covered
+  by `f55abc67`, `e9b5d751`, `34e53ece` and `349e3142`, respectively.
+- The [Bee Blader](../parity/x1-intro/) controller had moved on, but the
+  untracked recording preserved both allocation updates and 741 RNG samples.
+  XSharp `f8ba65b5` verifies those samples against the two Intro captures.
+  HunterBaseStudio `95e40c1` mirrors that evidence.
+- The Bubble Splash worktree and index matched `000320de` exactly. The
+  companion research is preserved in HunterBaseStudio `1b6b242`.
+  Use the integrated sources and regenerated mirror for further work.
 
 ## Weapons, equipment and physics
 
-- [Sandbox inventory](../player-weapon-testing.md) has 16 selectable
-  Maverick weapons on master, four each from X1 and X2 and all eight from
-  X3. Keep **Bubble Splash parked**. Commit `000320de` on
-  `feature/x2-bubble-splash` and the matching local stash represent the
-  same XSharp work. Do not apply both. The companion Studio research is
-  stashed separately. Reconcile with current master before resuming it.
+- After the stash review, the [Sandbox inventory](../player-weapon-testing.md)
+  has 17 selectable Maverick weapons, four from X1, five from X2 and eight
+  from X3. [Bubble Splash](../parity/x2-bubble-splash/README.md) now uses
+  the shared pose reader. The repeat timer is compatible with legacy saves,
+  and the shield retires on departure before it can spend more energy.
+  Selection and partial gameplay tests do not establish movie parity.
 - Remaining X1 weapons are Homing Torpedo, Electric Spark, Fire Wave and
   Storm Tornado. Remaining X2 work includes Silk Shot, Magnet Mine and
-  Sonic Slicer in addition to the parked Bubble Splash. Keep armor abilities
-  separate. [Weapon follow-ups](player-weapon-follow-ups.md) include X1/X3
+  Sonic Slicer. Keep armor abilities separate.
+  [Weapon follow-ups](player-weapon-follow-ups.md) include X1/X3
   sprite checks, normal and charged shots, costs, hitboxes and reactions.
   [Ray Splasher](../parity/x3-ray-splasher/README.md) still needs recovery
   interrupts, concurrent hits, flicker and mixed-armor verification.

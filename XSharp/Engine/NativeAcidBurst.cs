@@ -59,7 +59,7 @@ public abstract partial class BaseEngine
         PrecacheEntityAssets<X3FrostBubble>();
         PrecacheEntityAssets<X3HawkVapor>();
         using var stream = OpenAssetForPrecache(AcidBurstResource);
-        var poses = ReadX3WeaponPoses(stream, 57);
+        var poses = ReadWeaponPoses(stream, 57);
         acidBurstProgram = new byte[0xEE];
         stream.ReadExactly(acidBurstProgram);
         UploadObjectGroup(CreateSpriteSheet(AcidBurstSheet, true, true), poses);

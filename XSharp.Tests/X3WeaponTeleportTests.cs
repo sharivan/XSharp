@@ -39,7 +39,7 @@ public sealed partial class LadderGapPhysicsTests
         var type = typeof(X3RaySplasherWeapon);
         actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
         using var stream = RayAsset();
-        BaseEngine.ReadX3WeaponPoses(stream, 32);
+        BaseEngine.ReadWeaponPoses(stream, 32);
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.RayProgram), flags)!.SetValue(engine, new X3RayProgram(stream));
         var fire = typeof(BaseEngine).GetMethod("FireRaySplasher", flags)!.CreateDelegate<Func<Player, bool, bool>>(engine);
         const string id = BaseEngine.RaySplasherWeaponId;

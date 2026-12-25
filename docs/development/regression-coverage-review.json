@@ -3681,7 +3681,7 @@
       "receipt": "docs/parity/weapon-gameplay-regressions/validation.json",
       "receiptSha256": "969FD5ADDEBC8E79E095268F6C07EAF3CEE80B1B5978DCEAAD92F345F3847739",
       "testSource": "tests/XSharp.LevelSmoke/SpeedBurnerSmoke.cs",
-      "testSourceSha256": "96DF027B0F77F7623F9A2FE72B8A5084DB6A5AE7E2EA1C18760835DE58CE85D7",
+      "testSourceSha256": "51EA72FA127199EA72C0A98B4887508019FD979D2CA6E34CB56A00667DC28C89",
       "methods": [
         "Run"
       ],
@@ -3991,7 +3991,7 @@
       "receipt": "docs/parity/x2-speed-burner/host-validation.json",
       "receiptSha256": "C97950DA34E5D38ED77703F0B49188052DF699A1F19B4061EDE555FED5A35F6F",
       "testSource": "tests/XSharp.LevelSmoke/SpeedBurnerSmoke.cs",
-      "testSourceSha256": "96DF027B0F77F7623F9A2FE72B8A5084DB6A5AE7E2EA1C18760835DE58CE85D7",
+      "testSourceSha256": "51EA72FA127199EA72C0A98B4887508019FD979D2CA6E34CB56A00667DC28C89",
       "methods": [
         "Run"
       ],

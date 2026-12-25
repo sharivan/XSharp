@@ -17,8 +17,23 @@ XSHARP_WEAPON=boomerang_cutter
 | Game | Registered weapon IDs |
 | --- | --- |
 | X1 | `shotgun_ice`, `boomerang_cutter`, `rolling_shield`, `chameleon_sting` |
-| X2 | `spin_wheel`, `strike_chain`, `speed_burner`, `crystal_hunter` |
+| X2 | `crystal_hunter`, `bubble_splash`, `spin_wheel`, `strike_chain`, `speed_burner` |
 | X3 | `tornado_fang`, `frost_shield`, `gravity_well`, `triad_thunder`, `spinning_blade`, `parasitic_bomb`, `acid_burst`, `ray_splasher` |
+
+For [Bubble Splash](parity/x2-bubble-splash/README.md), use these settings.
+
+```ini
+XSHARP_PLAYER=x2
+XSHARP_ARMOR_ARMS=x2
+XSHARP_WEAPONS=x2
+XSHARP_WEAPON=bubble_splash
+```
+
+Hold Shot to fire a stream. With the arm upgrade, keep holding past full
+charge and release to deploy the orbiting shield. Check the ammo meter as
+the shield replaces bubbles. Try jumping underwater with the shield active.
+A teleport should clear the shield without an extra ammo debit. Ordinary
+bubbles already in flight are independent of the shield.
 
 For [Ray Splasher](parity/x3-ray-splasher/README.md), set `XSHARP_PLAYER=x3`,
 `XSHARP_ARMOR_ARMS=x3`, `XSHARP_WEAPONS=x3` and `XSHARP_WEAPON=ray_splasher`.

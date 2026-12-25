@@ -23,7 +23,7 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(0x6300, reader.ReadUInt16());
         Assert.Equal(rom.Read(0x2CBF20, 0x600), reader.ReadBytes(0x600));
         stream.Position = 0;
-        BaseEngine.ReadX3WeaponPoses(stream, 32);
+        BaseEngine.ReadWeaponPoses(stream, 32);
         long start = stream.Position;
         Assert.Equal(rom.Read(0x3F8982, 182), reader.ReadBytes(182));
         Assert.Equal(rom.Read(0x06B9C8, 24), reader.ReadBytes(24));
@@ -52,7 +52,7 @@ public sealed partial class LadderGapPhysicsTests
     public void RaySplasherResolvesTheArmOrbRayTrailAndBurstPoses()
     {
         using var stream = RayAsset();
-        var poses = BaseEngine.ReadX3WeaponPoses(stream, 32).Frames;
+        var poses = BaseEngine.ReadWeaponPoses(stream, 32).Frames;
         var program = new X3RayProgram(stream);
         var animation = new NativeSpriteAnimation();
         for (int selector = 0; selector <= 10; selector++)
@@ -76,7 +76,7 @@ public sealed partial class LadderGapPhysicsTests
     public void RaySplasherUsesPlayerScriptMarkers(bool ground, int launch, int raised, int final, int end)
     {
         using var stream = RayAsset();
-        BaseEngine.ReadX3WeaponPoses(stream, 32);
+        BaseEngine.ReadWeaponPoses(stream, 32);
         var program = new X3RayProgram(stream);
         for (int i = 0; i <= end; i++)
         {

@@ -78,7 +78,7 @@ public abstract partial class BaseEngine
     internal void PrecacheBombArt()
     {
         using var stream = OpenAssetForPrecache(BombResource);
-        var poses = ReadX3WeaponPoses(stream, 49);
+        var poses = ReadWeaponPoses(stream, 49);
         bombProgram = new byte[0x1F0];
         stream.ReadExactly(bombProgram);
         UploadObjectGroup(CreateSpriteSheet(BombSheet, true, true), poses);

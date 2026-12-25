@@ -22,6 +22,7 @@
     <DashGame Include="X2" />
     <StageEffectGame Include="X2" />
   </ItemGroup>
+  <Import Project="../build/X2BubbleSplash.targets" />
   <Import Project="../build/HorizontalDashResources.targets" />
   <Import Project="../build/StageEffectResources.targets" />
   <Import Project="../build/NativeAudioAssets.targets" />

@@ -20,7 +20,7 @@ internal static class SpeedBurnerSmoke
         engine.PlayerGodMode=true;
         Require(engine.LevelAssetsPrecached&&engine.Player.Landed,"Speed Burner requires grounded precached startup.");
         Require(engine.TryUnlockWeapon("speed_burner")&&engine.TrySelectWeapon("speed_burner"),"Speed Burner package was not registered.");
-        foreach(string id in new[]{"spin_wheel","strike_chain","speed_burner","crystal_hunter"})
+        foreach(string id in new[]{"spin_wheel","strike_chain","speed_burner","crystal_hunter","bubble_splash"})
         {
             engine.TryUnlockWeapon(id);Require(engine.TrySelectWeapon(id),"Cannot select palette fixture weapon "+id);
             var definition=engine.SelectedSpecialWeapon!;
