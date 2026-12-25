@@ -3588,7 +3588,7 @@
       "receipt": "docs/parity/iceless/landing-fix/validation.json",
       "receiptSha256": "53F333666DEA2CDE3A3F5C135C2A5ADE645CCE8266BC4DF896F15E4A5AA918FC",
       "testSource": "tools/parity/run_x1_validated_replay.py",
-      "testSourceSha256": "5D9CF763D37BBFFD9FA1F60F83B7853E3851A73E944CFB4FB61E9193217A3A63",
+      "testSourceSha256": "747C096DC89E637C0447636DEF5FF28D473E69055C0B16C034442F3E623359DE",
       "methods": [
         "verify_contract",
         "main"

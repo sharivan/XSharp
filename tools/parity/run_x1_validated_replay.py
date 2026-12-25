@@ -210,6 +210,36 @@ def verify_small_effects(frame, sample, scene):
     return len(expected)
 
 
+def verify_player_pose(frame, sample, scene):
+    """Compare the image and remaining time of each mapped player presentation."""
+    prefix = f'Iceless frame {frame}: '
+    player = sample['playerState']
+    offset = frame * STRIDE + 0xBA8
+    original = scene[offset:offset + 24]
+    # The last wall-kick update enters the rising script without moving.
+    if player['WallJumpAge'] and original[2:4] == bytes((6, 2)):
+        require(player['air'] is not None, prefix + 'missing wall-kick exit pose.')
+    for name in ('dash', 'request', 'stand', 'air', 'walk'):
+        item = player[name]
+        if item is None:
+            continue
+        ticks = None
+        if name == 'walk':
+            # Only Walking 0 and 1 occur in this movie, with images 03 and 04.
+            image, ticks = {0: 3, 1: 4}.get(item), player['walkTimer']
+        elif name == 'dash':
+            image = item['image']
+        else:
+            image = item['Image']
+            if name in ('stand', 'air'):
+                ticks = item['Ticks']
+        require(image == original[0x17], prefix + f'{name} image mismatch.')
+        if name in ('stand', 'air', 'walk'):
+            require(ticks == original[0x13], prefix + f'{name} timer mismatch.')
+        return name
+    return None
+
+
 def verify_splitters(frame, sample, scene):
     """Match occupied type-2 slots, including the update before the trigger becomes active."""
     prefix = f'Iceless frame {frame}: '
@@ -242,20 +272,26 @@ def verify_replay(reference, comparison):
     scene = (reference / 'scene.bin').read_bytes()
     require(len(scene) == 419 * STRIDE, 'Expected a complete Iceless scene trace.')
     effect_samples = heart_samples = splitter_samples = 0
+    pose_samples = {}
     for frame in range(419):
         path = comparison / 'actors' / f'{frame}.json'
         sample = json.loads(path.read_text(encoding='utf-8-sig'))
         verify_actors(frame, sample, scene)
         verify_volley(frame, sample, scene)
         splitter_samples += verify_splitters(frame, sample, scene)
+        pose = verify_player_pose(frame, sample, scene)
+        if pose:
+            pose_samples[pose] = pose_samples.get(pose, 0) + 1
         heart_samples += verify_heart(frame, sample, scene, rows[frame])
         effect_samples += verify_small_effects(frame, sample, scene)
+    require(pose_samples == dict(stand=96, request=3, walk=2, dash=32, air=153),
+            f'Incomplete Iceless player pose coverage {pose_samples}.')
     require(splitter_samples == 297, 'Incomplete Iceless splitter sample set.')
     require(effect_samples == 217, 'Incomplete Iceless effect sample set.')
     require(heart_samples == 160, 'Incomplete Iceless heart sample set.')
     result.update(wholeSceneParity=False, playFromState=True, checkedActorSamples=419,
                   checkedSplitterSamples=splitter_samples, checkedHeartSamples=heart_samples,
-                  checkedResourceSamples=419,
+                  checkedResourceSamples=419, checkedPlayerPoses=pose_samples,
                   checkedEffectSamples=effect_samples)
     return result
 

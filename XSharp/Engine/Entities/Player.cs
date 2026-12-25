@@ -2821,6 +2821,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                             else if (Physics.UseOriginalWallJumpTiming && wallJumpFrameCounter == Physics.WallJumpDuration + 1)
                             {
                                 // The original changes $10/04 to $06/02 without moving on this update.
+                                if (Physics is StrictMegaManXPhysicsProfile && PressingJump)
+                                {
+                                    // X1 $81:8806 enters the third jump cell directly.
+                                    // $84:8F07 loads its entire four-tick duration and
+                                    // returns before the regular script decrement.
+                                    immediateWalkingJump = false;
+                                    jumpingFrames = 1 + X1RiseScriptAge;
+                                }
                                 SetState(PlayerState.GOING_UP, 0);
                             }
                             else if (wallJumpFrameCounter > Physics.WallJumpDuration + (Physics.UseOriginalWallJumpTiming ? 1 : 0))

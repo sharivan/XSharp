@@ -114,7 +114,23 @@ each of the 419 samples. The vertical object tile trigger at (1534, 920)
 is pending on update 122 and active from update 123 to the end. These
 297 occupied samples include the heart collection freeze. The player
 remains to the right of the line. This clip does not exercise the reverse
-switch to 8. The actor trace records player pose sources for diagnosis.
+switch to 8.
+
+The player pose check covers 286 of 419 samples. It compares the image
+for 96 standing, 3 request, 2 walking, 32 dash and 153 airborne samples.
+Standing, walking and airborne poses also check the remaining timer.
+Unmapped poses and final rendered pixels still need separate review.
+
+On updates 142, 164, 188 and 219 the wall kick enters the rising pose
+without moving. X1 USA Rev 1 `81:8806` (USA 1.0 `81:87FC`) decrements
+`+4E` to zero and tests bit 7 of `+37`. With jump held it switches
+`+02/+03` from `10/04` to `06/02` and calls `84:8F07` with
+`03 + [+6F]`, then returns. For these exits the table index is `25`.
+The word `01B4` at `AF:A25A` selects `AF:A3C4`. The loader at
+`84:8F3C` copies `04 82 19` into duration, flags and image. The first
+decrement comes one update later. At update 146 the fall script at
+`AF:A3D1` uses the same image with three ticks remaining. Checking
+movement alone missed the first rising cell and the timer difference.
 
 The initial state and all 418 subsequent updates check the object,
 background and palette selectors at $1F08 through $1F0A. The saved

@@ -7,6 +7,35 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    [Fact]
+    public void X1HeldWallKickStartsTheRiseCellBeforeItsFirstDecrement()
+    {
+        using var geometry = LoadGeometry();
+        var initial = geometry.RootElement.GetProperty("cases")[0].GetProperty("trace")[0];
+        var player = FallingPlayer(initial, PlayerPhysicsProfile.MegaManXStrict);
+        for (int age = 1; age <= player.Physics.WallJumpDuration; age++)
+        {
+            player.Tick(Keys.JUMP);
+            Assert.Equal(age, player.WallJumpAge);
+            Assert.Null(player.X1AirPresentation);
+        }
+
+        // $81:8806 selects $AF:A3C4 and returns. The four ticks then
+        // repeat until release. The first falling cell shares the image.
+        var origin = player.Origin;
+        for (int elapsed = 0; elapsed < 5; elapsed++)
+        {
+            player.Tick(Keys.JUMP);
+            Assert.True(player.GoingUp);
+            Assert.Equal(new Player.X1AirPose(0x19, (byte)(4 - elapsed % 4), "GoingUp", 0), player.X1AirPresentation);
+            if (elapsed == 0)
+                Assert.Equal(origin, player.Origin);
+        }
+        player.Tick(Keys.NONE);
+        Assert.True(player.Falling);
+        Assert.Equal(new Player.X1AirPose(0x19, 3, "GoingUp", 0), player.X1AirPresentation);
+    }
+
     [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]

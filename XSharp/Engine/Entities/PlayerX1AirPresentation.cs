@@ -2,6 +2,8 @@ namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
+    private const int X1RiseScriptAge = 8;
+
     public readonly record struct X1AirPose(byte Image, byte Ticks, string Sequence, int Index);
 
     // USA Rev 1 $AF:A3BE/$A46F (jump) and $AF:A3D1/$A47A (fall).
@@ -14,7 +16,12 @@ public partial class Player
     {
         get
         {
-            if (!UsesOriginalAscentExit || WallJumping || armorAirDashMotionPrepared || armorAirDashControl?.Active == true)
+            // Wall physics remains locked for the transition update even
+            // though the X1 rise script has already been selected.
+            if (!UsesOriginalAscentExit || armorAirDashMotionPrepared || armorAirDashControl?.Active == true)
+                return null;
+            if (WallJumping && !(Physics is StrictMegaManXPhysicsProfile && GoingUp &&
+                wallJumpFrameCounter == Physics.WallJumpDuration + 1 && PressingJump))
                 return null;
             int age;
             if (Falling && !initializeFallAfterTransition)
@@ -26,7 +33,7 @@ public partial class Player
             if (age <= 0)
                 return null;
 
-            int pose = (Falling ? 2 : 0) + (age < 4 ? 0 : age < 8 ? 1 : 2);
+            int pose = (Falling ? 2 : 0) + (age < 4 ? 0 : age < X1RiseScriptAge ? 1 : 2);
             (string sequence, int index) = pose switch
             {
                 0 => (Shooting ? "ShootJumping" : "Jumping", 0),

@@ -3,7 +3,7 @@ import gzip
 from pathlib import Path
 import unittest
 
-from run_x1_validated_replay import verify_actors, verify_volley, verify_small_effects, verify_heart, verify_splitters
+from run_x1_validated_replay import verify_actors, verify_volley, verify_small_effects, verify_heart, verify_splitters, verify_player_pose
 
 
 class IcelessPlatformTests(unittest.TestCase):
@@ -11,6 +11,22 @@ class IcelessPlatformTests(unittest.TestCase):
     def setUpClass(cls):
         source = Path(__file__).resolve().parents[2] / 'docs/parity/iceless/native/scene.bin.gz'
         cls.scene = gzip.decompress(source.read_bytes())
+
+    def test_rising_cell_starts_full_after_kicks_but_counts_immediately_on_fall(self):
+        for frame, ticks in ((142, 4), (164, 4), (188, 4), (219, 4), (146, 3), (229, 2), (318, 2)):
+            player = dict(air=dict(Image=0x19, Ticks=ticks), WallJumpAge=14 if ticks == 4 else 0,
+                          dash=None, request=None, stand=None, walk=None)
+            sample = dict(playerState=player)
+            self.assertEqual(verify_player_pose(frame, sample, self.scene), 'air')
+            for replacement, field in ((dict(Image=0x19, Ticks=ticks - 1), 'timer'),
+                                       (dict(Image=0x18, Ticks=ticks), 'image')):
+                player['air'] = replacement
+                with self.subTest(frame=frame, field=field), self.assertRaisesRegex(ValueError, field):
+                    verify_player_pose(frame, sample, self.scene)
+            if player['WallJumpAge']:
+                player['air'] = None
+                with self.assertRaisesRegex(ValueError, 'exit pose'):
+                    verify_player_pose(frame, sample, self.scene)
 
     def splitter(self, frame):
         events = []
