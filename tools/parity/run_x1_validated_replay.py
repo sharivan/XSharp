@@ -7,7 +7,7 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
-from audit_movie_motion import audit, require, sha256
+from audit_movie_motion import audit, require, sha256, verify_x1_resources
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'docs/parity/iceless/native'
@@ -227,7 +227,7 @@ def verify_splitters(frame, sample, scene):
                              line=dict(property='OBJECT_TILE', Forward=data[11] & 15,
                                        Backward=data[11] >> 4, orientation='VERTICAL')))
     require(sample.get('controllers') == expected, prefix + 'splitter slots or lifecycle regressed.')
-    require(isinstance(sample.get('objectTile'), int), prefix + 'missing object tileset trace.')
+    verify_x1_resources(prefix, sample, scene, base)
     return len(expected)
 
 
@@ -242,16 +242,12 @@ def verify_replay(reference, comparison):
     scene = (reference / 'scene.bin').read_bytes()
     require(len(scene) == 419 * STRIDE, 'Expected a complete Iceless scene trace.')
     effect_samples = heart_samples = splitter_samples = 0
-    tile_mismatches = []
     for frame in range(419):
         path = comparison / 'actors' / f'{frame}.json'
         sample = json.loads(path.read_text(encoding='utf-8-sig'))
         verify_actors(frame, sample, scene)
         verify_volley(frame, sample, scene)
         splitter_samples += verify_splitters(frame, sample, scene)
-        native_group = scene[frame * STRIDE + 0x1F08]
-        if sample['objectTile'] != native_group:
-            tile_mismatches.append(dict(frame=frame, expected=native_group, actual=sample['objectTile']))
         heart_samples += verify_heart(frame, sample, scene, rows[frame])
         effect_samples += verify_small_effects(frame, sample, scene)
     require(splitter_samples == 297, 'Incomplete Iceless splitter sample set.')
@@ -259,8 +255,7 @@ def verify_replay(reference, comparison):
     require(heart_samples == 160, 'Incomplete Iceless heart sample set.')
     result.update(wholeSceneParity=False, playFromState=True, checkedActorSamples=419,
                   checkedSplitterSamples=splitter_samples, checkedHeartSamples=heart_samples,
-                  objectTileMismatchCount=len(tile_mismatches),
-                  firstObjectTileMismatch=tile_mismatches[0] if tile_mismatches else None,
+                  checkedResourceSamples=419,
                   checkedEffectSamples=effect_samples)
     return result
 

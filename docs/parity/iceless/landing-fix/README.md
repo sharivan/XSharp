@@ -116,10 +116,18 @@ is pending on update 122 and active from update 123 to the end. These
 remains to the right of the line. This clip does not exercise the reverse
 switch to 8. The actor trace records player pose sources for diagnosis.
 
-Resource matching remains separate from slot matching. The saved source
-has 7 at 1F08 throughout the clip. The current host starts at 4 and never
-changes it. The report counts every mismatch and gives the first sample
-so this discrepancy is visible even when the slot checks pass.
+The initial state and all 418 subsequent updates check the object,
+background and palette selectors at $1F08 through $1F0A. The saved
+triple is (7, 0, 1). The previous replay kept checkpoint one's (4, 0, 0).
+Changing only the object selector would retain the wrong palette.
+
+X1 movie import binds one matching resource key before admitting actors
+during active gameplay. A restore never queues a new transfer or fires
+a crossing. In the [cave capture](../../penguin-stage-cave/native/) the
+object selector changes at update 156. $90 and $F4 are clear at 157,
+while $40 is still busy. The importer keeps the existing selection during
+loading, exit, pending work or a missing key. Matching a completed key
+does not establish the timing of a partial upload or final pixels.
 
 Full scene certification still requires independent proof of the other
 controllers, all player presentations, resource changes and final draw

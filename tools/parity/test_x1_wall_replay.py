@@ -45,7 +45,7 @@ class WallReplayTests(unittest.TestCase):
         self.player = dict(active, type='Player', direction='RIGHT')
         self.lift = dict(active, type='BoomerKuwangerElevator', x=1408, y=4480.5, vx=0, vy=0,
                          nativePhase=0, nativeSlot=0xE68)
-        self.sample = dict(frame=0, actors=[self.player, self.lift])
+        self.sample = dict(frame=0, actors=[self.player, self.lift], objectTile=3, backgroundTile=0, palette=0)
 
     def test_complete_recording_accepts_both_jump_and_dash_phases_and_masked_hp(self):
         rows = [dict(row) for row in self.rows]
@@ -113,6 +113,11 @@ class WallReplayTests(unittest.TestCase):
             self.sample['frame'] = frame
             self.player['direction'] = 'RIGHT' if self.scene[frame * 8192 + 0xBB9] & 64 else 'LEFT'
             verify_actors(frame, self.sample, self.scene)
+
+    def test_rejects_loading_checkpoint_graphics_instead_of_saved_resources(self):
+        for field, wrong in (('objectTile', 0), ('backgroundTile', 1), ('palette', 1)):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
+                verify_actors(0, dict(self.sample, **{field: wrong}), self.scene)
 
     def test_rejects_dead_or_reversed_player_and_active_or_pending_tortoise(self):
         for field, value in (('Alive', False), ('direction', 'LEFT'), ('MarkedToRemove', True)):

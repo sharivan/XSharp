@@ -216,6 +216,11 @@ namespace XSharp.Engine
             var ram = start.LowRam.Span;
             if (start.Game == OriginalGame.X1)
             {
+                // Restore in one bind before admitting actors. Crossing a trigger
+                // here would restart a transfer and overwrite its saved side.
+                if (customLevel != null && BizHawkStart.X1Resources(CurrentLevelPackage, ram) is { } resources)
+                    SetPackageResources(resources);
+
                 // X1 $00:DD61 replaces integer coordinates but retains bytes
                 // +04/+07. Restore before any camera band can claim a slot.
                 if (UseOriginalObjectSlots)

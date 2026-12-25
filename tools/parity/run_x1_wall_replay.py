@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import zipfile
 
-from audit_movie_motion import audit, require, sha256
+from audit_movie_motion import audit, require, sha256, verify_x1_resources
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'docs/parity/x1-collision-regression'
@@ -116,6 +116,7 @@ def verify_actors(frame, sample, scene):
     for axis, start, length, expected in (('x', 4, 3, 1408), ('y', 7, 3, 4480.5), ('vx', 26, 2, 0), ('vy', 28, 2, 0)):
         native = int.from_bytes(slot[start:start + length], 'little') / 256
         require(lift[axis] == native == expected, prefix + f'Elevator {axis} mismatch.')
+    verify_x1_resources(prefix, sample, scene, base)
 
 
 def verify_replay(reference, comparison, inputs):
@@ -132,7 +133,8 @@ def verify_replay(reference, comparison, inputs):
     for frame in range(FRAMES + 1):
         path = comparison / 'actors' / f'{frame}.json'
         verify_actors(frame, json.loads(path.read_text(encoding='utf-8-sig')), scene)
-    result.update(wholeSceneParity=False, playFromState=True, checkedActorSamples=FRAMES + 1)
+    result.update(wholeSceneParity=False, playFromState=True, checkedActorSamples=FRAMES + 1,
+                  checkedResourceSamples=FRAMES + 1)
     return result
 
 

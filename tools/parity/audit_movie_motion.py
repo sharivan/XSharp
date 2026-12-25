@@ -19,6 +19,14 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def verify_x1_resources(prefix, sample, scene, base):
+    """Check the three active X1 map selectors without assuming a rendered pixel match."""
+    for offset, name in enumerate(('objectTile', 'backgroundTile', 'palette')):
+        expected_id = scene[base + 0x1F08 + offset]
+        require(sample.get(name) == expected_id,
+                prefix + f'{name} should be {expected_id}, got {sample.get(name)}.')
+
+
 def audit(capture, comparison, *, allow_clip=False):
     capture, comparison = Path(capture), Path(comparison)
     metadata_path, report_path = capture / "metadata.json", comparison / "report.json"

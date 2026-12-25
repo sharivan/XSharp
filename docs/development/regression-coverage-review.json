@@ -2230,7 +2230,7 @@
       "receipt": "docs/parity/penguin-stage-begin/ground-contact-validation.json",
       "receiptSha256": "10EFA8480274D38E34748264814B52373C49936F4259A59F3DA2A4D521DF6446",
       "testSource": "tools/XSharp.X1MovieParity/Program.cs",
-      "testSourceSha256": "C78F804A866818376B4BFA836CB5F59BAC1F4A550A0C2D50D19011AB575DEB05",
+      "testSourceSha256": "4A7715B52584B3B023B0DBAAAC82BD5328B44BBF6D1F7A963D5D361C1B7C5022",
       "methods": [
         "VerifyMutedChannelFactory",
         "RequireMutedOutput",
@@ -2892,7 +2892,7 @@
       "receipt": "docs/development/snapshot-member-validation.json",
       "receiptSha256": "489D8AF0642FB1251452ADA86F42F2D62623DE583C9CEDF4D9833B0F2CB9CC06",
       "testSource": "tools/XSharp.X1MovieParity/Program.cs",
-      "testSourceSha256": "C78F804A866818376B4BFA836CB5F59BAC1F4A550A0C2D50D19011AB575DEB05",
+      "testSourceSha256": "4A7715B52584B3B023B0DBAAAC82BD5328B44BBF6D1F7A963D5D361C1B7C5022",
       "methods": [
         "Main"
       ],
@@ -3588,7 +3588,7 @@
       "receipt": "docs/parity/iceless/landing-fix/validation.json",
       "receiptSha256": "53F333666DEA2CDE3A3F5C135C2A5ADE645CCE8266BC4DF896F15E4A5AA918FC",
       "testSource": "tools/parity/run_x1_validated_replay.py",
-      "testSourceSha256": "9FD70D74B947E11E78AF2EC446BE0DD1B9DA7EFA46CA2B936883785B7B68A622",
+      "testSourceSha256": "5D9CF763D37BBFFD9FA1F60F83B7853E3851A73E944CFB4FB61E9193217A3A63",
       "methods": [
         "verify_contract",
         "main"

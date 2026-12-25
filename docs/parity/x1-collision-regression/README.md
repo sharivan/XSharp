@@ -108,6 +108,9 @@ The regression checks the initial sample and 1,149 inputs, matching
 position, velocity, facing, locomotion categories, HP, RNG and both
 logical and rendered camera coordinates. It also checks the unique
 waiting elevator, its live slot, position and velocity, and the absence
-of active or queued Mega Tortoises. Detailed player animation, effects,
+of active or queued Mega Tortoises. All 1,150 states check the three
+resource selectors at $1F08 through $1F0A. The saved state starts with
+(3, 0, 0), while checkpoint zero would have selected (0, 0, 0).
+Detailed player animation, effects,
 door lifetimes and other scene state still require independent checks.
 The full-scene registry remains unchanged.

@@ -493,7 +493,11 @@ internal static partial class Program
             .Select(effect => new { effect.Index, effect.Alive, effect.Spawning, effect.MarkedToRemove, state = effect.ControlState })
             .ToArray();
         string directory=Path.Combine(output,"actors");Directory.CreateDirectory(directory);
-        File.WriteAllText(Path.Combine(directory,$"{frame}.json"),JsonSerializer.Serialize(new{frame,actors,capsuleScenes,holograms,playerState,controllers,objectTile=engine.ObjectTile}));
+        File.WriteAllText(Path.Combine(directory, $"{frame}.json"), JsonSerializer.Serialize(new
+        {
+            frame, actors, capsuleScenes, holograms, playerState, controllers,
+            objectTile = engine.ObjectTile, backgroundTile = engine.BackgroundTile, palette = engine.Palette
+        }));
     }
     private static int SP(FixedSingle n)=>n.RawValue>>8;
     private static int Residue(FixedSingle n)=>n.RawValue&255;

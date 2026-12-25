@@ -2,7 +2,9 @@ using System;
 using System.Buffers.Binary;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using XSharp.Engine.Content;
+using XSharp.Engine.IO;
 using XSharp.Engine.Players;
 using ZstdSharp;
 
@@ -28,6 +30,20 @@ public sealed class BizHawkStart
         OriginalGame.X3 => X3StageOpening.ReadRemaining(LowRam.Span),
         _ => 0
     };
+
+    // The checkpoint selects the initial package resources. A saved game may
+    // already have crossed several lines. $1F08..0A hold the requested key,
+    // which can precede completion of the object and background transfers.
+    internal static LevelResourceState? X1Resources(LevelPackage package, ReadOnlySpan<byte> ram)
+    {
+        if (package is not { Game: OriginalGame.X1 } || package.Stage != ram[0x1F7A] ||
+            ram[0xBA9] != 2 || ram[0xD2] != 4 || ram[0xD3] != 4 ||
+            ram[0x40] != 0 || ram[0x50] != 0 || ram[0x90] != 0 || ram[0xF4] != 0)
+            return null;
+
+        var state = new LevelResourceState(ram[0x1F08], ram[0x1F09], ram[0x1F0A]);
+        return package.AvailableResourceStates.Contains(state) ? state : null;
+    }
 
     internal bool LoadingCheckpoint => LoadingIntro ||
         Game == OriginalGame.X2 && ReadyFrames > 0 && LowRam.Span[0xD3] == 0 ||

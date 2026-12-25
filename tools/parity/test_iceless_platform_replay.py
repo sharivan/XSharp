@@ -18,22 +18,28 @@ class IcelessPlatformTests(unittest.TestCase):
             events.append(dict(slot=0x1D08, type='ChangeDynamicPropertyTrigger', Alive=frame > 122,
                                Spawning=frame == 122, x=1534, y=920,
                                line=dict(property='OBJECT_TILE', Forward=7, Backward=8, orientation='VERTICAL')))
-        return dict(controllers=events, objectTile=7)
+        return dict(controllers=events, objectTile=7, backgroundTile=0, palette=1)
 
     def test_splitter_lifecycle_survives_collection(self):
         self.assertEqual(sum(verify_splitters(i, self.splitter(i), self.scene) for i in range(419)), 297)
+
+    def test_resource_selectors_match_even_before_spawn_and_during_the_freeze(self):
+        for frame in (0, 121, 122, 123, 229, 318, 418):
+            for field, value in (('objectTile', 4), ('backgroundTile', 1), ('palette', 0)):
+                sample = self.splitter(frame)
+                sample[field] = value
+                with self.subTest(frame=frame, field=field), self.assertRaisesRegex(ValueError, field):
+                    verify_splitters(frame, sample, self.scene)
 
     def test_splitter_rejects_early_late_duplicate_misplaced_or_inverted_events(self):
         for frame, other in ((121, 122), (122, 121), (122, 123), (123, 122), (418, 121)):
             with self.subTest(frame=frame, other=other), self.assertRaisesRegex(ValueError, str(frame)):
                 verify_splitters(frame, self.splitter(other), self.scene)
-        for field in ('duplicate', 'objectTile', 'slot', 'x', 'y', 'line'):
+        for field in ('duplicate', 'slot', 'x', 'y', 'line'):
             sample = self.splitter(319)
             event = sample['controllers'][0]
             if field == 'duplicate':
                 sample['controllers'].append(dict(event))
-            elif field == 'objectTile':
-                del sample[field]
             elif field == 'line':
                 event[field].update(Forward=8, Backward=7)
             else:
